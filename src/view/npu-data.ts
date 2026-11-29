@@ -12,10 +12,10 @@ export function maskText(mask: number, valid: boolean | undefined): string {
 }
 
 export function directionMaskText(mask: number | undefined, valid: boolean | undefined): string {
-	if (valid !== true || mask === undefined || mask < 0 || mask > 7) return "—";
+	if (valid !== true || mask === undefined || !Number.isInteger(mask) || mask < 0 || mask > 7) return "—";
 	const labels: string[] = [];
-	if (mask & 1) labels.push("WAN US");
-	if (mask & 2) labels.push("WAN DS");
-	if (mask & 4) labels.push("ONU bridge");
+	if (mask & 1) labels.push("ONU → external");
+	if (mask & 2) labels.push("external → ONU");
+	if (mask & 4) labels.push("ONU → ONU");
 	return `0x${mask.toString(16)} (${labels.length ? labels.join(" + ") : "none"})`;
 }

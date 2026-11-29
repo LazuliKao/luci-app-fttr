@@ -13,8 +13,8 @@ test("u64 counters remain exact; unknowns and L2B placeholders never become meas
 	assert.equal(maskText(14, true), "0x000e (14)");
 	assert.equal(maskText(0, false), "—");
 	assert.equal(directionMaskText(0, true), "0x0 (none)");
-	assert.equal(directionMaskText(3, true), "0x3 (WAN US + WAN DS)");
-	assert.equal(directionMaskText(7, true), "0x7 (WAN US + WAN DS + ONU bridge)");
+	assert.equal(directionMaskText(3, true), "0x3 (ONU → external + external → ONU)");
+	assert.equal(directionMaskText(7, true), "0x7 (ONU → external + external → ONU + ONU → ONU)");
 	assert.equal(directionMaskText(3, false), "—");
 	assert.equal(directionMaskText(8, true), "—");
 });
@@ -150,7 +150,11 @@ test("NPU page preserves edits, invalidates pre-save polls, rejects failed opera
 	});
 	await poll();
 	assert.match(root.textContent, /Direction admission Admitted/);
-	assert.match(root.textContent, /Direction admission mask 0x3 \(WAN US \+ WAN DS\)/);
+	assert.match(root.textContent, /Direction admission mask 0x3 \(ONU → external \+ external → ONU\)/);
+	assert.match(root.textContent, /Enable ONU to external offload/);
+	assert.match(root.textContent, /Enable external to ONU offload/);
+	assert.match(root.textContent, /including Ethernet on the same bridge/);
+	assert.doesNotMatch(root.textContent, /Enable WAN upstream offload/);
 	assert.match(root.textContent, /Eligible ports fttr1, fttr2, fttr3/);
 	assert.match(root.textContent, /PPE debug logging Disabled/);
 	assert.doesNotMatch(root.textContent, /Bridge offload mask/);

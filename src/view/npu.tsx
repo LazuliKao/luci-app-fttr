@@ -40,14 +40,10 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 			? npu.routed_mask_valid
 			: npu.mask_valid;
 	const admitted = directionOnly ? npu.direction_mask !== 0 : admissionMask !== 0;
-	const configuredMode =
-		routed && npu.onu_bridge
-			? `${_("WAN routed offload")} + ${_("ONU bridge offload")}`
-			: routed
-				? _("WAN routed offload")
-				: npu.onu_bridge
-					? _("ONU bridge offload")
-					: _("None");
+	const modes = [];
+	if (routed) modes.push(directionOnly ? _("ONU/external offload") : _("WAN routed offload"));
+	if (npu.onu_bridge) modes.push(_("ONU bridge offload"));
+	const configuredMode = npu.config_valid ? modes.join(" + ") || _("None") : "—";
 	return (
 		<div>
 			{npu.sampled_at_ms === undefined ? (
@@ -87,7 +83,9 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 						: row(_("Bridge offload mask"), maskText(npu.bridge_offload_mask, npu.mask_valid))}
 					{row(
 						directionOnly ? _("Eligible ports") : _("Admitted ports"),
-						admissionValid ? npu.active_ports.join(", ") || _("None") : "—",
+						admissionValid && (!directionOnly || npu.config_valid)
+							? npu.active_ports.join(", ") || _("None")
+							: "—",
 					)}
 					{row(_("Firewall hooks"), flag(npu.fw4_hooks_ready, npu.hooks_valid, _("Ready"), _("Not ready")))}
 					{directionOnly
@@ -231,6 +229,33 @@ function renderPage(): HTMLElement {
 	const wanUpstream = direction("fttr-npu-wan-upstream");
 	const wanDownstream = direction("fttr-npu-wan-downstream");
 	const onuBridge = direction("fttr-npu-onu-bridge");
+	const upstreamLabel = <span class="fttr-npu-label-text" />;
+	const downstreamLabel = <span class="fttr-npu-label-text" />;
+	const upstreamDescription = <div class="cbi-value-description fttr-npu-card-desc" />;
+	const downstreamDescription = <div class="cbi-value-description fttr-npu-card-desc" />;
+	const firewallDescription = <span />;
+	const showDirectionLabels = (directionOnly: boolean) => {
+		upstreamLabel.textContent = directionOnly
+			? _("Enable ONU to external offload")
+			: _("Enable WAN upstream offload (experimental)");
+		downstreamLabel.textContent = directionOnly
+			? _("Enable external to ONU offload")
+			: _("Enable WAN downstream offload (experimental)");
+		upstreamDescription.textContent = directionOnly
+			? _("FTTR ONU to a non-FTTR port, including Ethernet on the same bridge")
+			: _("FTTR ONU → WAN NAT44 and routed hardware acceleration");
+		downstreamDescription.textContent = directionOnly
+			? _("A non-FTTR port to an FTTR ONU, including Ethernet on the same bridge")
+			: _("WAN → FTTR ONU routed and inbound NAT hardware acceleration");
+		firewallDescription.textContent = directionOnly
+			? _(
+					"Eligible traffic requires hardware flowtable hooks for its path. Saving here does not change firewall settings.",
+				)
+			: _(
+					"WAN directions require software and hardware flow offloading in the firewall settings. Saving here does not change those global settings.",
+				);
+	};
+	showDirectionLabels(false);
 	const freshness = <p aria-live="polite">{_("Loading…")}</p>;
 	const content = <div />;
 	const save = (
@@ -270,6 +295,7 @@ function renderPage(): HTMLElement {
 				]).finally(() => clearTimeout(timer));
 				if (token !== revision || busy) return;
 				latest = npu;
+				showDirectionLabels(npu.admission_model === "direction_only");
 				lastReceived = Date.now();
 				if (!dirty && npu.config_valid) {
 					enabled.checked = npu.bridge_offload_enabled;
@@ -393,20 +419,16 @@ function renderPage(): HTMLElement {
 					<div class="fttr-npu-dir-card">
 						<label class="fttr-npu-checkbox-label" htmlFor="fttr-npu-wan-upstream">
 							{wanUpstream}
-							<span class="fttr-npu-label-text">{_("Enable WAN upstream offload (experimental)")}</span>
+							{upstreamLabel}
 						</label>
-						<div class="cbi-value-description fttr-npu-card-desc">
-							{_("FTTR ONU → WAN NAT44 and routed hardware acceleration")}
-						</div>
+						{upstreamDescription}
 					</div>
 					<div class="fttr-npu-dir-card">
 						<label class="fttr-npu-checkbox-label" htmlFor="fttr-npu-wan-downstream">
 							{wanDownstream}
-							<span class="fttr-npu-label-text">{_("Enable WAN downstream offload (experimental)")}</span>
+							{downstreamLabel}
 						</label>
-						<div class="cbi-value-description fttr-npu-card-desc">
-							{_("WAN → FTTR ONU routed and inbound NAT hardware acceleration")}
-						</div>
+						{downstreamDescription}
 					</div>
 					<div class="fttr-npu-dir-card">
 						<label class="fttr-npu-checkbox-label" htmlFor="fttr-npu-onu-bridge">
@@ -422,9 +444,7 @@ function renderPage(): HTMLElement {
 				<div class="fttr-npu-notes-box">
 					<p class="fttr-npu-note">
 						<strong>{_("Firewall requirements")}: </strong>
-						{_(
-							"WAN directions require software and hardware flow offloading in the firewall settings. Saving here does not change those global settings.",
-						)}
+						{firewallDescription}
 					</p>
 				</div>
 
