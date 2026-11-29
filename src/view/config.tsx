@@ -35,6 +35,8 @@ type InitialCheck = {
 	error?: string;
 	connectedDevices: SubGateway[];
 	pinning?: FttrStatus["onu_pinning"];
+	downstream?: FttrStatus["downstream"];
+	npu?: FttrStatus["npu"];
 	capabilities: Capabilities;
 	platform: PlatformInfoReply;
 };
@@ -73,6 +75,8 @@ const main = view.extend({
 			error: ("error" in check ? check.error : undefined) || ("error" in status ? status.error : undefined),
 			connectedDevices: status.sub_gateways,
 			pinning: "onu_pinning" in status ? status.onu_pinning : undefined,
+			downstream: "downstream" in status ? status.downstream : undefined,
+			npu: "npu" in status ? status.npu : undefined,
 			capabilities,
 			platform,
 		};
@@ -84,7 +88,7 @@ const main = view.extend({
 		section.anonymous = false;
 
 		const globalId = uci.sections("fttr", "provisioning")[0]?.[".name"] ?? "provisioning";
-		addBasic(section, _("Basic"), globalId, initialCheck.platform, initialCheck.capabilities);
+		addBasic(section, _("Basic"), globalId, initialCheck.platform, initialCheck.capabilities, initialCheck);
 		addAuth(section);
 		addDevices(
 			section,

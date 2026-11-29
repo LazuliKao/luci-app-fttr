@@ -225,6 +225,15 @@ function createPortCard(number: number): PortCard {
 			);
 			if (port?.reserved_sn && port.onu_id !== undefined)
 				portStateNode.textContent += ` · ${_("Fixed interface")}`;
+			const downstream = status.downstream?.ports.find((item) => item.number === number);
+			if (downstream) {
+				const membership = downstream.master
+					? `${downstream.interface} → ${downstream.master}${downstream.managed ? "" : ` (${_("External")})`}`
+					: downstream.selected
+						? _("Bridge pending")
+						: _("Not selected for bridging");
+				portStateNode.textContent += ` · ${membership}${downstream.error ? ` · ${downstream.error}` : ""}`;
+			}
 			onuNode.textContent = text(port?.onu_sn ?? onu?.serial_number ?? port?.reserved_sn ?? port?.onu_id);
 			element.title = port?.reserved_sn ? `${_("Reserved")}: ${port.reserved_sn}` : "";
 			macNode.textContent = text(device?.mac);

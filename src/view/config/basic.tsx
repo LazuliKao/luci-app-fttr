@@ -2,7 +2,64 @@
 
 import type { PlatformInfoReply } from "../contracts/api";
 import type { Capabilities } from "../contracts/capabilities";
-import { choice, dynamicChoices, field, grid, preview } from "./form";
+import type { FttrStatus } from "../contracts/status";
+import { choice, dynamicChoices, field, grid, preview, tabfield } from "./form";
+
+function addDownstream(
+	section: LuCI.form.AbstractSection,
+	status: FttrStatus["downstream"],
+	npu: FttrStatus["npu"],
+): void {
+	const data = L.uci;
+	const configure = (key: string, title: string) => {
+		const option = tabfield(section, "basic", L.form.Value, `_downstream_${key}`, title);
+		option.optional = true;
+		option.rmempty = true;
+		option.cfgvalue = () => String(data.get("fttr", "downstream", key) ?? "");
+		option.write = (_id, value) => {
+			if (!data.get("fttr", "downstream")) data.add("fttr", "downstream", "downstream");
+			data.set("fttr", "downstream", key, value);
+		};
+		option.remove = () => {
+			if (data.get("fttr", "downstream")) data.unset("fttr", "downstream", key);
+		};
+		return option;
+	};
+	const bridge = configure("bridge", _("FTTR downstream bridge"));
+	bridge.placeholder = "br-lan";
+	bridge.description = _("Name of an existing Linux bridge. Leave blank to use br-lan. Restart FTTR to apply.");
+	bridge.validate = (_id, value) =>
+		!value || (typeof value === "string" && /^[a-zA-Z0-9_.-]{1,15}$/.test(value) && ![".", ".."].includes(value))
+			? true
+			: _("Enter a valid Linux interface name (up to 15 characters).");
+	const ports = configure("bridge_ports", _("FTTR downstream bridge port limit"));
+	ports.datatype = "and(uinteger,range(1,128))";
+	ports.placeholder = _("All available");
+	ports.description = _(
+		"Bridge existing fttr1 through fttrN. This does not create ports or reserve ONU IDs. Leave blank to select all available ports. Restart FTTR to apply.",
+	);
+	const running = tabfield(section, "basic", L.form.DummyValue, "_downstream_status", _("Running downstream bridge"));
+	running.cfgvalue = () => {
+		if (!status) return _("Status unavailable");
+		return [
+			status.bridge || "—",
+			status.bridge_ports == null ? _("All available") : `fttr1–fttr${status.bridge_ports}`,
+			_("%d of %d available ports in this bridge").format(
+				status.ports.filter((port) => port.master === status.bridge).length,
+				status.ports.length,
+			),
+			status.bridge && !status.bridge_available ? _("Waiting for bridge") : "",
+			status.pending_restart ? _("Pending restart") : "",
+			npu?.bridge && status.bridge && npu.bridge !== status.bridge
+				? _("NPU policy uses a different bridge: %s").format(npu.bridge)
+				: "",
+			status.config_error,
+			status.apply_error,
+		]
+			.filter(Boolean)
+			.join(" · ");
+	};
+}
 
 function validIpv4OrCidr(value: unknown): true | string {
 	if (typeof value !== "string") return _("Enter an IPv4 address or CIDR prefix (e.g. 10.0.0.1 or 10.20.30.0/24).");
@@ -47,8 +104,12 @@ export function addBasic(
 	globalId: string,
 	platform: PlatformInfoReply,
 	capabilities?: Capabilities,
+	status?: Pick<FttrStatus, "downstream" | "npu">,
 ): void {
 	section.tab("basic", tab);
+	if (platform.platform_id === "h3c-hm2004-du" || platform.platform_id === "fiberhome-an4475-g2") {
+		addDownstream(section, status?.downstream, status?.npu);
+	}
 	if (platform.platform_id === "fiberhome-an4475-g2") {
 		const fiberhome = section.taboption(
 			"basic",
