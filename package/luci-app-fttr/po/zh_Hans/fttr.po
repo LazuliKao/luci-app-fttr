@@ -155,6 +155,51 @@ msgstr "账户数据不可用。"
 msgid "ACS bootstrap"
 msgstr "ACS 引导配置"
 
+msgid "ACS Connection Request"
+msgstr "ACS 主动连接请求"
+
+msgid "No verified default credentials. Turn off backend defaults and enter this device's existing Connection Request credentials."
+msgstr "没有已验证的默认凭据。请关闭后端默认凭据，填写此设备现有的连接请求用户名和密码。"
+
+msgid "Enter this device's Connection Request username and password in its CWMP settings."
+msgstr "请在此设备的 CWMP 设置中填写连接请求用户名和密码。"
+
+msgid "The device returned 401 after Digest authentication. Check its Connection Request username and password."
+msgstr "设备在收到 Digest 认证请求后仍返回 401。请检查连接请求用户名和密码。"
+
+msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and the device's Digest support."
+msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连接请求端口和设备是否支持 Digest。"
+
+msgid "The device did not advertise a usable Connection Request URL matching its Inform source."
+msgstr "设备未上报可用且与 Inform 来源地址一致的连接请求 URL。"
+
+msgid "The device rejected the Connection Request."
+msgstr "设备拒绝了连接请求。"
+
+msgid "The device replied without Digest authentication. Active wake-up is unverified."
+msgstr "设备在未进行 Digest 认证时直接返回成功，主动唤醒尚未验证。"
+
+msgid "Could not complete the Connection Request. Check the management network and port."
+msgstr "未能完成连接请求。请检查管理网络和端口。"
+
+msgid "The Connection Request HTTP response exceeded the size limit."
+msgstr "连接请求的 HTTP 响应超过大小限制。"
+
+msgid "Sending Connection Request…"
+msgstr "正在发送连接请求…"
+
+msgid "HTTP request accepted; waiting for Event 6 Inform."
+msgstr "HTTP 请求已接受，正在等待 Event 6 Inform。"
+
+msgid "HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform may still be working."
+msgstr "HTTP 请求已接受，但未观察到 Event 6 Inform。设备的周期上报仍可能正常。"
+
+msgid "HTTP request accepted and Event 6 Inform observed."
+msgstr "HTTP 请求已接受，并已观察到 Event 6 Inform。"
+
+msgid "Open FTTR configuration"
+msgstr "打开 FTTR 配置"
+
 msgid "ACS redirect rules (FTTR ONUs)"
 msgstr "ACS 重定向规则（FTTR ONU）"
 

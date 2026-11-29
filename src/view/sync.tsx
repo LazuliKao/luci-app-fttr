@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type { AcsWakeStatus } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.css?inline";
 import { formatDate as date, formatAge, text } from "./components/formatters";
@@ -74,6 +75,51 @@ function renderStateBadge(value?: string, customTitle?: string): HTMLElement {
 		<span class={`fttr-badge fttr-badge-${badgeType}`} title={customTitle || value}>
 			{label}
 		</span>
+	);
+}
+
+function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
+	if (!status) return null;
+	const hints = {
+		default_credentials_unavailable: _(
+			"No verified default credentials. Turn off backend defaults and enter this device's existing Connection Request credentials.",
+		),
+		missing_credentials: _("Enter this device's Connection Request username and password in its CWMP settings."),
+		authentication_rejected: _(
+			"The device returned 401 after Digest authentication. Check its Connection Request username and password.",
+		),
+		digest_challenge_unavailable: _(
+			"The device returned 401 without a usable Digest challenge. Check the Connection Request port and the device's Digest support.",
+		),
+		invalid_url: _("The device did not advertise a usable Connection Request URL matching its Inform source."),
+		http_rejected: _("The device rejected the Connection Request."),
+		unauthenticated: _("The device replied without Digest authentication. Active wake-up is unverified."),
+		transport_error: _("Could not complete the Connection Request. Check the management network and port."),
+		response_too_large: _("The Connection Request HTTP response exceeded the size limit."),
+		requesting: _("Sending Connection Request…"),
+		waiting_callback: _("HTTP request accepted; waiting for Event 6 Inform."),
+		callback_not_observed: _(
+			"HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform may still be working.",
+		),
+		callback_observed: _("HTTP request accepted and Event 6 Inform observed."),
+	};
+	const warning = !["requesting", "waiting_callback", "callback_observed"].includes(status.state);
+	const showSettings = ["default_credentials_unavailable", "missing_credentials", "authentication_rejected"].includes(
+		status.state,
+	);
+	return (
+		<p class={warning ? "alert-message warning" : "alert-message info"} role="status">
+			<strong>{_("ACS Connection Request")}:</strong> {hints[status.state]}
+			{status.http_status !== undefined &&
+			status.state !== "authentication_rejected" &&
+			status.state !== "digest_challenge_unavailable"
+				? ` (HTTP ${status.http_status})`
+				: null}
+			{showSettings ? " " : null}
+			{showSettings ? (
+				<a href={L.url("admin", "network", "fttr", "config")}>{_("Open FTTR configuration")}</a>
+			) : null}
+		</p>
 	);
 }
 
@@ -905,6 +951,7 @@ function deviceCard(
 						<span class="fttr-pill-label">MQTT:</span> {renderStateBadge(device.mqtt?.state)}
 					</span>
 				</div>
+				{renderAcsWake(device.management?.acs_wake)}
 			</section>
 
 			<section aria-label={_("ACS bootstrap")}>

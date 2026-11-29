@@ -48,6 +48,7 @@ Object.assign(globalThis, {
 	L: {
 		view: { extend: (value: unknown) => value },
 		rpc: { declare: () => async () => ({}) },
+		url: (...parts: string[]) => `/${parts.join("/")}`,
 		hasViewPermission: () => true,
 		ui: {
 			showModal: (_title: string, node: TestNode) => {
@@ -90,6 +91,34 @@ test("bootstrap remains visible with disabled or MQTT business delivery and tran
 		const sync = root.all("button").find((b) => b.textContent === "Sync now");
 		assert.equal(Boolean(sync?.attrs.disabled), adapter === "none");
 		assert.doesNotMatch(root.textContent, /OMCI ACS association/);
+	}
+});
+
+test("connection request warnings do not change the CWMP online badge", async () => {
+	const { deviceCard } = await import("../src/view/sync");
+	const noop = async () => {};
+	const device = {
+		device: "onu_test",
+		provisioning_adapter: "none",
+		management: { state: "online" },
+		provisioning: { state: "disabled", items: [] },
+	} as unknown as DeviceSync;
+	const render = () => deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+	assert.doesNotMatch(render().textContent, /ACS Connection Request/);
+	for (const [acs_wake, tone, message, settings] of [
+		[{ state: "default_credentials_unavailable" }, "warning", /No verified default credentials/, true],
+		[{ state: "authentication_rejected", http_status: 401 }, "warning", /401 after Digest/, true],
+		[{ state: "waiting_callback", http_status: 200 }, "info", /waiting for Event 6 Inform.*HTTP 200/, false],
+		[{ state: "callback_not_observed", http_status: 200 }, "warning", /no Event 6 Inform.*HTTP 200/, false],
+	] as const) {
+		device.management = { ...device.management!, acs_wake };
+		const root = render();
+		assert.match(root.textContent, /CWMP:.*Online/);
+		const notice = root.all("p").find((p) => /ACS Connection Request/.test(p.textContent));
+		assert.ok(notice);
+		assert.equal(notice.attrs.class, `alert-message ${tone}`);
+		assert.match(notice.textContent, message);
+		assert.equal(notice.all("a").some((a) => a.attrs.href === "/admin/network/fttr/config"), settings);
 	}
 });
 
