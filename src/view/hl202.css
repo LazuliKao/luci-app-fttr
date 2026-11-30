@@ -122,6 +122,7 @@
 .hl202-management :is(.cbi-dropdown, .fluent-custom-select) {
 	width: 100%;
 	max-width: 100%;
+	/* biome-ignore lint/complexity/noImportantStyles: Allow LuCI dropdowns to shrink despite theme minimum widths. */
 	min-width: 0 !important;
 	box-sizing: border-box;
 }

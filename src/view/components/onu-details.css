@@ -164,8 +164,8 @@
 	border-bottom: 1px solid var(--fttr-border);
 }
 
-.mib-search-input {
-	width: 100% !important;
+.onu-details-dialog .mib-search-box .mib-search-input {
+	width: 100%;
 	box-sizing: border-box;
 	height: 32px;
 	font-size: 0.9em;
@@ -381,8 +381,8 @@
 	padding-right: 4px;
 }
 
-.onu-basic-section {
-	margin-bottom: 0 !important;
+.onu-basic-container .onu-basic-section {
+	margin-bottom: 0;
 	padding: 10px 14px;
 	border: 1px solid var(--fttr-border);
 	border-radius: 6px;

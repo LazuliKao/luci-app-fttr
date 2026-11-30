@@ -47,8 +47,8 @@
 }
 
 .fttr-overview .fttr-port-stats {
-	display: flex !important;
-	flex-direction: column !important;
+	display: flex;
+	flex-direction: column;
 	align-items: center;
 	font-size: 80%;
 	line-height: 1.4;
@@ -65,16 +65,16 @@
 }
 
 .fttr-overview .fttr-port-card.port-down:hover {
-	opacity: 1 !important;
+	opacity: 1;
 }
 
-.fttr-overview .fttr-row-highlight {
-	background-color: rgba(52, 152, 219, 0.12) !important;
+.fttr-overview table.table tr.fttr-row-highlight {
+	background-color: rgba(52, 152, 219, 0.12);
 	outline: 1px solid rgba(52, 152, 219, 0.4);
 }
 
-.fttr-overview .fttr-port-highlight {
-	box-shadow: 0 0 0 2px #3498db !important;
+.fttr-overview .fttr-port-card.fttr-port-highlight {
+	box-shadow: 0 0 0 2px #3498db;
 	transform: translateY(-2px);
 }
 

@@ -22,10 +22,15 @@
 	box-sizing: border-box;
 }
 .fttr-topology [hidden] {
+	/* biome-ignore lint/complexity/noImportantStyles: Hidden controls must stay hidden regardless of theme or component display rules. */
 	display: none !important;
 }
 .fttr-topology button {
 	font: inherit;
+}
+.fttr-topology summary {
+	cursor: pointer;
+	line-height: 22px;
 }
 .fttr-topology button:focus-visible,
 .fttr-topology summary:focus-visible,
@@ -203,9 +208,6 @@
 .fttr-topology .topo-workspace.is-panel-collapsed {
 	grid-template-columns: minmax(0, 1fr);
 }
-.fttr-topology .topo-workspace.is-panel-collapsed .topo-panel {
-	display: none;
-}
 .fttr-topology .topo-workspace.is-fullscreen,
 .fttr-topology .topo-workspace:fullscreen {
 	position: fixed;
@@ -253,14 +255,6 @@
 	overflow: hidden;
 	background: var(--topo-card);
 }
-.fttr-topology .topo-tool-group .topo-tool-btn {
-	border: 0;
-	border-radius: 0;
-	border-right: 1px solid var(--topo-border);
-}
-.fttr-topology .topo-tool-group .topo-tool-btn:last-child {
-	border-right: 0;
-}
 .fttr-topology .topo-tool-btn {
 	height: 28px;
 	min-width: 28px;
@@ -281,6 +275,14 @@
 		background-color 0.12s,
 		border-color 0.12s,
 		color 0.12s;
+}
+.fttr-topology .topo-tool-group .topo-tool-btn {
+	border: 0;
+	border-radius: 0;
+	border-right: 1px solid var(--topo-border);
+}
+.fttr-topology .topo-tool-group .topo-tool-btn:last-child {
+	border-right: 0;
 }
 .fttr-topology .topo-tool-btn.is-icon {
 	padding: 0 6px;
@@ -334,8 +336,8 @@
 .fttr-topology .topo-viewport {
 	position: absolute;
 	inset: 0;
-	width: 100% !important;
-	height: 100% !important;
+	width: 100%;
+	height: 100%;
 	overflow: hidden;
 	cursor: grab;
 	touch-action: none;
@@ -344,16 +346,6 @@
 	background-color: color-mix(in srgb, var(--topo-bg) 96%, var(--topo-text));
 	background-image: radial-gradient(var(--topo-border) 1px, transparent 1px);
 	background-size: 24px 24px;
-}
-.fttr-topology .topo-viewport.is-panning,
-.fttr-topology .topo-viewport.is-panning .topo-graph-card {
-	cursor: grabbing !important;
-}
-.fttr-topology .topo-minimap {
-	left: auto !important;
-	top: auto !important;
-	right: 12px !important;
-	bottom: 12px !important;
 }
 .fttr-topology .topo-graph-card {
 	position: relative;
@@ -374,6 +366,13 @@
 		box-shadow 0.12s,
 		opacity 0.15s,
 		filter 0.15s;
+}
+.fttr-topology .topo-viewport.is-panning {
+	/* biome-ignore lint/complexity/noImportantStyles: G6 sets the viewport cursor inline while rendering. */
+	cursor: grabbing !important;
+}
+.fttr-topology .topo-viewport.is-panning .topo-graph-card {
+	cursor: grabbing;
 }
 .fttr-topology .topo-graph-card:hover {
 	border-color: var(--topo-blue);
@@ -492,12 +491,6 @@
 		monospace;
 	white-space: nowrap;
 }
-.fttr-topology .topo-card-metric .topo-chip {
-	margin-left: auto;
-	max-width: 120px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
 .fttr-topology .topo-card-foot {
 	display: flex;
 	justify-content: space-between;
@@ -548,9 +541,6 @@
 .fttr-topology .topo-client-content .topo-device-icon svg {
 	width: 18px;
 	height: 18px;
-}
-.fttr-topology .topo-client-content .topo-card-title small {
-	line-height: 16px;
 }
 .fttr-topology .topo-overlay {
 	position: absolute;
@@ -637,6 +627,9 @@
 	background: var(--topo-card);
 	scrollbar-gutter: stable;
 }
+.fttr-topology .topo-workspace.is-panel-collapsed .topo-panel {
+	display: none;
+}
 .fttr-topology .topo-panel-title {
 	padding: 20px;
 	display: flex;
@@ -663,6 +656,12 @@
 	line-height: 16px;
 	white-space: nowrap;
 	font-weight: 500;
+}
+.fttr-topology .topo-card-metric .topo-chip {
+	margin-left: auto;
+	max-width: 120px;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .fttr-topology .topo-chip.topo-info {
 	color: var(--topo-blue);
@@ -823,9 +822,8 @@
 	color: var(--topo-muted);
 	margin-top: 4px;
 }
-.fttr-topology summary {
-	cursor: pointer;
-	line-height: 22px;
+.fttr-topology .topo-client-content .topo-card-title small {
+	line-height: 16px;
 }
 .fttr-topology pre {
 	max-width: 100%;
@@ -900,10 +898,12 @@
 	}
 	.fttr-topology .topo-viewport:not(.is-pan-mode),
 	.fttr-topology .topo-viewport:not(.is-pan-mode) * {
+		/* biome-ignore lint/complexity/noImportantStyles: Override G6's inline touch-action so the page can scroll. */
 		touch-action: pan-y !important;
 	}
 	.fttr-topology .topo-viewport.is-pan-mode,
 	.fttr-topology .topo-viewport.is-pan-mode * {
+		/* biome-ignore lint/complexity/noImportantStyles: Keep panning enabled over G6's inline canvas and node styles. */
 		touch-action: none !important;
 	}
 	.fttr-topology pre {
@@ -912,6 +912,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.fttr-topology * {
+		/* biome-ignore lint/complexity/noImportantStyles: Reduced motion must override transitions from components and themes. */
 		transition: none !important;
 	}
 }
