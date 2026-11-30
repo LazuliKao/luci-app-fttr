@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { uciDefaults } from "../../api/generated/uci-defaults";
 import { choice, field, tabchoice, tabfield } from "./form";
 
 export function authFields(section: LuCI.form.AbstractSection, device = false): void {
@@ -15,7 +16,7 @@ export function authFields(section: LuCI.form.AbstractSection, device = false): 
 	const mode = device
 		? tabchoice(section, "auth", "auth_mode", _("Authentication mode"), modes)
 		: choice(section, "auth_mode", _("Authentication mode"), modes);
-	mode.default = device ? "inherit" : "disabled";
+	mode.default = device ? uciDefaults.device.auth_mode : uciDefaults.omci_auth.auth_mode;
 	mode.rmempty = false;
 	if (!device) {
 		mode.write = (id, text) => {

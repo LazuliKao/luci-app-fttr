@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { uciDefaults } from "../../api/generated/uci-defaults";
 import { type ConfigKind, type ConfigRow, type ConfigSnapshot, label, list, serviceLabels } from "./model";
 
 export interface ConfigIssue {
@@ -48,7 +49,7 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			["vlan", 4094],
 			["priority", 7],
 		] as const) {
-			const value = String(row[field] ?? "0");
+			const value = String(row[field] ?? uciDefaults.network[field] ?? "");
 			if (!/^\d+$/.test(value) || Number(value) > max)
 				add("network", row, field, _("Value is outside the allowed range."));
 		}
@@ -60,7 +61,7 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 	}
 	for (const row of data.device) {
 		if (!groups.has(String(row.group || ""))) add("device", row, "group", _("Select an existing group."));
-		const mode = String(row.auth_mode || "inherit");
+		const mode = String(row.auth_mode || uciDefaults.device.auth_mode);
 		if (!["inherit", "disabled", "loid_password"].includes(mode))
 			add("device", row, "auth_mode", _("Select a supported authentication mode."));
 		if (mode === "loid_password") {

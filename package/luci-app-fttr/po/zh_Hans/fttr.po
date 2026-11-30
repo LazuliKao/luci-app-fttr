@@ -1878,8 +1878,8 @@ msgstr "管理 HM2004-DU UX3326 校准快照。自动按此顺序选择第一个
 msgid "Managed bridge"
 msgstr "管理桥接接口"
 
-msgid "Managed bridge interface for FTTR logical devices (default: br-lan)"
-msgstr "FTTR 逻辑接口挂载的目标网桥（默认：br-lan）"
+msgid "Managed bridge interface for FTTR logical devices (default: %s)"
+msgstr "FTTR 逻辑接口挂载的目标网桥（默认：%s）"
 
 msgid "Managed objects and lifecycle intent"
 msgstr "受管对象与生命周期意图"

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
 import type { PlatformInfoReply } from "../contracts/api";
 import type { Capabilities } from "../contracts/capabilities";
 import type { FttrStatus } from "../contracts/status";
@@ -26,8 +27,10 @@ function addDownstream(
 		return option;
 	};
 	const bridge = configure("bridge", _("FTTR downstream bridge"));
-	bridge.placeholder = "br-lan";
-	bridge.description = _("Name of an existing Linux bridge. Leave blank to use br-lan. Restart FTTR to apply.");
+	bridge.placeholder = uciDefaults.downstream.bridge;
+	bridge.description = _("Name of an existing Linux bridge. Leave blank to use %s. Restart FTTR to apply.").format(
+		uciDefaults.downstream.bridge,
+	);
 	bridge.validate = (_id, value) =>
 		!value || (typeof value === "string" && /^[a-zA-Z0-9_.-]{1,15}$/.test(value) && ![".", ".."].includes(value))
 			? true
@@ -121,20 +124,20 @@ export function addBasic(
 		).subsection;
 		fiberhome.addremove = false;
 		const count = field(fiberhome, L.form.Value, "onu_count", _("ONU interface count"), "range(1,128)");
-		count.default = "128";
+		count.default = uciDefaults.fiberhome.onu_count;
 		count.rmempty = false;
 		count.description = _(
 			"Reserves ONU IDs 0 through count − 1. Restart FTTR to apply; this does not guarantee concurrent ONU capacity.",
 		);
 		const snapshot = field(fiberhome, L.form.Flag, "rx_snapshot", _("FSL RX register snapshots"));
-		snapshot.default = "0";
+		snapshot.default = uciDefaults.fiberhome.rx_snapshot;
 		snapshot.rmempty = false;
 		snapshot.description = _(
 			"Off by default. Logs up to three RX register snapshots at 30-second intervals after restart. Restart FTTR to apply changes.",
 		);
 		const status = field(fiberhome, L.form.DummyValue, "_count_status", _("Saved / active count"));
 		status.cfgvalue = () => {
-			const saved = Number(L.uci.get("fttr", "fiberhome", "onu_count") || 128);
+			const saved = Number(L.uci.get("fttr", "fiberhome", "onu_count") || uciDefaults.fiberhome.onu_count);
 			const active = platform.onus.length;
 			return `${saved} / ${active}${saved !== active ? ` · ${_("Pending restart")}` : ""}`;
 		};
@@ -144,21 +147,16 @@ export function addBasic(
 	a.addremove = false;
 	a.anonymous = false;
 	let option: LuCI.form.Value = field(a, L.form.Flag, "enabled", _("Enable ACS"));
-	option.default = "1";
+	option.default = uciDefaults.acs.enabled;
 	option.rmempty = false;
 	option = field(a, L.form.Value, "port", _("Listen port"), "port");
-	option.default = "7547";
+	option.default = uciDefaults.acs.port;
 	option.rmempty = false;
 	option = field(a, L.form.Value, "path", _("CWMP path"));
-	option.default = "/cwmp";
+	option.default = uciDefaults.acs.path;
 	option.rmempty = false;
 	option.validate = (_id, value) =>
 		typeof value === "string" && value.startsWith("/") ? true : _("The path must start with '/'.");
-	option = field(a, L.form.Value, "state_file", _("ACS state file"));
-	option.default = "/var/lib/fttr/acs-state.json";
-	option.rmempty = false;
-	option.validate = (_id, value) =>
-		typeof value === "string" && value.startsWith("/") ? true : _("The state file path must be absolute.");
 	option = field(a, L.form.Value, "username", _("HTTP Basic username"));
 	option.optional = true;
 	option.rmempty = true;
@@ -176,19 +174,19 @@ export function addBasic(
 	).subsection;
 	management.addremove = false;
 	option = field(management, L.form.Flag, "enabled", _("Enable management network"));
-	option.default = "1";
+	option.default = uciDefaults.management.enabled;
 	option.rmempty = false;
 	option = choice(management, "mode", _("Management application mode"), [
 		["manual", _("Manual")],
 		["auto", _("Automatic")],
 	]);
-	option.default = "auto";
+	option.default = uciDefaults.management.mode;
 	option.rmempty = false;
 	option.description = _(
 		"Manual mode only discovers and plans. Use Apply management configuration on the Synchronization page to create or update the isolated network, ACS listener and child TR069 settings.",
 	);
 	option = field(management, L.form.Value, "address", _("Management IPv4 address/prefix"), "cidr4");
-	option.default = "192.168.46.1/24";
+	option.placeholder = uciPresets.management.address;
 	option.rmempty = false;
 	option.description = _(
 		"The local ACS binds to this address. The child ACS URL is generated from this address, the ACS port and CWMP path.",
@@ -196,11 +194,14 @@ export function addBasic(
 	option = field(management, L.form.DummyValue, "_generated_acs_url", _("Generated ACS URL"));
 	option.cfgvalue = () => {
 		const data = section.map.data;
-		const address = String(data.get("fttr", "management", "address") || "192.168.46.1/24").split("/")[0];
-		return `http://${address}:${data.get("fttr", "acs", "port") || "7547"}${data.get("fttr", "acs", "path") || "/cwmp"}`;
+		const address = String(data.get("fttr", "management", "address") ?? "")
+			.trim()
+			.split("/")[0];
+		const port = data.get("fttr", "acs", "port") || uciDefaults.acs.port;
+		const path = data.get("fttr", "acs", "path") || uciDefaults.acs.path;
+		return address ? `http://${address}:${port}${path}` : "—";
 	};
 	option = field(management, L.form.DynamicList, "vlan", _("TR069 VLANs"), "range(1,4094)");
-	option.default = ["46"];
 	option.rmempty = false;
 	option.description = _(
 		"All listed VLANs share one management bridge and DHCP pool. Retain an existing listed management VLAN; the first VLAN is the fallback.",
@@ -220,18 +221,18 @@ export function addBasic(
 		return parseVlans.call(this, id);
 	};
 	option = field(management, L.form.Value, "priority", _("Priority"), "range(0,7)");
-	option.default = "0";
+	option.default = uciDefaults.management.priority;
 	option.rmempty = false;
 	option = field(management, L.form.Flag, "dhcp_enabled", _("Enable management DHCP"));
-	option.default = "1";
+	option.default = uciDefaults.management.dhcp_enabled;
 	option.rmempty = false;
-	for (const [key, label, value] of [
-		["dhcp_start", _("DHCP start offset"), "100"],
-		["dhcp_limit", _("DHCP address count"), "100"],
-		["dhcp_leasetime", _("DHCP lease time"), "12h"],
+	for (const [key, label] of [
+		["dhcp_start", _("DHCP start offset")],
+		["dhcp_limit", _("DHCP address count")],
+		["dhcp_leasetime", _("DHCP lease time")],
 	] as const) {
 		option = field(management, L.form.Value, key, label);
-		option.default = value;
+		option.default = uciDefaults.management[key];
 		option.rmempty = false;
 		option.depends("dhcp_enabled", "1");
 	}
@@ -248,10 +249,10 @@ export function addBasic(
 	p.addremove = false;
 	p.anonymous = false;
 	option = field(p, L.form.Flag, "enabled", _("Enable provisioning"));
-	option.default = "1";
+	option.default = uciDefaults.provisioning.enabled;
 	option.rmempty = false;
 	option = field(p, L.form.Flag, "allow_unsupported_as_bridge", _("Allow unsupported ONUs as bridge"));
-	option.default = "1";
+	option.default = uciDefaults.provisioning.allow_unsupported_as_bridge;
 	option.rmempty = false;
 	option.description = _(
 		"Automatically provision standard G.988 transparent Layer 2 bridge for unrecognized or third-party GPON ONUs in O5 state.",
@@ -260,7 +261,7 @@ export function addBasic(
 		["auto", _("Automatic")],
 		["manual", _("Manual")],
 	]);
-	option.default = "auto";
+	option.default = uciDefaults.provisioning.mode;
 	option.description = _(
 		"Manual mode only saves configuration; use Apply differences on the Synchronization page to send it to devices. Automatic mode synchronizes after Save & Apply when Configuration changed is selected.",
 	);
@@ -273,11 +274,11 @@ export function addBasic(
 		["periodic", _("Periodic")],
 	] as const)
 		option.value(value, label);
-	option.default = ["config_change", "device_online", "cwmp_boot", "program_start", "periodic"];
+	option.default = [...uciDefaults.provisioning.trigger];
 	option.retain = true;
 	option.depends("mode", "auto");
 	option = field(p, L.form.Value, "interval_minutes", _("Periodic synchronization interval (minutes)"));
-	option.default = "30";
+	option.default = uciDefaults.provisioning.interval_minutes;
 	option.retain = true;
 	option.depends("mode", "auto");
 	option.validate = (_id, value) =>
@@ -287,7 +288,7 @@ export function addBasic(
 			? true
 			: _("Use 0 to disable, or 1–1440 minutes.");
 	option = field(p, L.form.Value, "freshness", _("CWMP freshness (seconds)"), "range(1,86400)");
-	option.default = "180";
+	option.default = uciDefaults.provisioning.freshness;
 
 	if (capabilities?.features["mqtt-bridge"] ?? capabilities?.features.mqtt ?? true) {
 		const mqttBridge = section.taboption(
@@ -301,7 +302,7 @@ export function addBasic(
 		mqttBridge.addremove = false;
 		mqttBridge.anonymous = false;
 		const enabled = field(mqttBridge, L.form.Flag, "enabled", _("Enable bridge-mode MQTT redirect"));
-		enabled.default = "0";
+		enabled.default = uciDefaults.mqtt_bridge.enabled;
 		enabled.rmempty = false;
 		enabled.description = _(
 			"Off by default. In pure bridge mode where the upstream router assigns LAN IPv4 via DHCP, selectively redirects verified HL202 sub-gateways' upstream MQTT (TCP 1883) connections to this controller's embedded broker without altering NAT-mode ONUs or downstream clients.",
@@ -320,7 +321,7 @@ export function addBasic(
 		acsBridge.addremove = false;
 		acsBridge.anonymous = false;
 		const abEnabled = field(acsBridge, L.form.Flag, "enabled", _("Enable arbitrary-IP ACS hijack & redirect"));
-		abEnabled.default = "0";
+		abEnabled.default = uciDefaults.acs_bridge.enabled;
 		abEnabled.rmempty = false;
 		abEnabled.description = _(
 			"Off by default. Intercepts configured target ACS IP/CIDR and port connections on FTTR ONU bridge ports (fttrN on br-lan, excluding router eth/wlan ports) or the isolated br-tr069 management VLAN, and redirects them to this controller's embedded ACS. Note: hosts bridged behind the same fttrN port share that L2 port; use br-tr069 management scope for per-device source IP isolation.",
@@ -331,7 +332,7 @@ export function addBasic(
 			"management_gateway",
 			_("Advertise isolated management gateway (DHCP Option 3)"),
 		);
-		mgmtGateway.default = "0";
+		mgmtGateway.default = uciDefaults.acs_bridge.management_gateway;
 		mgmtGateway.rmempty = false;
 		mgmtGateway.depends("enabled", "1");
 		mgmtGateway.description = _(
@@ -345,19 +346,19 @@ export function addBasic(
 			preview(s, "_rule_summary", _("Rule"), (id) => {
 				const ruleName = String(L.uci.get("fttr", id, "name") || "").trim();
 				const target = String(L.uci.get("fttr", id, "target_ip") || "—");
-				const port = String(L.uci.get("fttr", id, "target_port") || "7547");
-				const on = L.uci.get("fttr", id, "enabled") !== "0";
+				const port = String(L.uci.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
+				const on = (L.uci.get("fttr", id, "enabled") ?? uciDefaults.acs_redirect.enabled) !== "0";
 				return `${ruleName || `${target}:${port}`} · ${on ? _("Enabled") : _("Disabled")}`;
 			});
 			preview(s, "_scope_preview", _("Scope"), (id) => {
-				const scope = String(L.uci.get("fttr", id, "scope") || "lan");
+				const scope = String(L.uci.get("fttr", id, "scope") || uciDefaults.acs_redirect.scope);
 				if (scope === "management") return _("TR069 management (br-tr069)");
 				if (scope === "both") return _("Both (fttrN + br-tr069)");
 				return _("Bridge / LAN (fttrN port)");
 			});
 			preview(s, "_target_preview", _("Original ACS target"), (id) => {
 				const target = String(L.uci.get("fttr", id, "target_ip") || "—");
-				const port = String(L.uci.get("fttr", id, "target_port") || "7547");
+				const port = String(L.uci.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
 				return `${target}:${port}`;
 			});
 			preview(s, "_path_mode_preview", _("CWMP path matching"), (id) => {
@@ -381,7 +382,7 @@ export function addBasic(
 			});
 
 			const rEnabled = field(s, L.form.Flag, "enabled", _("Enable rule"));
-			rEnabled.default = "1";
+			rEnabled.default = uciDefaults.acs_redirect.enabled;
 			rEnabled.rmempty = false;
 			rEnabled.modalonly = true;
 
@@ -395,7 +396,7 @@ export function addBasic(
 				["management", _("TR069 management (br-tr069)")],
 				["both", _("Both (fttrN + br-tr069)")],
 			]);
-			rScope.default = "lan";
+			rScope.default = uciDefaults.acs_redirect.scope;
 			rScope.modalonly = true;
 
 			const rTarget = field(s, L.form.Value, "target_ip", _("Target ACS IPv4 / CIDR"));
@@ -405,16 +406,15 @@ export function addBasic(
 			rTarget.validate = (_id, value) => validIpv4OrCidr(value);
 
 			const rPort = field(s, L.form.Value, "target_port", _("Target TCP port"), "port");
-			rPort.default = "7547";
+			rPort.default = uciDefaults.acs_redirect.target_port;
 			rPort.rmempty = false;
 			rPort.modalonly = true;
 
 			const rPath = field(s, L.form.Value, "path", _("CWMP POST path"));
-			rPath.default = "/cwmp";
 			rPath.optional = false;
 			rPath.rmempty = false;
 			rPath.modalonly = true;
-			rPath.placeholder = "/cwmp or *";
+			rPath.placeholder = _("%s or *").format(uciPresets.acs_redirect.path);
 			rPath.description = _(
 				"Required. Enter an exact path starting with '/' (e.g. '/tr069') to restrict to that path, or enter '*' explicitly to wildcard any valid CWMP POST path. Active rules share the accepted path set of their target listener (LAN vs br-tr069).",
 			);
@@ -424,7 +424,7 @@ export function addBasic(
 			rDevice.optional = true;
 			rDevice.rmempty = true;
 			rDevice.modalonly = true;
-			rDevice.default = "";
+			rDevice.default = uciDefaults.acs_redirect.device;
 			rDevice.description = _(
 				"Restricts LAN interception to the ONU's fttrN port (never router eth/wlan ports; bridged downstream hosts behind fttrN share the L2 port) and isolates br-tr069 management rules by unique ONU management IPv4.",
 			);

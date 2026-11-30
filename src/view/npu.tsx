@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { uciDefaults } from "../api/generated/uci-defaults";
 import { isPageHidden } from "../visibility";
 import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
@@ -206,7 +207,7 @@ function renderPage(): HTMLElement {
 			id="fttr-npu-bridge"
 			type="text"
 			class="cbi-input-text"
-			placeholder="br-lan"
+			placeholder={uciDefaults.offload.bridge}
 			maxLength={15}
 			disabled
 			oninput={() => {
@@ -405,7 +406,10 @@ function renderPage(): HTMLElement {
 						<label class="fttr-npu-label-text" htmlFor="fttr-npu-bridge">
 							<span>{_("Bridge interface")}</span>
 							<div class="cbi-value-description" style="font-weight:normal;margin-top:2px">
-								{_("Managed bridge interface for FTTR logical devices (default: br-lan)")}
+								{_("Managed bridge interface for FTTR logical devices (default: %s)").replace(
+									"%s",
+									uciDefaults.offload.bridge,
+								)}
 							</div>
 						</label>
 						<div class="fttr-npu-input-wrap">{bridge}</div>

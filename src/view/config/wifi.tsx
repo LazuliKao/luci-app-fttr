@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { uciPresets } from "../../api/generated/uci-defaults";
 import { choice, field, grid, guardRemoval, preview, templateReference } from "./form";
 import { canMoveWifi, removeWifi } from "./operations";
 
@@ -35,7 +36,7 @@ export function addWifi(section: LuCI.form.AbstractSection): void {
 			["5g", "5 GHz"],
 		]);
 		radio.modalonly = true;
-		radio.default = "2g";
+		radio.default = uciPresets.wifi.radio;
 		const security = choice(
 			s,
 			"security",

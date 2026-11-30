@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { uciDefaults } from "../../api/generated/uci-defaults";
 import type { PlatformInfoReply } from "../contracts/api";
 import { adaptersFromCapabilities, type Capabilities } from "../contracts/capabilities";
 import { platformOnu, platformOnuLabel } from "../contracts/platform";
@@ -145,9 +146,10 @@ export function addDevices(
 			option.rmempty = false;
 			option.retain = true;
 		}
-		omciAdapter.default = supportedAdapters.omci.has("auto") ? "auto" : "generic";
-		bootstrapAdapter.default = "none";
-		provisioningAdapter.default = "none";
+		const preferredAdapter = uciDefaults.device.omci_adapter;
+		omciAdapter.default = supportedAdapters.omci.has(preferredAdapter) ? preferredAdapter : "generic";
+		bootstrapAdapter.default = uciDefaults.device.bootstrap_adapter;
+		provisioningAdapter.default = uciDefaults.device.provisioning_adapter;
 		omciAdapter.description = _("Select the OMCI profile used to read and configure this device.");
 		bootstrapAdapter.description = _(
 			"Select how ACS settings are established. Bootstrap runs independently, including when business provisioning is disabled or uses MQTT.",
@@ -278,7 +280,7 @@ export function addDevices(
 			_("Supports Connection Request"),
 		);
 		connectionRequest.modalonly = true;
-		connectionRequest.default = "1";
+		connectionRequest.default = uciDefaults.device.connection_request;
 		connectionRequest.rmempty = false;
 		connectionRequest.description = _(
 			"Independent per device; enabled by default for all adapters. Enabled: on-demand sessions with periodic Inform enabled and an interval of at most 12 hours (backend default: 43200 seconds). Disabled: manually set PeriodicInformEnable to true and PeriodicInformInterval to at most 180 seconds; no interval is written automatically. Requires reachable CWMP, verified standard parameters, HTTP Digest support, a prior Inform with a ConnectionRequestURL and valid CPE credentials. Firmware support is not guaranteed. Acceptance is not proof of a session or completed RPCs.",
@@ -291,7 +293,7 @@ export function addDevices(
 			_("Use backend Connection Request defaults"),
 		);
 		requestDefaults.modalonly = true;
-		requestDefaults.default = "1";
+		requestDefaults.default = uciDefaults.device.connection_request_defaults;
 		requestDefaults.rmempty = false;
 		requestDefaults.retain = true;
 		requestDefaults.depends("connection_request", "1");
@@ -301,7 +303,7 @@ export function addDevices(
 			return L.uci.get("fttr", id, "connection_request_username") &&
 				L.uci.get("fttr", id, "connection_request_password")
 				? "0"
-				: "1";
+				: uciDefaults.device.connection_request_defaults;
 		};
 		requestDefaults.description = _(
 			"Uses a backend-reserved profile; factory credentials are not yet verified. Disable to enter this CPE's existing credentials and port. Saved custom values are retained while hidden.",
@@ -346,7 +348,7 @@ export function addDevices(
 			"port",
 		);
 		requestPort.modalonly = true;
-		requestPort.default = "7547";
+		requestPort.default = uciDefaults.device.connection_request_port;
 		requestPort.rmempty = false;
 		requestPort.retain = true;
 		requestPort.depends({ connection_request: "1", connection_request_defaults: "0" });
@@ -356,7 +358,7 @@ export function addDevices(
 			["delete", _("Delete the WLAN object")],
 		]);
 		cleanup.modalonly = true;
-		cleanup.default = "disable";
+		cleanup.default = uciDefaults.device.wifi_cleanup;
 		cleanup.description = _(
 			"By default, extra WLANs are disabled and retained. Deleting objects is destructive and should only be selected deliberately.",
 		);
