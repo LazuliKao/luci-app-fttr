@@ -6,7 +6,17 @@ import { adaptersFromCapabilities, type Capabilities } from "../contracts/capabi
 import { platformOnu, platformOnuLabel } from "../contracts/platform";
 import type { FttrStatus } from "../contracts/status";
 import { authFields } from "./auth";
-import { field, grid, guardRemoval, preview, reference, tabchoice, tabfield, tabreference } from "./form";
+import {
+	field,
+	grid,
+	guardRemoval,
+	omitRuntimeDefault,
+	preview,
+	reference,
+	tabchoice,
+	tabfield,
+	tabreference,
+} from "./form";
 import { removeGroup } from "./operations";
 
 interface ConnectedDevice {
@@ -280,7 +290,7 @@ export function addDevices(
 			_("Supports Connection Request"),
 		);
 		connectionRequest.modalonly = true;
-		connectionRequest.default = uciDefaults.device.connection_request;
+		omitRuntimeDefault(connectionRequest, uciDefaults.device.connection_request);
 		connectionRequest.rmempty = false;
 		connectionRequest.description = _(
 			"Independent per device; enabled by default for all adapters. Enabled: on-demand sessions with periodic Inform enabled and an interval of at most 12 hours (backend default: 43200 seconds). Disabled: manually set PeriodicInformEnable to true and PeriodicInformInterval to at most 180 seconds; no interval is written automatically. Requires reachable CWMP, verified standard parameters, HTTP Digest support, a prior Inform with a ConnectionRequestURL and valid CPE credentials. Firmware support is not guaranteed. Acceptance is not proof of a session or completed RPCs.",
@@ -348,7 +358,7 @@ export function addDevices(
 			"port",
 		);
 		requestPort.modalonly = true;
-		requestPort.default = uciDefaults.device.connection_request_port;
+		omitRuntimeDefault(requestPort, uciDefaults.device.connection_request_port);
 		requestPort.rmempty = false;
 		requestPort.retain = true;
 		requestPort.depends({ connection_request: "1", connection_request_defaults: "0" });
@@ -358,7 +368,7 @@ export function addDevices(
 			["delete", _("Delete the WLAN object")],
 		]);
 		cleanup.modalonly = true;
-		cleanup.default = uciDefaults.device.wifi_cleanup;
+		omitRuntimeDefault(cleanup, uciDefaults.device.wifi_cleanup);
 		cleanup.description = _(
 			"By default, extra WLANs are disabled and retained. Deleting objects is destructive and should only be selected deliberately.",
 		);

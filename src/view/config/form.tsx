@@ -2,6 +2,25 @@
 
 const form = L.form;
 
+/** Use only when unsetting the UCI option preserves its effective value. */
+export function omitRuntimeDefault(option: LuCI.form.AbstractValue, fallback: string | readonly string[]): void {
+	option.default = typeof fallback === "string" ? fallback : [...fallback];
+	const parse = option.parse;
+	option.parse = function (id) {
+		if (this.isActive(id) && this.isValid(id)) {
+			const value = this.formvalue(id);
+			const matches =
+				typeof fallback === "string"
+					? value === fallback
+					: Array.isArray(value) &&
+						value.length === fallback.length &&
+						fallback.every((item) => value.includes(item));
+			if (matches) return Promise.resolve(this.remove(id));
+		}
+		return parse.call(this, id);
+	};
+}
+
 export function field<T extends LuCI.form.AbstractValue>(
 	section: LuCI.form.AbstractSection,
 	type: LuCI.form.ClassConstructor<T>,

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
-import { dynamicChoices, field, grid, guardRemoval, preview, templateReference } from "./form";
+import { dynamicChoices, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
 import { list, serviceLabels, snapshot, wifiChoices } from "./model";
 import { removeTemplate } from "./operations";
 import { validateServiceList } from "./validation";
@@ -61,7 +61,8 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 			["priority", _("Priority"), "range(0,7)"],
 		] as const) {
 			const option = field(s, L.form.Value, key, title, datatype);
-			option.default = key === "vlan" ? uciPresets.network.vlan : uciDefaults.network.priority;
+			if (key === "vlan") option.default = uciPresets.network.vlan;
+			else omitRuntimeDefault(option, uciDefaults.network.priority);
 			option.rmempty = false;
 			option.modalonly = true;
 		}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciDefaults } from "../../api/generated/uci-defaults";
-import { choice, field, tabchoice, tabfield } from "./form";
+import { choice, field, omitRuntimeDefault, tabchoice, tabfield } from "./form";
 
 export function authFields(section: LuCI.form.AbstractSection, device = false): void {
 	const value = <T extends LuCI.form.AbstractValue>(
@@ -16,12 +16,14 @@ export function authFields(section: LuCI.form.AbstractSection, device = false): 
 	const mode = device
 		? tabchoice(section, "auth", "auth_mode", _("Authentication mode"), modes)
 		: choice(section, "auth_mode", _("Authentication mode"), modes);
-	mode.default = device ? uciDefaults.device.auth_mode : uciDefaults.omci_auth.auth_mode;
 	mode.rmempty = false;
-	if (!device) {
+	if (device) {
+		omitRuntimeDefault(mode, uciDefaults.device.auth_mode);
+	} else {
+		mode.default = uciDefaults.omci_auth.auth_mode;
 		mode.write = (id, text) => {
 			L.uci.set("fttr", id, "auth_mode", text);
-			L.uci.set("fttr", id, "schema_version", "1");
+			L.uci.set("fttr", id, "schema_version", uciDefaults.omci_auth.schema_version);
 		};
 	}
 	for (const [key, label, max] of [

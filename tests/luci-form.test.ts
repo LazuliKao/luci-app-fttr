@@ -151,6 +151,7 @@ const { addDevices } = await import("../src/view/config/devices");
 const { saveConfiguration } = await import("../src/view/config/save");
 const { openRecovery } = await import("../src/view/config/recovery");
 const { reference } = await import("../src/view/config/form");
+const { uciDefaults, uciPresets } = await import("../src/api/generated/uci-defaults");
 
 beforeEach(() => {
 	rows = new Map();
@@ -605,6 +606,69 @@ test("device adapter validation uses modal selections, not persisted UCI values"
 	assert.equal(omci.isValid("dev1"), true);
 	assert.equal(bootstrap.isValid("dev1"), true);
 	assert.equal(provisioning.isValid("dev1"), false);
+});
+
+test("basic settings omit runtime defaults and retain overrides", async () => {
+	const map = new L.form.Map("fttr");
+	const root = map.section(L.form.NamedSection, "acs", "acs");
+	addBasic(root, "Basic", "provisioning", {
+		platform_id: "h3c-hm2004-du",
+		onus: [],
+	} as Parameters<typeof addBasic>[3]);
+	const acs = root.getOption("_acs").subsection;
+	const policy = root.getOption("_policy").subsection;
+	rows.set("provisioning", { ".name": "provisioning", ".type": "provisioning" });
+	rows.set("downstream", { ".name": "downstream", ".type": "downstream", bridge: "br-custom", bridge_ports: "8" });
+
+	const parse = async (option: LuCI.form.AbstractValue, id: string, value: string | string[], active = true) => {
+		option.isActive = () => active;
+		option.isValid = () => true;
+		option.formvalue = () => value;
+		await option.parse(id);
+	};
+	const port = acs.getOption("port");
+	await parse(port, "acs", uciDefaults.acs.port);
+	assert.equal(rows.get("acs")?.port, undefined);
+	await parse(port, "acs", "8754");
+	assert.equal(rows.get("acs")?.port, "8754");
+	await parse(port, "acs", uciDefaults.acs.port);
+	assert.equal(rows.get("acs")?.port, undefined);
+	await parse(acs.getOption("enabled"), "acs", "0");
+	assert.equal(rows.get("acs")?.enabled, "0");
+	await parse(acs.getOption("enabled"), "acs", uciDefaults.acs.enabled);
+	assert.equal(rows.get("acs")?.enabled, undefined);
+
+	await parse(root.getOption("_downstream_bridge"), "acs", uciDefaults.downstream.bridge);
+	assert.equal(rows.get("downstream")?.bridge, undefined);
+	assert.equal(rows.get("downstream")?.bridge_ports, "8");
+
+	const trigger = policy.getOption("trigger");
+	await parse(trigger, "provisioning", ["cwmp_boot"]);
+	assert.deepEqual(rows.get("provisioning")?.trigger, ["cwmp_boot"]);
+	await parse(trigger, "provisioning", [...uciDefaults.provisioning.trigger], false);
+	assert.deepEqual(rows.get("provisioning")?.trigger, ["cwmp_boot"]);
+	await parse(trigger, "provisioning", [...uciDefaults.provisioning.trigger].reverse());
+	assert.equal(rows.get("provisioning")?.trigger, undefined);
+	await parse(policy.getOption("interval_minutes"), "provisioning", uciPresets.provisioning.interval_minutes);
+	assert.equal(rows.get("provisioning")?.interval_minutes, uciPresets.provisioning.interval_minutes);
+});
+
+test("network modal omits zero priority but stores the required VLAN preset", async () => {
+	const { grids } = editor();
+	const section = modal(grids[2], "n1");
+	rows.set("n1", { ".name": "n1", ".type": "network", priority: "4" });
+	for (const [name, value] of [
+		["priority", uciDefaults.network.priority],
+		["vlan", uciPresets.network.vlan],
+	]) {
+		const option = section.getOption(name);
+		option.isActive = () => true;
+		option.isValid = () => true;
+		option.formvalue = () => value;
+		await option.parse("n1");
+	}
+	assert.equal(rows.get("n1")?.priority, undefined);
+	assert.equal(rows.get("n1")?.vlan, uciPresets.network.vlan);
 });
 
 test("acs_bridge config exposes wildcard vs exact CWMP path validation and FTTR-only device scope", () => {
