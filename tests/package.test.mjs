@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -95,4 +96,53 @@ test("invalid versions and legacy build placeholders are rejected", (t) => {
 	assert.throws(() => generatePackage({ ...f, version: "main;exit" }), /Invalid package version/);
 	fs.writeFileSync(path.join(f.sourceDir, "htdocs/placeholder"), "not a resource");
 	assert.throws(() => generatePackage(f), /build-time file/);
+});
+
+test("publishes only package as one commit and skips unchanged or stale builds", { skip: process.platform === "win32" }, (t) => {
+	const f = fixture(t);
+	const work = path.dirname(f.sourceDir);
+	const remote = path.join(work, "remote.git");
+	const checkout = path.join(work, "checkout");
+	const run = (cwd, command, ...args) => execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+	const git = (...args) => run(checkout, "git", ...args);
+	run(work, "git", "init", "--bare", remote);
+	run(work, "git", "init", "-b", "main", checkout);
+	git("config", "user.name", "Test");
+	git("config", "user.email", "test@example.com");
+	git("remote", "add", "origin", remote);
+	fs.mkdirSync(path.join(checkout, "scripts"));
+	for (const name of ["publish-package.sh", "check-package.mjs"]) {
+		fs.copyFileSync(path.join(repo, "scripts", name), path.join(checkout, "scripts", name));
+	}
+	git("add", "scripts");
+	git("commit", "-m", "source");
+	git("push", "origin", "main");
+	const source = git("rev-parse", "HEAD");
+	git("checkout", "--orphan", "old-package");
+	git("rm", "-rf", ".");
+	fs.writeFileSync(path.join(checkout, "old"), "old");
+	git("add", "old");
+	git("commit", "-m", "old package");
+	fs.writeFileSync(path.join(checkout, "old"), "older history");
+	git("commit", "-am", "old update");
+	git("push", "origin", "HEAD:refs/heads/package");
+	git("checkout", "main");
+	generatePackage({ ...f, outputDir: path.join(checkout, "dist/package"), sourceCommit: source });
+	const publish = () => run(checkout, "bash", "scripts/publish-package.sh");
+	const remoteGit = (...args) => run(work, "git", `--git-dir=${remote}`, ...args);
+	publish();
+	const published = remoteGit("rev-parse", "refs/heads/package");
+	assert.equal(remoteGit("rev-list", "--count", published), "1");
+	assert.equal(remoteGit("rev-parse", "refs/heads/main"), source);
+	assert.match(remoteGit("show", `${published}:README.md`), new RegExp(source));
+	assert.doesNotMatch(remoteGit("ls-tree", "--name-only", published), /^old$/m);
+	publish();
+	assert.equal(remoteGit("rev-parse", "refs/heads/package"), published);
+	fs.writeFileSync(path.join(checkout, "next"), "new source");
+	git("add", "next");
+	git("commit", "-m", "new source");
+	git("push", "origin", "main");
+	git("checkout", "--detach", source);
+	publish();
+	assert.equal(remoteGit("rev-parse", "refs/heads/package"), published);
 });

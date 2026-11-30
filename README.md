@@ -46,8 +46,11 @@ Deploy the resulting packages using the normal OpenWrt installation process.
 the checks/build, generates `dist/package/`, then commits those files to `package`.
 The package commit and README identify the source commit. Rolling versions use
 that source commit's UTC timestamp (`YYYY.MM.DD.HHMMSS`); translation and main
-package versions match. Publication preserves history, skips unchanged output,
-removes obsolete files, and skips stale builds when `main` has advanced.
+package versions match. Publication replaces the `package` branch with a single
+orphan commit, skips unchanged output once the branch has one commit, removes
+obsolete files, and skips stale builds when `main` has advanced. It uses a
+branch-specific force-with-lease; branch protection must permit the Actions
+token to force-push `package`. Consumers must account for its rewritten history.
 
 PRs validate/generate the package without publishing. Manual runs publish only
 from current `main`. Version tags (`v1.2.3`) produce a complete, versioned package
