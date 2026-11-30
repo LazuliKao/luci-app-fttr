@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-11-28 00:52+0800\n"
+"POT-Creation-Date: 2026-11-30 17:43+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -79,6 +79,9 @@ msgstr ""
 msgid "%d minutes ago"
 msgstr ""
 
+msgid "%d of %d available ports in this bridge"
+msgstr ""
+
 msgid "%d second ago"
 msgstr ""
 
@@ -92,6 +95,9 @@ msgid "%s (%s bytes, %s)"
 msgstr ""
 
 msgid "%s bytes"
+msgstr ""
+
+msgid "%s or *"
 msgstr ""
 
 msgid "1. Factory partition (first in Auto mode)"
@@ -137,6 +143,9 @@ msgid ""
 "and create a group first."
 msgstr ""
 
+msgid "A non-FTTR port to an FTTR ONU, including Ethernet on the same bridge"
+msgstr ""
+
 msgid "About"
 msgstr ""
 
@@ -155,10 +164,10 @@ msgstr ""
 msgid "ACS bootstrap"
 msgstr ""
 
-msgid "ACS redirect rules (FTTR ONUs)"
+msgid "ACS Connection Request"
 msgstr ""
 
-msgid "ACS state file"
+msgid "ACS redirect rules (FTTR ONUs)"
 msgstr ""
 
 msgid "ACS URL"
@@ -235,6 +244,9 @@ msgid "ago"
 msgstr ""
 
 msgid "All"
+msgstr ""
+
+msgid "All available"
 msgstr ""
 
 msgid "All devices"
@@ -454,6 +466,11 @@ msgstr ""
 msgid "Bridge / LAN (fttrN port)"
 msgstr ""
 
+msgid ""
+"Bridge existing fttr1 through fttrN. This does not create ports or reserve "
+"ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
+msgstr ""
+
 msgid "Bridge interface"
 msgstr ""
 
@@ -472,6 +489,9 @@ msgid "Bridge members"
 msgstr ""
 
 msgid "Bridge offload mask"
+msgstr ""
+
+msgid "Bridge pending"
 msgstr ""
 
 msgid "Bridge-mode MQTT access"
@@ -775,6 +795,11 @@ msgid "Corrected bytes"
 msgstr ""
 
 msgid "Corrected code words"
+msgstr ""
+
+msgid ""
+"Could not complete the Connection Request. Check the management network and "
+"port."
 msgstr ""
 
 msgid ""
@@ -1082,6 +1107,11 @@ msgstr ""
 msgid "Eligible ports"
 msgstr ""
 
+msgid ""
+"Eligible traffic requires hardware flowtable hooks for its path. Saving here "
+"does not change firewall settings."
+msgstr ""
+
 msgid "Enable"
 msgstr ""
 
@@ -1094,6 +1124,9 @@ msgstr ""
 msgid "Enable bridge-mode MQTT redirect"
 msgstr ""
 
+msgid "Enable external to ONU offload"
+msgstr ""
+
 msgid "Enable FTTR hardware offload"
 msgstr ""
 
@@ -1104,6 +1137,9 @@ msgid "Enable management network"
 msgstr ""
 
 msgid "Enable ONU bridge offload"
+msgstr ""
+
+msgid "Enable ONU to external offload"
 msgstr ""
 
 msgid "Enable provisioning"
@@ -1141,6 +1177,9 @@ msgstr ""
 msgid "Enter a valid IPv4 address."
 msgstr ""
 
+msgid "Enter a valid Linux interface name (up to 15 characters)."
+msgstr ""
+
 msgid "Enter a VLAN ID in 1–4094."
 msgstr ""
 
@@ -1156,6 +1195,11 @@ msgstr ""
 msgid ""
 "Enter this CPE's existing Connection Request credentials, not the ACS "
 "inbound HTTP Basic credentials. No custom credential defaults are assumed."
+msgstr ""
+
+msgid ""
+"Enter this device's Connection Request username and password in its CWMP "
+"settings."
 msgstr ""
 
 msgid "Entity"
@@ -1239,6 +1283,9 @@ msgid "Export JSON"
 msgstr ""
 
 msgid "Export NDJSON"
+msgstr ""
+
+msgid "External"
 msgstr ""
 
 msgid "Factory calibration applied through checked I2C transactions."
@@ -1379,10 +1426,19 @@ msgid ""
 "fttrctl CLI utility."
 msgstr ""
 
+msgid "FTTR downstream bridge"
+msgstr ""
+
+msgid "FTTR downstream bridge port limit"
+msgstr ""
+
 msgid "FTTR hardware status"
 msgstr ""
 
 msgid "FTTR ONU → WAN NAT44 and routed hardware acceleration"
+msgstr ""
+
+msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
 msgstr ""
 
 msgid "FTTR overview"
@@ -1508,6 +1564,17 @@ msgid "HTTP Basic password"
 msgstr ""
 
 msgid "HTTP Basic username"
+msgstr ""
+
+msgid "HTTP request accepted and Event 6 Inform observed."
+msgstr ""
+
+msgid ""
+"HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform "
+"may still be working."
+msgstr ""
+
+msgid "HTTP request accepted; waiting for Event 6 Inform."
 msgstr ""
 
 msgid "Identity age"
@@ -1824,7 +1891,7 @@ msgstr ""
 msgid "Managed bridge"
 msgstr ""
 
-msgid "Managed bridge interface for FTTR logical devices (default: br-lan)"
+msgid "Managed bridge interface for FTTR logical devices (default: %s)"
 msgstr ""
 
 msgid "Managed objects and lifecycle intent"
@@ -1991,6 +2058,11 @@ msgstr ""
 msgid "Name is required."
 msgstr ""
 
+msgid ""
+"Name of an existing Linux bridge. Leave blank to use %s. Restart FTTR to "
+"apply."
+msgstr ""
+
 msgid "Network"
 msgstr ""
 
@@ -2111,6 +2183,11 @@ msgstr ""
 msgid "No valid data"
 msgstr ""
 
+msgid ""
+"No verified default credentials. Turn off backend defaults and enter this "
+"device's existing Connection Request credentials."
+msgstr ""
+
 msgid "No VLAN filters reported."
 msgstr ""
 
@@ -2162,6 +2239,9 @@ msgstr ""
 msgid "Not required"
 msgstr ""
 
+msgid "Not selected for bridging"
+msgstr ""
+
 msgid "Not started"
 msgstr ""
 
@@ -2193,6 +2273,9 @@ msgid "NPU hardware acceleration"
 msgstr ""
 
 msgid "NPU hardware acceleration is not compiled or unsupported on this target."
+msgstr ""
+
+msgid "NPU policy uses a different bridge: %s"
 msgstr ""
 
 msgid "NPU status request timed out"
@@ -2334,6 +2417,12 @@ msgid "ONU-reported LOID"
 msgstr ""
 
 msgid "ONU-reported password"
+msgstr ""
+
+msgid "ONU/external offload"
+msgstr ""
+
+msgid "Open FTTR configuration"
 msgstr ""
 
 msgid "Open optical status and ONU/MIB details"
@@ -2887,6 +2976,9 @@ msgstr ""
 msgid "Rule name"
 msgstr ""
 
+msgid "Running downstream bridge"
+msgstr ""
+
 msgid "RX wavelength"
 msgstr ""
 
@@ -3052,6 +3144,9 @@ msgstr ""
 msgid "Self-heal / retry"
 msgstr ""
 
+msgid "Sending Connection Request…"
+msgstr ""
+
 msgid "Service IP / Netmask"
 msgstr ""
 
@@ -3173,6 +3268,9 @@ msgid "Status"
 msgstr ""
 
 msgid "Status refresh failed: %s"
+msgstr ""
+
+msgid "Status unavailable"
 msgstr ""
 
 msgid "Status:"
@@ -3301,7 +3399,33 @@ msgstr ""
 msgid "The calibration profile changed. Reload this page."
 msgstr ""
 
+msgid "The Connection Request HTTP response exceeded the size limit."
+msgstr ""
+
 msgid "The continuation is no longer valid. Refresh the topology."
+msgstr ""
+
+msgid ""
+"The device did not advertise a usable Connection Request URL matching its "
+"Inform source."
+msgstr ""
+
+msgid "The device rejected the Connection Request."
+msgstr ""
+
+msgid ""
+"The device replied without Digest authentication. Active wake-up is "
+"unverified."
+msgstr ""
+
+msgid ""
+"The device returned 401 after Digest authentication. Check its Connection "
+"Request username and password."
+msgstr ""
+
+msgid ""
+"The device returned 401 without a usable Digest challenge. Check the "
+"Connection Request port and the device's Digest support."
 msgstr ""
 
 msgid ""
@@ -3332,9 +3456,6 @@ msgid "The selected platform does not expose this ONU-ID as an available interfa
 msgstr ""
 
 msgid "The selected version was applied by the optical owner."
-msgstr ""
-
-msgid "The state file path must be absolute."
 msgstr ""
 
 msgid "The tutorial for adding and configuring sub-gateways will be provided here."
@@ -3727,6 +3848,9 @@ msgid "Waiting broker"
 msgstr ""
 
 msgid "Waiting evidence"
+msgstr ""
+
+msgid "Waiting for bridge"
 msgstr ""
 
 msgid "Waiting for device reset recovery"

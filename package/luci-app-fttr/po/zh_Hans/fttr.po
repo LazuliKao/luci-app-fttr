@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-11-28 00:52+0800\n"
+"POT-Creation-Date: 2026-11-30 17:45+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -79,6 +79,9 @@ msgstr "%d 分钟"
 msgid "%d minutes ago"
 msgstr "%d 分钟前"
 
+msgid "%d of %d available ports in this bridge"
+msgstr "此桥接中 %d 个可用端口中的 %d 个"
+
 msgid "%d second ago"
 msgstr "%d 秒前"
 
@@ -93,6 +96,9 @@ msgstr "%s（%s 字节，%s）"
 
 msgid "%s bytes"
 msgstr "%s 字节"
+
+msgid "%s or *"
+msgstr "%s 或 *"
 
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
@@ -137,6 +143,9 @@ msgid ""
 "and create a group first."
 msgstr "分组不存在表示设备仍关联着已删除的分组。请编辑该设备，选择一个现有分组。如果没有合适的分组，请先关闭此窗口并创建分组。"
 
+msgid "A non-FTTR port to an FTTR ONU, including Ethernet on the same bridge"
+msgstr "非 FTTR 端口到 FTTR ONU，包括同一桥接上的以太网"
+
 msgid "About"
 msgstr "关于"
 
@@ -158,53 +167,8 @@ msgstr "ACS 引导配置"
 msgid "ACS Connection Request"
 msgstr "ACS 主动连接请求"
 
-msgid "No verified default credentials. Turn off backend defaults and enter this device's existing Connection Request credentials."
-msgstr "没有已验证的默认凭据。请关闭后端默认凭据，填写此设备现有的连接请求用户名和密码。"
-
-msgid "Enter this device's Connection Request username and password in its CWMP settings."
-msgstr "请在此设备的 CWMP 设置中填写连接请求用户名和密码。"
-
-msgid "The device returned 401 after Digest authentication. Check its Connection Request username and password."
-msgstr "设备在收到 Digest 认证请求后仍返回 401。请检查连接请求用户名和密码。"
-
-msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and the device's Digest support."
-msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连接请求端口和设备是否支持 Digest。"
-
-msgid "The device did not advertise a usable Connection Request URL matching its Inform source."
-msgstr "设备未上报可用且与 Inform 来源地址一致的连接请求 URL。"
-
-msgid "The device rejected the Connection Request."
-msgstr "设备拒绝了连接请求。"
-
-msgid "The device replied without Digest authentication. Active wake-up is unverified."
-msgstr "设备在未进行 Digest 认证时直接返回成功，主动唤醒尚未验证。"
-
-msgid "Could not complete the Connection Request. Check the management network and port."
-msgstr "未能完成连接请求。请检查管理网络和端口。"
-
-msgid "The Connection Request HTTP response exceeded the size limit."
-msgstr "连接请求的 HTTP 响应超过大小限制。"
-
-msgid "Sending Connection Request…"
-msgstr "正在发送连接请求…"
-
-msgid "HTTP request accepted; waiting for Event 6 Inform."
-msgstr "HTTP 请求已接受，正在等待 Event 6 Inform。"
-
-msgid "HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform may still be working."
-msgstr "HTTP 请求已接受，但未观察到 Event 6 Inform。设备的周期上报仍可能正常。"
-
-msgid "HTTP request accepted and Event 6 Inform observed."
-msgstr "HTTP 请求已接受，并已观察到 Event 6 Inform。"
-
-msgid "Open FTTR configuration"
-msgstr "打开 FTTR 配置"
-
 msgid "ACS redirect rules (FTTR ONUs)"
 msgstr "ACS 重定向规则（FTTR ONU）"
-
-msgid "ACS state file"
-msgstr "ACS 状态文件"
 
 msgid "ACS URL"
 msgstr "ACS URL"
@@ -283,6 +247,9 @@ msgstr "之前"
 
 msgid "All"
 msgstr "全部"
+
+msgid "All available"
+msgstr "全部可用"
 
 msgid "All devices"
 msgstr "所有设备"
@@ -501,6 +468,11 @@ msgstr "桥接"
 msgid "Bridge / LAN (fttrN port)"
 msgstr "桥接 / LAN 侧（fttrN 端口）"
 
+msgid ""
+"Bridge existing fttr1 through fttrN. This does not create ports or reserve "
+"ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
+msgstr "桥接现有的 fttr1 到 fttrN。这不会创建端口或保留 ONU ID。留空以选择所有可用端口。重启 FTTR 以应用。"
+
 msgid "Bridge interface"
 msgstr "桥接接口"
 
@@ -520,6 +492,9 @@ msgstr "桥接成员"
 
 msgid "Bridge offload mask"
 msgstr "桥接卸载掩码"
+
+msgid "Bridge pending"
+msgstr "桥接待处理"
 
 msgid "Bridge-mode MQTT access"
 msgstr "桥接模式 MQTT 定向接入"
@@ -823,6 +798,11 @@ msgstr "已纠正字节"
 
 msgid "Corrected code words"
 msgstr "已纠正码字"
+
+msgid ""
+"Could not complete the Connection Request. Check the management network and "
+"port."
+msgstr "未能完成连接请求。请检查管理网络和端口。"
 
 msgid ""
 "Counters cover only currently bound flows and may decrease when flows "
@@ -1131,6 +1111,11 @@ msgstr "有效 SHA-256"
 msgid "Eligible ports"
 msgstr "可用端口"
 
+msgid ""
+"Eligible traffic requires hardware flowtable hooks for its path. Saving here "
+"does not change firewall settings."
+msgstr "符合条件的流量需要其路径上的硬件流表钩子。在此处保存不会更改防火墙设置。"
+
 msgid "Enable"
 msgstr "启用"
 
@@ -1143,6 +1128,9 @@ msgstr "启用任意 IP ACS 劫持重定向"
 msgid "Enable bridge-mode MQTT redirect"
 msgstr "启用桥接模式 MQTT 重定向"
 
+msgid "Enable external to ONU offload"
+msgstr "启用外部到 ONU 卸载"
+
 msgid "Enable FTTR hardware offload"
 msgstr "启用 FTTR 硬件加速"
 
@@ -1154,6 +1142,9 @@ msgstr "启用管理网络"
 
 msgid "Enable ONU bridge offload"
 msgstr "启用从网关桥接硬件加速"
+
+msgid "Enable ONU to external offload"
+msgstr "启用 ONU 到外部卸载"
 
 msgid "Enable provisioning"
 msgstr "启用配置下发"
@@ -1190,6 +1181,9 @@ msgstr "请输入非空 UTF-8 脚本，大小不超过 64 KiB，且不含 NUL �
 msgid "Enter a valid IPv4 address."
 msgstr "请输入有效的 IPv4 地址。"
 
+msgid "Enter a valid Linux interface name (up to 15 characters)."
+msgstr "输入有效的 Linux 接口名称（最多 15 个字符）。"
+
 msgid "Enter a VLAN ID in 1–4094."
 msgstr "请输入 1–4094 之间的 VLAN ID。"
 
@@ -1206,6 +1200,11 @@ msgid ""
 "Enter this CPE's existing Connection Request credentials, not the ACS "
 "inbound HTTP Basic credentials. No custom credential defaults are assumed."
 msgstr "请输入此 CPE 现有的连接请求凭据，而非 ACS 入站 HTTP Basic 凭据。自定义凭据无预设默认值。"
+
+msgid ""
+"Enter this device's Connection Request username and password in its CWMP "
+"settings."
+msgstr "请在此设备的 CWMP 设置中填写连接请求用户名和密码。"
 
 msgid "Entity"
 msgstr "实体"
@@ -1289,6 +1288,9 @@ msgstr "导出 JSON"
 
 msgid "Export NDJSON"
 msgstr "导出 NDJSON"
+
+msgid "External"
+msgstr "外部"
 
 msgid "Factory calibration applied through checked I2C transactions."
 msgstr "原厂校准已通过经检查的 I²C 事务完成应用。"
@@ -1429,11 +1431,20 @@ msgid ""
 "fttrctl CLI utility."
 msgstr "FTTR 控制器守护进程、OMCI 与 CWMP TR-069 配置管理后端服务，以及 fttrctl 命令行工具。"
 
+msgid "FTTR downstream bridge"
+msgstr "FTTR 下行桥接"
+
+msgid "FTTR downstream bridge port limit"
+msgstr "FTTR 下行桥接端口限制"
+
 msgid "FTTR hardware status"
 msgstr "FTTR 硬件状态"
 
 msgid "FTTR ONU → WAN NAT44 and routed hardware acceleration"
 msgstr "FTTR ONU → WAN NAT44 与路由硬件加速"
+
+msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
+msgstr "FTTR ONU 到非 FTTR 端口，包括同一桥接上的以太网"
 
 msgid "FTTR overview"
 msgstr "FTTR 概览"
@@ -1559,6 +1570,17 @@ msgstr "HTTP Basic 密码"
 
 msgid "HTTP Basic username"
 msgstr "HTTP Basic 用户名"
+
+msgid "HTTP request accepted and Event 6 Inform observed."
+msgstr "HTTP 请求已接受，并已观察到 Event 6 Inform。"
+
+msgid ""
+"HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform "
+"may still be working."
+msgstr "HTTP 请求已接受，但未观察到 Event 6 Inform。设备的周期上报仍可能正常。"
+
+msgid "HTTP request accepted; waiting for Event 6 Inform."
+msgstr "HTTP 请求已接受，正在等待 Event 6 Inform。"
 
 msgid "Identity age"
 msgstr "标识留存时长"
@@ -2045,6 +2067,11 @@ msgstr "名称"
 msgid "Name is required."
 msgstr "名称不能为空。"
 
+msgid ""
+"Name of an existing Linux bridge. Leave blank to use %s. Restart FTTR to "
+"apply."
+msgstr "现有 Linux 桥接的名称。留空以使用 %s。重启 FTTR 以应用。"
+
 msgid "Network"
 msgstr "网络"
 
@@ -2165,6 +2192,11 @@ msgstr "尚未成功生成快照"
 msgid "No valid data"
 msgstr "无有效数据"
 
+msgid ""
+"No verified default credentials. Turn off backend defaults and enter this "
+"device's existing Connection Request credentials."
+msgstr "没有已验证的默认凭据。请关闭后端默认凭据，填写此设备现有的连接请求用户名和密码。"
+
 msgid "No VLAN filters reported."
 msgstr "未上报 VLAN 过滤器。"
 
@@ -2216,6 +2248,9 @@ msgstr "尚未注册"
 msgid "Not required"
 msgstr "不需要"
 
+msgid "Not selected for bridging"
+msgstr "未选择用于桥接"
+
 msgid "Not started"
 msgstr "未开始"
 
@@ -2248,6 +2283,9 @@ msgstr "NPU 硬件加速"
 
 msgid "NPU hardware acceleration is not compiled or unsupported on this target."
 msgstr "当前固件未编译 NPU 硬件加速功能，或此设备不支持。"
+
+msgid "NPU policy uses a different bridge: %s"
+msgstr "NPU 策略使用不同的桥接：%s"
 
 msgid "NPU status request timed out"
 msgstr "NPU 状态请求超时"
@@ -2394,6 +2432,12 @@ msgstr "子猫实际上报的 LOID"
 
 msgid "ONU-reported password"
 msgstr "子猫实际上报的密码"
+
+msgid "ONU/external offload"
+msgstr "ONU/外部卸载"
+
+msgid "Open FTTR configuration"
+msgstr "打开 FTTR 配置"
 
 msgid "Open optical status and ONU/MIB details"
 msgstr "打开光路状态与 ONU/MIB 详情"
@@ -2952,6 +2996,9 @@ msgstr "规则已安装"
 msgid "Rule name"
 msgstr "规则名称"
 
+msgid "Running downstream bridge"
+msgstr "运行中的下行桥接"
+
 msgid "RX wavelength"
 msgstr "接收波长"
 
@@ -3117,6 +3164,9 @@ msgstr "此构建中不可用选定的 OMCI 适配器。"
 msgid "Self-heal / retry"
 msgstr "自愈 / 重试"
 
+msgid "Sending Connection Request…"
+msgstr "正在发送连接请求…"
+
 msgid "Service IP / Netmask"
 msgstr "服务 IP / 子网掩码"
 
@@ -3241,6 +3291,9 @@ msgstr "状态"
 
 msgid "Status refresh failed: %s"
 msgstr "状态刷新失败：%s"
+
+msgid "Status unavailable"
+msgstr "状态不可用"
 
 msgid "Status:"
 msgstr "状态："
@@ -3370,8 +3423,34 @@ msgstr "已因达到共享字节上限而省略文本。"
 msgid "The calibration profile changed. Reload this page."
 msgstr "校准类型已发生变化，请重新加载页面。"
 
+msgid "The Connection Request HTTP response exceeded the size limit."
+msgstr "连接请求的 HTTP 响应超过大小限制。"
+
 msgid "The continuation is no longer valid. Refresh the topology."
 msgstr "续传已无效。刷新拓扑。"
+
+msgid ""
+"The device did not advertise a usable Connection Request URL matching its "
+"Inform source."
+msgstr "设备未上报可用且与 Inform 来源地址一致的连接请求 URL。"
+
+msgid "The device rejected the Connection Request."
+msgstr "设备拒绝了连接请求。"
+
+msgid ""
+"The device replied without Digest authentication. Active wake-up is "
+"unverified."
+msgstr "设备在未进行 Digest 认证时直接返回成功，主动唤醒尚未验证。"
+
+msgid ""
+"The device returned 401 after Digest authentication. Check its Connection "
+"Request username and password."
+msgstr "设备在收到 Digest 认证请求后仍返回 401。请检查连接请求用户名和密码。"
+
+msgid ""
+"The device returned 401 without a usable Digest challenge. Check the "
+"Connection Request port and the device's Digest support."
+msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连接请求端口和设备是否支持 Digest。"
 
 msgid ""
 "The file must contain 288 bytes, or 56 register bytes with supplemented "
@@ -3402,9 +3481,6 @@ msgstr "选定的平台未将此 ONU-ID 暴露为可用接口。"
 
 msgid "The selected version was applied by the optical owner."
 msgstr "选定的版本由光网络运营商应用。"
-
-msgid "The state file path must be absolute."
-msgstr "状态文件路径必须为绝对路径。"
 
 msgid "The tutorial for adding and configuring sub-gateways will be provided here."
 msgstr "添加与配置从网关的操作指南将在此展示。"
@@ -3797,6 +3873,9 @@ msgstr "等待 Broker"
 
 msgid "Waiting evidence"
 msgstr "等待证据"
+
+msgid "Waiting for bridge"
+msgstr "等待桥接"
 
 msgid "Waiting for device reset recovery"
 msgstr "等待设备重置恢复"
