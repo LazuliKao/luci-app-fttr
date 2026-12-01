@@ -2,6 +2,7 @@
 
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.css?inline";
+import { PageHeader } from "./components/page-header";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import { requirePage } from "./contracts/capabilities";
@@ -23,7 +24,7 @@ function renderPage(): HTMLElement {
 		</button>
 	) as HTMLButtonElement;
 
-	const status = <div style="font-size:88%;color:#888;margin:6px 0" aria-live="polite" />;
+	const status = <div style="font-size:88%;color:var(--fttr-muted);margin:6px 0" aria-live="polite" />;
 
 	// Top Device Status Card elements
 	const summaryNameNode = <strong>—</strong>;
@@ -95,7 +96,7 @@ function renderPage(): HTMLElement {
 	const sourcesPanel = (
 		<div class="cbi-section hl202-panel-sources">
 			<h3 style="margin-bottom:4px">{_("MQTT source identity")}</h3>
-			<p style="font-size:85%;color:#888;margin-top:0;margin-bottom:8px">
+			<p style="font-size:85%;color:var(--fttr-muted);margin-top:0;margin-bottom:8px">
 				{_("Inspect read-only MQTT source reports and diagnostics for unbound or unselected devices.")}
 			</p>
 			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
@@ -106,7 +107,7 @@ function renderPage(): HTMLElement {
 			</div>
 			{sourceDetails}
 			<details style="margin-top:10px">
-				<summary style="cursor:pointer;font-size:85%;color:#888;font-weight:600">
+				<summary style="cursor:pointer;font-size:85%;color:var(--fttr-muted);font-weight:600">
 					{_("Raw source observations (JSON)")}
 				</summary>
 				<div style="margin-top:6px">{sourcesPre}</div>
@@ -309,9 +310,9 @@ function renderPage(): HTMLElement {
 	void reload();
 
 	const root = (
-		<div class="cbi-map hl202-management">
+		<div class="cbi-map fttr-view hl202-management">
 			<ViewStyle styles={[tokensCss, badgeCss, hl202Css]} />
-			<h2>{_("HL202 sub-gateway management")}</h2>
+			<PageHeader title={_("HL202 sub-gateway management")} />
 			<div class="cbi-section">
 				<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
 					<label htmlFor="hl202-device" style="display:flex;align-items:center;gap:8px">

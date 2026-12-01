@@ -2,6 +2,7 @@
 
 import aboutCss from "./about.css?inline";
 import badgeCss from "./components/badge.css?inline";
+import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import tokensCss from "./styles/tokens.css?inline";
 
@@ -57,15 +58,15 @@ const REPOSITORIES: RepoInfo[] = [
 
 function renderAboutPage(): HTMLElement {
 	return (
-		<div class="cbi-map fttr-about">
+		<div class="cbi-map fttr-view fttr-about">
 			<ViewStyle styles={[tokensCss, badgeCss, aboutCss]} />
 
-			<h2>{_("About FTTR")}</h2>
-			<div class="cbi-map-descr">
-				{_(
+			<PageHeader
+				title={_("About FTTR")}
+				subtitle={_(
 					"Open-source Fiber-To-The-Room (FTTR) solution for OpenWrt, providing unified management, OMCI provisioning, CWMP synchronization, and optical diagnostics for primary gateways and downstream optical sub-gateways.",
 				)}
-			</div>
+			/>
 
 			<div class="cbi-section">
 				<h3>{_("GitHub Repositories")}</h3>

@@ -11,6 +11,7 @@ import {
 	temperatureTarget,
 } from "./components/calibration-model";
 import { renderFactoryCalibration } from "./components/factory-calibration";
+import { PageHeader } from "./components/page-header";
 import { createTabMenu, type TabItem } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import {
@@ -464,7 +465,7 @@ function renderActiveSourceBadge(source: "factory" | "firmware" | "builtin"): HT
 }
 
 function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
-	const root = <div class="fttr-calibration" />;
+	const root = <div class="cbi-map fttr-view fttr-calibration" />;
 
 	type TabId = "overview" | "parameters" | "upload";
 	let activeTab: TabId = "overview";
@@ -1287,15 +1288,21 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 		<div>
 			<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
 
-			<h2 style="margin-bottom:4px">{_("BOSA downstream optical calibration management (UX3326)")}</h2>
-			<p class="cbi-section-descr" style="margin-bottom:12px">
-				{_("Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid source in this order:")}{" "}
-				<strong>{_("1MB Factory UBI partition (offset %s)").format("0x2200")}</strong>,{" "}
-				<strong>/lib/firmware/modified_UX3326.bin</strong>{" "}
-				{_(
-					"then built-in historical data. Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
-				)}
-			</p>
+			<PageHeader
+				title={_("BOSA downstream optical calibration management (UX3326)")}
+				subtitle={
+					<>
+						{_(
+							"Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid source in this order:",
+						)}{" "}
+						<strong>{_("1MB Factory UBI partition (offset %s)").format("0x2200")}</strong>,{" "}
+						<strong>/lib/firmware/modified_UX3326.bin</strong>{" "}
+						{_(
+							"then built-in historical data. Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
+						)}
+					</>
+				}
+			/>
 
 			{tabMenu}
 			{globalAlertMount}
@@ -1329,9 +1336,12 @@ const main = view.extend({
 	render(info: Awaited<ReturnType<typeof loadCalibrationPage>>): HTMLElement {
 		if (!info)
 			return (
-				<div class="cbi-section">
-					<h2>{_("Optical calibration")}</h2>
-					<p>{_("Optical calibration is not supported by the selected platform.")}</p>
+				<div class="cbi-map fttr-view fttr-calibration">
+					<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
+					<PageHeader title={_("Optical calibration")} />
+					<div class="cbi-section">
+						<p class="fttr-muted">{_("Optical calibration is not supported by the selected platform.")}</p>
+					</div>
 				</div>
 			);
 		if ("factory_table" in info) return renderFactoryCalibration(info);

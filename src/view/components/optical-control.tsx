@@ -93,7 +93,7 @@ export function createOpticalControl(platformId?: string | null) {
 	};
 	const element = (
 		<div class="cbi-section" data-fttr="optical-control">
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
+			<div class="fttr-optical-grid">
 				{definitions.map(([key, label, description]) => {
 					const input = (<input type="checkbox" id={`fttr-optical-${key}`} disabled />) as HTMLInputElement;
 					inputs.set(key, input);
@@ -101,27 +101,23 @@ export function createOpticalControl(platformId?: string | null) {
 						dirty = true;
 						render();
 					};
-					const state = <span style="margin-inline-start:1em" />;
+					const state = <span />;
 					states.set(key, state);
 					return (
-						<div style="padding:10px 12px;border:1px solid rgba(127,140,141,.25);border-radius:5px;min-width:0">
-							<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-								<label style="font-weight:600" htmlFor={`fttr-optical-${key}`}>
-									{label}
-								</label>
+						<div class="fttr-optical-card">
+							<div class="fttr-optical-head">
+								<label htmlFor={`fttr-optical-${key}`}>{label}</label>
 								{input}
 							</div>
-							<div style="font-size:82%;margin-top:6px" class="cbi-value-description">
-								{description}
-							</div>
-							<div style="font-size:82%;margin-top:5px" role="status">
+							<div class="cbi-value-description fttr-optical-desc">{description}</div>
+							<div class="fttr-optical-state" role="status">
 								{state}
 							</div>
 						</div>
 					);
 				})}
 			</div>
-			<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+			<div class="fttr-optical-actions">
 				{save}
 				{message}
 			</div>

@@ -1,40 +1,520 @@
-:where(.cbi-map, .onu-details-dialog) {
-	--fttr-success-bg: rgba(46, 204, 113, 0.15);
-	--fttr-success-color: #27ae60;
-	--fttr-success-border: rgba(46, 204, 113, 0.35);
+/* RTL9617C FTTR Dashboard — Vantage, Argon & Bootstrap (light/dark & mobile adaptive) */
+:where(.fttr-view, .cbi-map, .onu-details-dialog) {
+	--fttr-accent: var(--v-accent-text, var(--primary, var(--primary-color-high, #5e72e4)));
+	--fttr-accent-fill: var(--v-accent-fill, var(--primary, var(--primary-color-high, #5e72e4)));
+	--fttr-accent-ink: var(--v-accent-fill-ink, var(--text-on-accent, var(--on-primary-color, #ffffff)));
+	--fttr-accent-line: var(--v-accent-line, var(--primary, var(--primary-color-high, #5e72e4)));
+	--fttr-accent-soft: var(--v-accent-soft, rgba(94, 114, 228, 0.12));
+	--fttr-good: var(--v-ok, var(--success, var(--success-color-high, #2dce89)));
+	--fttr-warn: var(--v-warn, var(--warning, var(--warn-color-high, #fb6340)));
+	--fttr-danger: var(--v-err, var(--danger, var(--error-color-high, #f5365c)));
+	--fttr-info: var(--v-info, var(--info, var(--v-accent-text, #11cdef)));
+	--fttr-border: var(--v-line, var(--border-color, var(--border-color-medium, #dee2e6)));
+	--fttr-border-2: var(--v-line-2, var(--control-border, var(--border-color-high, #dee2e6)));
+	--fttr-border-soft: transparent;
+	--fttr-muted: var(--v-text-3, var(--muted-text, var(--text-color-medium, #626f80)));
+	--fttr-surface: var(--v-surface, var(--surface-color, var(--background-color-high, #ffffff)));
+	--fttr-surface-2: var(--v-surface-2, var(--surface-color, var(--background-color-high, #ffffff)));
+	--fttr-inset: var(--v-surface-3, var(--surface-muted, var(--background-color-low, #f6f9fc)));
+	--fttr-text: var(--v-text, var(--text-strong, var(--text-color-highest, #32325d)));
+	--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(20, 32, 60, 0.035)));
+	--fttr-radius: var(--v-r-lg, var(--radius-card, 12px));
+	--fttr-radius-ctl: var(--v-r, var(--radius-control, 6px));
+	--fttr-mono: var(--v-mono, var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
+	--fttr-thead-bg: var(--fttr-inset);
+	--fttr-row-hover: color-mix(in srgb, var(--fttr-inset) 65%, transparent);
 
-	--fttr-warning-bg: rgba(243, 156, 18, 0.15);
-	--fttr-warning-color: #d35400;
-	--fttr-warning-border: rgba(243, 156, 18, 0.35);
+	/* Semantic status tokens (consumed by badges, notices, hashes, chips) */
+	--fttr-success-bg: color-mix(in srgb, var(--fttr-good) 14%, transparent);
+	--fttr-success-color: var(--fttr-good);
+	--fttr-success-border: color-mix(in srgb, var(--fttr-good) 35%, transparent);
 
-	--fttr-danger-bg: rgba(231, 76, 60, 0.15);
-	--fttr-danger-color: #c0392b;
-	--fttr-danger-border: rgba(231, 76, 60, 0.35);
+	--fttr-warning-bg: color-mix(in srgb, var(--fttr-warn) 14%, transparent);
+	--fttr-warning-color: var(--fttr-warn);
+	--fttr-warning-border: color-mix(in srgb, var(--fttr-warn) 35%, transparent);
 
-	--fttr-info-bg: rgba(52, 152, 219, 0.15);
-	--fttr-info-color: #2980b9;
-	--fttr-info-border: rgba(52, 152, 219, 0.35);
+	--fttr-danger-bg: color-mix(in srgb, var(--fttr-danger) 14%, transparent);
+	--fttr-danger-color: var(--fttr-danger);
+	--fttr-danger-border: color-mix(in srgb, var(--fttr-danger) 35%, transparent);
 
-	--fttr-neutral-bg: rgba(127, 140, 141, 0.12);
-	--fttr-neutral-color: #7f8c8d;
-	--fttr-neutral-border: rgba(127, 140, 141, 0.25);
+	--fttr-info-bg: color-mix(in srgb, var(--fttr-accent) 14%, transparent);
+	--fttr-info-color: var(--fttr-accent);
+	--fttr-info-border: color-mix(in srgb, var(--fttr-accent) 35%, transparent);
+
+	--fttr-neutral-bg: var(--fttr-inset);
+	--fttr-neutral-color: var(--fttr-muted);
+	--fttr-neutral-border: var(--fttr-border);
 }
 
+.fttr-view {
+	color: var(--fttr-text);
+	font-family: var(--v-font, inherit);
+	min-width: 0;
+}
+
+.fttr-view *,
+.fttr-view *::before,
+.fttr-view *::after {
+	box-sizing: border-box;
+}
+
+/* Theme adapters: Vantage */
+html[data-vt-look-theme] :where(.fttr-view, .onu-details-dialog) {
+	--fttr-border-soft: var(--v-line);
+	--fttr-row-hover: var(--v-hover, color-mix(in srgb, var(--v-surface-3) 55%, transparent));
+}
+
+/* Theme adapters: Argon light */
+html[data-argon-mode] :where(.fttr-view, .onu-details-dialog) {
+	--fttr-border: var(--border-color, #e2e8f0);
+	--fttr-border-2: var(--control-border, #d5dce6);
+	--fttr-border-soft: rgba(50, 50, 93, 0.08);
+	--fttr-shadow: 0 2px 10px rgba(20, 32, 60, 0.05), 0 1px 2px rgba(20, 32, 60, 0.03);
+	--fttr-btn-bg: #ffffff;
+	--fttr-btn-hover: #f6f9fc;
+	--fttr-btn-text: var(--text-strong, #32325d);
+	--fttr-btn-border: #d5dce6;
+	--fttr-thead-bg: #f8fafc;
+	--fttr-row-hover: #f6f9fc;
+}
+
+/* Guarded OS dark mode (never overrides explicit Argon light or Vantage Light) */
 @media (prefers-color-scheme: dark) {
-	:where(.cbi-map, .onu-details-dialog) {
-		--fttr-success-color: #2ecc71;
-		--fttr-warning-color: #f39c12;
-		--fttr-danger-color: #e74c3c;
-		--fttr-info-color: #3498db;
-		--fttr-neutral-color: #bdc3c7;
+	:root:not([data-argon-mode="light"]):not([data-darkmode="false"])
+		:where(.fttr-view, .cbi-map, .onu-details-dialog) {
+		--fttr-border: var(--v-line, var(--border-color, #3c3c3c));
+		--fttr-border-2: var(--v-line-2, var(--control-border, #515151));
+		--fttr-muted: var(--v-text-3, var(--muted-text, #adb5bd));
+		--fttr-surface: var(--v-surface, var(--surface-color, #252526));
+		--fttr-surface-2: var(--v-surface-2, var(--surface-color, #252526));
+		--fttr-inset: var(--v-surface-3, var(--surface-muted, #2d2d2d));
+		--fttr-text: var(--v-text, var(--text-strong, #e6e6e6));
+		--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(0, 0, 0, 0.35)));
+		--fttr-thead-bg: var(--fttr-inset);
+		--fttr-row-hover: rgba(255, 255, 255, 0.035);
+	}
+	html[data-argon-mode="normal"] :where(.fttr-view, .onu-details-dialog) {
+		--fttr-border-soft: rgba(255, 255, 255, 0.08);
+		--fttr-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+		--fttr-btn-bg: #2f3136;
+		--fttr-btn-hover: #3a3d45;
+		--fttr-btn-text: var(--text-strong, #e6e6e6);
+		--fttr-btn-border: #4a4d55;
+		--fttr-thead-bg: #2b2d30;
+		--fttr-row-hover: rgba(255, 255, 255, 0.035);
 	}
 }
 
-[data-darkmode="true"] :where(.cbi-map, .onu-details-dialog),
-[data-theme="dark"] :where(.cbi-map, .onu-details-dialog) {
-	--fttr-success-color: #2ecc71;
-	--fttr-warning-color: #f39c12;
-	--fttr-danger-color: #e74c3c;
-	--fttr-info-color: #3498db;
-	--fttr-neutral-color: #bdc3c7;
+/* Explicit dark attributes across Argon, Bootstrap, and custom themes */
+:root[data-darkmode="true"] :where(.fttr-view, .cbi-map, .onu-details-dialog),
+:root[data-argon-mode="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog),
+:root[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog) {
+	--fttr-border: var(--v-line, var(--border-color, #3c3c3c));
+	--fttr-border-2: var(--v-line-2, var(--control-border, #515151));
+	--fttr-muted: var(--v-text-3, var(--muted-text, #adb5bd));
+	--fttr-surface: var(--v-surface, var(--surface-color, #252526));
+	--fttr-surface-2: var(--v-surface-2, var(--surface-color, #252526));
+	--fttr-inset: var(--v-surface-3, var(--surface-muted, #2d2d2d));
+	--fttr-text: var(--v-text, var(--text-strong, #e6e6e6));
+	--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(0, 0, 0, 0.35)));
+	--fttr-thead-bg: var(--fttr-inset);
+	--fttr-row-hover: rgba(255, 255, 255, 0.035);
+}
+
+html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
+	--fttr-border-soft: rgba(255, 255, 255, 0.08);
+	--fttr-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+	--fttr-btn-bg: #2f3136;
+	--fttr-btn-hover: #3a3d45;
+	--fttr-btn-text: var(--text-strong, #e6e6e6);
+	--fttr-btn-border: #4a4d55;
+	--fttr-thead-bg: #2b2d30;
+	--fttr-row-hover: rgba(255, 255, 255, 0.035);
+}
+
+/* Shared RTL9617C Page Hero Header */
+.fttr-view .fttr-page-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin: 6px 0 18px;
+}
+
+.fttr-view .fttr-page-heading {
+	min-width: 0;
+	flex: 1 1 260px;
+}
+
+.fttr-view .fttr-eyebrow {
+	color: var(--fttr-accent);
+	font-size: var(--v-fs-micro, 11px);
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	margin: 0 0 4px;
+	text-transform: uppercase;
+}
+
+.fttr-view .fttr-page-header h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	border: 0;
+	width: auto;
+	border-radius: 0;
+	box-shadow: none;
+	background: none;
+	font-size: var(--v-fs-2xl, 24px);
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--fttr-text);
+}
+
+.fttr-view .fttr-page-header h2:last-child {
+	margin-bottom: 0;
+}
+
+/* Keep hero title visible even when Vantage markRepeats() flags it with .vt-repeat */
+.fttr-view .fttr-page-header h2.vt-repeat {
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	position: static !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	width: auto !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	height: auto !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	min-height: 0 !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	margin: 0 0 6px !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	overflow: visible !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	clip-path: none !important;
+	/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+	white-space: normal !important;
+}
+
+html[data-vt-look-theme] .fttr-view .fttr-page-header h2 {
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.fttr-view .fttr-page-sub {
+	margin: 0;
+	color: var(--fttr-muted);
+	font-size: 13px;
+	line-height: 1.55;
+	max-width: 72ch;
+}
+
+.fttr-view .fttr-page-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+/* Argon paints a 2rem header::after primary banner behind #maincontent; elevate hero into a native card. */
+html[data-argon-mode] #view > .fttr-view {
+	gap: 0;
+}
+
+html[data-argon-mode] .fttr-view .fttr-page-header {
+	margin: 0 0 18px;
+	padding: 18px 22px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius);
+	background: var(--fttr-surface);
+	box-shadow: var(--fttr-shadow);
+}
+
+/* Argon checkbox/radio alignment & neutral button contrast */
+html[data-argon-mode] .fttr-view label > input[type="checkbox"],
+html[data-argon-mode] .fttr-view label > input[type="radio"] {
+	position: static;
+	top: auto;
+	right: auto;
+	vertical-align: middle;
+	flex: none;
+	margin: 0;
+}
+
+html[data-argon-mode]
+	.fttr-view
+	:is(.cbi-button, .btn):not(.cbi-button-apply):not(.cbi-button-action):not(.cbi-button-positive):not(
+		.cbi-button-add
+	):not(.cbi-button-save):not(.cbi-button-remove):not(.cbi-button-negative):not(.cbi-button-reset):not(
+		.cbi-button-success
+	):not(.cbi-button-download):not(.cbi-button-edit):not(.cbi-button-reload):not(.cbi-button-link):not(.primary):not(
+		.danger
+	):not(.btn-danger) {
+	background-color: var(--fttr-btn-bg);
+	color: var(--fttr-btn-text);
+	border: 1px solid var(--fttr-btn-border);
+}
+
+html[data-argon-mode]
+	.fttr-view
+	:is(.cbi-button, .btn):not(.cbi-button-apply):not(.cbi-button-action):not(.cbi-button-positive):not(
+		.cbi-button-add
+	):not(.cbi-button-save):not(.cbi-button-remove):not(.cbi-button-negative):not(.cbi-button-reset):not(
+		.cbi-button-success
+	):not(.cbi-button-download):not(.cbi-button-edit):not(.cbi-button-reload):not(.cbi-button-link):not(.primary):not(
+		.danger
+	):not(.btn-danger):hover:not(:disabled) {
+	background-color: var(--fttr-btn-hover);
+	border-color: var(--fttr-accent-line);
+	color: var(--fttr-accent);
+}
+
+/* Unified RTL9617C section cards */
+.fttr-view .cbi-section {
+	min-width: 0;
+	padding: var(--v-card-py, 18px) var(--v-card-px, 20px);
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius);
+	background: var(--fttr-surface);
+	box-shadow: var(--fttr-shadow);
+	margin: 0 0 18px;
+}
+
+.fttr-view .cbi-section > h3,
+html[data-argon-mode] .fttr-view .cbi-section > h3 {
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+	width: auto;
+	border-radius: 0;
+	box-shadow: none;
+	background: none;
+	font-size: var(--v-fs-md, 15px);
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--fttr-text);
+}
+
+.fttr-view .cbi-section-descr,
+.fttr-view .cbi-map-descr {
+	color: var(--fttr-muted);
+	font-size: 13px;
+	line-height: 1.55;
+	margin: 0 0 12px;
+}
+
+/* Unified table styling inside FTTR views */
+.fttr-view .table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+}
+
+.fttr-view table.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	margin-bottom: 0;
+}
+
+.fttr-view table.table th,
+.fttr-view table.table td {
+	text-align: left;
+	padding: 9px 10px;
+	border-top: 0;
+	border-bottom: 1px solid var(--fttr-border);
+	vertical-align: middle;
+}
+
+.fttr-view table.table th {
+	color: var(--fttr-muted);
+	font-weight: 600;
+	font-size: 12px;
+}
+
+.fttr-view table.table thead th {
+	background: var(--fttr-thead-bg);
+}
+
+.fttr-view table.table tbody tr:hover td {
+	background: var(--fttr-row-hover);
+}
+
+.fttr-view table.table tbody tr:last-child td,
+.fttr-view table.table tbody tr:last-child th {
+	border-bottom: 0;
+}
+
+html[data-vt-look-theme] .fttr-view table.table thead th {
+	font-size: var(--v-fs-micro, 10.5px);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	border-bottom-color: var(--v-line-2);
+}
+
+/* Keep native Vantage / Argon select chevron background-image intact */
+.fttr-view select {
+	background-color: var(--fttr-surface-2);
+	color: var(--fttr-text);
+	border-color: var(--fttr-border-2);
+	border-radius: var(--fttr-radius-ctl);
+}
+
+.fttr-view code {
+	font-family: var(--fttr-mono);
+	font-size: 0.9em;
+}
+
+/* Utility typography & semantic helpers */
+.fttr-view .fttr-muted,
+.onu-details-dialog .fttr-muted {
+	color: var(--fttr-muted);
+}
+
+.fttr-view .fttr-danger-text,
+.onu-details-dialog .fttr-danger-text {
+	color: var(--fttr-danger);
+}
+
+.fttr-view .fttr-mono,
+.onu-details-dialog .fttr-mono {
+	font-family: var(--fttr-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Shared optical control cards */
+.fttr-view .fttr-optical-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+	gap: 12px;
+}
+
+.fttr-view .fttr-optical-card {
+	padding: 12px 14px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.fttr-view .fttr-optical-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.fttr-view .fttr-optical-head label {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--fttr-text);
+	margin: 0;
+	cursor: pointer;
+}
+
+.fttr-view .fttr-optical-desc {
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--fttr-muted);
+}
+
+.fttr-view .fttr-optical-state {
+	font-size: 12px;
+	color: var(--fttr-text);
+	font-variant-numeric: tabular-nums;
+	margin-top: auto;
+	padding-top: 4px;
+	border-top: 1px dashed var(--fttr-border);
+}
+
+.fttr-view .fttr-optical-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 12px;
+}
+
+.fttr-view .fttr-optical-actions p {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--fttr-muted);
+}
+
+/* Shared pre / diagnostic block */
+.fttr-view .fttr-code-block {
+	margin: 8px 0 0;
+	padding: 10px 12px;
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+	border: 1px solid var(--fttr-border);
+	font-family: var(--fttr-mono);
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--fttr-text);
+	max-height: 240px;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Mobile & narrow viewport polish */
+@media (max-width: 768px) {
+	.fttr-view .fttr-page-header {
+		margin: 4px 0 14px;
+		gap: 10px;
+	}
+	html[data-argon-mode] .fttr-view .fttr-page-header {
+		margin: 0 0 14px;
+		padding: 14px 16px;
+	}
+	.fttr-view .fttr-page-header h2,
+	.fttr-view .fttr-page-header h2.vt-repeat {
+		font-size: var(--v-fs-xl, 20px);
+	}
+	.fttr-view .cbi-section {
+		padding: 14px;
+		border-radius: var(--v-r-lg, 10px);
+		margin-bottom: 14px;
+	}
+	.fttr-view .cbi-section > h3 {
+		font-size: 14px;
+	}
+	.fttr-view .table-wrapper {
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+	}
+	.fttr-view table.table {
+		font-size: 12px;
+	}
+	.fttr-view table.table th,
+	.fttr-view table.table td {
+		padding: 8px;
+	}
+	.fttr-config .cbi-value {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+	}
+	.fttr-config .cbi-value-title {
+		width: auto;
+		text-align: left;
+		padding: 0;
+	}
+	.fttr-config .cbi-value-field {
+		margin-left: 0;
+	}
+}
+
+@media (max-width: 480px) {
+	.fttr-view .cbi-section {
+		padding: 12px;
+	}
+	.fttr-view .fttr-page-actions {
+		width: 100%;
+	}
 }

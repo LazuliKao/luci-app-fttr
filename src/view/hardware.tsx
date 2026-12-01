@@ -14,6 +14,7 @@ import {
 } from "./components/formatters";
 import { createFpgaDiagnostics } from "./components/fpga-diagnostics";
 import { showOnuDetails } from "./components/onu-details";
+import { PageHeader } from "./components/page-header";
 import { capturePanelState } from "./components/panel-state";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
@@ -180,7 +181,7 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 	if (!onus.length) {
 		return (
 			<div class="cbi-section fttr-panel-subgateways">
-				<p style="text-align:center;color:#888;padding:2em 0">
+				<p class="fttr-muted" style="text-align:center;padding:2em 0">
 					{_("No sub-gateways are currently registered.")}
 				</p>
 			</div>
@@ -248,7 +249,7 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 
 						<div class="fttr-grid-2">
 							<div class="fttr-card">
-								<h4 style="margin-top:0;margin-bottom:6px;font-size:92%;color:#888">
+								<h4 class="fttr-muted" style="margin-top:0;margin-bottom:6px;font-size:92%">
 									{_("Optical physical layer and link parameters")}
 								</h4>
 								<div class="fttr-kv-row">
@@ -282,7 +283,7 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 							</div>
 
 							<div class="fttr-card">
-								<h4 style="margin-top:0;margin-bottom:6px;font-size:92%;color:#888">
+								<h4 class="fttr-muted" style="margin-top:0;margin-bottom:6px;font-size:92%">
 									{_("Hardware specifications and firmware images")}
 								</h4>
 								<div class="fttr-kv-row">
@@ -308,13 +309,13 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 									</span>
 								</div>
 								{identity?.errors.length ? (
-									<div class="fttr-kv-row" style="color:#e74c3c">
+									<div class="fttr-kv-row fttr-danger-text">
 										<span class="fttr-kv-label">{_("Identity read errors")}</span>
 										<span>{identity.errors.join("; ")}</span>
 									</div>
 								) : null}
 								{softwareImages.length > 1 ? (
-									<div class="fttr-kv-row" style="font-size:80%;color:#888">
+									<div class="fttr-kv-row fttr-muted" style="font-size:80%">
 										<span class="fttr-kv-label">{_("Software images")}</span>
 										<span>{softwareImages.join(" · ")}</span>
 									</div>
@@ -384,13 +385,13 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 	);
 
 	const root = (
-		<div class="cbi-map fttr-hardware">
+		<div class="cbi-map fttr-view fttr-hardware">
 			<ViewStyle styles={[tokensCss, badgeCss, hardwareCss]} />
-			<h2>{_("FTTR hardware status")}</h2>
+			<PageHeader title={_("FTTR hardware status")} />
 			{staleNotice}
 			{tabMenu}
 			{panelsContainer}
-			<p class="cbi-footer" style="margin-top:1.5em;font-size:85%;color:#888">
+			<p class="cbi-footer fttr-muted" style="margin-top:1.5em;font-size:85%">
 				{_("Identity information is read-only and limited to fields provided by fttrctl status.")}
 			</p>
 		</div>

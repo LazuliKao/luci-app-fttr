@@ -1,56 +1,60 @@
 .fttr-calibration .fttr-grid-2 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-	gap: 12px;
-	margin: 8px 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	gap: 14px;
+	margin: 10px 0;
 }
 
 .fttr-calibration .fttr-grid-3 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-	gap: 10px;
-	margin: 8px 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 12px;
+	margin: 10px 0;
 }
 
 .fttr-calibration .fttr-grid-4 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-	gap: 10px;
-	margin: 8px 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+	gap: 12px;
+	margin: 10px 0;
 }
 
 .fttr-calibration .fttr-card {
-	padding: 12px 14px;
-	border: 1px solid rgba(127, 140, 141, 0.2);
-	border-radius: 6px;
-	background: rgba(127, 140, 141, 0.04);
+	padding: 14px 16px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
 }
 
 .fttr-calibration .fttr-stat-tile {
-	padding: 8px 10px;
-	border: 1px solid rgba(127, 140, 141, 0.15);
-	border-radius: 5px;
-	background: rgba(127, 140, 141, 0.03);
+	padding: 10px 12px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
 }
 
 .fttr-calibration .fttr-stat-tile .label {
-	font-size: 80%;
-	opacity: 0.75;
-	margin-bottom: 2px;
+	font-size: 11.5px;
+	color: var(--fttr-muted);
+	margin-bottom: 4px;
 }
 
 .fttr-calibration .fttr-stat-tile .val {
-	font-size: 105%;
+	font-size: 15px;
 	font-weight: 600;
+	color: var(--fttr-text);
+	font-variant-numeric: tabular-nums;
 }
 
 .fttr-calibration .fttr-kv-row {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 5px 0;
-	border-bottom: 1px dashed rgba(127, 140, 141, 0.15);
-	font-size: 88%;
+	gap: 12px;
+	padding: 6px 0;
+	border-bottom: 1px dashed var(--fttr-border);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
 }
 
 .fttr-calibration .fttr-kv-row:last-child {
@@ -58,47 +62,67 @@
 }
 
 .fttr-calibration .fttr-kv-label {
-	opacity: 0.75;
+	color: var(--fttr-muted);
 }
 
 .fttr-calibration .fttr-dropzone {
-	border: 1px dashed rgba(127, 140, 141, 0.35);
-	border-radius: 6px;
+	border: 1px dashed var(--fttr-border-2);
+	border-radius: var(--fttr-radius-ctl);
 	padding: 22px;
 	text-align: center;
-	background: rgba(127, 140, 141, 0.03);
+	background: var(--fttr-inset);
 	cursor: pointer;
 	transition:
-		background 0.15s ease,
+		background-color 0.15s ease,
 		border-color 0.15s ease;
 }
 
 .fttr-calibration .fttr-dropzone:hover {
-	background: rgba(127, 140, 141, 0.08);
-	border-color: rgba(127, 140, 141, 0.6);
+	background: var(--fttr-accent-soft);
+	border-color: var(--fttr-accent-line);
 }
 
 .fttr-calibration .fttr-hash {
-	font-family: monospace;
-	font-size: 88%;
-	background: rgba(127, 140, 141, 0.1);
-	padding: 1px 5px;
-	border-radius: 3px;
-	border: 1px solid rgba(127, 140, 141, 0.15);
+	font-family: var(--fttr-mono);
+	font-size: 12px;
+	background: var(--fttr-inset);
+	padding: 2px 6px;
+	border-radius: var(--fttr-radius-ctl);
+	border: 1px solid var(--fttr-border);
+	color: var(--fttr-text);
 	cursor: pointer;
 	user-select: all;
 	transition:
-		border-color 0.2s ease,
-		background-color 0.2s ease;
+		border-color 0.18s ease,
+		background-color 0.18s ease;
 }
 
 .fttr-calibration .fttr-hash:hover {
-	border-color: rgba(127, 140, 141, 0.4);
-	background: rgba(127, 140, 141, 0.18);
+	border-color: var(--fttr-accent-line);
+	background: var(--fttr-accent-soft);
 }
 
 .fttr-calibration .fttr-hash.copied {
 	background: var(--fttr-success-bg);
 	color: var(--fttr-success-color);
 	border-color: var(--fttr-success-border);
+}
+
+.fttr-calibration .cbi-tabmenu {
+	margin-top: 12px;
+	margin-bottom: 0;
+	user-select: none;
+}
+
+.fttr-calibration #fttr-cal-panels-container > .cbi-section {
+	margin-top: 0;
+	border-top-left-radius: 0;
+}
+
+.fttr-calibration .fttr-cal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 14px;
 }

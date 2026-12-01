@@ -1,6 +1,6 @@
 .fttr-npu-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
 	gap: 16px;
 }
 
@@ -9,7 +9,13 @@
 	justify-content: space-between;
 	gap: 16px;
 	padding: 7px 0;
-	border-bottom: 1px dashed #8884;
+	border-bottom: 1px dashed var(--fttr-border);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.fttr-npu-row:last-child {
+	border-bottom: none;
 }
 
 .fttr-npu-row strong {
@@ -18,29 +24,34 @@
 }
 
 .fttr-npu-note {
-	opacity: 0.75;
-	font-size: 90%;
-	line-height: 1.5;
+	color: var(--fttr-muted);
+	font-size: 12.5px;
+	line-height: 1.55;
 }
 
 .fttr-npu-state {
-	padding: 2px 6px;
-	border: 1px solid #8886;
-	border-radius: 4px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 8px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+	font-size: 12px;
 }
 
 .fttr-npu-state.ready {
-	color: #2b8;
-	border-color: #2b86;
+	color: var(--fttr-good);
+	border-color: var(--fttr-success-border);
 }
 
 .fttr-npu-state.pending {
-	color: #d90;
-	border-color: #d906;
+	color: var(--fttr-warn);
+	border-color: var(--fttr-warning-border);
 }
 
 .fttr-npu-flows {
-	font-size: 85%;
+	font-size: 12px;
 }
 
 .fttr-npu-flows td {
@@ -49,9 +60,9 @@
 
 .fttr-npu-card {
 	padding: 14px 16px;
-	border: 1px solid rgba(127, 140, 141, 0.25);
-	border-radius: 6px;
-	background: rgba(127, 140, 141, 0.04);
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
 	margin-bottom: 14px;
 }
 
@@ -66,7 +77,7 @@
 .fttr-npu-bridge-row {
 	margin-top: 12px;
 	padding-top: 12px;
-	border-top: 1px dashed rgba(127, 140, 141, 0.2);
+	border-top: 1px dashed var(--fttr-border);
 }
 
 .fttr-npu-checkbox-label {
@@ -88,15 +99,20 @@
 
 .fttr-npu-label-text {
 	font-weight: 600;
-	font-size: 0.95em;
+	font-size: 13.5px;
+	color: var(--fttr-text);
 }
 
 .fttr-npu-input-wrap input {
 	width: 200px;
 	max-width: 100%;
-	font-family: monospace;
-	font-size: 0.95em;
-	padding: 4px 8px;
+	font-family: var(--fttr-mono);
+	font-size: 13px;
+	padding: 5px 10px;
+	background-color: var(--fttr-surface-2);
+	color: var(--fttr-text);
+	border: 1px solid var(--fttr-border-2);
+	border-radius: var(--fttr-radius-ctl);
 }
 
 .fttr-npu-dir-header {
@@ -105,9 +121,9 @@
 
 .fttr-npu-dir-header h4 {
 	margin: 0;
-	font-size: 1.02em;
+	font-size: 14px;
 	font-weight: 600;
-	opacity: 0.9;
+	color: var(--fttr-text);
 }
 
 .fttr-npu-dir-grid {
@@ -119,39 +135,39 @@
 
 .fttr-npu-dir-card {
 	padding: 12px 14px;
-	border: 1px solid rgba(127, 140, 141, 0.25);
-	border-radius: 6px;
-	background: rgba(127, 140, 141, 0.04);
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
 	min-width: 0;
 	transition:
-		border-color 0.2s ease,
-		background 0.2s ease;
+		border-color 0.18s ease,
+		background-color 0.18s ease;
 }
 
 .fttr-npu-dir-card:hover {
-	border-color: rgba(127, 140, 141, 0.45);
-	background: rgba(127, 140, 141, 0.07);
+	border-color: var(--fttr-accent-line);
 }
 
 .fttr-npu-card-desc {
 	margin-top: 6px;
 	margin-left: 27px;
-	font-size: 82%;
-	line-height: 1.4;
-	opacity: 0.8;
+	font-size: 12px;
+	line-height: 1.45;
+	color: var(--fttr-muted);
 }
 
 .fttr-npu-notes-box {
 	padding: 10px 14px;
-	border-left: 3px solid #3498db;
-	background: rgba(52, 152, 219, 0.08);
-	border-radius: 0 4px 4px 0;
+	border-left: 3px solid var(--fttr-accent);
+	background: var(--fttr-accent-soft);
+	border-radius: 0 var(--fttr-radius-ctl) var(--fttr-radius-ctl) 0;
 	margin-bottom: 14px;
-	font-size: 88%;
+	font-size: 12.5px;
 	line-height: 1.55;
+	color: var(--fttr-text);
 }
 
 .fttr-npu-notes-box p {
@@ -169,7 +185,8 @@
 .fttr-npu-feedback:not(:empty) {
 	margin-top: 10px;
 	padding: 8px 12px;
-	border-radius: 4px;
-	background: rgba(127, 140, 141, 0.1);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+	border: 1px solid var(--fttr-border);
 	font-weight: 500;
 }

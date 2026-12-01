@@ -1,9 +1,9 @@
 .hl202-management .hl202-device-card {
 	padding: 12px 16px;
-	border: 1px solid rgba(127, 140, 141, 0.2);
-	border-radius: 6px;
-	background: rgba(127, 140, 141, 0.04);
-	margin-top: 10px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+	margin-top: 12px;
 	margin-bottom: 0;
 }
 
@@ -40,11 +40,11 @@
 }
 
 .hl202-management .hl202-terminal {
-	background: #1e1e1e;
-	color: #d4d4d4;
-	font-family: Consolas, Monaco, "Courier New", monospace;
-	border: 1px solid #333;
-	border-radius: 4px;
+	background: #181a1f;
+	color: #e6e6e6;
+	font-family: var(--fttr-mono);
+	border: 1px solid var(--fttr-border-2);
+	border-radius: var(--fttr-radius-ctl);
 	box-sizing: border-box;
 }
 
@@ -54,26 +54,26 @@
 	background: transparent;
 	color: inherit;
 	font-family: inherit;
-	font-size: 90%;
+	font-size: 12.5px;
 	border: none;
 	resize: vertical;
 	outline: none;
-	line-height: 1.45;
+	line-height: 1.5;
 }
 
 .hl202-management .hl202-terminal-output {
-	background: #141414;
+	background: #111317;
 	color: #38ef7d;
-	font-family: Consolas, Monaco, "Courier New", monospace;
-	font-size: 88%;
+	font-family: var(--fttr-mono);
+	font-size: 12px;
 	padding: 12px 14px;
-	border-radius: 4px;
-	border: 1px solid #2a2a2a;
+	border-radius: var(--fttr-radius-ctl);
+	border: 1px solid var(--fttr-border);
 	max-height: 28rem;
 	overflow: auto;
 	white-space: pre-wrap;
 	word-break: break-all;
-	line-height: 1.4;
+	line-height: 1.45;
 	margin-top: 8px;
 }
 
@@ -86,37 +86,44 @@
 }
 
 .hl202-management .hl202-snippet-tag {
-	font-size: 80%;
-	padding: 2px 8px;
-	border-radius: 3px;
-	border: 1px solid rgba(127, 140, 141, 0.35);
-	background: rgba(127, 140, 141, 0.08);
-	color: inherit;
+	font-size: 12px;
+	padding: 3px 9px;
+	border-radius: var(--fttr-radius-ctl);
+	border: 1px solid var(--fttr-border-2);
+	background: var(--fttr-inset);
+	color: var(--fttr-text);
 	cursor: pointer;
-	transition: all 0.15s ease;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
 }
 
 .hl202-management .hl202-snippet-tag:hover {
-	background: rgba(52, 152, 219, 0.15);
-	border-color: rgba(52, 152, 219, 0.4);
-	color: #2980b9;
+	background: var(--fttr-accent-soft);
+	border-color: var(--fttr-accent-line);
+	color: var(--fttr-accent);
 }
 
 .hl202-management .fttr-btn-subtle {
-	font-size: 82%;
-	padding: 2px 8px;
-	border: 1px solid rgba(127, 140, 141, 0.35);
-	background: transparent;
-	color: inherit;
-	border-radius: 4px;
+	font-size: 12px;
+	padding: 3px 9px;
+	border: 1px solid var(--fttr-border-2);
+	background: var(--fttr-surface);
+	color: var(--fttr-text);
+	border-radius: var(--fttr-radius-ctl);
 	cursor: pointer;
 	text-decoration: none;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
 }
 
 .hl202-management .fttr-btn-subtle:hover {
-	background: rgba(52, 152, 219, 0.1);
-	border-color: rgba(52, 152, 219, 0.4);
-	color: #2980b9;
+	background: var(--fttr-accent-soft);
+	border-color: var(--fttr-accent-line);
+	color: var(--fttr-accent);
 }
 
 .hl202-management :is(.cbi-dropdown, .fluent-custom-select) {

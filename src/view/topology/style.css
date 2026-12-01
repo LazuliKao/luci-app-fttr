@@ -1,20 +1,20 @@
 .fttr-topology {
-	--topo-bg: Canvas;
-	--topo-text: CanvasText;
-	--topo-border: color-mix(in srgb, var(--topo-text) 18%, transparent);
-	--topo-muted: color-mix(in srgb, var(--topo-text) 65%, var(--topo-bg));
-	--topo-card: color-mix(in srgb, var(--topo-bg) 97%, var(--topo-text));
-	--topo-blue: #2876df;
-	--topo-green: #158353;
-	--topo-amber: #a96908;
-	--topo-red: #b42318;
+	--topo-bg: var(--fttr-inset, #f6f9fc);
+	--topo-text: var(--fttr-text, #32325d);
+	--topo-border: var(--fttr-border, #dee2e6);
+	--topo-muted: var(--fttr-muted, #626f80);
+	--topo-card: var(--fttr-surface, #ffffff);
+	--topo-blue: var(--fttr-accent, #5e72e4);
+	--topo-green: var(--fttr-good, #2dce89);
+	--topo-amber: var(--fttr-warn, #fb6340);
+	--topo-red: var(--fttr-danger, #f5365c);
 	color: var(--topo-text);
 }
 .fttr-topology[data-dark="true"] {
-	--topo-blue: #75adff;
-	--topo-green: #51d9a2;
-	--topo-amber: #eab969;
-	--topo-red: #ff8078;
+	--topo-blue: var(--fttr-accent, #75adff);
+	--topo-green: var(--fttr-good, #2dce89);
+	--topo-amber: var(--fttr-warn, #fb6340);
+	--topo-red: var(--fttr-danger, #f5365c);
 }
 .fttr-topology *,
 .fttr-topology *::before,

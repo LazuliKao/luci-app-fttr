@@ -1,31 +1,33 @@
 .fttr-sync .fttr-grid-2 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-	gap: 12px;
-	margin: 8px 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+	gap: 14px;
+	margin: 10px 0;
 }
 
 .fttr-sync .fttr-grid-3 {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-	gap: 12px;
-	margin: 8px 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+	gap: 14px;
+	margin: 10px 0;
 }
 
 .fttr-sync .fttr-card {
-	padding: 10px 14px;
-	border: 1px solid rgba(127, 140, 141, 0.2);
-	border-radius: 6px;
-	background: rgba(127, 140, 141, 0.04);
+	padding: 12px 16px;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
 }
 
 .fttr-sync .fttr-kv-row {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	padding: 4px 0;
-	border-bottom: 1px dashed rgba(127, 140, 141, 0.15);
-	font-size: 88%;
+	gap: 12px;
+	padding: 5px 0;
+	border-bottom: 1px dashed var(--fttr-border);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
 }
 
 .fttr-sync .fttr-kv-row:last-child {
@@ -33,18 +35,18 @@
 }
 
 .fttr-sync .fttr-kv-label {
-	color: #888;
+	color: var(--fttr-muted);
 }
 
 .fttr-sync .fttr-pill-label {
-	color: #888;
+	color: var(--fttr-muted);
 	margin-right: 4px;
-	font-size: 90%;
+	font-size: 12px;
 }
 
 .fttr-sync .fttr-device-card {
 	position: relative;
-	margin-bottom: 1.5em;
+	margin-bottom: 18px;
 }
 
 .fttr-sync .fttr-card-header {
@@ -53,7 +55,7 @@
 	align-items: flex-start;
 	flex-wrap: wrap;
 	gap: 10px;
-	margin-bottom: 10px;
+	margin-bottom: 12px;
 }
 
 .fttr-sync .fttr-card-title-group {
@@ -81,10 +83,10 @@
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 10px;
-	padding: 8px 12px;
-	background: rgba(127, 140, 141, 0.05);
-	border: 1px solid rgba(127, 140, 141, 0.15);
-	border-radius: 5px;
+	padding: 10px 14px;
+	background: var(--fttr-inset);
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
 	margin-bottom: 12px;
 }
 
@@ -100,25 +102,28 @@
 	align-items: center;
 	flex-wrap: wrap;
 	gap: 6px;
-	font-size: 85%;
-	color: #666;
+	font-size: 12px;
+	color: var(--fttr-muted);
 }
 
 .fttr-sync .fttr-btn-subtle {
-	font-size: 80%;
-	padding: 3px 8px;
-	border: 1px solid rgba(127, 140, 141, 0.35);
-	background: transparent;
-	color: inherit;
-	border-radius: 4px;
+	font-size: 12px;
+	padding: 3px 10px;
+	border: 1px solid var(--fttr-border-2);
+	background: var(--fttr-surface);
+	color: var(--fttr-text);
+	border-radius: var(--fttr-radius-ctl);
 	cursor: pointer;
-	transition: all 0.2s ease;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
 }
 
 .fttr-sync .fttr-btn-subtle:hover {
-	background: rgba(231, 76, 60, 0.1);
-	border-color: rgba(231, 76, 60, 0.4);
-	color: #c0392b;
+	background: var(--fttr-danger-bg);
+	border-color: var(--fttr-danger-border);
+	color: var(--fttr-danger);
 }
 
 .fttr-sync .table th {

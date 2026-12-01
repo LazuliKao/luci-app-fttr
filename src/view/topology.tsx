@@ -3,7 +3,9 @@ import { getFttrClient } from "../api/client";
 import type { TopologyReply } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import { formatAge, formatSubGatewayRxWarning, isSubGatewayRxHigh } from "./components/formatters";
+import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
+import tokensCss from "./styles/tokens.css?inline";
 import {
 	countFilteredNodes,
 	createTopologyGraph,
@@ -320,15 +322,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	};
 	document.addEventListener("fullscreenchange", onFullscreenChange);
 	const element = (
-		<div class="cbi-map fttr-topology">
-			<ViewStyle styles={topologyCss} />
-			<header class="topo-header">
-				<div>
-					<h2>{_("FTTR Topology")}</h2>
-					<p class="topo-subtitle">{_("Logical PON connections and observed devices")}</p>
-				</div>
-				{countsNode}
-			</header>
+		<div class="cbi-map fttr-view fttr-topology">
+			<ViewStyle styles={[tokensCss, topologyCss]} />
+			<PageHeader
+				class="topo-header"
+				title={_("FTTR Topology")}
+				subtitle={_("Logical PON connections and observed devices")}
+				actions={countsNode}
+			/>
 			{notices}
 			<div class="topo-controls-bar">
 				<label class="topo-device-picker" htmlFor="fttr-topology-device">
@@ -557,7 +558,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		if (target)
 			themeObserver.observe(target, {
 				attributes: true,
-				attributeFilter: ["class", "style", "data-darkmode", "data-theme"],
+				attributeFilter: [
+					"class",
+					"style",
+					"data-darkmode",
+					"data-theme",
+					"data-argon-mode",
+					"data-vt-look-theme",
+				],
 			});
 	const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
 	scheme?.addEventListener("change", themeChanged);

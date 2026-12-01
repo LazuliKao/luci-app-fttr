@@ -28,7 +28,7 @@ export function createReportPanel(): ReportController {
 	const outputSummary = <div style="margin:8px 0;display:flex;align-items:center;flex-wrap:wrap;gap:10px" />;
 	const outputTable = <div style="overflow-x:auto;margin:8px 0" />;
 	const outputMembers = <div style="margin-top:10px" />;
-	const statusMsg = <div style="font-size:88%;color:#888;margin:6px 0" aria-live="polite" />;
+	const statusMsg = <div style="font-size:88%;color:var(--fttr-muted);margin:6px 0" aria-live="polite" />;
 
 	const readBtn = (
 		<button type="button" class="cbi-button cbi-button-action">
@@ -64,15 +64,15 @@ export function createReportPanel(): ReportController {
 			const state = response.report;
 			outputSummary.replaceChildren(
 				<span>
-					<span style="color:#888;margin-right:4px">{_("Revision")}:</span>
+					<span style="color:var(--fttr-muted);margin-right:4px">{_("Revision")}:</span>
 					{renderBadge("info", `#${String(state.revision)}`)}
 				</span>,
 				<span>
-					<span style="color:#888;margin-right:4px">{_("Last received")}:</span>
+					<span style="color:var(--fttr-muted);margin-right:4px">{_("Last received")}:</span>
 					<strong>{date(typeof state.last_received === "number" ? state.last_received : undefined)}</strong>
 				</span>,
 				<span>
-					<span style="color:#888;margin-right:4px">{_("Last good report")}:</span>
+					<span style="color:var(--fttr-muted);margin-right:4px">{_("Last good report")}:</span>
 					<strong>{date(typeof state.last_good === "number" ? state.last_good : undefined)}</strong>
 				</span>,
 			);
@@ -147,7 +147,7 @@ export function createReportPanel(): ReportController {
 					) as HTMLButtonElement;
 
 					membersList.push(
-						<details style="margin:6px 0;border:1px solid rgba(127,140,141,0.15);border-radius:4px;padding:4px 8px">
+						<details style="margin:6px 0;border:1px solid var(--fttr-border);border-radius:4px;padding:4px 8px">
 							<summary style="cursor:pointer;user-select:none;font-weight:600;font-size:90%">
 								{_("%s (%s bytes, %s)").format(
 									String(member.name),
@@ -162,7 +162,7 @@ export function createReportPanel(): ReportController {
 										{member.text}
 									</pre>
 								) : (
-									<p style="font-size:85%;color:#888;margin:4px 0">
+									<p style="font-size:85%;color:var(--fttr-muted);margin:4px 0">
 										{member.text_omitted
 											? _("Text omitted at the shared byte limit.")
 											: _("Binary member; text is unavailable.")}
@@ -226,7 +226,7 @@ export function createReportPanel(): ReportController {
 
 export function createAccountsPanel(): AccountsController {
 	let currentTarget: Target | null = null;
-	const statusMsg = <div style="font-size:88%;color:#888;margin:6px 0" aria-live="polite" />;
+	const statusMsg = <div style="font-size:88%;color:var(--fttr-muted);margin:6px 0" aria-live="polite" />;
 	const usersContainer = <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px" />;
 
 	const readBtn = (
@@ -393,12 +393,12 @@ export function createAccountsPanel(): AccountsController {
 					userNodes.push(
 						<div
 							class="cbi-section"
-							style="margin:0;padding:10px 14px;border:1px solid rgba(127,140,141,0.2);border-radius:5px"
+							style="margin:0;padding:10px 14px;border:1px solid var(--fttr-border);border-radius:5px"
 						>
 							<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
 								<div style="display:flex;align-items:center;gap:8px">
 									<strong style="font-size:105%">{account.username}</strong>
-									<span style="font-size:80%;color:#888">
+									<span style="font-size:80%;color:var(--fttr-muted)">
 										{_("(Entry %s)").format(String(entry))}
 									</span>
 									{activeBadge}
@@ -433,7 +433,7 @@ export function createAccountsPanel(): AccountsController {
 				<h3 style="margin:0">{_("User management")}</h3>
 				{readBtn}
 			</div>
-			<p style="font-size:85%;color:#888;margin:4px 0">
+			<p style="font-size:85%;color:var(--fttr-muted);margin:4px 0">
 				{_(
 					"Password writes are accepted and saved by the device; this does not prove web login permission. Existing permission masks are preserved.",
 				)}
@@ -461,7 +461,7 @@ export function createAccountsPanel(): AccountsController {
 
 export function createConsolePanel(): ConsoleController {
 	let currentTarget: Target | null = null;
-	const targetLine = <div style="font-size:88%;color:#666;margin:4px 0" />;
+	const targetLine = <div style="font-size:88%;color:var(--fttr-muted);margin:4px 0" />;
 
 	const script = (
 		<textarea
@@ -598,13 +598,15 @@ export function createConsolePanel(): ConsoleController {
 			outputStatus.replaceChildren(
 				statusBadge,
 				<span>
-					<span style="color:#888">{_("Exit code")}:</span> <code>{String(exitCode ?? "—")}</code>
+					<span style="color:var(--fttr-muted)">{_("Exit code")}:</span>{" "}
+					<code>{String(exitCode ?? "—")}</code>
 				</span>,
 				<span>
-					<span style="color:#888">{_("Duration")}:</span> <strong>{elapsed} s</strong>
+					<span style="color:var(--fttr-muted)">{_("Duration")}:</span> <strong>{elapsed} s</strong>
 				</span>,
 				<span>
-					<span style="color:#888">{_("Request ID")}:</span> <code>{String(result.request_id ?? "—")}</code>
+					<span style="color:var(--fttr-muted)">{_("Request ID")}:</span>{" "}
+					<code>{String(result.request_id ?? "—")}</code>
 				</span>,
 				<div style="margin-left:auto;display:flex;gap:6px">
 					{copyBtn}
@@ -638,7 +640,7 @@ export function createConsolePanel(): ConsoleController {
 			outputStatus.replaceChildren(
 				renderBadge("danger", _("Failed")),
 				<span>
-					<span style="color:#888">{_("Duration")}:</span> {elapsed} s
+					<span style="color:var(--fttr-muted)">{_("Duration")}:</span> {elapsed} s
 				</span>,
 				<div style="margin-left:auto;display:flex;gap:6px">
 					{copyBtn}
@@ -675,7 +677,9 @@ export function createConsolePanel(): ConsoleController {
 
 	const snippetsBar = (
 		<div class="hl202-snippets">
-			<span style="font-size:80%;color:#888;margin-right:2px">{_("Quick diagnostic commands")}:</span>
+			<span style="font-size:80%;color:var(--fttr-muted);margin-right:2px">
+				{_("Quick diagnostic commands")}:
+			</span>
 			{snippets.map((snip) => (
 				<button
 					type="button"
@@ -694,7 +698,7 @@ export function createConsolePanel(): ConsoleController {
 	const element = (
 		<div class="cbi-section hl202-panel-console">
 			<h3 style="margin-bottom:4px">{_("Raw command console")}</h3>
-			<p style="font-size:85%;color:#888;margin-top:0;margin-bottom:6px">
+			<p style="font-size:85%;color:var(--fttr-muted);margin-top:0;margin-bottom:6px">
 				{_(
 					"Shell executes on the selected ONU. Timeout does not cancel execution. Raw output can contain secrets.",
 				)}
@@ -709,7 +713,7 @@ export function createConsolePanel(): ConsoleController {
 					<span>{_("Timeout in seconds")}:</span>
 					{timeout}
 				</label>
-				<span style="font-size:82%;color:#888">{_("(Shortcut: %s)").format("Ctrl + Enter")}</span>
+				<span style="font-size:82%;color:var(--fttr-muted)">{_("(Shortcut: %s)").format("Ctrl + Enter")}</span>
 				<div style="margin-left:auto">{execBtn}</div>
 			</div>
 			<div style="margin-top:10px">
@@ -732,13 +736,13 @@ export function createConsolePanel(): ConsoleController {
 			if (target) {
 				targetLine.replaceChildren(
 					<span>
-						<span style="color:#888">{_("Target")}:</span> <strong>{target.optical_sn}</strong> (ONU{" "}
-						{target.onu_id}) · <code>gen: {target.binding_generation}</code>
+						<span style="color:var(--fttr-muted)">{_("Target")}:</span> <strong>{target.optical_sn}</strong>{" "}
+						(ONU {target.onu_id}) · <code>gen: {target.binding_generation}</code>
 					</span>,
 				);
 			} else {
 				targetLine.replaceChildren(
-					<span style="color:#e74c3c">
+					<span style="color:var(--fttr-danger)">
 						{_("This optical device has no fresh, unambiguous MQTT binding. Commands are unavailable.")}
 					</span>,
 				);
