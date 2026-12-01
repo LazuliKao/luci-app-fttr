@@ -16,6 +16,7 @@ import { createFpgaDiagnostics } from "./components/fpga-diagnostics";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
 import { capturePanelState } from "./components/panel-state";
+import { createRtl9617cOffloadPanel } from "./components/rtl9617c-offload";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import { getPlatformInfo, getStatus } from "./contracts/api";
@@ -86,12 +87,14 @@ export function createControllerPanel(status: FttrHardwareStatus, platform: Plat
 						{mac?.tx_enabled == null ? _("Unknown") : mac.tx_enabled ? _("Enabled") : _("Disabled")}
 					</span>
 				</div>
-				<div class="fttr-kv-row">
-					<span class="fttr-kv-label">{_("GPON downstream FEC encoding")}</span>
-					<span>
-						{mac?.fec_enabled == null ? _("Unknown") : mac.fec_enabled ? _("Enabled") : _("Disabled")}
-					</span>
-				</div>
+				{platform.operations.downstream_fec ? (
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("GPON downstream FEC encoding")}</span>
+						<span>
+							{mac?.fec_enabled == null ? _("Unknown") : mac.fec_enabled ? _("Enabled") : _("Disabled")}
+						</span>
+					</div>
+				) : null}
 			</div>,
 		);
 	}
@@ -330,16 +333,18 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 }
 
 function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: PlatformInfoReply): HTMLElement {
-	type TabId = "controller" | "subgateways" | "fec" | "fpga";
+	type TabId = "controller" | "subgateways" | "offload" | "fec" | "fpga";
 	let activeTab: TabId = "controller";
 
 	// Module state survives LuCI view remounts; clear a stuck in-flight flag
 	// from a previous mount whose rpcd reply may never settle after unload.
 
+	const isTyfza1 = platform.platform_id === "tianyi-tyfza1";
 	const tabs: Array<{ id: TabId; label: string }> = [
 		{ id: "controller", label: _("Controller & optical transceiver") },
 		{ id: "subgateways", label: _("Sub-gateways & optical links") },
 	];
+	if (isTyfza1) tabs.push({ id: "offload", label: _("RTL9617C hardware offload") });
 	if (platform.operations.downstream_fec) tabs.push({ id: "fec", label: _("ONU FEC monitoring") });
 	if (platform.operations.fpga_diagnostics) tabs.push({ id: "fpga", label: _("FPGA diagnostics") });
 
@@ -347,9 +352,10 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 
 	let controllerPanel = createControllerPanel(initialStatus, platform);
 	let subgatewaysPanel = createSubgatewaysPanel(initialStatus.sub_gateways ?? []);
+	const offloadPanel = isTyfza1 ? createRtl9617cOffloadPanel(initialStatus) : undefined;
 	const fecMonitor = platform.operations.downstream_fec ? createFecMonitor(initialStatus) : undefined;
 	const fecPanel = fecMonitor?.element;
-	const fpgaMonitor = platform.operations.fpga_diagnostics ? createFpgaDiagnostics() : undefined;
+	const fpgaMonitor = platform.operations.fpga_diagnostics ? createFpgaDiagnostics(platform) : undefined;
 	const staleNotice = (
 		<p class="alert-message warning" role="status" hidden>
 			{_("Live hardware status is unavailable. The displayed data may be stale.")}
@@ -364,6 +370,7 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 		}
 		controllerPanel.hidden = id !== "controller";
 		subgatewaysPanel.hidden = id !== "subgateways";
+		offloadPanel?.setActive(id === "offload");
 		if (fecPanel) fecPanel.hidden = id !== "fec";
 		fpgaMonitor?.setActive(id === "fpga");
 		window.dispatchEvent(new Event("resize"));
@@ -379,6 +386,7 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 		<div id="fttr-panels-container">
 			{controllerPanel}
 			{subgatewaysPanel}
+			{offloadPanel?.element ?? null}
 			{fecPanel ?? null}
 			{fpgaMonitor?.element ?? null}
 		</div>
@@ -404,6 +412,7 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 		updating = true;
 		try {
 			const latest = await getStatus();
+			offloadPanel?.updateStatus(latest);
 			fecMonitor?.update(latest);
 			const snapshot = JSON.stringify(latest);
 			if (snapshot !== lastSnapshot) {

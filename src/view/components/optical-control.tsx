@@ -1,40 +1,56 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { OpticalReply, OpticalSettings } from "../../api/generated/types";
+import type { OpticalReply, OpticalSettings, PlatformInfoReply } from "../../api/generated/types";
 import { getOpticalStatus, setOptical } from "../contracts/api";
 
-export function createOpticalControl(platformId?: string | null) {
+export function createOpticalControl(platform?: PlatformInfoReply | string | null) {
+	const platformId = typeof platform === "string" || platform == null ? platform : platform.platform_id;
 	const fsl = platformId === "fiberhome-an4475-g2";
-	const definitions = [
+	const tyfza1 = platformId === "tianyi-tyfza1";
+	const supportsFec =
+		typeof platform === "object" && platform !== null ? platform.operations.downstream_fec : !tyfza1;
+	const definitions: Array<readonly [keyof OpticalSettings, string, string]> = [
 		[
 			"enabled",
-			fsl ? _("Optical controller master switch") : _("FPGA master switch"),
-			fsl
+			fsl || tyfza1 ? _("Optical controller master switch") : _("FPGA master switch"),
+			tyfza1
 				? _(
-						"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+						"Controls the TYFZA1 optical controller and ONU discovery. Turning it off disables GPON downstream transmission and disconnects all ONUs.",
 					)
-				: _(
-						"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
-					),
+				: fsl
+					? _(
+							"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+						)
+					: _(
+							"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
+						),
 		],
 		[
 			"downstream_tx_enabled",
 			fsl ? _("GPON downstream transmission") : _("GPON downstream optical emission"),
-			fsl
+			tyfza1
 				? _(
-						"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+						"Controls the 1490 nm downstream optical transmitter gate. Turning it off disables downstream optical emission and disconnects ONUs.",
 					)
-				: _(
-						"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
-					),
+				: fsl
+					? _(
+							"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+						)
+					: _(
+							"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
+						),
 		],
-		[
-			"fec_enabled",
-			_("GPON downstream FEC encoding"),
-			_(
-				"Controls GPON downstream FEC encoding. When downstream transmission is enabled, ONU-side OMCI FEC performance monitoring is also enabled.",
-			),
-		],
-	] as const;
+		...(supportsFec
+			? ([
+					[
+						"fec_enabled",
+						_("GPON downstream FEC encoding"),
+						_(
+							"Controls GPON downstream FEC encoding. When downstream transmission is enabled, ONU-side OMCI FEC performance monitoring is also enabled.",
+						),
+					],
+				] as const)
+			: []),
+	];
 	let saved: OpticalSettings | null = null;
 	let reply: OpticalReply | null = null;
 	let busy = false;
@@ -60,7 +76,7 @@ export function createOpticalControl(platformId?: string | null) {
 	const read = (): OpticalSettings => ({
 		enabled: required(inputs, "enabled").checked,
 		downstream_tx_enabled: required(inputs, "downstream_tx_enabled").checked,
-		fec_enabled: required(inputs, "fec_enabled").checked,
+		fec_enabled: inputs.get("fec_enabled")?.checked ?? saved?.fec_enabled ?? false,
 	});
 	const isApplied = () =>
 		Boolean(
@@ -68,9 +84,9 @@ export function createOpticalControl(platformId?: string | null) {
 				reply?.status === "success" &&
 				reply.hardware_ready &&
 				reply.actor_state === (saved.enabled ? "enabled" : "disabled") &&
-				reply.tx_enabled === saved.enabled &&
+				reply.tx_enabled === (tyfza1 ? saved.enabled && saved.downstream_tx_enabled : saved.enabled) &&
 				reply.pon_mac?.tx_enabled === (saved.enabled && saved.downstream_tx_enabled) &&
-				reply.pon_mac?.fec_enabled === (saved.enabled && saved.fec_enabled) &&
+				(!supportsFec || reply.pon_mac?.fec_enabled === (saved.enabled && saved.fec_enabled)) &&
 				!reply.error &&
 				!reply.pon_mac.error &&
 				!reply.cleanup_pending,
@@ -82,12 +98,14 @@ export function createOpticalControl(platformId?: string | null) {
 			if (!dirty && saved) input.checked = saved[key];
 			const actual =
 				key === "enabled"
-					? reply?.tx_enabled
+					? tyfza1
+						? reply?.actor_state === "enabled"
+						: reply?.tx_enabled
 					: key === "downstream_tx_enabled"
 						? reply?.pon_mac?.tx_enabled
 						: reply?.pon_mac?.fec_enabled;
 			required(states, key).textContent =
-				`${_("Saved")}: ${value(saved?.[key])} · ${fsl && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
+				`${_("Saved")}: ${value(saved?.[key])} · ${(fsl || tyfza1) && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
 		}
 		save.disabled = busy || stale || !saved || !L.hasViewPermission() || (!dirty && isApplied());
 	};

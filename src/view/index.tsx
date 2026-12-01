@@ -215,7 +215,7 @@ function createPortCard(number: number): PortCard {
 					: _("Unknown");
 			speedNode.setAttribute(
 				"title",
-				_("速度：%s Mbit/s，双工：%s").format(text(device?.link?.speed), text(device?.link?.duplex)),
+				_("Speed: %s Mbit/s, Duplex: %s").format(text(device?.link?.speed), text(device?.link?.duplex)),
 			);
 			portStateNode.textContent = text(
 				(port?.reserved_sn && port.onu_id === undefined ? _("Reserved (offline)") : port?.link_state) ??
@@ -492,7 +492,7 @@ function createStatusView(
 		</p>
 	);
 	const rxWarningNotice = <p class="alert-message warning" role="status" hidden />;
-	const opticalControl = createOpticalControl(platform.platform_id);
+	const opticalControl = createOpticalControl(platform);
 	poll.add(async () => {
 		if (!isPageHidden() && opticalControl.element.isConnected) await opticalControl.refresh();
 	}, 2);

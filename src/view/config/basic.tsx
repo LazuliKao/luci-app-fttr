@@ -111,7 +111,12 @@ export function addBasic(
 	status?: Pick<FttrStatus, "downstream" | "npu">,
 ): void {
 	section.tab("basic", tab);
-	if (platform.platform_id === "h3c-hm2004-du" || platform.platform_id === "fiberhome-an4475-g2") {
+	if (
+		platform.platform_id === "h3c-hm2004-du" ||
+		platform.platform_id === "fiberhome-an4475-g2" ||
+		platform.platform_id === "tianyi-tyfza1" ||
+		status?.downstream
+	) {
 		addDownstream(section, status?.downstream, status?.npu);
 	}
 	if (platform.platform_id === "fiberhome-an4475-g2") {

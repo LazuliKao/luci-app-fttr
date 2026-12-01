@@ -92,6 +92,23 @@ test("FPGA wire validation preserves full tokens and rejects malformed numeric o
 	const metadata = structuredClone(good);
 	metadata.snapshot.counter_descriptors[0].address = "0x02010000";
 	assert.throws(() => fpgaDiagnostic.parse(metadata));
+	const tyfza1 = structuredClone(good);
+	tyfza1.snapshot.counters = { slot_00_ds_gem: 123 };
+	tyfza1.snapshot.raw_registers = { "0x0003113f": 123, fpga_version: 0x23091441 };
+	tyfza1.snapshot.counter_descriptors = [
+		{
+			key: "slot_00_ds_gem",
+			label: "Slot 0 DS GEM",
+			group: "gem",
+			address: "0x0003113f",
+			width_bits: 32,
+			scope: "slot:0",
+		},
+	];
+	assert.equal(fpgaDiagnostic.parse(tyfza1).snapshot.counters.slot_00_ds_gem, 123);
+	const badScope = structuredClone(tyfza1);
+	badScope.snapshot.counter_descriptors[0].scope = "slot:16";
+	assert.throws(() => fpgaDiagnostic.parse(badScope));
 });
 
 function fixture() {

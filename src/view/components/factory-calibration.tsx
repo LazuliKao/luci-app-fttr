@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { NativeCalibrationInfo } from "../../api/generated/types";
+import type { NativeCalibrationInfo, PlatformInfoReply } from "../../api/generated/types";
 import calibrationCss from "../calibration.css?inline";
 import { applyCalibration, getCalibrationDetails } from "../contracts/api";
 import tokensCss from "../styles/tokens.css?inline";
@@ -7,8 +7,19 @@ import badgeCss from "./badge.css?inline";
 import { PageHeader } from "./page-header";
 import { ViewStyle } from "./view-style";
 
+function tyfza1ChipLabel(chipId: number | null): string {
+	if (chipId === null) return "—";
+	const hex = `0x${chipId.toString(16)}`;
+	if (chipId === 0x0a) return `GN25L99 (${hex})`;
+	if (chipId === 0x01) return `UX3326S (${hex})`;
+	if (chipId === 0x14) return `TSO40201 (${hex})`;
+	return hex;
+}
+
 /** AN4475-G2 / TYFZA1 opaque factory table, deliberately independent of HM2004's editor. */
-export function renderFactoryCalibration(initial: NativeCalibrationInfo): HTMLElement {
+export function renderFactoryCalibration(initial: NativeCalibrationInfo, platform?: PlatformInfoReply): HTMLElement {
+	const isTyfza1 =
+		platform?.platform_id === "tianyi-tyfza1" || initial.factory_table.source === "nvmem:bosa_olt_calibration";
 	let info = initial;
 	let busy = false;
 	let message = "";
@@ -63,11 +74,19 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo): HTMLEl
 			<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />,
 			<PageHeader title={_("Optical calibration")} />,
 			<div class="cbi-section">
-				<h3>{_("AN4475-G2 factory optical calibration")}</h3>
+				<h3>
+					{isTyfza1
+						? _("Tianyi TYFZA1 factory optical calibration")
+						: _("AN4475-G2 factory optical calibration")}
+				</h3>
 				<p class="cbi-section-descr">
-					{_(
-						"UX3326S1 uses this device's original factory table. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
-					)}
+					{isTyfza1
+						? _(
+								"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+							)
+						: _(
+								"UX3326S1 uses this device's original factory table. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+							)}
 				</p>
 				<p class="cbi-section-descr">
 					{_(
@@ -92,7 +111,11 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo): HTMLEl
 								</td>
 							</tr>
 							<tr>
-								<td>{_("Header, payload CRC and chip discriminator")}</td>
+								<td>
+									{isTyfza1
+										? _("Header, XOR checksum and chip discriminator")
+										: _("Header, payload CRC and chip discriminator")}
+								</td>
 								<td>
 									<span
 										class={`fttr-badge ${table.valid ? "fttr-badge-success" : "fttr-badge-danger"}`}
@@ -103,7 +126,13 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo): HTMLEl
 							</tr>
 							<tr>
 								<td>{_("Chip discriminator")}</td>
-								<td>{table.chip_id === null ? "—" : `0x${table.chip_id.toString(16)}`}</td>
+								<td>
+									{isTyfza1
+										? tyfza1ChipLabel(table.chip_id)
+										: table.chip_id === null
+											? "—"
+											: `0x${table.chip_id.toString(16)}`}
+								</td>
 							</tr>
 							<tr>
 								<td>SHA-256</td>
@@ -147,9 +176,13 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo): HTMLEl
 					</table>
 				</div>
 				<p class="cbi-section-descr" style="margin-top:12px">
-					{_(
-						"Application confirms the checked I2C sequence, not full register readback, measured optical power or HM2004 temperature compensation. Unverified live measurements remain unavailable.",
-					)}
+					{isTyfza1
+						? _(
+								"Application confirms the live BOSA chip signature and checked I2C write sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias current and TX power) is shown on the Status and Hardware pages.",
+							)
+						: _(
+								"Application confirms the checked I2C sequence, not full register readback, measured optical power or HM2004 temperature compensation. Unverified live measurements remain unavailable.",
+							)}
 				</p>
 				{(table.error || applied.error) && <p class="alert-message warning">{table.error || applied.error}</p>}
 				{message && <p class={`alert-message ${failed ? "warning" : "success"}`}>{message}</p>}

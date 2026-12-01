@@ -111,4 +111,35 @@ test("optical controls submit all flags atomically, preserve edits, reject stale
 	assert.equal(save.disabled, true);
 	set = () => { assert.fail("read-only view must not write"); };
 	await save.onclick!();
+
+	// Tianyi TYFZA1 does not support downstream FEC: hides FEC switch and accepts null fec_enabled readback.
+	writable = true;
+	get = async () => ({
+		...snapshot,
+		settings: { enabled: true, downstream_tx_enabled: true, fec_enabled: true },
+		pon_mac: { desired_tx_enabled: true, desired_fec_enabled: true, register: 0, tx_enabled: true, fec_enabled: null, error: null },
+	});
+	const tyfza1 = createOpticalControl({
+		schema_version: 1,
+		selection: "selected",
+		platform_id: "tianyi-tyfza1",
+		vendor: "Tianyi",
+		model: "TYFZA1",
+		onus: [],
+		operations: {
+			optical_control: true,
+			transceiver_telemetry: true,
+			fpga_diagnostics: true,
+			bosa_diagnostics: true,
+			calibration_profile: "ux3326s_factory",
+			npu_offload: false,
+			omci_mib: true,
+			downstream_fec: false,
+		},
+	});
+	const tyRoot = tyfza1.element as unknown as TestNode;
+	await tyfza1.refresh();
+	assert.equal(tyRoot.all("input").length, 2, "TYFZA1 hides unsupported FEC switch");
+	assert.doesNotMatch(tyRoot.textContent, /Saved; applying hardware configuration/);
+	assert.equal(tyRoot.all("button")[0].disabled, true);
 });

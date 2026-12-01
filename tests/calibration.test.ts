@@ -166,6 +166,22 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 	}) as unknown as CalibrationNode;
 	assert.match(invalid.textContent, /payload CRC mismatch/);
 	assert.doesNotMatch(invalid.textContent, /Reapply factory calibration/);
+
+	const tyfza1 = renderFactoryCalibration({
+		...native,
+		factory_table: {
+			...native.factory_table,
+			source: "nvmem:bosa_olt_calibration",
+			offset: 28,
+			size: 1024,
+			payload_bytes: 128,
+			chip_id: 0x0a,
+		},
+	}) as unknown as CalibrationNode;
+	assert.match(tyfza1.textContent, /Tianyi TYFZA1 factory optical calibration/);
+	assert.match(tyfza1.textContent, /GN25L99 \(0xa\)/);
+	assert.match(tyfza1.textContent, /XOR checksum/);
+	assert.doesNotMatch(tyfza1.textContent, /AN4475-G2|Unverified live measurements remain unavailable/);
 });
 
 test("calibration profile dispatch and native reapply respect completion, busy state and permissions", async () => {

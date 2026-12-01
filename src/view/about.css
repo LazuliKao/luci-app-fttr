@@ -61,24 +61,57 @@
 	word-break: break-all;
 }
 
-.fttr-about .fttr-tutorial-box {
-	padding: 24px 20px;
-	border: 1px dashed var(--fttr-border-2);
+.fttr-about .fttr-platform-meta {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	font-size: 13px;
+}
+
+.fttr-about .fttr-guide-steps {
+	list-style: none;
+	margin: 12px 0 0;
+	padding: 0;
+	display: grid;
+	gap: 10px;
+}
+
+.fttr-about .fttr-guide-step {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid var(--fttr-border);
 	border-radius: var(--fttr-radius-ctl);
 	background: var(--fttr-inset);
-	text-align: center;
-	margin: 10px 0 0;
+	font-size: 13px;
 }
 
-.fttr-about .fttr-placeholder-title {
-	font-size: 14px;
-	font-weight: 600;
+.fttr-about .fttr-guide-num {
+	flex: 0 0 24px;
+	width: 24px;
+	height: 24px;
+	border-radius: 999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--fttr-accent);
+	background: var(--fttr-accent-soft);
+	border: 1px solid color-mix(in srgb, var(--fttr-accent) 30%, transparent);
+}
+
+.fttr-about .fttr-guide-step strong {
+	display: block;
 	color: var(--fttr-text);
-	margin: 0 0 6px;
+	margin-bottom: 4px;
 }
 
-.fttr-about .fttr-placeholder-desc {
-	font-size: 12.5px;
-	color: var(--fttr-muted);
+.fttr-about .fttr-guide-step p {
 	margin: 0;
+	color: var(--fttr-muted);
+	font-size: 12.5px;
+	line-height: 1.55;
 }

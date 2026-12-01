@@ -437,10 +437,17 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			liveState.dataset.state = stateLabel;
 			liveState.replaceChildren(badge(stateLabel, store.error ? "warning" : "info"));
 		}
-		const age = snapshot ? Math.max(0, Math.round(Date.now() / 1000 - snapshot.generated_at)) : null;
+		const age =
+			snapshot && store.lastSuccess
+				? Math.max(0, Math.round((Date.now() - store.lastSuccess.getTime()) / 1000))
+				: null;
 		const ageText = age === null ? null : formatAge(age);
 		updated.textContent = snapshot ? `${_("Sampled")} · ${ageText ?? "—"}` : _("No successful snapshot yet");
-		updated.title = snapshot ? new Date(snapshot.generated_at * 1000).toLocaleString() : "";
+		updated.title = store.lastSuccess
+			? store.lastSuccess.toLocaleString()
+			: snapshot
+				? new Date(snapshot.generated_at * 1000).toLocaleString()
+				: "";
 		updated.dataset.stale = String(age !== null && age > REFRESH_INTERVAL * 2);
 		overlay.hidden = Boolean(snapshot?.nodes.length);
 		overlayMessage.textContent = snapshot

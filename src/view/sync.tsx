@@ -1507,7 +1507,7 @@ const main = L.view.extend({
 						<div class="fttr-card">
 							<div class="fttr-kv-row">
 								<span class="fttr-kv-label">{_("Management interface")}</span>
-								<strong>—</strong>
+								<code>{configuration ? "br-tr069" : "—"}</code>
 							</div>
 							<div class="fttr-kv-row">
 								<span class="fttr-kv-label">{_("Management VLAN")}</span>

@@ -15,13 +15,13 @@ export interface PageHeaderProps {
 export function PageHeader(props: PageHeaderProps): HTMLElement {
 	const headerClass = props.class ? `fttr-page-header ${props.class}` : "fttr-page-header";
 	return (
-		<header class={headerClass}>
+		<div class={headerClass}>
 			<div class="fttr-page-heading">
-				<p class="fttr-eyebrow">{props.eyebrow ?? "RTL9617C / FTTR"}</p>
+				<p class="fttr-eyebrow">{props.eyebrow ?? "FTTR"}</p>
 				<h2>{props.title}</h2>
 				{props.subtitle ? <p class="fttr-page-sub">{props.subtitle}</p> : null}
 			</div>
 			{props.actions ? <div class="fttr-page-actions">{props.actions}</div> : null}
-		</header>
+		</div>
 	);
 }

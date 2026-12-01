@@ -109,9 +109,14 @@
 }
 .fttr-topology .topo-device-picker select {
 	max-width: 240px;
-	min-width: 0;
+	min-width: 150px;
 	height: 30px;
+	min-height: 30px;
+	margin: 0;
+	padding: 0 28px 0 10px;
+	line-height: 28px;
 	font-size: 12px;
+	vertical-align: middle;
 }
 .fttr-topology .topo-filter-bar {
 	display: flex;
@@ -125,10 +130,13 @@
 	align-items: center;
 }
 .fttr-topology .topo-search {
-	min-width: 210px;
-	max-width: 280px;
+	min-width: 240px;
+	max-width: 300px;
 	height: 30px;
-	padding: 4px 26px 4px 10px;
+	min-height: 30px;
+	margin: 0;
+	padding: 0 26px 0 10px;
+	line-height: 28px;
 	font-size: 12px;
 	border: 1px solid var(--topo-border);
 	border-radius: 7px;

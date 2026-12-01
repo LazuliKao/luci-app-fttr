@@ -34,9 +34,10 @@ export const fpgaDiagnostic = {
 			uint(count, 0xffffffff);
 		const keys = new Set<string>();
 		for (const descriptor of snap.counter_descriptors) {
+			const validScope = descriptor.scope === "global" || /^slot:(?:[0-9]|1[0-5])$/.test(descriptor.scope);
 			if (
 				descriptor.width_bits !== 32 ||
-				descriptor.scope !== "global" ||
+				!validScope ||
 				keys.has(descriptor.key) ||
 				!Object.keys(snap.counters).includes(descriptor.key) ||
 				!/^0x[0-9a-f]{8}$/.test(descriptor.address) ||

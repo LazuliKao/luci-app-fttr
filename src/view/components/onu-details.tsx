@@ -27,7 +27,7 @@ import {
 	WifiSyncBadge,
 } from "./badge";
 import badgeCss from "./badge.css?inline";
-import { formatOffload, formatPower, formatUptime, isSubGatewayRxHigh, text } from "./formatters";
+import { formatOffload, formatPower, formatUptime, hasOffloadData, isSubGatewayRxHigh, text } from "./formatters";
 import onuDetailsCss from "./onu-details.css?inline";
 import { createTabMenu } from "./tabs";
 import { ViewStyle } from "./view-style";
@@ -429,7 +429,9 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 							? _("Verified")
 							: _("Not verified"),
 				],
-				[_("Offload"), initial.data_path ? formatOffload(initial.data_path.offload) : null],
+				...(initial.data_path?.offload && hasOffloadData(initial.data_path.offload)
+					? ([[_("Offload"), formatOffload(initial.data_path.offload)]] as [string, DetailRowValue][])
+					: []),
 				[
 					_("Uptime"),
 					initial.uptime_seconds == null

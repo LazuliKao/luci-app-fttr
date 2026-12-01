@@ -272,6 +272,7 @@ export function createTopologyGraph(
 	let panEnabled = false;
 	let minimapEnabled = (container.clientWidth || 800) >= 640;
 	let lastWidth = 0;
+	let lastHeight = 0;
 	let lastSignature = "";
 	let lastSnapshot: TopologyReply | null = null;
 	let lastClients: ReadonlyMap<string, ClientState> = new Map();
@@ -657,8 +658,8 @@ export function createTopologyGraph(
 			await graph.zoomTo(1, false);
 			await graph.fitCenter(false);
 			await graph.fitView({ when: "overflow", direction: "both" }, false);
-			if (!full && graph.getZoom() < 0.7) {
-				await graph.zoomTo(0.7, false);
+			if (!full && graph.getZoom() < 0.5) {
+				await graph.zoomTo(0.5, false);
 				await graph.fitCenter(false);
 			}
 			emitScale();
@@ -848,25 +849,36 @@ export function createTopologyGraph(
 		if (rendered && signature === lastSignature) return;
 		lastSignature = signature;
 
-		graph.setData({ nodes: g6Nodes, edges: g6Edges });
-		if (!rendered) {
-			await graph.render();
-			rendered = true;
-		} else {
-			await graph.draw();
+		fitting = true;
+		try {
+			graph.setData({ nodes: g6Nodes, edges: g6Edges });
+			if (!rendered) {
+				await graph.render();
+				rendered = true;
+			} else {
+				await graph.draw();
+			}
+		} finally {
+			fitting = false;
 		}
 
-		if (!userAdjusted && (lastWidth === 0 || data.width > lastWidth)) {
+		if (!userAdjusted && (lastWidth === 0 || data.width !== lastWidth || data.height !== lastHeight)) {
 			await autoFit(false);
 		}
 		lastWidth = data.width;
+		lastHeight = data.height;
 	};
 
 	const resizeTarget = container.parentElement ?? container;
 	const observer = new ResizeObserver(() => {
 		if (dead || !resizeTarget.clientWidth || !resizeTarget.clientHeight) return;
 		void enqueue(async () => {
-			graph.resize(resizeTarget.clientWidth, resizeTarget.clientHeight);
+			fitting = true;
+			try {
+				graph.resize(resizeTarget.clientWidth, resizeTarget.clientHeight);
+			} finally {
+				fitting = false;
+			}
 			if (rendered && !userAdjusted) await autoFit(false);
 		});
 	});

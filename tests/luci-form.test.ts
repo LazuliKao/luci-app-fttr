@@ -458,7 +458,7 @@ test("device editor presents adapter functions and recommends selections from ca
 		version: "0.1.0",
 		features: { acs: true, mqtt: true, "device-hl202": true, "device-hwtc": true },
 		functions: { optical: true, omci_mib: true, mqtt_telemetry: true, hl202_management: true, cwmp: true },
-		pages: { status: true, config: true, sync: true, hl202: true, hardware: true, calibration: true, about: true },
+		pages: { status: true, config: true, sync: true, hl202: true, hardware: true, npu: true, calibration: true, about: true },
 		adapters: {
 			omci: [
 				{ id: "auto", name: "Auto" },

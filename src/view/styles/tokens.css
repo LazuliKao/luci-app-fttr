@@ -132,7 +132,7 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	--fttr-row-hover: rgba(255, 255, 255, 0.035);
 }
 
-/* Shared RTL9617C Page Hero Header */
+/* Shared Page Hero Header (never uses <header> so Argon's global header::after bar never overlays titles) */
 .fttr-view .fttr-page-header {
 	display: flex;
 	align-items: flex-start;
@@ -140,6 +140,11 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	flex-wrap: wrap;
 	gap: 14px;
 	margin: 6px 0 18px;
+}
+
+.fttr-view .fttr-page-header::after {
+	content: none;
+	display: none;
 }
 
 .fttr-view .fttr-page-heading {

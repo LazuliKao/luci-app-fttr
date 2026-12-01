@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { CalibrationMode, CalibrationVersion } from "../api/generated/types";
+import type { CalibrationMode, CalibrationVersion, PlatformInfoReply } from "../api/generated/types";
 import calibrationCss from "./calibration.css?inline";
 import badgeCss from "./components/badge.css?inline";
 import {
@@ -1318,8 +1318,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 	return root;
 }
 
-export async function loadCalibrationPage() {
-	const platform = await getPlatformInfo();
+async function loadCalibrationForPlatform(platform: PlatformInfoReply) {
 	const profile = platform.operations.calibration_profile;
 	if (profile !== "ux3326" && profile !== "ux3326s_factory") return null;
 	const info = await getCalibrationDetails();
@@ -1331,9 +1330,25 @@ export async function loadCalibrationPage() {
 	return info;
 }
 
+export async function loadCalibrationPage() {
+	const platform = await getPlatformInfo();
+	return loadCalibrationForPlatform(platform);
+}
+
 const main = view.extend({
-	load: loadCalibrationPage,
-	render(info: Awaited<ReturnType<typeof loadCalibrationPage>>): HTMLElement {
+	async load(): Promise<{
+		platform: PlatformInfoReply;
+		info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
+	}> {
+		const platform = await getPlatformInfo();
+		const info = await loadCalibrationForPlatform(platform);
+		return { platform, info };
+	},
+	render(data: {
+		platform: PlatformInfoReply;
+		info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
+	}): HTMLElement {
+		const { platform, info } = data;
 		if (!info)
 			return (
 				<div class="cbi-map fttr-view fttr-calibration">
@@ -1344,7 +1359,7 @@ const main = view.extend({
 					</div>
 				</div>
 			);
-		if ("factory_table" in info) return renderFactoryCalibration(info);
+		if ("factory_table" in info) return renderFactoryCalibration(info, platform);
 		return renderCalibrationPage(info);
 	},
 	handleSaveApply: null,

@@ -4,6 +4,17 @@ import type { DataPathOffloadStatus } from "../../api/generated/types";
 export const text = (value: unknown): string =>
 	value === null || value === undefined || value === "" ? "—" : String(value);
 
+export function hasOffloadData(offload: DataPathOffloadStatus | null | undefined): boolean {
+	if (!offload) return false;
+	return (
+		offload.enabled != null ||
+		offload.routed_enabled != null ||
+		offload.bridge_enabled != null ||
+		offload.engine_attached != null ||
+		offload.forwarding_verified != null
+	);
+}
+
 export function formatOffload(offload: DataPathOffloadStatus): string {
 	const tri = (value: boolean | null | undefined) => (value == null ? _("Unknown") : value ? _("Yes") : _("No"));
 	return [

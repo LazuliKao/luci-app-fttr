@@ -88,25 +88,32 @@ export function addDevices(
 		reference(s, "template", _("Template"), "template").modalonly = true;
 	});
 	guardRemoval(groups, removeGroup);
+	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.platform_id !== "tianyi-tyfza1");
 	grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
 		preview(s, "_device", _("Device"), (id) => {
 			const serial = String(L.uci.get("fttr", id, "optical_sn") || "");
 			return serial ? label(serial) : _("New device");
 		});
-		preview(s, "_active_pin", _("Active allocation"), (id) => {
-			const sn = String(L.uci.get("fttr", id, "optical_sn") || "");
-			const active = pinning?.active[sn.toUpperCase()];
-			const actual = connected.find((device) => device.serial_number.toUpperCase() === sn.toUpperCase())?.onu_id;
-			const desired = L.uci.get("fttr", id, "onu_id");
-			const pending = (desired == null || desired === "" ? undefined : Number(desired)) !== active;
-			return [
-				actual != null ? platformOnuLabel(platform, actual) : _("Not registered"),
-				active != null ? `${_("Reserved")}: ${platformOnuLabel(platform, active)}` : _("Automatic allocation"),
-				pending ? _("Pending restart") : "",
-			]
-				.filter(Boolean)
-				.join(" · ");
-		});
+		if (supportsPinning) {
+			preview(s, "_active_pin", _("Active allocation"), (id) => {
+				const sn = String(L.uci.get("fttr", id, "optical_sn") || "");
+				const active = pinning?.active[sn.toUpperCase()];
+				const actual = connected.find(
+					(device) => device.serial_number.toUpperCase() === sn.toUpperCase(),
+				)?.onu_id;
+				const desired = L.uci.get("fttr", id, "onu_id");
+				const pending = (desired == null || desired === "" ? undefined : Number(desired)) !== active;
+				return [
+					actual != null ? platformOnuLabel(platform, actual) : _("Not registered"),
+					active != null
+						? `${_("Reserved")}: ${platformOnuLabel(platform, active)}`
+						: _("Automatic allocation"),
+					pending ? _("Pending restart") : "",
+				]
+					.filter(Boolean)
+					.join(" · ");
+			});
+		}
 
 		s.tab("general", _("General Settings"));
 		s.tab("cwmp", _("CWMP Settings"));
@@ -217,71 +224,75 @@ export function addDevices(
 				supported.has(String(value || fallback)) ? true : message;
 		}
 		tabreference(s, "general", "group", _("Group"), "group").modalonly = true;
-		const pin = tabchoice(
-			s,
-			"general",
-			"onu_id",
-			_("Fixed interface"),
-			[
-				["", _("Automatic allocation")],
-				...(platform.platform_id === "fiberhome-an4475-g2"
-					? Array.from({ length: 128 }, (_, onu_id) => ({ onu_id, interface: `fttr${onu_id + 1}` }))
-					: platform.onus
-				).map(({ onu_id, interface: ifname }): [string, string] => [
-					String(onu_id),
-					ifname ? `${ifname} · ONU-ID ${onu_id}` : `ONU-ID ${onu_id}`,
-				]),
-			],
-			true,
-		);
-		pin.modalonly = true;
-		pin.description = _(
-			"Reserves this interface by optical serial number, even while offline. Changes take effect after restarting FTTR; Reload does not move registered devices.",
-		);
-		const pinCurrent: InstanceType<typeof L.form.Button> = s.taboption(
-			"general",
-			L.form.Button,
-			"_pin_current",
-			_("Use current interface"),
-		);
-		pinCurrent.modalonly = true;
-		pinCurrent.inputtitle = _("Pin current interface");
-		pinCurrent.inputstyle = "apply";
-		pinCurrent.onclick = (_event, id) => {
-			const selected = String(serial.formvalue(id) ?? L.uci.get("fttr", id, "optical_sn") ?? "");
-			const current = connected.find((device) => device.serial_number.toUpperCase() === selected.toUpperCase());
-			if (current?.state !== "o5_operation" || current.onu_id == null) {
-				L.ui.addNotification(null, <p>{_("Select a registered O5 device first.")}</p>, "warning");
-				return;
-			}
-			if (!platformOnu(platform, current.onu_id)) {
-				L.ui.addNotification(
-					null,
-					<p>{_("The selected platform does not expose this ONU-ID as an available interface.")}</p>,
-					"warning",
+		if (supportsPinning) {
+			const pin = tabchoice(
+				s,
+				"general",
+				"onu_id",
+				_("Fixed interface"),
+				[
+					["", _("Automatic allocation")],
+					...(platform.platform_id === "fiberhome-an4475-g2"
+						? Array.from({ length: 128 }, (_, onu_id) => ({ onu_id, interface: `fttr${onu_id + 1}` }))
+						: platform.onus
+					).map(({ onu_id, interface: ifname }): [string, string] => [
+						String(onu_id),
+						ifname ? `${ifname} · ONU-ID ${onu_id}` : `ONU-ID ${onu_id}`,
+					]),
+				],
+				true,
+			);
+			pin.modalonly = true;
+			pin.description = _(
+				"Reserves this interface by optical serial number, even while offline. Changes take effect after restarting FTTR; Reload does not move registered devices.",
+			);
+			const pinCurrent: InstanceType<typeof L.form.Button> = s.taboption(
+				"general",
+				L.form.Button,
+				"_pin_current",
+				_("Use current interface"),
+			);
+			pinCurrent.modalonly = true;
+			pinCurrent.inputtitle = _("Pin current interface");
+			pinCurrent.inputstyle = "apply";
+			pinCurrent.onclick = (_event, id) => {
+				const selected = String(serial.formvalue(id) ?? L.uci.get("fttr", id, "optical_sn") ?? "");
+				const current = connected.find(
+					(device) => device.serial_number.toUpperCase() === selected.toUpperCase(),
 				);
-				return;
-			}
-			pin.getUIElement(id)?.setValue(String(current.onu_id));
-		};
-		pin.validate = (id, value): boolean | string => {
-			if (!value) return true;
-			const selectedId = Number(value);
-			if (
-				!Number.isInteger(selectedId) ||
-				(platform.platform_id === "fiberhome-an4475-g2"
-					? selectedId < 0 || selectedId >= 128
-					: !platformOnu(platform, selectedId))
-			)
-				return _("Select an ONU interface exposed by the selected platform.");
-			return L.uci.sections("fttr", "device").some((item) => {
-				if (item[".name"] === id) return false;
-				const other = pin.formvalue(item[".name"]) ?? item.onu_id;
-				return other != null && String(other) === value;
-			})
-				? _("Interface already reserved by another device.")
-				: true;
-		};
+				if (current?.state !== "o5_operation" || current.onu_id == null) {
+					L.ui.addNotification(null, <p>{_("Select a registered O5 device first.")}</p>, "warning");
+					return;
+				}
+				if (!platformOnu(platform, current.onu_id)) {
+					L.ui.addNotification(
+						null,
+						<p>{_("The selected platform does not expose this ONU-ID as an available interface.")}</p>,
+						"warning",
+					);
+					return;
+				}
+				pin.getUIElement(id)?.setValue(String(current.onu_id));
+			};
+			pin.validate = (id, value): boolean | string => {
+				if (!value) return true;
+				const selectedId = Number(value);
+				if (
+					!Number.isInteger(selectedId) ||
+					(platform.platform_id === "fiberhome-an4475-g2"
+						? selectedId < 0 || selectedId >= 128
+						: !platformOnu(platform, selectedId))
+				)
+					return _("Select an ONU interface exposed by the selected platform.");
+				return L.uci.sections("fttr", "device").some((item) => {
+					if (item[".name"] === id) return false;
+					const other = pin.formvalue(item[".name"]) ?? item.onu_id;
+					return other != null && String(other) === value;
+				})
+					? _("Interface already reserved by another device.")
+					: true;
+			};
+		}
 		const connectionRequest = tabfield(
 			s,
 			"cwmp",
