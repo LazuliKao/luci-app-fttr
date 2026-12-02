@@ -197,7 +197,13 @@ export type TelemetryGatewayInfo = { id: string, last_seen_sec_ago: number, last
 export type TemperatureCompensationStatus = { enabled: boolean, reason: string, calibration_sha256: string | null, raw_temperature: number | null, table_index: number | null, target_code: number | null, last_check_unix: number | null, last_write_unix: number | null, error: string | null, };
 export type TopologyBinding = { active_onu_id: number | null, desired_onu_id: number | null, state: TopologyBindingState, pending_restart: boolean, };
 export type TopologyBindingState = "none" | "effective" | "pending_add" | "pending_change" | "pending_remove";
-export type TopologyClient = { id: string, mac: string, hostname: string | null, addresses: Array<string>, relation: TopologyRelation, source: string, interface: string | null, };
+export type TopologyBridgeLearning = { bridge: string,
+/**
+ * Time since the MAC was learned/refreshed, measured when the bridge was read.
+ * Zero-tick entries cannot distinguish recent activity from static state.
+ */
+age_seconds: number | null, };
+export type TopologyClient = { id: string, mac: string, hostname: string | null, addresses: Array<string>, relation: TopologyRelation, source: string, interface: string | null, bridge_learning?: TopologyBridgeLearning, wifi?: TopologyWifiClient, };
 export type TopologyClientsReply = { "status": "ok", snapshot_id: string, parent_node_id: string, clients: Array<TopologyClient>,
 /**
  * None when that inventory was not successfully read.
@@ -263,6 +269,7 @@ export type TopologySource = { id: string, state: TopologySourceState,
 sampled_at: number, reason: string | null, };
 export type TopologySourceState = "ok" | "partial" | "unavailable" | "not_applicable";
 export type TopologyUplink = { interface: string, device: string | null, protocol: string | null, up: boolean, addresses: Array<string>, };
+export type TopologyWifiClient = { ssid: string | null, signal_dbm: number | null, frequency_mhz: number | null, rx_kbps: number | null, tx_kbps: number | null, };
 export type UbusMethodStats = { calls: number, failures: number, last_us: number, max_us: number, total_us: number, };
 export type WanOwned = { parent: number, connection: number, state: string, service_list: string, kind: string, baseline: Array<number> | null, };
 export type WanStage = "waiting" | "inventory" | "classifying" | "adding_parent" | "child_names" | "adding_child" | "delete_guard" | "deleting" | "verify_delete" | "empty_parent" | "deleting_parent" | "verify_parent_delete" | "next" | "done";

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-11-30 17:45+0800\n"
+"POT-Creation-Date: 2026-12-02 00:43+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -287,6 +287,12 @@ msgstr "ANI 实体"
 
 msgid "Another operation is in progress."
 msgstr "另一个操作正在进行中。"
+
+msgid "AP receive link rate"
+msgstr "AP 接收链路速率"
+
+msgid "AP transmit link rate"
+msgstr "AP 发送链路速率"
 
 msgid ""
 "Application confirms the checked I2C sequence, not full register readback, "
@@ -1351,6 +1357,9 @@ msgstr "按名称、序列号、MAC 或 IP 筛选设备"
 msgid "Filter list"
 msgstr "过滤表"
 
+msgid "Filter loaded objects by name, MAC or IP"
+msgstr "按名称、MAC 或 IP 筛选已加载的终端"
+
 msgid "Firewall hooks"
 msgstr "防火墙钩子"
 
@@ -1748,6 +1757,9 @@ msgstr "最后通知"
 msgid "Last Inform: %s"
 msgstr "最后通知：%s"
 
+msgid "Last observed"
+msgstr "上次观测"
+
 msgid "Last received"
 msgstr "最后接收时间"
 
@@ -1780,6 +1792,15 @@ msgstr "已学习"
 
 msgid "Learned behind gateway"
 msgstr "网关下游学习对象"
+
+msgid "Learned from bridge table"
+msgstr "网桥表已学习"
+
+msgid "Learning age at sample time"
+msgstr "采样时距上次学习的时间"
+
+msgid "Learning bridge"
+msgstr "学习网桥"
 
 msgid "Leave unchanged"
 msgstr "保持不变"
@@ -1978,6 +1999,12 @@ msgstr "FTTR 端口 NPU 硬件加速与流表绑定的总准入开关"
 msgid "Matched"
 msgstr "已匹配"
 
+msgid "Matching loaded objects: %d of %d"
+msgstr "已加载的终端：匹配 %d / %d 个"
+
+msgid "Matching terminals: %d"
+msgstr "匹配终端：%d 个"
+
 msgid "Memory"
 msgstr "内存"
 
@@ -2045,6 +2072,9 @@ msgstr "更多地址"
 
 msgid "More identity information"
 msgstr "更多身份信息"
+
+msgid "More search results"
+msgstr "更多搜索结果"
 
 msgid "MQTT ready"
 msgstr "MQTT 已就绪"
@@ -2233,6 +2263,9 @@ msgstr "未采集"
 msgid "Not configured"
 msgstr "未配置"
 
+msgid "Not observed in this snapshot"
+msgstr "本次快照未观测到"
+
 msgid "Not pinned"
 msgstr "未绑定固定接口"
 
@@ -2322,6 +2355,9 @@ msgstr "对象不可用"
 
 msgid "Observation interface"
 msgstr "观测接口"
+
+msgid "Observation status"
+msgstr "观测状态"
 
 msgid "Observed identity and relationship"
 msgstr "观测到的身份和关系"
@@ -2645,6 +2681,9 @@ msgstr "预览差异变更（只读）"
 
 msgid "Previous configuration"
 msgstr "先前配置"
+
+msgid "Previous observation"
+msgstr "仅有上次观测记录"
 
 msgid "Previous snapshot retained"
 msgstr "保留的历史快照"
@@ -3002,6 +3041,9 @@ msgstr "运行中的下行桥接"
 msgid "RX wavelength"
 msgstr "接收波长"
 
+msgid "s"
+msgstr "秒"
+
 msgid "Sample time"
 msgstr "采样时间"
 
@@ -3083,6 +3125,9 @@ msgstr "作用域与 FTTR ONU"
 
 msgid "Search ME name or Class ID…"
 msgstr "搜索 ME 名称或 Class ID…"
+
+msgid "Searching terminal observations…"
+msgstr "正在搜索终端观测记录…"
 
 msgid "Security"
 msgstr "安全加密"
@@ -3213,6 +3258,9 @@ msgstr "固件镜像列表"
 
 msgid "Some data sources are unavailable"
 msgstr "部分数据源不可用"
+
+msgid "Some gateway inventories could not be searched."
+msgstr "部分网关的终端记录未能搜索。"
 
 msgid "Source"
 msgstr "源"
@@ -3416,6 +3464,9 @@ msgstr "模板配置"
 
 msgid "Terminal reply"
 msgstr "终态回复"
+
+msgid "Terminal search results"
+msgstr "终端搜索结果"
 
 msgid "Text omitted at the shared byte limit."
 msgstr "已因达到共享字节上限而省略文本。"
@@ -3951,11 +4002,20 @@ msgstr "权重"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+msgid "Wi-Fi associated"
+msgstr "Wi-Fi 已关联"
+
 msgid "Wi-Fi cleanup policy"
 msgstr "Wi-Fi 清理策略"
 
+msgid "Wi-Fi frequency"
+msgstr "Wi-Fi 频率"
+
 msgid "Wi-Fi reconciling"
 msgstr "Wi-Fi 调谐中"
+
+msgid "Wi-Fi signal"
+msgstr "Wi-Fi 信号强度"
 
 msgid "Wi-Fi stage"
 msgstr "Wi-Fi 阶段"

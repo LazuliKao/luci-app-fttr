@@ -6,7 +6,7 @@ import { fttrValidators } from "../src/api/client";
 import { createFttrClient } from "../src/api/generated/luci-client";
 import { TopologyReplySchema, TopologyClientsReplySchema } from "../src/api/generated/schemas";
 import type { TopologyClient, TopologyClientsReply, TopologyNode, TopologyNodeReply, TopologyReply } from "../src/api/generated/types";
-import { addressSummary, CLIENT_PREVIEW_LIMIT, clientKey, counts, layout, linkFor, measurementAge, nodeAddresses, observedCount } from "../src/view/topology/model";
+import { addressSummary, CLIENT_PREVIEW_LIMIT, clientKey, counts, filterClients, layout, linkFor, measurementAge, nodeAddresses, observedCount } from "../src/view/topology/model";
 import { type TopologyApi, TopologyStore } from "../src/view/topology/store";
 
 // Synthetic identities and documentation addresses only.
@@ -55,6 +55,15 @@ test("generated tagged topology schemas retain both tag and payload, null and ze
 	assert.equal(TopologyReplySchema.safeParse({ ...data, nodes: [{ id: "bad", label: "bad", detail: {kind: "onu"} }] }).success, false);
 	assert.deepEqual(TopologyClientsReplySchema.parse(clients(ONU)), clients(ONU));
 	assert.equal(TopologyClientsReplySchema.safeParse({ ...clients(ONU), complete: "false" }).success, false);
+});
+
+test("the client schema preserves bridge and AP observations while accepting older clients", () => {
+	const values = [
+		client({ bridge_learning: { bridge: "br-lan", age_seconds: 12.5 } }),
+		client({ relation: "associated_with", wifi: { ssid: "Test AP", frequency_mhz: 5180, signal_dbm: -59, rx_kbps: null, tx_kbps: 86600 } }),
+		client(),
+	];
+	assert.deepEqual(TopologyClientsReplySchema.parse(clients(ONU, "snapshot-1", values)), clients(ONU, "snapshot-1", values));
 });
 
 test("topology SDK maps only the three read methods with exact snapshot and pagination parameters", async () => {
@@ -227,6 +236,90 @@ test("pagination carries the same snapshot and cursor, deduplicates pages and re
 	assert.equal(store.clients.get(ONU)?.clients.length, 2);
 	assert.equal(store.clients.get(ONU)?.result?.learned_host_count, null);
 	assert.equal(store.clients.get(ONU)?.result?.complete, false);
+});
+
+test("sidebar search still finds an off-preview client after refreshing a paginated gateway", async () => {
+	const needle = client({ id: "last", hostname: "Workshop Sensor", mac: "02:aa:bb:cc:dd:ee", addresses: ["192.0.2.200"] });
+	const values = Array.from({ length: 150 }, (_, i) => client({ id: `object-${i}` })).concat(needle);
+	const store = new TopologyStore(api({
+		getTopology: async () => snapshot("snapshot-2"),
+		getTopologyClients: async (r) => {
+			if (r.node_id !== ONU) return clients(r.node_id, r.snapshot_id);
+			const start = Number(r.cursor ?? 0);
+			const end = start + (r.limit ?? 100);
+			return { ...clients(ONU, r.snapshot_id, values.slice(start, end)), next_cursor: end < values.length ? String(end) : null };
+		},
+	}), () => {}, snapshot());
+	await store.loadClients(ONU);
+	assert.deepEqual(filterClients(store.clients.get(ONU)!.clients, "workshop"), []);
+	await store.loadClients(ONU, true);
+	await store.refresh(false, ONU);
+	assert.equal(store.clients.get(ONU)?.result?.snapshot_id, "snapshot-2");
+	assert.equal(layout(store.snapshot!, store.clients).positions.some((p) => p.id === clientKey(ONU, needle)), false);
+	for (const query of [" Workshop ", "02-AA-BB-CC-DD-EE", "192.0.2.200"])
+		assert.deepEqual(filterClients(store.clients.get(ONU)!.clients, query), [needle]);
+});
+
+test("global search follows every gateway cursor for the same snapshot, including off-sidebar matches", async () => {
+	const needle = client({ id: "target", mac: "02:aa:bb:cc:dd:ee" });
+	const calls: Array<[string, string | null | undefined]> = [];
+	const other = "onu:OTHER";
+	const data = snapshot();
+	data.nodes.push(gateway(other));
+	const store = new TopologyStore(api({ getTopologyClients: async (r) => {
+		assert.equal(r.snapshot_id, "snapshot-1");
+		calls.push([r.node_id, r.cursor]);
+		if (r.node_id === ONU && !r.cursor) return { ...clients(ONU, r.snapshot_id, [client()]), next_cursor: "page2" };
+		if (r.node_id === other) return { status: "error", code: "snapshot_expired" };
+		return clients(r.node_id, r.snapshot_id, [needle]);
+	} }), () => {}, data);
+	await store.scanClients();
+	assert.equal(store.searchInventory?.failed, 1);
+	assert.deepEqual(store.searchMatches("02-aa-bb-cc-dd-ee").map(({ node }) => node.id), ["controller", ONU]);
+	assert.ok(calls.some(([node, cursor]) => node === ONU && cursor === "page2"));
+	assert.equal(store.clients.size, 0);
+	assert.deepEqual(store.clientObservation(ONU, clientKey(ONU, needle))?.client, needle);
+});
+
+test("late search pages never leak between snapshots", async () => {
+	const pending = deferred<TopologyClientsReply>();
+	const store = new TopologyStore(api({
+		getTopology: async () => snapshot("snapshot-2"),
+		getTopologyClients: (r) => r.snapshot_id === "snapshot-1" && r.node_id === ONU
+			? pending.promise : Promise.resolve(clients(r.node_id, r.snapshot_id)),
+	}), () => {}, snapshot());
+	const search = store.scanClients();
+	await store.refresh();
+	await store.scanClients();
+	pending.resolve(clients(ONU, "snapshot-1", [client()]));
+	await search;
+	assert.deepEqual(store.searchMatches("192.0.2.2"), []);
+});
+
+test("observation history does not infer absence from an unavailable or unpaged source", async () => {
+	const observed = client();
+	const key = clientKey(ONU, observed);
+	let version = 1;
+	const store = new TopologyStore(api({
+		getTopology: async () => ({ ...snapshot(`snapshot-${++version}`), generated_at: 100 + version }),
+		getTopologyClients: async (r) => ({
+			...clients(r.node_id, r.snapshot_id, version === 1 ? [observed] : []),
+			learned_host_count: version === 2 ? null : version === 3 ? 1 : 0,
+			next_cursor: version === 3 ? "more" : null,
+			sources: [{ id: observed.source, state: "partial", sampled_at: 90 + version, reason: null }],
+		}),
+	}), () => {}, snapshot());
+	await store.loadClients(ONU);
+	const history = store.clientObservation(ONU, key)!;
+	assert.equal(history.sampledAt, 91);
+	assert.equal(store.observationStatus(ONU, history), "current");
+	await store.refresh(false, ONU);
+	assert.equal(store.observationStatus(ONU, history), "previous");
+	await store.refresh(false, ONU);
+	assert.equal(store.observationStatus(ONU, history), "previous");
+	await store.refresh(false, ONU);
+	assert.equal(store.observationStatus(ONU, history), "missing");
+	assert.deepEqual(store.recentMissing(ONU), [history]);
 });
 
 test("an expired or mismatched page is explicit and never silently creates a new snapshot", async () => {

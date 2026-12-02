@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-11-30 17:43+0800\n"
+"POT-Creation-Date: 2026-12-02 00:43+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -284,6 +284,12 @@ msgid "ANI entity"
 msgstr ""
 
 msgid "Another operation is in progress."
+msgstr ""
+
+msgid "AP receive link rate"
+msgstr ""
+
+msgid "AP transmit link rate"
 msgstr ""
 
 msgid ""
@@ -1347,6 +1353,9 @@ msgstr ""
 msgid "Filter list"
 msgstr ""
 
+msgid "Filter loaded objects by name, MAC or IP"
+msgstr ""
+
 msgid "Firewall hooks"
 msgstr ""
 
@@ -1739,6 +1748,9 @@ msgstr ""
 msgid "Last Inform: %s"
 msgstr ""
 
+msgid "Last observed"
+msgstr ""
+
 msgid "Last received"
 msgstr ""
 
@@ -1770,6 +1782,15 @@ msgid "Learned"
 msgstr ""
 
 msgid "Learned behind gateway"
+msgstr ""
+
+msgid "Learned from bridge table"
+msgstr ""
+
+msgid "Learning age at sample time"
+msgstr ""
+
+msgid "Learning bridge"
 msgstr ""
 
 msgid "Leave unchanged"
@@ -1969,6 +1990,12 @@ msgstr ""
 msgid "Matched"
 msgstr ""
 
+msgid "Matching loaded objects: %d of %d"
+msgstr ""
+
+msgid "Matching terminals: %d"
+msgstr ""
+
 msgid "Memory"
 msgstr ""
 
@@ -2035,6 +2062,9 @@ msgid "More addresses"
 msgstr ""
 
 msgid "More identity information"
+msgstr ""
+
+msgid "More search results"
 msgstr ""
 
 msgid "MQTT ready"
@@ -2224,6 +2254,9 @@ msgstr ""
 msgid "Not configured"
 msgstr ""
 
+msgid "Not observed in this snapshot"
+msgstr ""
+
 msgid "Not pinned"
 msgstr ""
 
@@ -2312,6 +2345,9 @@ msgid "Objects unavailable"
 msgstr ""
 
 msgid "Observation interface"
+msgstr ""
+
+msgid "Observation status"
 msgstr ""
 
 msgid "Observed identity and relationship"
@@ -2628,6 +2664,9 @@ msgid "Preview differences (read-only)"
 msgstr ""
 
 msgid "Previous configuration"
+msgstr ""
+
+msgid "Previous observation"
 msgstr ""
 
 msgid "Previous snapshot retained"
@@ -2982,6 +3021,9 @@ msgstr ""
 msgid "RX wavelength"
 msgstr ""
 
+msgid "s"
+msgstr ""
+
 msgid "Sample time"
 msgstr ""
 
@@ -3062,6 +3104,9 @@ msgid "Scope & FTTR ONUs"
 msgstr ""
 
 msgid "Search ME name or Class ID…"
+msgstr ""
+
+msgid "Searching terminal observations…"
 msgstr ""
 
 msgid "Security"
@@ -3192,6 +3237,9 @@ msgid "Software images"
 msgstr ""
 
 msgid "Some data sources are unavailable"
+msgstr ""
+
+msgid "Some gateway inventories could not be searched."
 msgstr ""
 
 msgid "Source"
@@ -3391,6 +3439,9 @@ msgid "Templates"
 msgstr ""
 
 msgid "Terminal reply"
+msgstr ""
+
+msgid "Terminal search results"
 msgstr ""
 
 msgid "Text omitted at the shared byte limit."
@@ -3927,10 +3978,19 @@ msgstr ""
 msgid "Wi-Fi"
 msgstr ""
 
+msgid "Wi-Fi associated"
+msgstr ""
+
 msgid "Wi-Fi cleanup policy"
 msgstr ""
 
+msgid "Wi-Fi frequency"
+msgstr ""
+
 msgid "Wi-Fi reconciling"
+msgstr ""
+
+msgid "Wi-Fi signal"
 msgstr ""
 
 msgid "Wi-Fi stage"

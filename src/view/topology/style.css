@@ -757,6 +757,17 @@
 .fttr-topology .topo-inset p {
 	margin: 4px 0;
 }
+.fttr-topology .topo-client-search {
+	width: 100%;
+}
+.fttr-topology .topo-global-results {
+	max-height: min(25rem, 42vh);
+	overflow: auto;
+	border: 1px solid var(--topo-border);
+	border-radius: 7px;
+	padding: 0 12px 8px;
+	margin-bottom: 12px;
+}
 .fttr-topology .topo-list-client {
 	width: 100%;
 	padding: 10px 12px;

@@ -12,8 +12,8 @@ import {
 	type StatusFilter,
 } from "./topology/graph";
 import { TOPOLOGY_ICONS, type TopologyIconName } from "./topology/icons";
-import { CONTROLLER_ID, counts, type Selection } from "./topology/model";
-import { badge, renderDetails } from "./topology/presentation";
+import { CONTROLLER_ID, clientKey, counts, type Selection } from "./topology/model";
+import { badge, relationText, renderDetails } from "./topology/presentation";
 import { errorText, TopologyStore } from "./topology/store";
 import topologyCss from "./topology/style.css?inline";
 
@@ -50,6 +50,8 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	let filter: GraphFilter = { query: "", status: "all" };
 	let panelKey = "";
 	let panelSelection = "";
+	let resultKey = "";
+	let resultLimit = 25;
 	let themeFrame = 0;
 	const countsNode = <div class="topo-counts" />;
 	const updated = <span class="topo-sampled" />;
@@ -66,6 +68,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	) as HTMLButtonElement;
 	const liveState = <span role="status" aria-live="polite" />;
 	const notices = <div class="topo-notices" role="status" aria-live="polite" />;
+	const searchResults = <section class="topo-global-results" aria-label={_("Terminal search results")} hidden />;
 	const panel = <aside class="topo-panel" aria-label={_("Node and link details")} />;
 	const viewport = (
 		<section
@@ -184,8 +187,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			aria-label={_("Toggle details panel")}
 			onclick={() => {
 				panelCollapsed = !panelCollapsed;
-				panelToggle.setAttribute("aria-pressed", String(!panelCollapsed));
-				workspace.classList.toggle("is-panel-collapsed", panelCollapsed);
+				updatePanelVisibility();
 			}}
 		>
 			{iconEl("panel")}
@@ -254,7 +256,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 						</div>
 						<div class="topo-tool-group">
 							{tool(_("Fit topology to view"), "zoomFit", () => graph.fit(), _("Fit"))}
-							{tool(_("Center selected device"), "locate", () => graph.focusNode(selected.id))}
+							{tool(_("Center selected device"), "locate", focusSelection)}
 						</div>
 						{minimapToggle}
 						{panelToggle}
@@ -344,6 +346,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 					{statusPills}
 				</div>
 			</div>
+			{searchResults}
 			{workspace}
 			<footer class="topo-footer">
 				<span>
@@ -367,32 +370,137 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		});
 	};
 	const store = new TopologyStore(getFttrClient(), scheduleRender, initial.snapshot, initial.error);
+	let clientQueryParent = "";
+	let clientQuery = "";
 	const graph = createTopologyGraph(viewport, select, (scale) => {
 		zoomLevel.textContent = `${Math.round(scale * 100)}%`;
 	});
+	function updatePanelVisibility() {
+		panelToggle.setAttribute("aria-pressed", String(!panelCollapsed));
+		workspace.classList.toggle("is-panel-collapsed", panelCollapsed);
+	}
+
+	function focusSelection() {
+		if (!graph.focusNode(selected.id) && selected.kind === "client") graph.focusNode(selected.parent);
+	}
+
+	function renderGlobalResults() {
+		const query = filter.query.trim();
+		searchResults.hidden = !query;
+		if (!query || !store.snapshot) {
+			resultKey = "";
+			resultLimit = 25;
+			searchResults.replaceChildren();
+			return;
+		}
+		if (!store.searchInventory) void store.scanClients();
+		const inventory = store.searchInventory;
+		if (searchResults.dataset.query !== query) resultLimit = 25;
+		searchResults.dataset.query = query;
+		const key = JSON.stringify([
+			store.snapshot.snapshot_id,
+			query,
+			inventory?.loading,
+			inventory?.failed,
+			resultLimit,
+		]);
+		if (key === resultKey) return;
+		resultKey = key;
+		const active = searchResults.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
+		const matches = inventory?.loading ? [] : store.searchMatches(query);
+		searchResults.replaceChildren(
+			<p class="topo-muted" role="status">
+				{inventory?.loading
+					? _("Searching terminal observations…")
+					: _("Matching terminals: %d").format(matches.length)}
+				{inventory?.failed ? ` · ${_("Some gateway inventories could not be searched.")}` : ""}
+			</p>,
+			...matches.slice(0, resultLimit).map(({ node, client }) => {
+				const id = clientKey(node.id, client);
+				return (
+					<button
+						type="button"
+						class="topo-list-client"
+						data-focus-key={id}
+						onclick={() => {
+							panelCollapsed = false;
+							updatePanelVisibility();
+							select({ kind: "client", parent: node.id, id });
+							focusSelection();
+							panel.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+						}}
+					>
+						<strong>{client.hostname ?? client.mac}</strong>
+						<small>{client.addresses.join(", ") || client.mac}</small>
+						<span>
+							{node.label} · {relationText(client)}
+						</span>
+					</button>
+				);
+			}),
+			...(matches.length > resultLimit
+				? [
+						<button
+							type="button"
+							class="cbi-button"
+							data-focus-key="more-results"
+							onclick={() => {
+								resultLimit += 25;
+								renderGlobalResults();
+							}}
+						>
+							{_("More search results")}
+						</button>,
+					]
+				: []),
+		);
+		if (active?.dataset.focusKey) {
+			const replacement = [...searchResults.querySelectorAll<HTMLElement>("[data-focus-key]")].find(
+				(entry) => entry.dataset.focusKey === active.dataset.focusKey,
+			);
+			(replacement ?? searchInput).focus({ preventScroll: true });
+		}
+	}
 
 	function select(selection: Selection) {
 		if (dead) return;
 		selected = selection;
+		if (selection.kind === "client") store.watchClient(selection.parent, selection.id);
 		render();
-		if (selection.kind === "node") void store.loadNode(selection.id);
+		if (selection.kind === "node") {
+			void store.loadNode(selection.id);
+			const inventory = store.clients.get(selection.id);
+			if (inventory?.result?.snapshot_id !== store.snapshot?.snapshot_id)
+				void store.loadClients(selection.id, false, inventory?.clients.length);
+		}
 	}
 
 	function renderPanel() {
 		const parentId = selected.kind === "node" ? selected.id : selected.parent;
+		if (clientQueryParent !== parentId) {
+			clientQueryParent = parentId;
+			clientQuery = "";
+		}
 		const clientState = store.clients.get(parentId);
 		const detailState = store.details.get(parentId);
 		const selectionKey = JSON.stringify(selected);
+		const observation = selected.kind === "client" ? store.clientObservation(parentId, selected.id) : undefined;
+		const missing = store.recentMissing(parentId);
 		// Loading flags flip on every poll; rebuilding the panel for them makes
 		// the right-hand side flash even when the displayed data is unchanged.
 		const nextKey = JSON.stringify([
 			selectionKey,
 			store.snapshot?.nodes.find((node) => node.id === parentId),
-			clientState?.clients.length,
+			clientState?.clients,
+			clientState?.result?.snapshot_id,
+			observation,
+			observation && store.observationStatus(parentId, observation),
+			missing,
 			clientState?.error,
 			clientState?.result?.next_cursor,
 			clientState?.result?.associated_client_count,
 			clientState?.result?.learned_host_count,
+			clientState?.result?.complete,
 			clientState?.result?.sources,
 			detailState?.error,
 		]);
@@ -407,19 +515,29 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const open = sameSelection
 			? [...panel.querySelectorAll<HTMLDetailsElement>("details")].map((detail) => detail.open)
 			: [];
-		const focused =
+		const active =
 			sameSelection && document.activeElement instanceof HTMLElement && panel.contains(document.activeElement)
-				? document.activeElement.dataset.focusKey
+				? document.activeElement
 				: null;
-		panel.replaceChildren(renderDetails(store, selected, select));
+		const focused = active?.dataset.focusKey;
+		const caret = active instanceof HTMLInputElement ? [active.selectionStart, active.selectionEnd] : [];
+		panel.replaceChildren(
+			renderDetails(store, selected, select, clientQuery, (value) => {
+				clientQuery = value;
+			}),
+		);
 		[...panel.querySelectorAll<HTMLDetailsElement>("details")].forEach((detail, index) => {
 			if (open[index]) detail.open = true;
 		});
 		panel.scrollTop = scroll;
-		if (focused)
-			[...panel.querySelectorAll<HTMLElement>("[data-focus-key]")]
-				.find((node) => node.dataset.focusKey === focused)
-				?.focus({ preventScroll: true });
+		if (focused) {
+			const replacement = [...panel.querySelectorAll<HTMLElement>("[data-focus-key]")].find(
+				(node) => node.dataset.focusKey === focused,
+			);
+			replacement?.focus({ preventScroll: true });
+			if (replacement instanceof HTMLInputElement && caret[0] != null && caret[1] != null)
+				replacement.setSelectionRange(caret[0], caret[1]);
+		}
 		panelKey = nextKey;
 		panelSelection = selectionKey;
 	}
@@ -506,6 +624,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			}
 			graph.update(snapshot, store.clients, selected, filter);
 		}
+		renderGlobalResults();
 		notices.replaceChildren(...messages.map((message) => <p>{message}</p>));
 		renderPanel();
 	}

@@ -251,7 +251,7 @@ export interface TopologyGraph {
 	fit(): void;
 	zoom(factor: number): void;
 	reset(): void;
-	focusNode(id: string): void;
+	focusNode(id: string): boolean;
 	setPanning(enabled: boolean): void;
 	destroy(): void;
 }
@@ -917,11 +917,12 @@ export function createTopologyGraph(
 			});
 		},
 		focusNode(id) {
-			if (!selectionLookup.has(id)) return;
+			if (!selectionLookup.has(id)) return false;
 			void enqueue(async () => {
 				userAdjusted = true;
 				await graph.focusElement(id, { duration: 220 });
 			});
+			return true;
 		},
 		setPanning(enabled) {
 			panEnabled = enabled;

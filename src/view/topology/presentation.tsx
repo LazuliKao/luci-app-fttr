@@ -15,8 +15,8 @@ import {
 } from "../components/badge";
 import { formatOffload, formatUptime } from "../components/formatters";
 import { TOPOLOGY_ICONS, type TopologyIconName } from "./icons";
-import { addressSummary, clientKey, linkFor, measurementAge, type Selection } from "./model";
-import type { ClientState, TopologyStore } from "./store";
+import { addressSummary, clientKey, filterClients, linkFor, measurementAge, type Selection } from "./model";
+import { type ClientState, MAX_CLIENTS_PER_NODE, type TopologyStore } from "./store";
 
 export type Tone = "success" | "warning" | "info" | "neutral" | "danger";
 export function badge(label: string, tone: string = "neutral", title?: string): HTMLElement {
@@ -35,6 +35,14 @@ export function relationText(client: TopologyClient): string {
 		: client.relation === "learned_behind"
 			? _("Learned behind gateway")
 			: _("Logical PON link");
+}
+function observationText(client: TopologyClient, status: "current" | "missing" | "previous"): string {
+	if (status === "missing") return _("Not observed in this snapshot");
+	if (status === "previous") return _("Previous observation");
+	return client.relation === "associated_with" ? _("Wi-Fi associated") : _("Learned from bridge table");
+}
+function observationTime(seconds: number): string {
+	return new Date(seconds * 1000).toLocaleString();
 }
 export function queryError(error: string): string {
 	if (error === "snapshot_expired") return _("Snapshot expired. Refresh the topology to continue.");
@@ -142,7 +150,7 @@ export function nodeCard(node: TopologyNode, snapshot: TopologyReply): HTMLEleme
 export function clientCard(client: TopologyClient): HTMLElement {
 	return (
 		<div class="topo-client-content">
-			{deviceIcon(client.relation === "associated_with" ? "wifiClient" : "wiredClient")}
+			{deviceIcon(client.relation === "associated_with" ? "wifiClient" : "observedClient")}
 			<div class="topo-card-title">
 				<strong title={client.hostname ?? client.mac}>{client.hostname ?? client.mac}</strong>
 				<small>{relationText(client)}</small>
@@ -537,7 +545,53 @@ export function clientList(
 	onSelect: (selection: Selection) => void,
 	more: () => void,
 	retry: () => void,
+	query: string,
+	onQuery: (query: string) => void,
+	store: TopologyStore,
 ): HTMLElement {
+	const clients = state?.clients ?? [];
+	const clientKeys = new Set(clients.map((client) => clientKey(parent, client)));
+	const recent = store.recentMissing(parent).filter((entry) => !clientKeys.has(clientKey(parent, entry.client)));
+	const recentByKey = new Map(recent.map((entry) => [clientKey(parent, entry.client), entry]));
+	const previousClients = recent.map((entry) => entry.client);
+	const results = <div />;
+	function showResults(value: string) {
+		const matches = filterClients(clients, value);
+		const past = filterClients(previousClients, value);
+		results.replaceChildren(
+			...(value.trim()
+				? [
+						<p class="topo-muted" role="status">
+							{_("Matching loaded objects: %d of %d").format(
+								matches.length + past.length,
+								clients.length + recent.length,
+							)}
+						</p>,
+					]
+				: []),
+			...[...matches, ...(value.trim() ? past : past.slice(0, 20))].map((client) => {
+				const id = clientKey(parent, client);
+				const observation = recentByKey.get(id) ?? store.clientObservation(parent, id);
+				const status = observation ? store.observationStatus(parent, observation) : "previous";
+				return (
+					<button
+						type="button"
+						class={`topo-list-client ${selected.kind === "client" && selected.id === id ? "is-selected" : ""}`}
+						data-focus-key={id}
+						onclick={() => onSelect({ kind: "client", parent, id })}
+					>
+						<strong>{client.hostname ?? client.mac}</strong>
+						<small>{client.addresses.join(", ") || client.mac}</small>
+						<span>
+							{observationText(client, status)}
+							{observation ? ` · ${observationTime(observation.sampledAt)}` : ""}
+						</span>
+					</button>
+				);
+			}),
+		);
+	}
+	showResults(query);
 	return section(
 		_("Associated and learned objects"),
 		<>
@@ -555,18 +609,22 @@ export function clientList(
 			<p class="topo-muted">
 				{_("Bridge learning shows a device behind this gateway, not direct Ethernet or Wi-Fi attachment.")}
 			</p>
-			{state?.clients.map((client) => (
-				<button
-					type="button"
-					class={`topo-list-client ${selected.kind === "client" && selected.id === clientKey(parent, client) ? "is-selected" : ""}`}
-					data-focus-key={clientKey(parent, client)}
-					onclick={() => onSelect({ kind: "client", parent, id: clientKey(parent, client) })}
-				>
-					<strong>{client.hostname ?? client.mac}</strong>
-					<small>{client.addresses.join(", ") || client.mac}</small>
-					<span>{relationText(client)}</span>
-				</button>
-			))}
+			{clients.length || recent.length || query ? (
+				<input
+					type="search"
+					class="topo-client-search"
+					aria-label={_("Filter loaded objects by name, MAC or IP")}
+					placeholder={_("Filter loaded objects by name, MAC or IP")}
+					data-focus-key="client-search"
+					value={query}
+					oninput={(event: Event) => {
+						const value = (event.currentTarget as HTMLInputElement).value;
+						onQuery(value);
+						showResults(value);
+					}}
+				/>
+			) : null}
+			{results}
 			{state?.loading && !state.clients.length && !state.result ? (
 				<p role="status">{_("Loading objects…")}</p>
 			) : null}
@@ -585,7 +643,7 @@ export function clientList(
 						: _("Inventory unavailable for this node.")}
 				</p>
 			) : null}
-			{state?.result?.next_cursor ? (
+			{state?.result?.next_cursor && clients.length < MAX_CLIENTS_PER_NODE ? (
 				<button
 					type="button"
 					class="cbi-button"
@@ -624,6 +682,8 @@ export function renderDetails(
 	store: TopologyStore,
 	selected: Selection,
 	onSelect: (selection: Selection) => void,
+	query: string,
+	onQuery: (query: string) => void,
 ): HTMLElement {
 	const snapshot = store.snapshot;
 	if (!snapshot) return <p class="topo-empty">{_("Topology is not available yet.")}</p>;
@@ -631,15 +691,16 @@ export function renderDetails(
 	const parent = snapshot.nodes.find((node) => node.id === parentId);
 	if (!parent) return <p class="topo-empty">{_("The selected node is no longer present.")}</p>;
 	const clientState = store.clients.get(parentId);
-	const client =
-		selected.kind === "client" ? clientState?.clients.find((c) => clientKey(parentId, c) === selected.id) : null;
+	const observation = selected.kind === "client" ? store.clientObservation(parentId, selected.id) : undefined;
+	const client = observation?.client;
+	const status = observation ? store.observationStatus(parentId, observation) : null;
 	const detailState = store.details.get(parentId);
 	return (
 		<>
 			<div class="topo-panel-title">
 				<div>
 					<small>{selected.kind === "client" ? _("Observed object") : _("Node and link details")}</small>
-					<h3>
+					<h3 tabIndex={-1}>
 						{selected.kind === "client"
 							? (client?.hostname ?? client?.mac ?? _("Loading object…"))
 							: parent.label}
@@ -660,16 +721,51 @@ export function renderDetails(
 					<button type="button" class="topo-back" onclick={() => onSelect({ kind: "node", id: parentId })}>
 						← {parent.label}
 					</button>
-					{client ? (
+					{client && observation && status ? (
 						section(
 							_("Observed identity and relationship"),
 							<dl>
 								{row(_("Name"), client.hostname)}
 								{row(_("MAC"), client.mac)}
 								{row(_("Addresses"), client.addresses.join(", "))}
+								{row(_("Observation status"), observationText(client, status))}
+								{row(
+									status === "current" ? _("Sample time") : _("Last observed"),
+									observationTime(observation.sampledAt),
+								)}
 								{row(_("Relationship"), relationText(client))}
 								{row(_("Parent gateway"), parent.label)}
 								{row(_("Observation interface"), client.interface)}
+								{client.bridge_learning
+									? row(_("Learning bridge"), client.bridge_learning.bridge)
+									: null}
+								{client.bridge_learning
+									? row(
+											_("Learning age at sample time"),
+											num(client.bridge_learning.age_seconds, _("s")),
+										)
+									: null}
+								{client.wifi ? (
+									<>
+										{row(_("SSID"), client.wifi.ssid)}
+										{row(_("Wi-Fi signal"), num(client.wifi.signal_dbm, "dBm", 0))}
+										{row(_("Wi-Fi frequency"), num(client.wifi.frequency_mhz, "MHz", 0))}
+										{row(
+											_("AP receive link rate"),
+											num(
+												client.wifi.rx_kbps == null ? null : client.wifi.rx_kbps / 1000,
+												"Mbps",
+											),
+										)}
+										{row(
+											_("AP transmit link rate"),
+											num(
+												client.wifi.tx_kbps == null ? null : client.wifi.tx_kbps / 1000,
+												"Mbps",
+											),
+										)}
+									</>
+								) : null}
 								{row(_("Source"), client.source)}
 							</dl>,
 						)
@@ -691,6 +787,9 @@ export function renderDetails(
 				onSelect,
 				() => void store.loadClients(parentId, true),
 				() => void store.loadClients(parentId, Boolean(clientState?.result?.next_cursor)),
+				query,
+				onQuery,
+				store,
 			)}
 			{sourcesDetails(clientState?.result?.sources ?? snapshot.sources)}
 		</>

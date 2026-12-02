@@ -12,7 +12,7 @@ const TOPOLOGY_ICON_MAP = {
 	controller: "router-20-regular",
 	onu: "connected-20-regular",
 	wifiClient: "wifi-1-20-regular",
-	wiredClient: "plug-connected-20-regular",
+	observedClient: "desktop-20-regular",
 	zoomIn: "zoom-in-20-regular",
 	zoomOut: "zoom-out-20-regular",
 	zoomFit: "zoom-fit-20-regular",

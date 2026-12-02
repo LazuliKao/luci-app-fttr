@@ -9,6 +9,17 @@ export function clientKey(parent: string, client: TopologyClient): string {
 	return JSON.stringify(["client", parent, client.id, client.interface]);
 }
 
+export function filterClients(clients: readonly TopologyClient[], query: string): readonly TopologyClient[] {
+	const needle = query.trim().toLowerCase();
+	if (!needle) return clients;
+	const mac = needle.replace(/[:-]/g, "");
+	return clients.filter(
+		(client) =>
+			[client.hostname, client.mac, ...client.addresses].some((value) => value?.toLowerCase().includes(needle)) ||
+			(/^[\da-f]+$/.test(mac) && client.mac.toLowerCase().replace(/:/g, "").includes(mac)),
+	);
+}
+
 export function counts(snapshot: TopologyReply) {
 	const onus = snapshot.nodes.filter((n) => n.detail.kind === "onu");
 	return {

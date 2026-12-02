@@ -192,8 +192,10 @@ export const SyncReplySchema = z.union([z.object({ "operation_ids": z.array(z.nu
 export const SyncRequestSchema = z.object({ "action": SyncActionSchema, "target": z.string(), "management": z.optional(z.boolean()), "item": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.SyncRequest>;
 export const TopologyBindingStateSchema = z.union([z.literal("none"), z.literal("effective"), z.literal("pending_add"), z.literal("pending_change"), z.literal("pending_remove")]) satisfies z.ZodMiniType<wire.TopologyBindingState>;
 export const TopologyBindingSchema = z.object({ "active_onu_id": z.union([z.number(), z.null()]), "desired_onu_id": z.union([z.number(), z.null()]), "state": TopologyBindingStateSchema, "pending_restart": z.boolean() }) satisfies z.ZodMiniType<wire.TopologyBinding>;
+export const TopologyBridgeLearningSchema = z.object({ "bridge": z.string(), "age_seconds": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyBridgeLearning>;
 export const TopologyRelationSchema = z.union([z.literal("pon_logical"), z.literal("associated_with"), z.literal("learned_behind")]) satisfies z.ZodMiniType<wire.TopologyRelation>;
-export const TopologyClientSchema = z.object({ "id": z.string(), "mac": z.string(), "hostname": z.union([z.string(), z.null()]), "addresses": z.array(z.string()), "relation": TopologyRelationSchema, "source": z.string(), "interface": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyClient>;
+export const TopologyWifiClientSchema = z.object({ "ssid": z.union([z.string(), z.null()]), "signal_dbm": z.union([z.number(), z.null()]), "frequency_mhz": z.union([z.number(), z.null()]), "rx_kbps": z.union([z.number(), z.null()]), "tx_kbps": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyWifiClient>;
+export const TopologyClientSchema = z.object({ "id": z.string(), "mac": z.string(), "hostname": z.union([z.string(), z.null()]), "addresses": z.array(z.string()), "relation": TopologyRelationSchema, "source": z.string(), "interface": z.union([z.string(), z.null()]), "bridge_learning": z.optional(TopologyBridgeLearningSchema), "wifi": z.optional(TopologyWifiClientSchema) }) satisfies z.ZodMiniType<wire.TopologyClient>;
 export const TopologySourceStateSchema = z.union([z.literal("ok"), z.literal("partial"), z.literal("unavailable"), z.literal("not_applicable")]) satisfies z.ZodMiniType<wire.TopologySourceState>;
 export const TopologySourceSchema = z.object({ "id": z.string(), "state": TopologySourceStateSchema, "sampled_at": z.number(), "reason": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologySource>;
 export const TopologyQueryErrorSchema = z.union([z.literal("snapshot_expired"), z.literal("node_not_found"), z.literal("invalid_cursor")]) satisfies z.ZodMiniType<wire.TopologyQueryError>;
@@ -598,8 +600,12 @@ export type SchemaContracts = [
 	Assert<[wire.TopologyBindingState] extends [z.infer<typeof TopologyBindingStateSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyBindingSchema>] extends [wire.TopologyBinding] ? true : false>,
 	Assert<[wire.TopologyBinding] extends [z.infer<typeof TopologyBindingSchema>] ? true : false>,
+	Assert<[z.infer<typeof TopologyBridgeLearningSchema>] extends [wire.TopologyBridgeLearning] ? true : false>,
+	Assert<[wire.TopologyBridgeLearning] extends [z.infer<typeof TopologyBridgeLearningSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyRelationSchema>] extends [wire.TopologyRelation] ? true : false>,
 	Assert<[wire.TopologyRelation] extends [z.infer<typeof TopologyRelationSchema>] ? true : false>,
+	Assert<[z.infer<typeof TopologyWifiClientSchema>] extends [wire.TopologyWifiClient] ? true : false>,
+	Assert<[wire.TopologyWifiClient] extends [z.infer<typeof TopologyWifiClientSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyClientSchema>] extends [wire.TopologyClient] ? true : false>,
 	Assert<[wire.TopologyClient] extends [z.infer<typeof TopologyClientSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologySourceStateSchema>] extends [wire.TopologySourceState] ? true : false>,
