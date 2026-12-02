@@ -144,14 +144,18 @@ export type NpuAdmissionModel = "port_mask" | "direction_only";
 export type NpuSetReply = { "status": "success", enabled: boolean, } | { "status": "error", error: string, };
 export type NpuSetRequest = { enabled: boolean, bridge: string, wan_upstream: boolean, wan_downstream: boolean, onu_bridge: boolean, };
 export type NpuStatus = { sampled_at_ms: number, errors: Array<string>, config_valid: boolean, engine_valid: boolean, mask_valid: boolean, routed_mask_valid: boolean, debug_valid: boolean, flows_valid: boolean, entries_valid: boolean, counters_valid: boolean, hooks_valid: boolean, total_packets_exact: string, total_bytes_exact: string, supported: boolean, engine_attached: boolean, bridge_offload_enabled: boolean, wan_upstream: boolean, wan_downstream: boolean, onu_bridge: boolean, bridge_offload_mask: number, routed_offload_mask: number, bridge_offload_debug: boolean, bridge: string, active_ports: Array<string>, fw4_hooks_ready: boolean, total_entries: number, bound_entries: number, bound_ipv4_entries: number, bound_ipv6_entries: number, total_packets: number, total_bytes: number, bound_flows: Array<PpeFlowEntry>, admission_model?: NpuAdmissionModel, direction_mask: number, direction_mask_valid: boolean, };
-export type OmciAuthMode = "disabled" | "loid_password";
+export type OmciAuthMode = "disabled" | "sn" | "loid" | "loid_password" | "ploam_password" | "sn_ploam_password";
 export type OmciAuthSource = "global" | "device";
 export type OmciAuthState = "pending" | "checking" | "verified" | "skipped" | "denied" | "error";
 export type OmciAuthStatus = { mode: OmciAuthMode, source: OmciAuthSource, state: OmciAuthState, backend: string | null,
 /**
  * Actual ONU-reported credentials, never the configured comparison values.
  */
-reported_loid: string | null, reported_password: string | null, };
+reported_loid: string | null, reported_password: string | null,
+/**
+ * Exact ten GPON PLOAM octets (hex), separate from the OMCI logical password.
+ */
+reported_ploam_password_hex?: string | null, };
 export type OmciManagement = { desired: ManagementDesired | null, state: string, };
 export type OnuGemPort = { entity_id: number, port_id: number | null, };
 export type OnuIdentity = { equipment_id: string | null, hardware_version: string | null, software_images: Array<string>, omcc_version: number | null, errors: Array<string>, };

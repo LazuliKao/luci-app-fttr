@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-02 00:43+0800\n"
+"POT-Creation-Date: 2026-12-02 12:17+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1195,6 +1195,12 @@ msgstr ""
 msgid "Enter at least one VLAN ID in 1–4094."
 msgstr ""
 
+msgid "Enter exactly 20 hexadecimal digits."
+msgstr ""
+
+msgid "Enter exactly one GPON PLOAM password: ASCII or hexadecimal."
+msgstr ""
+
 msgid "Enter printable ASCII credentials within the supported length."
 msgstr ""
 
@@ -1276,10 +1282,16 @@ msgstr ""
 msgid "Exit code"
 msgstr ""
 
+msgid "Expected GPON PLOAM password (ASCII)"
+msgstr ""
+
+msgid "Expected GPON PLOAM password (hex)"
+msgstr ""
+
 msgid "Expected LOID"
 msgstr ""
 
-msgid "Expected password"
+msgid "Expected OMCI password"
 msgstr ""
 
 msgid "Explicit wildcard (* — any valid path)"
@@ -1342,6 +1354,11 @@ msgid "File validation succeeded: %s (%s bytes)"
 msgstr ""
 
 msgid "File written to"
+msgstr ""
+
+msgid ""
+"Fill only one PLOAM password field. ASCII is padded with zero bytes to 10 "
+"bytes."
 msgstr ""
 
 msgid "Filter by name, serial, MAC or IP…"
@@ -1506,6 +1523,9 @@ msgstr ""
 msgid "GPON downstream transmission"
 msgstr ""
 
+msgid "GPON PLOAM password"
+msgstr ""
+
 msgid "GPON TX control register"
 msgstr ""
 
@@ -1636,6 +1656,11 @@ msgid "Index %s → Code %s"
 msgstr ""
 
 msgid "Inherit global policy"
+msgstr ""
+
+msgid ""
+"Inherit uses the entire global policy. A device override uses only the "
+"credentials entered here."
 msgstr ""
 
 msgid "Inner filter (priority / VID / TPID-DEI)"
@@ -1879,6 +1904,9 @@ msgid "Logical PON link"
 msgstr ""
 
 msgid "LOID and password"
+msgstr ""
+
+msgid "LOID only"
 msgstr ""
 
 msgid "LuCI FTTR App"
@@ -2266,6 +2294,9 @@ msgstr ""
 msgid "Not ready"
 msgstr ""
 
+msgid "Not received"
+msgstr ""
+
 msgid "Not registered"
 msgstr ""
 
@@ -2449,10 +2480,13 @@ msgstr ""
 msgid "ONU slot"
 msgstr ""
 
+msgid "ONU-reported GPON PLOAM password (hex)"
+msgstr ""
+
 msgid "ONU-reported LOID"
 msgstr ""
 
-msgid "ONU-reported password"
+msgid "ONU-reported OMCI password"
 msgstr ""
 
 msgid "ONU/external offload"
@@ -2513,6 +2547,12 @@ msgid "Optical RX power"
 msgstr ""
 
 msgid "Optical serial"
+msgstr ""
+
+msgid "Optical SN allowlist"
+msgstr ""
+
+msgid "Optical SN and GPON PLOAM password"
 msgstr ""
 
 msgid "Optical sub-gateway"
@@ -3227,6 +3267,11 @@ msgstr ""
 msgid "Skipped"
 msgstr ""
 
+msgid ""
+"SN modes use the optical serial numbers of configured devices as an "
+"allowlist."
+msgstr ""
+
 msgid "Snapshot"
 msgstr ""
 
@@ -3805,6 +3850,9 @@ msgid "Use 0 to disable, or 1–1440 minutes."
 msgstr ""
 
 msgid "Use 1–%s printable ASCII characters; spaces are significant."
+msgstr ""
+
+msgid "Use 20 hexadecimal digits to specify the exact 10 bytes."
 msgstr ""
 
 msgid ""

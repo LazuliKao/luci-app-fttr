@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { OmciAuthStatusSchema } from "../src/api/generated/schemas";
 import type { SubGateway } from "../src/view/contracts/status";
 
 class TestNode {
@@ -61,7 +62,7 @@ class TestNode {
 	}
 }
 
-test("mounted fragment reports MIB request failures in the visible modal", async () => {
+function modalFixture() {
 	let modal: TestNode | undefined;
 	Object.assign(globalThis, {
 		_: (value: string) => value,
@@ -83,12 +84,20 @@ test("mounted fragment reports MIB request failures in the visible modal", async
 			},
 		},
 	});
+	return () => {
+		assert.ok(modal);
+		return modal;
+	};
+}
+
+test("mounted fragment reports MIB request failures in the visible modal", async () => {
+	const getModal = modalFixture();
 	const { showOnuDetails } = await import("../src/view/components/onu-details");
 	showOnuDetails(
 		{ onu_id: 1, serial_number: "TEST00000000", state: "o5_operation", model: "test" } as SubGateway,
 		"mib",
 	);
-	assert.ok(modal);
+	const modal = getModal();
 	const button = modal.all("button").find((node) => node.textContent === "Read MIB");
 	assert.ok(button);
 	await button.listeners.click();
@@ -96,4 +105,31 @@ test("mounted fragment reports MIB request failures in the visible modal", async
 	assert.match(modal.textContent, /backend unavailable/);
 	assert.doesNotMatch(modal.textContent, /Reading MIB…/);
 	assert.equal(button.disabled, false);
+});
+
+test("ONU details distinguish a denied PLOAM response from an absent response and an OMCI password", async () => {
+	const getModal = modalFixture();
+	const { showOnuDetails } = await import("../src/view/components/onu-details");
+	const onu = { onu_id: 1, serial_number: "TEST00000000", state: "o5_operation", model: "test" } as SubGateway;
+	const status = {
+		mode: "sn_ploam_password",
+		source: "global",
+		state: "denied",
+		backend: "gpon-ploam",
+		reported_loid: null,
+		reported_password: null,
+	};
+	const hex = "00a00102030405060708";
+	showOnuDetails({ ...onu, omci_auth: OmciAuthStatusSchema.parse({ ...status, reported_ploam_password_hex: hex }) });
+	const row = (label: string) =>
+		getModal()
+			.all("tr")
+			.find((node) => node.all("th")[0]?.textContent === label);
+	const ploam = () => row("ONU-reported GPON PLOAM password (hex)");
+	assert.match(getModal().textContent, /Optical SN and GPON PLOAM password/);
+	assert.equal(ploam()?.all("details")[0]?.attrs.open, undefined);
+	assert.equal(ploam()?.all("details")[0]?.all("code")[0]?.textContent, hex);
+	assert.equal(row("ONU-reported OMCI password")?.all("td")[0]?.textContent, "Not read");
+	showOnuDetails({ ...onu, omci_auth: OmciAuthStatusSchema.parse({ ...status, state: "error" }) });
+	assert.equal(ploam()?.all("td")[0]?.textContent, "Not received");
 });

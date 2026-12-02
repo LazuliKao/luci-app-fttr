@@ -337,6 +337,17 @@ function renderStatusChips(report: MibReport): HTMLElement {
 	);
 }
 
+function reportedPassword(value: string | null | undefined, missing: string): string | HTMLElement {
+	return value == null ? (
+		missing
+	) : (
+		<details>
+			<summary style="cursor:pointer">{_("Reveal password")}</summary>
+			<code style="font-size:90%;white-space:pre-wrap">{value}</code>
+		</details>
+	);
+}
+
 export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void {
 	let closed = false;
 	let busy = false;
@@ -475,7 +486,7 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 							[
 								_("Mode"),
 								<Badge
-									tone={initial.omci_auth.mode === "loid_password" ? "info" : "neutral"}
+									tone={initial.omci_auth.mode === "disabled" ? "neutral" : "info"}
 									title={initial.omci_auth.mode}
 								>
 									{OMCI_AUTH_MODE_LABELS[initial.omci_auth.mode]}
@@ -501,20 +512,28 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 								initial.omci_auth.reported_loid == null ? (
 									_("Not read")
 								) : (
-									<code style="font-size:90%">{initial.omci_auth.reported_loid}</code>
+									<code style="font-size:90%;white-space:pre-wrap">
+										{initial.omci_auth.reported_loid}
+									</code>
 								),
 							],
 							[
-								_("ONU-reported password"),
-								initial.omci_auth.reported_password == null ? (
-									_("Not read")
-								) : (
-									<details>
-										<summary style="cursor:pointer">{_("Reveal password")}</summary>
-										<code style="font-size:90%">{initial.omci_auth.reported_password}</code>
-									</details>
-								),
+								_("ONU-reported OMCI password"),
+								reportedPassword(initial.omci_auth.reported_password, _("Not read")),
 							],
+							...(initial.omci_auth.mode === "ploam_password" ||
+							initial.omci_auth.mode === "sn_ploam_password" ||
+							initial.omci_auth.reported_ploam_password_hex != null
+								? [
+										[
+											_("ONU-reported GPON PLOAM password (hex)"),
+											reportedPassword(
+												initial.omci_auth.reported_ploam_password_hex,
+												_("Not received"),
+											),
+										],
+									]
+								: []),
 						] as [string, DetailRowValue][],
 					},
 				]

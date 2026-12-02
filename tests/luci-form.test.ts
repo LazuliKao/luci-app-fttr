@@ -145,6 +145,7 @@ const NativeElement = new Function(
 	"baseclass",
 	`${uiSource.slice(uiSource.indexOf("const UIElement ="), uiSource.indexOf("const UITextfield ="))}; return UIElement;`,
 )(baseclass);
+const { addAuth } = await import("../src/view/config/auth");
 const { addBasic } = await import("../src/view/config/basic");
 const { addServices } = await import("../src/view/config/services");
 const { addDevices } = await import("../src/view/config/devices");
@@ -447,6 +448,53 @@ test("device editor modal configures general, cwmp, advanced, and auth tabs", ()
 	assert.ok(cwmp.includes("connection_request_port"));
 
 	assert.ok(advanced.includes("wifi_cleanup"));
+});
+
+test("global form and cloned device auth modal validate and save one PLOAM representation", async () => {
+	const map = new L.form.Map("fttr");
+	const root = map.section(L.form.NamedSection, "acs", "acs");
+	addDevices(root, [], { onus: [] } as Parameters<typeof addDevices>[2]);
+	addAuth(root);
+	const global = root.children.find((option: Row) => option.option === "_omci_auth").subsection;
+	const devices = root.children.find((option: Row) => option.subsection?.sectiontype === "device").subsection;
+	const local = modal(devices, "d1");
+	assert.equal(global.getOption("auth_mode").default, "disabled");
+	assert.equal(local.getOption("auth_mode").default, "inherit");
+
+	for (const [id, section, mode] of [
+		["omci_auth_global", global, "ploam_password"],
+		["d1", local, "sn_ploam_password"],
+	] as const) {
+		rows.set(id, { ".name": id, ".type": section.sectiontype, auth_ploam_password: "test " });
+		section.map.findElement = () => null;
+		const selected = section.getOption("auth_mode");
+		assert.ok(selected.keylist.includes(mode));
+		const values: Row = { auth_mode: mode, auth_ploam_password: "test ", auth_ploam_password_hex: "" };
+		for (const option of section.children) {
+			option.isActive = () => option.option in values;
+			const widget = new NativeElement();
+			widget.getValue = () => values[option.option];
+			widget.vfunc = () => {
+				widget.validState = option.getValidator(id)(widget.getValue()) === true;
+			};
+			widget.setInvalid = () => {};
+			option.getUIElement = () => widget;
+		}
+		const validate = () => {
+			selected.triggerValidation(id);
+			return selected.isValid(id);
+		};
+		assert.ok(validate());
+		values.auth_ploam_password_hex = "a0000102030405060708";
+		assert.equal(validate(), false);
+		values.auth_ploam_password = "";
+		assert.ok(validate());
+		for (const key of Object.keys(values)) await section.getOption(key).parse(id);
+		assert.equal(rows.get(id)?.auth_mode, mode);
+		assert.equal(rows.get(id)?.auth_ploam_password_hex, values.auth_ploam_password_hex);
+		assert.equal(rows.get(id)?.auth_ploam_password, undefined);
+	}
+	assert.equal(rows.get("omci_auth_global")?.schema_version, "1");
 });
 
 test("device editor presents adapter functions and recommends selections from capabilities", () => {

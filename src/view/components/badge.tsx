@@ -336,7 +336,7 @@ export function WifiSyncBadge(props: { state?: string }): HTMLElement {
 }
 
 // ---------------------------------------------------------------------------
-// OMCI Authentication
+// ONU Authentication
 // ---------------------------------------------------------------------------
 
 export const OMCI_AUTH_STATE_LABELS: Record<OmciAuthState, string> = {
@@ -350,7 +350,11 @@ export const OMCI_AUTH_STATE_LABELS: Record<OmciAuthState, string> = {
 
 export const OMCI_AUTH_MODE_LABELS: Record<OmciAuthMode, string> = {
 	disabled: _("Disabled"),
+	sn: _("Optical SN allowlist"),
+	loid: _("LOID only"),
 	loid_password: _("LOID and password"),
+	ploam_password: _("GPON PLOAM password"),
+	sn_ploam_password: _("Optical SN and GPON PLOAM password"),
 };
 
 export const OMCI_AUTH_SOURCE_LABELS: Record<OmciAuthSource, string> = {

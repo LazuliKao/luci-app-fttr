@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-02 00:43+0800\n"
+"POT-Creation-Date: 2026-12-02 12:17+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -1199,6 +1199,12 @@ msgstr "请输入 IPv4 地址或 CIDR 网段（例如 10.0.0.1 或 10.20.30.0/24
 msgid "Enter at least one VLAN ID in 1–4094."
 msgstr "请至少输入一个 1–4094 之间的 VLAN ID。"
 
+msgid "Enter exactly 20 hexadecimal digits."
+msgstr "请输入恰好 20 位十六进制数字。"
+
+msgid "Enter exactly one GPON PLOAM password: ASCII or hexadecimal."
+msgstr "请仅填写一种 GPON PLOAM 密码：ASCII 或十六进制。"
+
 msgid "Enter printable ASCII credentials within the supported length."
 msgstr "请输入长度符合限制的可打印 ASCII 认证凭据。"
 
@@ -1280,11 +1286,17 @@ msgstr "已存在（%s 字节）"
 msgid "Exit code"
 msgstr "退出码"
 
+msgid "Expected GPON PLOAM password (ASCII)"
+msgstr "预期 GPON PLOAM 密码（ASCII）"
+
+msgid "Expected GPON PLOAM password (hex)"
+msgstr "预期 GPON PLOAM 密码（十六进制）"
+
 msgid "Expected LOID"
 msgstr "期望 LOID"
 
-msgid "Expected password"
-msgstr "期望密码"
+msgid "Expected OMCI password"
+msgstr "预期 OMCI 逻辑密码"
 
 msgid "Explicit wildcard (* — any valid path)"
 msgstr "显式通配（* — 任意合法路径）"
@@ -1347,6 +1359,11 @@ msgstr "文件校验成功：%s（%s 字节）"
 
 msgid "File written to"
 msgstr "文件已写入"
+
+msgid ""
+"Fill only one PLOAM password field. ASCII is padded with zero bytes to 10 "
+"bytes."
+msgstr "仅填写一个 PLOAM 密码字段。ASCII 密码末尾补零至 10 字节。"
 
 msgid "Filter by name, serial, MAC or IP…"
 msgstr "按名称、序列号、MAC 或 IP 筛选…"
@@ -1511,6 +1528,9 @@ msgstr "GPON下行发光"
 msgid "GPON downstream transmission"
 msgstr "GPON 下行传输"
 
+msgid "GPON PLOAM password"
+msgstr "GPON PLOAM 密码"
+
 msgid "GPON TX control register"
 msgstr "GPON TX 控制寄存器"
 
@@ -1646,6 +1666,11 @@ msgstr "索引 %s → 代码 %s"
 
 msgid "Inherit global policy"
 msgstr "继承全局策略"
+
+msgid ""
+"Inherit uses the entire global policy. A device override uses only the "
+"credentials entered here."
+msgstr "继承时使用整套全局策略；单独覆盖时仅使用在此填写的凭据。"
 
 msgid "Inner filter (priority / VID / TPID-DEI)"
 msgstr "内层过滤（优先级 / VID / TPID-DEI）"
@@ -1889,6 +1914,9 @@ msgstr "PON 逻辑链路"
 
 msgid "LOID and password"
 msgstr "LOID 和密码"
+
+msgid "LOID only"
+msgstr "仅 LOID"
 
 msgid "LuCI FTTR App"
 msgstr "LuCI FTTR 管理界面"
@@ -2275,6 +2303,9 @@ msgstr "尚未读取"
 msgid "Not ready"
 msgstr "未就绪"
 
+msgid "Not received"
+msgstr "未收到"
+
 msgid "Not registered"
 msgstr "尚未注册"
 
@@ -2463,11 +2494,14 @@ msgstr "从网关收光"
 msgid "ONU slot"
 msgstr "ONU 槽位"
 
+msgid "ONU-reported GPON PLOAM password (hex)"
+msgstr "子猫实际上报的 GPON PLOAM 密码（十六进制）"
+
 msgid "ONU-reported LOID"
 msgstr "子猫实际上报的 LOID"
 
-msgid "ONU-reported password"
-msgstr "子猫实际上报的密码"
+msgid "ONU-reported OMCI password"
+msgstr "子猫实际上报的 OMCI 逻辑密码"
 
 msgid "ONU/external offload"
 msgstr "ONU/外部卸载"
@@ -2530,6 +2564,12 @@ msgstr "接收光功率"
 
 msgid "Optical serial"
 msgstr "光纤 SN"
+
+msgid "Optical SN allowlist"
+msgstr "光侧 SN 白名单"
+
+msgid "Optical SN and GPON PLOAM password"
+msgstr "光侧 SN 和 GPON PLOAM 密码"
 
 msgid "Optical sub-gateway"
 msgstr "光网络子网关"
@@ -3247,6 +3287,11 @@ msgstr "大小："
 msgid "Skipped"
 msgstr "已跳过"
 
+msgid ""
+"SN modes use the optical serial numbers of configured devices as an "
+"allowlist."
+msgstr "SN 认证使用已配置设备的光侧序列号作为白名单。"
+
 msgid "Snapshot"
 msgstr "数据快照"
 
@@ -3830,6 +3875,9 @@ msgstr "设为 0 表示禁用，或输入 1–1440 分钟。"
 
 msgid "Use 1–%s printable ASCII characters; spaces are significant."
 msgstr "请输入 1–%s 个可打印 ASCII 字符；空格参与匹配。"
+
+msgid "Use 20 hexadecimal digits to specify the exact 10 bytes."
+msgstr "请用 20 位十六进制数字指定完整的 10 字节密码。"
 
 msgid ""
 "Use a bridge interface name of 1–15 letters, digits, dots, underscores or "

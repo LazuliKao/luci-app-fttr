@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { OmciAuthModeSchema } from "../../api/generated/schemas";
 import { uciDefaults } from "../../api/generated/uci-defaults";
 import { type ConfigKind, type ConfigRow, type ConfigSnapshot, label, list, serviceLabels } from "./model";
 
@@ -15,6 +16,22 @@ export function validateServiceList(value: unknown): true | string {
 	return services.every((service) => serviceLabels.includes(service))
 		? true
 		: _("WAN Service List may only contain INTERNET, OTHER, IPTV, and VOIP.");
+}
+
+export function isPloamAuth(mode: unknown): boolean {
+	return mode === "ploam_password" || mode === "sn_ploam_password";
+}
+
+export function isPrintableCredential(value: unknown, max: number): boolean {
+	return typeof value === "string" && value.length > 0 && value.length <= max && !/[^\x20-\x7e]/.test(value);
+}
+
+export function isPloamHex(value: unknown): boolean {
+	return typeof value === "string" && value.length === 20 && !/[^0-9a-f]/i.test(value);
+}
+
+export function validatePloamChoice(ascii: unknown, hex: unknown): true | string {
+	return Boolean(ascii) !== Boolean(hex) ? true : _("Enter exactly one GPON PLOAM password: ASCII or hexadecimal.");
 }
 
 // Data-only validation: no reads or writes to the live UCI editing state.
@@ -62,17 +79,26 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 	for (const row of data.device) {
 		if (!groups.has(String(row.group || ""))) add("device", row, "group", _("Select an existing group."));
 		const mode = String(row.auth_mode || uciDefaults.device.auth_mode);
-		if (!["inherit", "disabled", "loid_password"].includes(mode))
+		if (mode !== "inherit" && !OmciAuthModeSchema.safeParse(mode).success)
 			add("device", row, "auth_mode", _("Select a supported authentication mode."));
-		if (mode === "loid_password") {
-			for (const [field, max] of [
-				["auth_loid", 24],
-				["auth_password", 12],
-			] as const) {
-				const value = String(row[field] || "");
-				if (!value.length || value.length > max || !/^[\x20-\x7e]+$/.test(value))
-					add("device", row, field, _("Enter printable ASCII credentials within the supported length."));
-			}
+		if ((mode === "loid" || mode === "loid_password") && !isPrintableCredential(row.auth_loid, 24)) {
+			add("device", row, "auth_loid", _("Enter printable ASCII credentials within the supported length."));
+		}
+		if (mode === "loid_password" && !isPrintableCredential(row.auth_password, 12)) {
+			add("device", row, "auth_password", _("Enter printable ASCII credentials within the supported length."));
+		}
+		if (isPloamAuth(mode)) {
+			const choice = validatePloamChoice(row.auth_ploam_password, row.auth_ploam_password_hex);
+			if (choice !== true) add("device", row, "auth_mode", choice);
+			if (row.auth_ploam_password && !isPrintableCredential(row.auth_ploam_password, 10))
+				add(
+					"device",
+					row,
+					"auth_ploam_password",
+					_("Enter printable ASCII credentials within the supported length."),
+				);
+			if (row.auth_ploam_password_hex && !isPloamHex(row.auth_ploam_password_hex))
+				add("device", row, "auth_ploam_password_hex", _("Enter exactly 20 hexadecimal digits."));
 		}
 	}
 	return issues;

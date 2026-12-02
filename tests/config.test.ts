@@ -86,6 +86,32 @@ test("device authentication overrides require complete local credentials and pre
 	assert.deepEqual(validateConfig(data), []);
 });
 
+test("device authentication validates only the credentials selected by the mode", () => {
+	const device = data.device[0];
+	const fields = () => validateConfig(data).map((issue) => issue.field);
+	device.auth_mode = "loid";
+	assert.deepEqual(fields(), ["auth_loid"]);
+	device.auth_loid = "test-onu ";
+	assert.deepEqual(fields(), []);
+
+	for (const mode of ["ploam_password", "sn_ploam_password"]) {
+		Object.assign(device, { auth_mode: mode, auth_ploam_password: "", auth_ploam_password_hex: "" });
+		assert.deepEqual(fields(), ["auth_mode"]);
+		device.auth_ploam_password = "0123456789\n";
+		assert.deepEqual(fields(), ["auth_ploam_password"]);
+		device.auth_ploam_password = "123456789 ";
+		assert.deepEqual(fields(), []);
+		device.auth_ploam_password_hex = "00aB0102030405060708";
+		assert.deepEqual(fields(), ["auth_mode"]);
+		device.auth_ploam_password = "";
+		assert.deepEqual(fields(), []);
+		device.auth_ploam_password_hex += " ";
+		assert.deepEqual(fields(), ["auth_ploam_password_hex"]);
+	}
+	device.auth_mode = "sn";
+	assert.deepEqual(fields(), []);
+});
+
 test("validation is deterministic and does not mutate its input", () => {
 	data.network[0].service_list = [];
 	const original = structuredClone(data);
