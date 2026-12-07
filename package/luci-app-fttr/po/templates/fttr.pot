@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-02 01:28+0800\n"
+"POT-Creation-Date: 2026-12-07 17:16+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1638,6 +1638,9 @@ msgid "GPON downstream optical emission"
 msgstr ""
 
 msgid "GPON downstream transmission"
+msgstr ""
+
+msgid "GPON PLOAM password"
 msgstr ""
 
 msgid "GPON TX / RX control enabled"
@@ -3540,6 +3543,11 @@ msgid "Skipped"
 msgstr ""
 
 msgid "Slot status"
+msgstr ""
+
+msgid ""
+"SN modes use the optical serial numbers of configured devices as an "
+"allowlist."
 msgstr ""
 
 msgid "Snapshot"
