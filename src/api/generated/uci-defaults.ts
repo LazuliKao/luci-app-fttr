@@ -88,6 +88,7 @@ export const uciDefaults = {
 		omci_adapter: "auto",
 		bootstrap_adapter: "none",
 		provisioning_adapter: "none",
+		openwrt_omci_managed: "0",
 		connection_request: "1",
 		connection_request_defaults: "1",
 		connection_request_port: "7547",

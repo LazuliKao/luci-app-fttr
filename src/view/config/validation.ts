@@ -75,9 +75,16 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			if (!wifi || wifi.template !== row.template)
 				add("network", row, "ssid", _("Select SSIDs belonging to this network's template."));
 		}
+		const untaggedPorts = new Set(list(row.port));
+		if (list(row.tagged_port).some((port) => untaggedPorts.has(port))) {
+			add("network", row, "tagged_port", _("A LAN port cannot be both untagged and tagged on the same network."));
+		}
 	}
 	for (const row of data.device) {
 		if (!groups.has(String(row.group || ""))) add("device", row, "group", _("Select an existing group."));
+		if (row.openwrt_omci_managed != null && !["", "0", "1"].includes(String(row.openwrt_omci_managed))) {
+			add("device", row, "openwrt_omci_managed", _("Select 0 or 1."));
+		}
 		const mode = String(row.auth_mode || uciDefaults.device.auth_mode);
 		if (mode !== "inherit" && !OmciAuthModeSchema.safeParse(mode).success)
 			add("device", row, "auth_mode", _("Select a supported authentication mode."));

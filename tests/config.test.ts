@@ -297,3 +297,17 @@ test("an unrelated invalid network does not prevent group removal", async () => 
 	assert.deepEqual(map.calls, ["parse", "transport"]);
 	await assert.rejects(saveConfiguration(asMap(map), platform), /n1.service_list/);
 });
+
+test("openwrt_omci_managed and tagged_port validation match backend rules", () => {
+	data.device[0].provisioning_adapter = "openwrt-omci";
+	data.device[0].openwrt_omci_managed = "1";
+	data.network[0].port = ["lan1"];
+	data.network[0].tagged_port = ["lan2"];
+	assert.deepEqual(validateConfig(data), []);
+
+	data.device[0].openwrt_omci_managed = "invalid";
+	data.network[0].tagged_port = ["lan1"];
+	const fields = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
+	assert.ok(fields.includes("d1.openwrt_omci_managed"));
+	assert.ok(fields.includes("n1.tagged_port"));
+});

@@ -343,3 +343,48 @@ test("global ACS bridge panel shows wildcard vs exact CWMP path matching and FTT
 	assert.match(card.textContent, /All online FTTR ONUs \(fttrN \/ br-tr069\)/);
 	assert.match(card.textContent, /table bridge fttr_acs_redirect.*table ip fttr_acs_redirect/s);
 });
+
+test("openwrt-omci bearer status and operation errors render inside deviceCard", async () => {
+	const { deviceCard } = await import("../src/view/sync");
+	const noop = async () => {};
+	const device = {
+		device: "onu_openwrt",
+		optical_sn: "TEST12345678",
+		omci_adapter: "generic",
+		bootstrap_adapter: "none",
+		provisioning_adapter: "openwrt-omci",
+		management: { state: "disabled" },
+		acs_bootstrap: { state: "disabled" },
+		provisioning: {
+			state: "interrupted",
+			items: [],
+			operation_error: "OLT bearer verification failed",
+			effect_uncertain: true,
+			pending_cleanup: true,
+			bearers: {
+				status: "active",
+				verified: true,
+				pending_cleanup: false,
+				released: [],
+				bearers: [
+					{
+						service_id: "net1",
+						vid: 100,
+						scope: "wan",
+						bridge: "br-lan",
+						vport: "fttr1",
+						gem_id: 256,
+						ownership: "exclusive",
+						bridge_self_created: false,
+						verified: true,
+					},
+				],
+			},
+		},
+		wifi_sync: "pending",
+	} as unknown as DeviceSync;
+	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+	assert.match(root.textContent, /OLT bearer verification failed/);
+	assert.match(root.textContent, /OpenWrt OMCI bearers/);
+	assert.match(root.textContent, /br-lan.*fttr1/);
+});

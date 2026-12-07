@@ -546,7 +546,7 @@ function createStatusView(
 		currentDevices = devices;
 		const optical = status.optical_transceiver;
 		const pinning = status.onu_pinning;
-		pinningNode.textContent = pinning
+		const pinningMessage = pinning
 			? [
 					pinning.allocation_blocked ? _("ONU allocation blocked by invalid startup configuration.") : "",
 					pinning.pending_restart ? _("Fixed interface changes pending FTTR restart.") : "",
@@ -555,7 +555,16 @@ function createStatusView(
 					.filter(Boolean)
 					.join(" ")
 			: "";
-		pinningNode.hidden = !pinningNode.textContent;
+		if (pinningMessage && (pinning?.allocation_blocked || pinning?.config_error)) {
+			pinningNode.replaceChildren(
+				pinningMessage,
+				" ",
+				<a href={L.url("admin", "network", "fttr", "config")}>{_("Open configuration")}</a>,
+			);
+		} else {
+			pinningNode.textContent = pinningMessage;
+		}
+		pinningNode.hidden = !pinningMessage;
 
 		if (status.fpga_status === "ready") {
 			updateBadge(fpgaNode, "success", _("Ready"));

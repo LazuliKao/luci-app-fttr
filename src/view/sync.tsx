@@ -837,6 +837,8 @@ function deviceCard(
 	if (op.affected_items?.length) {
 		recovery.push([_("Affected items"), op.affected_items.join(", ")]);
 	}
+	if (op.pending_cleanup) recovery.push([_("Pending cleanup"), _("Yes")]);
+	if (op.effect_uncertain) recovery.push([_("Effect uncertain"), _("Yes")]);
 	if (op.last_verified_at) recovery.push([_("Last verified"), date(op.last_verified_at)]);
 	if (op.verified_revision) recovery.push([_("Verified revision"), op.verified_revision]);
 
@@ -1016,6 +1018,12 @@ function deviceCard(
 					</div>
 				) : null}
 
+				{op.operation_error || op.error ? (
+					<div class="alert-message danger" style="margin:8px 0;font-size:85%;overflow-wrap:anywhere">
+						{op.operation_error || op.error}
+					</div>
+				) : null}
+
 				{recovery.length ? (
 					<div class="fttr-card" style="margin:8px 0">
 						<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:90%">
@@ -1075,6 +1083,57 @@ function deviceCard(
 					</div>
 				) : null}
 
+				{op.bearers ? (
+					<div style="margin-top:1.2em">
+						<h4 style="margin-bottom:0.5em">{_("OpenWrt OMCI bearers")}</h4>
+						<div class="fttr-card" style="font-size:90%">
+							<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px">
+								<span>
+									<span style="color:var(--fttr-muted)">{_("Status")}:</span>{" "}
+									{renderStateBadge(op.bearers.status)}
+								</span>
+								<span>
+									<span style="color:var(--fttr-muted)">{_("Verified")}:</span>{" "}
+									{op.bearers.verified ? _("Yes") : _("No")}
+								</span>
+								{op.bearers.pending_cleanup ? (
+									<span>
+										<span style="color:var(--fttr-muted)">{_("Pending cleanup")}:</span> {_("Yes")}
+									</span>
+								) : null}
+							</div>
+							{op.bearers.bearers.length ? (
+								<table class="table">
+									<thead>
+										<tr>
+											<th>{_("Service")}</th>
+											<th>{_("VLAN")}</th>
+											<th>{_("Scope")}</th>
+											<th>{_("Bridge")}</th>
+											<th>{_("VPORT")}</th>
+											<th>{_("GEM")}</th>
+											<th>{_("Verified")}</th>
+										</tr>
+									</thead>
+									<tbody>
+										{op.bearers.bearers.map((b) => (
+											<tr>
+												<td>{b.service_id}</td>
+												<td>{b.vid}</td>
+												<td>{b.scope}</td>
+												<td>{b.bridge}</td>
+												<td>{b.vport}</td>
+												<td>{b.gem_id}</td>
+												<td>{b.verified ? _("Yes") : _("No")}</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							) : null}
+						</div>
+					</div>
+				) : null}
+
 				{lifecycle.length ? (
 					<div style="margin-top:1.2em">
 						<h4 style="margin-bottom:0.5em">{_("WAN / WLAN lifecycle results")}</h4>
@@ -1098,7 +1157,12 @@ function deviceCard(
 						</div>
 						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:85%;background:var(--fttr-inset);padding:8px;border-radius:4px;max-height:240px;overflow-y:auto">
 							{JSON.stringify(
-								{ wan_objects: op.wan_objects ?? {}, wifi_objects: op.wifi_objects ?? {} },
+								{
+									wan_objects: op.wan_objects ?? {},
+									wifi_objects: op.wifi_objects ?? {},
+									...(op.preflight ? { preflight: op.preflight } : {}),
+									...(op.checklist ? { checklist: op.checklist } : {}),
+								},
 								null,
 								2,
 							)}

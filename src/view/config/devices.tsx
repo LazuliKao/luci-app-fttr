@@ -174,6 +174,21 @@ export function addDevices(
 		provisioningAdapter.description = _(
 			"Select the transport and contract for business configuration. None disables business delivery only. ACS uses current CWMP reachability; bootstrap status is shown separately. Candidate contracts require discovery and verified write support.",
 		);
+		const openwrtOmciManaged = tabfield(
+			s,
+			"general",
+			L.form.Flag,
+			"openwrt_omci_managed",
+			_("Allow OpenWrt OMCI writes"),
+		);
+		openwrtOmciManaged.modalonly = true;
+		omitRuntimeDefault(openwrtOmciManaged, uciDefaults.device.openwrt_omci_managed);
+		openwrtOmciManaged.rmempty = false;
+		openwrtOmciManaged.retain = true;
+		openwrtOmciManaged.depends("provisioning_adapter", "openwrt-omci");
+		openwrtOmciManaged.description = _(
+			"Enable staged configuration writes over the OpenWrt private OMCI channel. When disabled, openwrt-omci only reads and previews planned changes.",
+		);
 		const setRecommendations = (id: string, value: string): void => {
 			const selected = selectionFor(bySerial.get(value), supportedAdapters);
 			omciAdapter.getUIElement(id)?.setValue(selected.omci);

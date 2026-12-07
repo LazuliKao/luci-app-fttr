@@ -42,6 +42,7 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 		preview(s, "_bindings", _("LAN / WLAN port bindings"), (id) =>
 			[
 				...list(L.uci.get("fttr", id, "port")).map((port) => port.toUpperCase()),
+				...list(L.uci.get("fttr", id, "tagged_port")).map((port) => `${port.toUpperCase()} (${_("tagged")})`),
 				...list(L.uci.get("fttr", id, "ssid")).map((wifi) => String(L.uci.get("fttr", wifi, "ssid") || wifi)),
 			].join(", "),
 		);
@@ -100,5 +101,16 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 		const ports = field(s, L.form.MultiValue, "port", _("Ports"));
 		ports.modalonly = true;
 		for (let i = 1; i <= 4; i++) ports.value(`lan${i}`, `LAN${i}`);
+		const taggedPorts = field(s, L.form.MultiValue, "tagged_port", _("Tagged ports"));
+		taggedPorts.modalonly = true;
+		taggedPorts.rmempty = true;
+		taggedPorts.description = _("Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci).");
+		for (let i = 1; i <= 4; i++) taggedPorts.value(`lan${i}`, `LAN${i}`);
+		taggedPorts.validate = (id: string, value: unknown): boolean | string => {
+			const untagged = new Set(list(ports.formvalue(id) ?? L.uci.get("fttr", id, "port")));
+			return list(value).some((port) => untagged.has(port))
+				? _("A LAN port cannot be both untagged and tagged on the same network.")
+				: true;
+		};
 	});
 }
