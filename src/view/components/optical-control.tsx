@@ -1,40 +1,56 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { OpticalReply, OpticalSettings } from "../../api/generated/types";
+import type { OpticalReply, OpticalSettings, PlatformInfoReply } from "../../api/generated/types";
 import { getOpticalStatus, setOptical } from "../contracts/api";
 
-export function createOpticalControl(platformId?: string | null) {
+export function createOpticalControl(platform?: PlatformInfoReply | string | null) {
+	const platformId = typeof platform === "string" || platform == null ? platform : platform.platform_id;
 	const fsl = platformId === "fiberhome-an4475-g2";
-	const definitions = [
+	const tyfza1 = platformId === "tianyi-tyfza1";
+	const supportsFec =
+		typeof platform === "object" && platform !== null ? platform.operations.downstream_fec : !tyfza1;
+	const definitions: Array<readonly [keyof OpticalSettings, string, string]> = [
 		[
 			"enabled",
-			fsl ? _("Optical controller master switch") : _("FPGA master switch"),
-			fsl
+			fsl || tyfza1 ? _("Optical controller master switch") : _("FPGA master switch"),
+			tyfza1
 				? _(
-						"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+						"Controls the TYFZA1 optical controller and ONU discovery. Turning it off disables GPON downstream transmission and disconnects all ONUs.",
 					)
-				: _(
-						"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
-					),
+				: fsl
+					? _(
+							"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+						)
+					: _(
+							"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
+						),
 		],
 		[
 			"downstream_tx_enabled",
 			fsl ? _("GPON downstream transmission") : _("GPON downstream optical emission"),
-			fsl
+			tyfza1
 				? _(
-						"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+						"Controls the 1490 nm downstream optical transmitter gate. Turning it off disables downstream optical emission and disconnects ONUs.",
 					)
-				: _(
-						"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
-					),
+				: fsl
+					? _(
+							"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+						)
+					: _(
+							"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
+						),
 		],
-		[
-			"fec_enabled",
-			_("GPON downstream FEC encoding"),
-			_(
-				"Controls GPON downstream FEC encoding. When downstream transmission is enabled, ONU-side OMCI FEC performance monitoring is also enabled.",
-			),
-		],
-	] as const;
+		...(supportsFec
+			? ([
+					[
+						"fec_enabled",
+						_("GPON downstream FEC encoding"),
+						_(
+							"Controls GPON downstream FEC encoding. When downstream transmission is enabled, ONU-side OMCI FEC performance monitoring is also enabled.",
+						),
+					],
+				] as const)
+			: []),
+	];
 	let saved: OpticalSettings | null = null;
 	let reply: OpticalReply | null = null;
 	let busy = false;
@@ -60,7 +76,7 @@ export function createOpticalControl(platformId?: string | null) {
 	const read = (): OpticalSettings => ({
 		enabled: required(inputs, "enabled").checked,
 		downstream_tx_enabled: required(inputs, "downstream_tx_enabled").checked,
-		fec_enabled: required(inputs, "fec_enabled").checked,
+		fec_enabled: inputs.get("fec_enabled")?.checked ?? saved?.fec_enabled ?? false,
 	});
 	const isApplied = () =>
 		Boolean(
@@ -68,9 +84,9 @@ export function createOpticalControl(platformId?: string | null) {
 				reply?.status === "success" &&
 				reply.hardware_ready &&
 				reply.actor_state === (saved.enabled ? "enabled" : "disabled") &&
-				reply.tx_enabled === saved.enabled &&
+				reply.tx_enabled === (tyfza1 ? saved.enabled && saved.downstream_tx_enabled : saved.enabled) &&
 				reply.pon_mac?.tx_enabled === (saved.enabled && saved.downstream_tx_enabled) &&
-				reply.pon_mac?.fec_enabled === (saved.enabled && saved.fec_enabled) &&
+				(!supportsFec || reply.pon_mac?.fec_enabled === (saved.enabled && saved.fec_enabled)) &&
 				!reply.error &&
 				!reply.pon_mac.error &&
 				!reply.cleanup_pending,
@@ -82,18 +98,20 @@ export function createOpticalControl(platformId?: string | null) {
 			if (!dirty && saved) input.checked = saved[key];
 			const actual =
 				key === "enabled"
-					? reply?.tx_enabled
+					? tyfza1
+						? reply?.actor_state === "enabled"
+						: reply?.tx_enabled
 					: key === "downstream_tx_enabled"
 						? reply?.pon_mac?.tx_enabled
 						: reply?.pon_mac?.fec_enabled;
 			required(states, key).textContent =
-				`${_("Saved")}: ${value(saved?.[key])} · ${fsl && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
+				`${_("Saved")}: ${value(saved?.[key])} · ${(fsl || tyfza1) && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
 		}
 		save.disabled = busy || stale || !saved || !L.hasViewPermission() || (!dirty && isApplied());
 	};
 	const element = (
 		<div class="cbi-section" data-fttr="optical-control">
-			<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
+			<div class="fttr-optical-grid">
 				{definitions.map(([key, label, description]) => {
 					const input = (<input type="checkbox" id={`fttr-optical-${key}`} disabled />) as HTMLInputElement;
 					inputs.set(key, input);
@@ -101,27 +119,23 @@ export function createOpticalControl(platformId?: string | null) {
 						dirty = true;
 						render();
 					};
-					const state = <span style="margin-inline-start:1em" />;
+					const state = <span />;
 					states.set(key, state);
 					return (
-						<div style="padding:10px 12px;border:1px solid rgba(127,140,141,.25);border-radius:5px;min-width:0">
-							<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-								<label style="font-weight:600" htmlFor={`fttr-optical-${key}`}>
-									{label}
-								</label>
+						<div class="fttr-optical-card">
+							<div class="fttr-optical-head">
+								<label htmlFor={`fttr-optical-${key}`}>{label}</label>
 								{input}
 							</div>
-							<div style="font-size:82%;margin-top:6px" class="cbi-value-description">
-								{description}
-							</div>
-							<div style="font-size:82%;margin-top:5px" role="status">
+							<div class="cbi-value-description fttr-optical-desc">{description}</div>
+							<div class="fttr-optical-state" role="status">
 								{state}
 							</div>
 						</div>
 					);
 				})}
 			</div>
-			<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+			<div class="fttr-optical-actions">
 				{save}
 				{message}
 			</div>

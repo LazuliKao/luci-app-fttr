@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-02 12:17+0800\n"
+"POT-Creation-Date: 2026-12-02 01:28+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -69,6 +69,9 @@ msgstr "%d 小时"
 
 msgid "%d hours ago"
 msgstr "%d 小时前"
+
+msgid "%d logical ONU slots"
+msgstr "%d 个逻辑 ONU 槽位"
 
 msgid "%d minute ago"
 msgstr "%d 分钟前"
@@ -179,8 +182,17 @@ msgstr "已启用"
 msgid "Active allocation"
 msgstr "当前生效分配"
 
+msgid "Active hardware flows"
+msgstr "活跃硬件流"
+
 msgid "Active hardware offload flows (PPE FOE Bound)"
 msgstr "硬件绑定流明细（PPE FOE BND）"
+
+msgid "Active Hardware Platform"
+msgstr "当前硬件平台"
+
+msgid "Active mode"
+msgstr "当前模式"
 
 msgid "Active rules"
 msgstr "生效规则"
@@ -245,6 +257,11 @@ msgstr "受影响条目"
 msgid "ago"
 msgstr "之前"
 
+msgid ""
+"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C "
+"L3FE flow offload and Taroko PE coprocessor status under Hardware status."
+msgstr "达发 Airoha NPU 加速不适用于 Realtek RTL9617C。请前往“硬件状态”页面查看 RTL9617C L3FE 硬件流卸载与 Taroko PE 协处理器状态。"
+
 msgid "All"
 msgstr "全部"
 
@@ -299,6 +316,12 @@ msgid ""
 "measured optical power or HM2004 temperature compensation. Unverified live "
 "measurements remain unavailable."
 msgstr "应用成功表示已完成经检查的 I²C 写入序列，不代表完整寄存器回读、实测光功率或 HM2004 温度补偿。未经验证的实时测量仍显示为不可用。"
+
+msgid ""
+"Application confirms the live BOSA chip signature and checked I2C write "
+"sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias "
+"current and TX power) is shown on the Status and Hardware pages."
+msgstr "应用会校验实时 BOSA 芯片签名并执行受检 I2C 写入序列。校准后的实时 DDMI 遥测数据（温度、供电电压、偏置电流和发射功率）显示在“状态”和“硬件状态”页面中。"
 
 msgid "Application status"
 msgstr "应用状态"
@@ -397,6 +420,9 @@ msgid ""
 "unrecognized or third-party GPON ONUs in O5 state."
 msgstr "为处于 O5 状态的未识别或第三方 GPON ONU 自动配置标准的 G.988 透明二层桥接"
 
+msgid "Available"
+msgstr "可用"
+
 msgid "Awaiting Apply"
 msgstr "等待应用"
 
@@ -447,6 +473,9 @@ msgstr "绑定"
 msgid "Binding only"
 msgstr "仅有绑定记录"
 
+msgid "bindings"
+msgstr "个绑定"
+
 msgid "Bindings"
 msgstr "绑定"
 
@@ -478,6 +507,9 @@ msgid ""
 "Bridge existing fttr1 through fttrN. This does not create ports or reserve "
 "ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
 msgstr "桥接现有的 fttr1 到 fttrN。这不会创建端口或保留 ONU ID。留空以选择所有可用端口。重启 FTTR 以应用。"
+
+msgid "Bridge flows"
+msgstr "桥接流"
 
 msgid "Bridge interface"
 msgstr "桥接接口"
@@ -734,6 +766,15 @@ msgstr "确认"
 msgid "Conflicting values; inspect observations"
 msgstr "存在冲突数值；请检查观测记录"
 
+msgid "Connect the optical sub-gateway"
+msgstr "接入光纤从网关"
+
+msgid ""
+"Connect the sub-gateway to the downstream optical splitter and wait for it "
+"to reach O5 operation on the Status or Topology page. Keep sub-gateway RX "
+"power within -8 dBm to -27 dBm."
+msgstr "将从网关接入主网关下行分光器，在“状态”或“拓扑”页面等待其进入 O5 运行状态。请确保从网关接收光功率处于 -8 dBm 至 -27 dBm 正常范围内。"
+
 msgid "Connected"
 msgstr "已连接"
 
@@ -776,10 +817,20 @@ msgid ""
 msgstr "控制光模块复位与ONU发现流程。关闭后光模块复位，所有ONU连接中断。"
 
 msgid ""
+"Controls the 1490 nm downstream optical transmitter gate. Turning it off "
+"disables downstream optical emission and disconnects ONUs."
+msgstr "控制 1490 nm 下行光发射门控。关闭后将停止下行发光并断开所有从网关连接。"
+
+msgid ""
 "Controls the optical hardware owner and ONU discovery. Turning it off "
 "disables GPON transmission and disconnects all ONUs; it does not reset the "
 "optical module."
 msgstr "控制光硬件服务与 ONU 发现流程。关闭后停止 GPON 传输并断开所有 ONU，但不会复位光模块。"
+
+msgid ""
+"Controls the TYFZA1 optical controller and ONU discovery. Turning it off "
+"disables GPON downstream transmission and disconnects all ONUs."
+msgstr "控制 TYFZA1 光路控制器与 ONU 发现。关闭后将停止 GPON 下行发送并断开所有从网关。"
 
 msgid "Conversion formula"
 msgstr "转换公式"
@@ -787,14 +838,25 @@ msgstr "转换公式"
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
+msgid "Coprocessor architecture"
+msgstr "协处理器架构"
+
 msgid "Copy member text"
 msgstr "复制成员文本"
 
 msgid "Copy output"
 msgstr "复制输出"
 
+msgid "Core"
+msgstr "核心"
+
 msgid "Core components and open-source repositories powering the FTTR system."
 msgstr "为 FTTR 系统提供支持的核心组件与开源代码仓库。"
+
+msgid ""
+"Core repositories powering RTL9617C / Tianyi TYFZA1 ImmortalWrt firmware and "
+"FTTR management."
+msgstr "驱动 RTL9617C / 天翼 TYFZA1 ImmortalWrt 固件与 FTTR 管理的核心开源仓库。"
 
 msgid "Correct the invalid fields before saving."
 msgstr "请先修正无效字段，再保存。"
@@ -809,6 +871,9 @@ msgid ""
 "Could not complete the Connection Request. Check the management network and "
 "port."
 msgstr "未能完成连接请求。请检查管理网络和端口。"
+
+msgid "Counter slots"
+msgstr "计数器槽位"
 
 msgid ""
 "Counters cover only currently bound flows and may decrease when flows "
@@ -1006,6 +1071,9 @@ msgstr "直连"
 msgid "Direct (verified)"
 msgstr "直连（已验证）"
 
+msgid "Direction"
+msgstr "方向"
+
 msgid "Direction admission"
 msgstr "方向准入"
 
@@ -1060,6 +1128,9 @@ msgstr "下载 JSON"
 msgid "Downloading MIB snapshot"
 msgstr "正在下载 MIB 快照"
 
+msgid "Downstream"
+msgstr "下行"
+
 msgid "Downstream FEC hardware state"
 msgstr "下行 FEC 硬件状态"
 
@@ -1079,8 +1150,14 @@ msgid ""
 "to focus / canvas to fit"
 msgstr "拖拽平移 · 滚轮或双指缩放 · 点击检查 · 双击节点聚焦 / 画布适配"
 
+msgid "Driver"
+msgstr "驱动"
+
 msgid "Driver debug logging"
 msgstr "驱动调试日志"
+
+msgid "Driver status"
+msgstr "驱动状态"
 
 msgid "Duplex"
 msgstr "双工"
@@ -1152,6 +1229,9 @@ msgstr "启用从网关桥接硬件加速"
 msgid "Enable ONU to external offload"
 msgstr "启用 ONU 到外部卸载"
 
+msgid "Enable optical transmission"
+msgstr "开启下行光路发送"
+
 msgid "Enable provisioning"
 msgstr "启用配置下发"
 
@@ -1172,6 +1252,9 @@ msgstr "引擎与准入状态"
 
 msgid "Engine attached"
 msgstr "引擎已挂接"
+
+msgid "Enroll device and select adapters"
+msgstr "纳管设备并选择适配器"
 
 msgid ""
 "Enter a complete LANDevice.1 interface reference, without trailing dot or "
@@ -1224,6 +1307,9 @@ msgstr "实体"
 msgid "Entries"
 msgstr "条目数"
 
+msgid "EqD (low 16-bit)"
+msgstr "均衡时延 EqD（低 16 位）"
+
 msgid "Equalization delay"
 msgstr "均衡延迟"
 
@@ -1244,6 +1330,9 @@ msgstr "以太网 / MAC"
 
 msgid "EtherType code"
 msgstr "以太网类型码 (EtherType)"
+
+msgid "Events / faults"
+msgstr "事件 / 故障"
 
 msgid "Evidence / Telemetry"
 msgstr "证据 / 遥测"
@@ -1306,6 +1395,11 @@ msgstr "导出 JSON"
 
 msgid "Export NDJSON"
 msgstr "导出 NDJSON"
+
+msgid ""
+"Extended RTL9617C PE/PON telemetry requires luci-app-rtl9617c-pe and "
+"luci-app-rtl9617c-pon. Core L3FE status from fttrd remains available above."
+msgstr "扩展的 RTL9617C PE/PON 遥测需要安装 luci-app-rtl9617c-pe 和 luci-app-rtl9617c-pon。上方仍显示来自 fttrd 的核心 L3FE 状态。"
 
 msgid "External"
 msgstr "外部"
@@ -1410,10 +1504,22 @@ msgstr "固定接口"
 msgid "Fixed interface changes pending FTTR restart."
 msgstr "固定接口修改将在重启 FTTR 后生效。"
 
+msgid "Flow offload"
+msgstr "流表卸载"
+
 msgid ""
 "Flow table is unavailable. A failed read must not be interpreted as an empty "
 "table."
 msgstr "流表不可用。读取失败不应被视为空表。"
+
+msgid "Flows"
+msgstr "流数量"
+
+msgid ""
+"For managed CWMP or Wi-Fi provisioning, apply the management network and "
+"synchronization plan on the Synchronization page, then verify forwarding and "
+"observed clients in Topology."
+msgstr "如需托管 CWMP 或 Wi-Fi 配置下发，请在“配置同步”页面应用管理网络与同步计划，随后在“拓扑”页面确认转发状态及终端设备。"
 
 msgid "Forward operation"
 msgstr "转发操作"
@@ -1421,8 +1527,8 @@ msgstr "转发操作"
 msgid "Forwarding verified"
 msgstr "转发已验证"
 
-msgid "FPGA"
-msgstr "FPGA"
+msgid "FPGA counters (32-bit)"
+msgstr "FPGA 计数器（32 位）"
 
 # HM2004 structured FPGA diagnostics
 msgid "FPGA diagnostics"
@@ -1430,6 +1536,9 @@ msgstr "FPGA 诊断"
 
 msgid "FPGA master switch"
 msgstr "FPGA总开关"
+
+msgid "FPGA version SHA-256"
+msgstr "FPGA 版本 SHA-256"
 
 msgid "Fresh discovery"
 msgstr "重新发现"
@@ -1446,11 +1555,19 @@ msgstr "FSL 接收寄存器快照"
 msgid "FTTR"
 msgstr "FTTR"
 
+msgid "FTTR active hardware forwarding"
+msgstr "FTTR 硬件转发活跃"
+
 msgid "FTTR configuration"
 msgstr "FTTR 配置"
 
 msgid "FTTR configuration check failed"
 msgstr "FTTR 配置检查失败"
+
+msgid ""
+"FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
+"fttrctl CLI utility (with TYFZA1 support)."
+msgstr "FTTR 控制器守护进程、OMCI 与 CWMP TR-069 下发后端服务及 fttrctl 命令行工具（含 TYFZA1 适配）。"
 
 msgid ""
 "FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
@@ -1528,8 +1645,8 @@ msgstr "GPON下行发光"
 msgid "GPON downstream transmission"
 msgstr "GPON 下行传输"
 
-msgid "GPON PLOAM password"
-msgstr "GPON PLOAM 密码"
+msgid "GPON TX / RX control enabled"
+msgstr "GPON 收发控制已启用"
 
 msgid "GPON TX control register"
 msgstr "GPON TX 控制寄存器"
@@ -1549,6 +1666,9 @@ msgstr "硬件"
 msgid "Hardware applied"
 msgstr "硬件已应用"
 
+msgid "Hardware engine"
+msgstr "硬件引擎"
+
 msgid "Hardware epoch"
 msgstr "硬件上下文代次"
 
@@ -1564,8 +1684,17 @@ msgstr "硬件状态"
 msgid "Hardware version"
 msgstr "硬件版本"
 
+msgid "Hash entries"
+msgstr "哈希表项"
+
 msgid "Header, payload CRC and chip discriminator"
 msgstr "表头、载荷 CRC 和芯片标识校验"
+
+msgid "Header, XOR checksum and chip discriminator"
+msgstr "表头、XOR 校验和与芯片标识"
+
+msgid "Heartbeat"
+msgstr "心跳计数"
 
 msgid "High (> -3 dBm; normal -8 to -27 dBm)"
 msgstr "过高（> -3 dBm；正常 -8 至 -27 dBm）"
@@ -1628,6 +1757,14 @@ msgstr "标识读取错误"
 msgid "Identity source"
 msgstr "标识来源"
 
+msgid "Idle"
+msgstr "空闲"
+
+msgid ""
+"ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms "
+"including Tianyi TYFZA1."
+msgstr "面向 Realtek RTL9617C (Taurus) 平台（含天翼 TYFZA1）的 ImmortalWrt 固件仓库。"
+
 msgid "In sync"
 msgstr "同步中"
 
@@ -1685,6 +1822,12 @@ msgstr "查看未绑定或未选中设备的只读 MQTT 来源报告与诊断信
 
 msgid "Inspect source report (read-only)"
 msgstr "查看来源报告（只读）"
+
+msgid "Installs / Deletes / Rejected"
+msgstr "安装 / 删除 / 拒绝"
+
+msgid "Interface / Source MAC / MTU pools"
+msgstr "接口 / 源 MAC / MTU 资源池"
 
 msgid "Interface already reserved by another device."
 msgstr "此接口已被其他设备预留。"
@@ -1755,6 +1898,18 @@ msgstr "内核日志"
 msgid "Known ONUs"
 msgstr "已知子网关"
 
+msgid "L2FE bridge offload"
+msgstr "L2FE 桥接卸载"
+
+msgid "L3FE flow table & resources"
+msgstr "L3FE 流表与硬件资源"
+
+msgid "L3FE hardware flow engine"
+msgstr "L3FE 硬件流引擎"
+
+msgid "L3FE path flow breakdown"
+msgstr "L3FE 分路径流统计"
+
 msgid "LAN / WLAN port bindings"
 msgstr "LAN / WLAN 端口绑定"
 
@@ -1799,6 +1954,9 @@ msgstr "最后遥测时间"
 
 msgid "Last update / task"
 msgstr "最后更新 / 任务"
+
+msgid "Last updated"
+msgstr "最后更新"
 
 msgid "Last verified"
 msgstr "最近校验"
@@ -1868,6 +2026,9 @@ msgstr "负载"
 msgid "Load more"
 msgstr "加载更多"
 
+msgid "Loaded"
+msgstr "已加载"
+
 msgid "Loading devices…"
 msgstr "正在加载设备…"
 
@@ -1879,6 +2040,9 @@ msgstr "正在为当前快照加载对象…"
 
 msgid "Loading objects…"
 msgstr "正在加载对象…"
+
+msgid "Loading RTL9617C hardware offload status…"
+msgstr "正在加载 RTL9617C 硬件卸载状态…"
 
 msgid "Loading topology…"
 msgstr "正在加载拓扑…"
@@ -1921,10 +2085,18 @@ msgstr "仅 LOID"
 msgid "LuCI FTTR App"
 msgstr "LuCI FTTR 管理界面"
 
+msgid "LuCI FTTR App (RTL9617C)"
+msgstr "LuCI FTTR 管理界面（RTL9617C）"
+
 msgid ""
 "LuCI modern web management application for FTTR network monitoring, device "
 "configuration, and optical calibration."
 msgstr "适用于 FTTR 网络监控、设备配置和光路校准的现代化 LuCI Web 管理应用。"
+
+msgid ""
+"LuCI web management interface adapted for RTL9617C / TYFZA1, based on "
+"upstream LazuliKao/luci-app-fttr."
+msgstr "基于上游 LazuliKao/luci-app-fttr 适配 RTL9617C / TYFZA1 的 LuCI 网页管理界面。"
 
 msgid "LUT table index"
 msgstr "LUT 表索引"
@@ -2297,6 +2469,9 @@ msgstr "本次快照未观测到"
 msgid "Not pinned"
 msgstr "未绑定固定接口"
 
+msgid "Not prepared"
+msgstr "未就绪"
+
 msgid "Not read"
 msgstr "尚未读取"
 
@@ -2397,6 +2572,11 @@ msgid "Observed object"
 msgstr "观测对象"
 
 msgid ""
+"Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over "
+"SPI."
+msgstr "通过 SPI 直接读取的 TYFZA1 FPGA MAC / SerDes 与各槽位 GEM 观测计数器。"
+
+msgid ""
 "Off by default. In pure bridge mode where the upstream router assigns LAN "
 "IPv4 via DHCP, selectively redirects verified HL202 sub-gateways' upstream "
 "MQTT (TCP 1883) connections to this controller's embedded broker without "
@@ -2455,6 +2635,12 @@ msgstr "OMCI FEC监测已就绪"
 msgid "OMCI status"
 msgstr "OMCI状态"
 
+msgid ""
+"On the Status page, confirm the optical controller master switch and GPON "
+"downstream emission are enabled, and verify normal controller transceiver "
+"telemetry."
+msgstr "在“状态”页面确认光路控制器总开关与 GPON 下行发光已启用，并检查主网关光模块遥测读数正常。"
+
 msgid "Online"
 msgstr "在线"
 
@@ -2506,11 +2692,24 @@ msgstr "子猫实际上报的 OMCI 逻辑密码"
 msgid "ONU/external offload"
 msgstr "ONU/外部卸载"
 
+msgid ""
+"Open Configuration → Devices & groups, add the registered ONU by optical "
+"serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters "
+"(or enable Allow unsupported ONUs as bridge for transparent G.988 L2 "
+"bridging)."
+msgstr "前往“配置 → 设备与分组”，按光路序列号添加已注册 ONU 并选择对应的 OMCI、ACS 引导与业务下发适配器（或开启“允许未支持 ONU 作为桥接”以自动建立 G.988 透明二层桥接）。"
+
 msgid "Open FTTR configuration"
 msgstr "打开 FTTR 配置"
 
+msgid "Open FTTR hardware status"
+msgstr "打开 FTTR 硬件状态"
+
 msgid "Open optical status and ONU/MIB details"
 msgstr "打开光路状态与 ONU/MIB 详情"
+
+msgid "Open PE Coprocessor Dashboard"
+msgstr "打开 PE 协处理器面板"
 
 msgid ""
 "Open-source Fiber-To-The-Room (FTTR) solution for OpenWrt, providing unified "
@@ -2520,11 +2719,22 @@ msgstr ""
 "基于 OpenWrt 的全光纤家庭组网 (FTTR) 开源解决方案，为主网关及下联光从网关提供统一管理、OMCI 配置发放、CWMP "
 "配置同步以及光路状态诊断。"
 
+msgid ""
+"Open-source Fiber-To-The-Room (FTTR) stack for ImmortalWrt on Realtek "
+"RTL9617C (Tianyi TYFZA1), providing native FPGA OLT control, OMCI "
+"provisioning, CWMP synchronization, and calibrated optical diagnostics."
+msgstr "面向 Realtek RTL9617C（天翼 TYFZA1）ImmortalWrt 的开源全光组网（FTTR）方案，提供原生 FPGA OLT 控制、OMCI 业务下发、CWMP 同步及校准光路诊断。"
+
 msgid "OpenWrt firmware distribution tailored for PON / FTTR gateway devices."
 msgstr "专为 PON / FTTR 网关设备定制的 OpenWrt 固件发行版。"
 
 msgid "OpenWrt FTTR Daemon"
 msgstr "OpenWrt FTTR 后端服务"
+
+msgid ""
+"OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
+"management packages for RTL9617C."
+msgstr "集成 RTL9617C 平台 FTTR、PON、PE 协处理器、QoS 与系统管理组件的 OpenWrt 软件包源。"
 
 msgid "Operation"
 msgstr "操作"
@@ -2609,6 +2819,9 @@ msgstr "概览与控制"
 msgid "Owner temperature compensation"
 msgstr "所有者温度补偿"
 
+msgid "Packages"
+msgstr "软件源"
+
 msgid "Packets"
 msgstr "包数"
 
@@ -2640,6 +2853,15 @@ msgid ""
 "Password writes are accepted and saved by the device; this does not prove "
 "web login permission. Existing permission masks are preserved."
 msgstr "设备接受并保存密码写入，但这不代表具备 Web 登录权限。现有权限掩码将保持不变。"
+
+msgid "PE / AXI clock"
+msgstr "PE / AXI 时钟"
+
+msgid "PE Coprocessor Dashboard"
+msgstr "PE 协处理器面板"
+
+msgid "Peers / faults"
+msgstr "对端 / 故障"
 
 msgid "Pending"
 msgstr "等待中"
@@ -2686,6 +2908,9 @@ msgstr "固定 ONU ID"
 msgid "Platform"
 msgstr "平台"
 
+msgid "PON / NI binding"
+msgstr "PON / NI 引擎绑定"
+
 msgid "PON mode"
 msgstr "PON 模式"
 
@@ -2712,6 +2937,12 @@ msgstr "PPE 调试日志"
 
 msgid "PPE flow snapshot"
 msgstr "PPE 流表快照"
+
+msgid "Prepared"
+msgstr "已就绪"
+
+msgid "Prepared / error"
+msgstr "就绪状态 / 错误码"
 
 msgid "Preparing JSON download…"
 msgstr "准备 JSON 下载…"
@@ -2757,6 +2988,15 @@ msgstr "发布状态"
 
 msgid "Quick diagnostic commands"
 msgstr "快捷诊断命令"
+
+msgid "Quick steps for pairing and configuring downstream FTTR sub-gateways."
+msgstr "接入与配置下行 FTTR 从网关的快速步骤。"
+
+msgid "Radio"
+msgstr "射频"
+
+msgid "radios"
+msgstr "路射频"
 
 msgid "Raw"
 msgstr "原始值"
@@ -2839,6 +3079,14 @@ msgstr "读取设置"
 
 msgid "Ready"
 msgstr "已就绪"
+
+msgid "Realtek RTL9617C (Taurus) · L3FE + Taroko PE · FPGA OLT"
+msgstr "Realtek RTL9617C (Taurus) · L3FE + Taroko PE · FPGA OLT"
+
+msgid ""
+"Realtek RTL9617C (Taurus) uses the L3FE hardware flow engine and dual Taroko "
+"MIPS-I PE coprocessors rather than an Airoha NPU."
+msgstr "Realtek RTL9617C (Taurus) 采用 L3FE 硬件流引擎与双核 Taroko MIPS-I PE 协处理器，而非达发 Airoha NPU。"
 
 msgid "Reapply factory calibration"
 msgstr "重新应用原厂校准"
@@ -3057,6 +3305,9 @@ msgstr "检查并修复配置"
 msgid "Revision"
 msgstr "版本"
 
+msgid "Role / owner"
+msgstr "角色 / 归属"
+
 msgid "Routed"
 msgstr "路由"
 
@@ -3066,6 +3317,24 @@ msgstr "路由卸载掩码"
 msgid "rows"
 msgstr "行"
 
+msgid "RTL9617C hardware offload"
+msgstr "RTL9617C 硬件卸载"
+
+msgid "RTL9617C hardware offload & PE coprocessor"
+msgstr "RTL9617C 硬件卸载与 PE 协处理器"
+
+msgid "RTL9617C ImmortalWrt"
+msgstr "RTL9617C ImmortalWrt 固件"
+
+msgid "RTL9617C OpenWrt"
+msgstr "RTL9617C OpenWrt 上游"
+
+msgid "RTL9617C Packages Feed"
+msgstr "RTL9617C 软件包源"
+
+msgid "RTL9617C PON Status"
+msgstr "RTL9617C PON 状态"
+
 msgid "Rule"
 msgstr "规则"
 
@@ -3074,6 +3343,9 @@ msgstr "规则已安装"
 
 msgid "Rule name"
 msgstr "规则名称"
+
+msgid "Running"
+msgstr "运行中"
 
 msgid "Running downstream bridge"
 msgstr "运行中的下行桥接"
@@ -3287,10 +3559,8 @@ msgstr "大小："
 msgid "Skipped"
 msgstr "已跳过"
 
-msgid ""
-"SN modes use the optical serial numbers of configured devices as an "
-"allowlist."
-msgstr "SN 认证使用已配置设备的光侧序列号作为白名单。"
+msgid "Slot status"
+msgstr "槽位状态"
 
 msgid "Snapshot"
 msgstr "数据快照"
@@ -3336,6 +3606,9 @@ msgid ""
 "Specify an exact path starting with '/' (e.g. '/cwmp') or '*' explicitly for "
 "wildcard."
 msgstr "请填写以 '/' 开头的精确路径（如 '/cwmp'），或显式填写 '*' 启用通配。"
+
+msgid "Speed: %s Mbit/s, Duplex: %s"
+msgstr "速度：%s Mbit/s，双工：%s"
 
 msgid "SSID"
 msgstr "SSID"
@@ -3453,6 +3726,9 @@ msgid ""
 "device state."
 msgstr "已重置 %s 的同步状态。请预览差异变更以读取设备当前状态。"
 
+msgid "Synchronize and verify"
+msgstr "执行同步并验证"
+
 msgid "Synchronized"
 msgstr "已同步"
 
@@ -3482,6 +3758,9 @@ msgstr "目标存储路径"
 
 msgid "Target TCP port"
 msgstr "目标 TCP 端口"
+
+msgid "Taroko PE coprocessors & Wi-Fi WFO"
+msgstr "Taroko PE 协处理器与 Wi-Fi WFO"
 
 msgid "Task"
 msgstr "任务"
@@ -3578,9 +3857,6 @@ msgstr "选定的平台未将此 ONU-ID 暴露为可用接口。"
 msgid "The selected version was applied by the optical owner."
 msgstr "选定的版本由光网络运营商应用。"
 
-msgid "The tutorial for adding and configuring sub-gateways will be provided here."
-msgstr "添加与配置从网关的操作指南将在此展示。"
-
 msgid ""
 "then built-in historical data. Explicit sources never silently fall back. "
 "Upload, source selection and application are separate operations."
@@ -3658,6 +3934,9 @@ msgstr "该 SSID 已绑定到网络。请先解除网络中的绑定，再更改
 
 msgid "Threshold ≤ %s °C"
 msgstr "阈值 ≤ %s °C"
+
+msgid "Tianyi TYFZA1 factory optical calibration"
+msgstr "天翼 TYFZA1 原厂光路校准"
 
 msgid "Timeout"
 msgstr "超时"
@@ -3746,14 +4025,6 @@ msgstr "试探重定向（15 秒）"
 msgid "Triggers"
 msgstr "触发机制"
 
-msgid ""
-"Tutorial and instructions for pairing and configuring downstream FTTR "
-"sub-gateways."
-msgstr "配对并配置下联 FTTR 从网关的操作指南与说明。"
-
-msgid "Tutorial Coming Soon"
-msgstr "教程编写中"
-
 msgid "Tx / Rx wavelength"
 msgstr "发射/接收波长"
 
@@ -3762,6 +4033,12 @@ msgstr "发送功率"
 
 msgid "TX wavelength"
 msgstr "发送波长"
+
+msgid ""
+"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / "
+"UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source "
+"selection do not apply to this profile."
+msgstr "TYFZA1 使用本机原厂 BOSA 校准表（GN25L99 / UX3326S / TSO40201）。HM2004 的系数编辑、固件上传与校准源选择不适用于此配置。"
 
 msgid "Type"
 msgstr "类型"
@@ -3800,6 +4077,9 @@ msgstr "未知类型 (Class)"
 
 msgid "Unknown model"
 msgstr "未知型号"
+
+msgid "Unloaded"
+msgstr "未加载"
 
 msgid "Unpin"
 msgstr "取消固定"
@@ -3855,6 +4135,9 @@ msgstr "上传写入失败"
 msgid "Uploading to %s..."
 msgstr "正在上传至 %s..."
 
+msgid "Upstream"
+msgstr "上行"
+
 msgid "Upstream DHCP (Bridge)"
 msgstr "上游 DHCP（桥接）"
 
@@ -3863,6 +4146,14 @@ msgstr "上游网关"
 
 msgid "Upstream PHY rate"
 msgstr "上行 PHY 速率"
+
+msgid ""
+"Upstream Realtek RTL9617C OpenWrt target, kernel drivers, L3FE/PE hardware "
+"acceleration, and board support."
+msgstr "上游 Realtek RTL9617C OpenWrt 平台目标、内核驱动、L3FE/PE 硬件加速与板级支持。"
+
+msgid "Upstream SoC"
+msgstr "上游平台"
 
 msgid "Uptime"
 msgstr "运行时间"
@@ -3901,6 +4192,9 @@ msgid ""
 "Disable to enter this CPE's existing credentials and port. Saved custom "
 "values are retained while hidden."
 msgstr "使用后端预留配置；原厂凭据尚未验证。禁用后可输入此 CPE 现有的凭据和端口。自定义值隐藏时仍会保留已保存的值。"
+
+msgid "Utilization"
+msgstr "占用率"
 
 msgid ""
 "UX3326S1 uses this device's original factory table. HM2004 coefficient "
@@ -4047,6 +4341,9 @@ msgstr "WAN 校验中"
 msgid "Weight"
 msgstr "权重"
 
+msgid "WFO firmware"
+msgstr "WFO 固件"
+
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
@@ -4071,11 +4368,17 @@ msgstr "Wi-Fi 阶段"
 msgid "Wi-Fi sync"
 msgstr "Wi-Fi 同步"
 
+msgid "Wi-Fi WFO offload"
+msgstr "Wi-Fi WFO 卸载"
+
 msgid "Wildcard (*)"
 msgstr "通配（*）"
 
 msgid "Wildcard (any valid path)"
 msgstr "通配（任意合法路径）"
+
+msgid "Wired PE capabilities"
+msgstr "有线 PE 能力"
 
 msgid "Wireless association"
 msgstr "无线关联"
@@ -4100,6 +4403,3 @@ msgstr "放大"
 
 msgid "Zoom out"
 msgstr "缩小"
-
-msgid "速度：%s Mbit/s，双工：%s"
-msgstr "速度：%s Mbit/s，双工：%s"

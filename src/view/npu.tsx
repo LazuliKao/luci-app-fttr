@@ -2,11 +2,14 @@
 
 import { uciDefaults } from "../api/generated/uci-defaults";
 import { isPageHidden } from "../visibility";
+import badgeCss from "./components/badge.css?inline";
+import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
 import type { NpuStatus } from "./contracts/status";
 import npuCss from "./npu.css?inline";
 import { directionMaskText, exactCounter, maskText } from "./npu-data";
+import tokensCss from "./styles/tokens.css?inline";
 
 function row(label: string, value: string | number | HTMLElement): HTMLElement {
 	return (
@@ -384,9 +387,9 @@ function renderPage(): HTMLElement {
 		}
 	};
 	const root = (
-		<div class="cbi-map fttr-npu">
-			<ViewStyle styles={npuCss} />
-			<h2>{_("NPU hardware acceleration")}</h2>
+		<div class="cbi-map fttr-view fttr-npu">
+			<ViewStyle styles={[tokensCss, badgeCss, npuCss]} />
+			<PageHeader title={_("NPU hardware acceleration")} />
 			<div class="cbi-section">
 				<h3>{_("NPU configuration")}</h3>
 
@@ -477,15 +480,40 @@ function renderPage(): HTMLElement {
 }
 
 const main = L.view.extend({
-	async load(): Promise<boolean> {
-		return (await getPlatformInfo()).operations.npu_offload;
+	async load(): Promise<{ supported: boolean; platformId: string | null }> {
+		const platform = await getPlatformInfo();
+		return { supported: platform.operations.npu_offload, platformId: platform.platform_id };
 	},
-	render(supported: boolean): HTMLElement {
+	render(data: boolean | { supported: boolean; platformId: string | null }): HTMLElement {
+		const supported = typeof data === "boolean" ? data : data.supported;
+		const platformId = typeof data === "boolean" ? null : data.platformId;
 		if (!supported)
 			return (
-				<div class="cbi-section">
-					<h2>{_("NPU")}</h2>
-					<p>{_("NPU hardware acceleration is not compiled or unsupported on this target.")}</p>
+				<div class="cbi-map fttr-view fttr-npu">
+					<ViewStyle styles={[tokensCss, badgeCss, npuCss]} />
+					<PageHeader title={_("NPU")} />
+					<div class="cbi-section">
+						<p class="fttr-muted">
+							{platformId === "tianyi-tyfza1"
+								? _(
+										"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C L3FE flow offload and Taroko PE coprocessor status under Hardware status.",
+									)
+								: _("NPU hardware acceleration is not compiled or unsupported on this target.")}
+						</p>
+						{platformId === "tianyi-tyfza1" ? (
+							<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+								<a
+									class="cbi-button cbi-button-action"
+									href={L.url("admin", "network", "fttr", "hardware")}
+								>
+									{_("Open FTTR hardware status")}
+								</a>
+								<a class="cbi-button" href={L.url("admin", "network", "rtl9617c_pe")}>
+									{_("Open PE Coprocessor Dashboard")}
+								</a>
+							</div>
+						) : null}
+					</div>
 				</div>
 			);
 		return renderPage();

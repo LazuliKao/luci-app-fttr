@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-02 12:17+0800\n"
+"POT-Creation-Date: 2026-12-02 01:28+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -68,6 +68,9 @@ msgid "%d hours"
 msgstr ""
 
 msgid "%d hours ago"
+msgstr ""
+
+msgid "%d logical ONU slots"
 msgstr ""
 
 msgid "%d minute ago"
@@ -179,7 +182,16 @@ msgstr ""
 msgid "Active allocation"
 msgstr ""
 
+msgid "Active hardware flows"
+msgstr ""
+
 msgid "Active hardware offload flows (PPE FOE Bound)"
+msgstr ""
+
+msgid "Active Hardware Platform"
+msgstr ""
+
+msgid "Active mode"
 msgstr ""
 
 msgid "Active rules"
@@ -243,6 +255,11 @@ msgstr ""
 msgid "ago"
 msgstr ""
 
+msgid ""
+"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C "
+"L3FE flow offload and Taroko PE coprocessor status under Hardware status."
+msgstr ""
+
 msgid "All"
 msgstr ""
 
@@ -296,6 +313,12 @@ msgid ""
 "Application confirms the checked I2C sequence, not full register readback, "
 "measured optical power or HM2004 temperature compensation. Unverified live "
 "measurements remain unavailable."
+msgstr ""
+
+msgid ""
+"Application confirms the live BOSA chip signature and checked I2C write "
+"sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias "
+"current and TX power) is shown on the Status and Hardware pages."
 msgstr ""
 
 msgid "Application status"
@@ -395,6 +418,9 @@ msgid ""
 "unrecognized or third-party GPON ONUs in O5 state."
 msgstr ""
 
+msgid "Available"
+msgstr ""
+
 msgid "Awaiting Apply"
 msgstr ""
 
@@ -445,6 +471,9 @@ msgstr ""
 msgid "Binding only"
 msgstr ""
 
+msgid "bindings"
+msgstr ""
+
 msgid "Bindings"
 msgstr ""
 
@@ -475,6 +504,9 @@ msgstr ""
 msgid ""
 "Bridge existing fttr1 through fttrN. This does not create ports or reserve "
 "ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
+msgstr ""
+
+msgid "Bridge flows"
 msgstr ""
 
 msgid "Bridge interface"
@@ -732,6 +764,15 @@ msgstr ""
 msgid "Conflicting values; inspect observations"
 msgstr ""
 
+msgid "Connect the optical sub-gateway"
+msgstr ""
+
+msgid ""
+"Connect the sub-gateway to the downstream optical splitter and wait for it "
+"to reach O5 operation on the Status or Topology page. Keep sub-gateway RX "
+"power within -8 dBm to -27 dBm."
+msgstr ""
+
 msgid "Connected"
 msgstr ""
 
@@ -774,9 +815,19 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Controls the 1490 nm downstream optical transmitter gate. Turning it off "
+"disables downstream optical emission and disconnects ONUs."
+msgstr ""
+
+msgid ""
 "Controls the optical hardware owner and ONU discovery. Turning it off "
 "disables GPON transmission and disconnects all ONUs; it does not reset the "
 "optical module."
+msgstr ""
+
+msgid ""
+"Controls the TYFZA1 optical controller and ONU discovery. Turning it off "
+"disables GPON downstream transmission and disconnects all ONUs."
 msgstr ""
 
 msgid "Conversion formula"
@@ -785,13 +836,24 @@ msgstr ""
 msgid "Copied to clipboard"
 msgstr ""
 
+msgid "Coprocessor architecture"
+msgstr ""
+
 msgid "Copy member text"
 msgstr ""
 
 msgid "Copy output"
 msgstr ""
 
+msgid "Core"
+msgstr ""
+
 msgid "Core components and open-source repositories powering the FTTR system."
+msgstr ""
+
+msgid ""
+"Core repositories powering RTL9617C / Tianyi TYFZA1 ImmortalWrt firmware and "
+"FTTR management."
 msgstr ""
 
 msgid "Correct the invalid fields before saving."
@@ -806,6 +868,9 @@ msgstr ""
 msgid ""
 "Could not complete the Connection Request. Check the management network and "
 "port."
+msgstr ""
+
+msgid "Counter slots"
 msgstr ""
 
 msgid ""
@@ -1004,6 +1069,9 @@ msgstr ""
 msgid "Direct (verified)"
 msgstr ""
 
+msgid "Direction"
+msgstr ""
+
 msgid "Direction admission"
 msgstr ""
 
@@ -1058,6 +1126,9 @@ msgstr ""
 msgid "Downloading MIB snapshot"
 msgstr ""
 
+msgid "Downstream"
+msgstr ""
+
 msgid "Downstream FEC hardware state"
 msgstr ""
 
@@ -1077,7 +1148,13 @@ msgid ""
 "to focus / canvas to fit"
 msgstr ""
 
+msgid "Driver"
+msgstr ""
+
 msgid "Driver debug logging"
+msgstr ""
+
+msgid "Driver status"
 msgstr ""
 
 msgid "Duplex"
@@ -1148,6 +1225,9 @@ msgstr ""
 msgid "Enable ONU to external offload"
 msgstr ""
 
+msgid "Enable optical transmission"
+msgstr ""
+
 msgid "Enable provisioning"
 msgstr ""
 
@@ -1167,6 +1247,9 @@ msgid "Engine and admission status"
 msgstr ""
 
 msgid "Engine attached"
+msgstr ""
+
+msgid "Enroll device and select adapters"
 msgstr ""
 
 msgid ""
@@ -1220,6 +1303,9 @@ msgstr ""
 msgid "Entries"
 msgstr ""
 
+msgid "EqD (low 16-bit)"
+msgstr ""
+
 msgid "Equalization delay"
 msgstr ""
 
@@ -1239,6 +1325,9 @@ msgid "Ethernet / MAC"
 msgstr ""
 
 msgid "EtherType code"
+msgstr ""
+
+msgid "Events / faults"
 msgstr ""
 
 msgid "Evidence / Telemetry"
@@ -1301,6 +1390,11 @@ msgid "Export JSON"
 msgstr ""
 
 msgid "Export NDJSON"
+msgstr ""
+
+msgid ""
+"Extended RTL9617C PE/PON telemetry requires luci-app-rtl9617c-pe and "
+"luci-app-rtl9617c-pon. Core L3FE status from fttrd remains available above."
 msgstr ""
 
 msgid "External"
@@ -1406,9 +1500,21 @@ msgstr ""
 msgid "Fixed interface changes pending FTTR restart."
 msgstr ""
 
+msgid "Flow offload"
+msgstr ""
+
 msgid ""
 "Flow table is unavailable. A failed read must not be interpreted as an empty "
 "table."
+msgstr ""
+
+msgid "Flows"
+msgstr ""
+
+msgid ""
+"For managed CWMP or Wi-Fi provisioning, apply the management network and "
+"synchronization plan on the Synchronization page, then verify forwarding and "
+"observed clients in Topology."
 msgstr ""
 
 msgid "Forward operation"
@@ -1417,13 +1523,16 @@ msgstr ""
 msgid "Forwarding verified"
 msgstr ""
 
-msgid "FPGA"
+msgid "FPGA counters (32-bit)"
 msgstr ""
 
 msgid "FPGA diagnostics"
 msgstr ""
 
 msgid "FPGA master switch"
+msgstr ""
+
+msgid "FPGA version SHA-256"
 msgstr ""
 
 msgid "Fresh discovery"
@@ -1441,10 +1550,18 @@ msgstr ""
 msgid "FTTR"
 msgstr ""
 
+msgid "FTTR active hardware forwarding"
+msgstr ""
+
 msgid "FTTR configuration"
 msgstr ""
 
 msgid "FTTR configuration check failed"
+msgstr ""
+
+msgid ""
+"FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
+"fttrctl CLI utility (with TYFZA1 support)."
 msgstr ""
 
 msgid ""
@@ -1523,7 +1640,7 @@ msgstr ""
 msgid "GPON downstream transmission"
 msgstr ""
 
-msgid "GPON PLOAM password"
+msgid "GPON TX / RX control enabled"
 msgstr ""
 
 msgid "GPON TX control register"
@@ -1544,6 +1661,9 @@ msgstr ""
 msgid "Hardware applied"
 msgstr ""
 
+msgid "Hardware engine"
+msgstr ""
+
 msgid "Hardware epoch"
 msgstr ""
 
@@ -1559,7 +1679,16 @@ msgstr ""
 msgid "Hardware version"
 msgstr ""
 
+msgid "Hash entries"
+msgstr ""
+
 msgid "Header, payload CRC and chip discriminator"
+msgstr ""
+
+msgid "Header, XOR checksum and chip discriminator"
+msgstr ""
+
+msgid "Heartbeat"
 msgstr ""
 
 msgid "High (> -3 dBm; normal -8 to -27 dBm)"
@@ -1623,6 +1752,14 @@ msgstr ""
 msgid "Identity source"
 msgstr ""
 
+msgid "Idle"
+msgstr ""
+
+msgid ""
+"ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms "
+"including Tianyi TYFZA1."
+msgstr ""
+
 msgid "In sync"
 msgstr ""
 
@@ -1675,6 +1812,12 @@ msgid ""
 msgstr ""
 
 msgid "Inspect source report (read-only)"
+msgstr ""
+
+msgid "Installs / Deletes / Rejected"
+msgstr ""
+
+msgid "Interface / Source MAC / MTU pools"
 msgstr ""
 
 msgid "Interface already reserved by another device."
@@ -1746,6 +1889,18 @@ msgstr ""
 msgid "Known ONUs"
 msgstr ""
 
+msgid "L2FE bridge offload"
+msgstr ""
+
+msgid "L3FE flow table & resources"
+msgstr ""
+
+msgid "L3FE hardware flow engine"
+msgstr ""
+
+msgid "L3FE path flow breakdown"
+msgstr ""
+
 msgid "LAN / WLAN port bindings"
 msgstr ""
 
@@ -1789,6 +1944,9 @@ msgid "Last telemetry"
 msgstr ""
 
 msgid "Last update / task"
+msgstr ""
+
+msgid "Last updated"
 msgstr ""
 
 msgid "Last verified"
@@ -1859,6 +2017,9 @@ msgstr ""
 msgid "Load more"
 msgstr ""
 
+msgid "Loaded"
+msgstr ""
+
 msgid "Loading devices…"
 msgstr ""
 
@@ -1869,6 +2030,9 @@ msgid "Loading objects for the current snapshot…"
 msgstr ""
 
 msgid "Loading objects…"
+msgstr ""
+
+msgid "Loading RTL9617C hardware offload status…"
 msgstr ""
 
 msgid "Loading topology…"
@@ -1912,9 +2076,17 @@ msgstr ""
 msgid "LuCI FTTR App"
 msgstr ""
 
+msgid "LuCI FTTR App (RTL9617C)"
+msgstr ""
+
 msgid ""
 "LuCI modern web management application for FTTR network monitoring, device "
 "configuration, and optical calibration."
+msgstr ""
+
+msgid ""
+"LuCI web management interface adapted for RTL9617C / TYFZA1, based on "
+"upstream LazuliKao/luci-app-fttr."
 msgstr ""
 
 msgid "LUT table index"
@@ -2288,6 +2460,9 @@ msgstr ""
 msgid "Not pinned"
 msgstr ""
 
+msgid "Not prepared"
+msgstr ""
+
 msgid "Not read"
 msgstr ""
 
@@ -2388,6 +2563,11 @@ msgid "Observed object"
 msgstr ""
 
 msgid ""
+"Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over "
+"SPI."
+msgstr ""
+
+msgid ""
 "Off by default. In pure bridge mode where the upstream router assigns LAN "
 "IPv4 via DHCP, selectively redirects verified HL202 sub-gateways' upstream "
 "MQTT (TCP 1883) connections to this controller's embedded broker without "
@@ -2441,6 +2621,12 @@ msgstr ""
 msgid "OMCI status"
 msgstr ""
 
+msgid ""
+"On the Status page, confirm the optical controller master switch and GPON "
+"downstream emission are enabled, and verify normal controller transceiver "
+"telemetry."
+msgstr ""
+
 msgid "Online"
 msgstr ""
 
@@ -2492,10 +2678,23 @@ msgstr ""
 msgid "ONU/external offload"
 msgstr ""
 
+msgid ""
+"Open Configuration → Devices & groups, add the registered ONU by optical "
+"serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters "
+"(or enable Allow unsupported ONUs as bridge for transparent G.988 L2 "
+"bridging)."
+msgstr ""
+
 msgid "Open FTTR configuration"
 msgstr ""
 
+msgid "Open FTTR hardware status"
+msgstr ""
+
 msgid "Open optical status and ONU/MIB details"
+msgstr ""
+
+msgid "Open PE Coprocessor Dashboard"
 msgstr ""
 
 msgid ""
@@ -2504,10 +2703,21 @@ msgid ""
 "for primary gateways and downstream optical sub-gateways."
 msgstr ""
 
+msgid ""
+"Open-source Fiber-To-The-Room (FTTR) stack for ImmortalWrt on Realtek "
+"RTL9617C (Tianyi TYFZA1), providing native FPGA OLT control, OMCI "
+"provisioning, CWMP synchronization, and calibrated optical diagnostics."
+msgstr ""
+
 msgid "OpenWrt firmware distribution tailored for PON / FTTR gateway devices."
 msgstr ""
 
 msgid "OpenWrt FTTR Daemon"
+msgstr ""
+
+msgid ""
+"OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
+"management packages for RTL9617C."
 msgstr ""
 
 msgid "Operation"
@@ -2593,6 +2803,9 @@ msgstr ""
 msgid "Owner temperature compensation"
 msgstr ""
 
+msgid "Packages"
+msgstr ""
+
 msgid "Packets"
 msgstr ""
 
@@ -2623,6 +2836,15 @@ msgstr ""
 msgid ""
 "Password writes are accepted and saved by the device; this does not prove "
 "web login permission. Existing permission masks are preserved."
+msgstr ""
+
+msgid "PE / AXI clock"
+msgstr ""
+
+msgid "PE Coprocessor Dashboard"
+msgstr ""
+
+msgid "Peers / faults"
 msgstr ""
 
 msgid "Pending"
@@ -2670,6 +2892,9 @@ msgstr ""
 msgid "Platform"
 msgstr ""
 
+msgid "PON / NI binding"
+msgstr ""
+
 msgid "PON mode"
 msgstr ""
 
@@ -2695,6 +2920,12 @@ msgid "PPE debug logging"
 msgstr ""
 
 msgid "PPE flow snapshot"
+msgstr ""
+
+msgid "Prepared"
+msgstr ""
+
+msgid "Prepared / error"
 msgstr ""
 
 msgid "Preparing JSON download…"
@@ -2740,6 +2971,15 @@ msgid "Publication"
 msgstr ""
 
 msgid "Quick diagnostic commands"
+msgstr ""
+
+msgid "Quick steps for pairing and configuring downstream FTTR sub-gateways."
+msgstr ""
+
+msgid "Radio"
+msgstr ""
+
+msgid "radios"
 msgstr ""
 
 msgid "Raw"
@@ -2822,6 +3062,14 @@ msgid "Reading settings"
 msgstr ""
 
 msgid "Ready"
+msgstr ""
+
+msgid "Realtek RTL9617C (Taurus) · L3FE + Taroko PE · FPGA OLT"
+msgstr ""
+
+msgid ""
+"Realtek RTL9617C (Taurus) uses the L3FE hardware flow engine and dual Taroko "
+"MIPS-I PE coprocessors rather than an Airoha NPU."
 msgstr ""
 
 msgid "Reapply factory calibration"
@@ -3037,6 +3285,9 @@ msgstr ""
 msgid "Revision"
 msgstr ""
 
+msgid "Role / owner"
+msgstr ""
+
 msgid "Routed"
 msgstr ""
 
@@ -3046,6 +3297,24 @@ msgstr ""
 msgid "rows"
 msgstr ""
 
+msgid "RTL9617C hardware offload"
+msgstr ""
+
+msgid "RTL9617C hardware offload & PE coprocessor"
+msgstr ""
+
+msgid "RTL9617C ImmortalWrt"
+msgstr ""
+
+msgid "RTL9617C OpenWrt"
+msgstr ""
+
+msgid "RTL9617C Packages Feed"
+msgstr ""
+
+msgid "RTL9617C PON Status"
+msgstr ""
+
 msgid "Rule"
 msgstr ""
 
@@ -3053,6 +3322,9 @@ msgid "Rule installed"
 msgstr ""
 
 msgid "Rule name"
+msgstr ""
+
+msgid "Running"
 msgstr ""
 
 msgid "Running downstream bridge"
@@ -3267,9 +3539,7 @@ msgstr ""
 msgid "Skipped"
 msgstr ""
 
-msgid ""
-"SN modes use the optical serial numbers of configured devices as an "
-"allowlist."
+msgid "Slot status"
 msgstr ""
 
 msgid "Snapshot"
@@ -3313,6 +3583,9 @@ msgstr ""
 msgid ""
 "Specify an exact path starting with '/' (e.g. '/cwmp') or '*' explicitly for "
 "wildcard."
+msgstr ""
+
+msgid "Speed: %s Mbit/s, Duplex: %s"
 msgstr ""
 
 msgid "SSID"
@@ -3429,6 +3702,9 @@ msgid ""
 "device state."
 msgstr ""
 
+msgid "Synchronize and verify"
+msgstr ""
+
 msgid "Synchronized"
 msgstr ""
 
@@ -3457,6 +3733,9 @@ msgid "Target storage path"
 msgstr ""
 
 msgid "Target TCP port"
+msgstr ""
+
+msgid "Taroko PE coprocessors & Wi-Fi WFO"
 msgstr ""
 
 msgid "Task"
@@ -3554,9 +3833,6 @@ msgstr ""
 msgid "The selected version was applied by the optical owner."
 msgstr ""
 
-msgid "The tutorial for adding and configuring sub-gateways will be provided here."
-msgstr ""
-
 msgid ""
 "then built-in historical data. Explicit sources never silently fall back. "
 "Upload, source selection and application are separate operations."
@@ -3633,6 +3909,9 @@ msgid ""
 msgstr ""
 
 msgid "Threshold ≤ %s °C"
+msgstr ""
+
+msgid "Tianyi TYFZA1 factory optical calibration"
 msgstr ""
 
 msgid "Timeout"
@@ -3722,14 +4001,6 @@ msgstr ""
 msgid "Triggers"
 msgstr ""
 
-msgid ""
-"Tutorial and instructions for pairing and configuring downstream FTTR "
-"sub-gateways."
-msgstr ""
-
-msgid "Tutorial Coming Soon"
-msgstr ""
-
 msgid "Tx / Rx wavelength"
 msgstr ""
 
@@ -3737,6 +4008,12 @@ msgid "TX power"
 msgstr ""
 
 msgid "TX wavelength"
+msgstr ""
+
+msgid ""
+"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / "
+"UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source "
+"selection do not apply to this profile."
 msgstr ""
 
 msgid "Type"
@@ -3775,6 +4052,9 @@ msgid "Unknown class"
 msgstr ""
 
 msgid "Unknown model"
+msgstr ""
+
+msgid "Unloaded"
 msgstr ""
 
 msgid "Unpin"
@@ -3831,6 +4111,9 @@ msgstr ""
 msgid "Uploading to %s..."
 msgstr ""
 
+msgid "Upstream"
+msgstr ""
+
 msgid "Upstream DHCP (Bridge)"
 msgstr ""
 
@@ -3838,6 +4121,14 @@ msgid "Upstream gateway"
 msgstr ""
 
 msgid "Upstream PHY rate"
+msgstr ""
+
+msgid ""
+"Upstream Realtek RTL9617C OpenWrt target, kernel drivers, L3FE/PE hardware "
+"acceleration, and board support."
+msgstr ""
+
+msgid "Upstream SoC"
 msgstr ""
 
 msgid "Uptime"
@@ -3876,6 +4167,9 @@ msgid ""
 "Uses a backend-reserved profile; factory credentials are not yet verified. "
 "Disable to enter this CPE's existing credentials and port. Saved custom "
 "values are retained while hidden."
+msgstr ""
+
+msgid "Utilization"
 msgstr ""
 
 msgid ""
@@ -4023,6 +4317,9 @@ msgstr ""
 msgid "Weight"
 msgstr ""
 
+msgid "WFO firmware"
+msgstr ""
+
 msgid "Wi-Fi"
 msgstr ""
 
@@ -4047,10 +4344,16 @@ msgstr ""
 msgid "Wi-Fi sync"
 msgstr ""
 
+msgid "Wi-Fi WFO offload"
+msgstr ""
+
 msgid "Wildcard (*)"
 msgstr ""
 
 msgid "Wildcard (any valid path)"
+msgstr ""
+
+msgid "Wired PE capabilities"
 msgstr ""
 
 msgid "Wireless association"
@@ -4075,7 +4378,4 @@ msgid "Zoom in"
 msgstr ""
 
 msgid "Zoom out"
-msgstr ""
-
-msgid "速度：%s Mbit/s，双工：%s"
 msgstr ""

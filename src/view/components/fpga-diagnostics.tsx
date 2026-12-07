@@ -1,28 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { FpgaGrant, FpgaSnapshot } from "../../api/generated/types";
+import type { FpgaGrant, FpgaSnapshot, PlatformInfoReply } from "../../api/generated/types";
 import { createFpgaSampler, type FpgaSample, type SamplingState } from "../../fpga-diagnostics";
 import { isPageHidden } from "../../visibility";
 import { getFpgaDiagnostic } from "../contracts/api";
 
 const hex = (value: number) => `0x${value.toString(16).padStart(8, "0")}`;
+const hex16 = (value: number) => `0x${value.toString(16).padStart(4, "0")}`;
 const deltaText = (value: number | null | undefined) => (value === null || value === undefined ? "—" : `+${value}`);
 
-function grant(value: FpgaGrant): HTMLElement {
+function grant(value: FpgaGrant, isTyfza1: boolean): HTMLElement {
 	return (
 		<span>
-			{`${_("bit 28")}: ${value.enabled_bit28 ? "1" : "0"}; ${_("Bandwidth (raw units)")}: ${value.bandwidth}; ${_("Weight")}: ${value.weight}`}
+			{`${isTyfza1 ? _("Enabled") : _("bit 28")}: ${value.enabled_bit28 ? "1" : "0"}; ${_("Bandwidth (raw units)")}: ${value.bandwidth}; ${_("Weight")}: ${value.weight}`}
 			<br />
 			<small>{`${hex(value.bandwidth_raw)} / ${hex(value.control_raw)}`}</small>
 		</span>
 	);
 }
 
-function renderSample(sample: FpgaSample): HTMLElement {
+function renderSample(sample: FpgaSample, isTyfza1: boolean): HTMLElement {
 	const { snapshot: snap, delta } = sample;
 	return (
 		<div>
 			<p>{`${_("Sample time")}: ${new Date(snap.started_unix_ms).toISOString()}; ${_("Read duration")}: ${snap.read_duration_us} µs`}</p>
-			<p>{`${_("Main bandwidth enabled")}: ${snap.main_bandwidth_enabled ? _("Yes") : _("No")} (${hex(snap.main_bandwidth_raw)})`}</p>
+			<p>{`${isTyfza1 ? _("GPON TX / RX control enabled") : _("Main bandwidth enabled")}: ${snap.main_bandwidth_enabled ? _("Yes") : _("No")} (${hex(snap.main_bandwidth_raw)})`}</p>
 			<p role="status">
 				{delta?.hardware_continuity_verified
 					? `${_("Modulo deltas over")}: ${delta.elapsed_ms} ms`
@@ -36,8 +37,8 @@ function renderSample(sample: FpgaSample): HTMLElement {
 						<tr>
 							<th>{_("ONU slot")}</th>
 							<th>{_("Registration token")}</th>
-							<th>LoB (16-bit)</th>
-							<th>BIP (16-bit)</th>
+							<th>{isTyfza1 ? _("Slot status") : "LoB (16-bit)"}</th>
+							<th>{isTyfza1 ? _("EqD (low 16-bit)") : "BIP (16-bit)"}</th>
 							<th>{_("Management grant")}</th>
 							<th>{_("Business grant")}</th>
 						</tr>
@@ -49,21 +50,27 @@ function renderSample(sample: FpgaSample): HTMLElement {
 								<tr class="tr">
 									<td>{onu.slot}</td>
 									<td>{onu.generation ?? _("Unregistered")}</td>
-									<td>{`${onu.lob} (${deltaText(change?.lob_modulo_65536)})`}</td>
+									<td>
+										{isTyfza1
+											? `${hex16(onu.lob)} (${deltaText(change?.lob_modulo_65536)})`
+											: `${onu.lob} (${deltaText(change?.lob_modulo_65536)})`}
+									</td>
 									<td>{`${onu.bip} (${deltaText(change?.bip_modulo_65536)})`}</td>
-									<td>{grant(onu.management)}</td>
-									<td>{grant(onu.business)}</td>
+									<td>{grant(onu.management, isTyfza1)}</td>
+									<td>{grant(onu.business, isTyfza1)}</td>
 								</tr>
 							);
 						})}
 					</tbody>
 				</table>
 			</div>
-			<h3>{_("Global counters (32-bit)")}</h3>
+			<h3>{isTyfza1 ? _("FPGA counters (32-bit)") : _("Global counters (32-bit)")}</h3>
 			<p>
-				{_(
-					"Global counters cannot be attributed to a selected ONU. FPGA BCH readings are separate from ONU FEC PM. Grant bandwidth units are unverified.",
-				)}
+				{isTyfza1
+					? _("Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over SPI.")
+					: _(
+							"Global counters cannot be attributed to a selected ONU. FPGA BCH readings are separate from ONU FEC PM. Grant bandwidth units are unverified.",
+						)}
 			</p>
 			<div style="overflow-x:auto">
 				<table class="table">
@@ -97,7 +104,9 @@ function renderSample(sample: FpgaSample): HTMLElement {
 			</div>
 			<details>
 				<summary>{_("Source, limitations and raw registers")}</summary>
-				<p style="overflow-wrap:anywhere">{`moltdbg SHA-256: ${snap.source_sha256}`}</p>
+				<p style="overflow-wrap:anywhere">
+					{`${isTyfza1 ? _("FPGA version SHA-256") : "moltdbg SHA-256"}: ${snap.source_sha256}`}
+				</p>
 				<p>{snap.limitations}</p>
 				<p style="overflow-wrap:anywhere">{`${_("Daemon")}: ${snap.daemon_instance ?? "—"}; ${_("Hardware epoch")}: ${snap.hardware_epoch ?? "—"}`}</p>
 				<pre>{JSON.stringify(snap.raw_registers, null, 2)}</pre>
@@ -117,15 +126,22 @@ function download(samples: readonly FpgaSample[], ndjson: boolean): void {
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function createFpgaDiagnostics() {
+export function createFpgaDiagnostics(platform?: PlatformInfoReply) {
+	const isTyfza1 = platform?.platform_id === "tianyi-tyfza1";
+	const slotOptions = platform?.onus.length
+		? platform.onus.map((onu) => ({
+				id: onu.onu_id,
+				label: onu.interface ? `ONU ${onu.onu_id} (${onu.interface})` : `ONU ${onu.onu_id}`,
+			}))
+		: Array.from({ length: 16 }, (_, id) => ({ id, label: `ONU ${id}` }));
 	let active = false;
 	let samples: readonly FpgaSample[] = [];
 	let latest: FpgaSnapshot | undefined;
 	const target = (
 		<select id="fttr-fpga-target" aria-label={_("ONU slot")}>
 			<option value="all">{_("All slots")}</option>
-			{Array.from({ length: 16 }, (_, id) => (
-				<option value={String(id)}>{`ONU ${id}`}</option>
+			{slotOptions.map((slot) => (
+				<option value={String(slot.id)}>{slot.label}</option>
 			))}
 		</select>
 	) as HTMLSelectElement;
@@ -226,7 +242,7 @@ export function createFpgaDiagnostics() {
 		const sample = samples[samples.length - 1];
 		if (sample?.snapshot !== latest) {
 			latest = sample?.snapshot;
-			output.replaceChildren(...(sample ? [renderSample(sample)] : []));
+			output.replaceChildren(...(sample ? [renderSample(sample, isTyfza1)] : []));
 		}
 	}
 	const sampler = createFpgaSampler({

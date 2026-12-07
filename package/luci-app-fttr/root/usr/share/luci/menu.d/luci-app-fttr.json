@@ -47,6 +47,7 @@
 		"action": { "type": "view", "path": "fttr/hl202" }
 	},
 	"admin/network/fttr/hardware": {
+		"depends": { "fs": { "/var/run/fttr-capabilities/hardware": "file" } },
 		"title": "Hardware status",
 		"order": 30,
 		"action": {
@@ -55,11 +56,13 @@
 		}
 	},
 	"admin/network/fttr/npu": {
+		"depends": { "fs": { "/var/run/fttr-capabilities/npu": "file" } },
 		"title": "NPU",
 		"order": 31,
 		"action": { "type": "view", "path": "fttr/npu" }
 	},
 	"admin/network/fttr/calibration": {
+		"depends": { "fs": { "/var/run/fttr-capabilities/calibration": "file" } },
 		"title": "Optical calibration",
 		"order": 32,
 		"action": {

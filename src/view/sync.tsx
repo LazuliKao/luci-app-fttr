@@ -5,6 +5,7 @@ import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.css?inline";
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { showOnuDetails } from "./components/onu-details";
+import { PageHeader } from "./components/page-header";
 import { capturePanelState } from "./components/panel-state";
 import { ViewStyle } from "./components/view-style";
 import { checkConfig, getStatus, getSync, type SyncAction, sync } from "./contracts/api";
@@ -208,7 +209,7 @@ function itemTable(items: ItemRow[]): HTMLElement {
 								</td>
 								<td>
 									{item.reason ? (
-										<div style="margin-bottom:3px;color:#555;overflow-wrap:anywhere">
+										<div style="margin-bottom:3px;color:var(--fttr-muted);overflow-wrap:anywhere">
 											{item.reason}
 										</div>
 									) : null}
@@ -228,7 +229,7 @@ function itemTable(items: ItemRow[]): HTMLElement {
 						))
 					) : (
 						<tr>
-							<td colSpan={6} style="text-align:center;color:#888;padding:1em">
+							<td colSpan={6} style="text-align:center;color:var(--fttr-muted);padding:1em">
 								{_("No desired items configured.")}
 							</td>
 						</tr>
@@ -316,7 +317,7 @@ function mqttBridgeDeviceCard(bridge: DeviceSync["mqtt_bridge"]): HTMLElement | 
 					</div>
 				</div>
 				{bridge.reason ? (
-					<div style="font-size:85%;color:#666;margin-top:6px;border-top:1px dashed rgba(127,140,141,0.15);padding-top:6px;overflow-wrap:anywhere">
+					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px;overflow-wrap:anywhere">
 						{bridge.reason}
 					</div>
 				) : null}
@@ -370,7 +371,7 @@ function mqttBridgeGlobalCard(
 					{mb.error}
 				</div>
 			) : mb.reason ? (
-				<div style="font-size:85%;color:#666;overflow-wrap:anywhere">{mb.reason}</div>
+				<div style="font-size:85%;color:var(--fttr-muted);overflow-wrap:anywhere">{mb.reason}</div>
 			) : null}
 			{rules.length ? (
 				<div style="margin-top:10px">
@@ -393,7 +394,7 @@ function mqttBridgeGlobalCard(
 											<td>
 												<strong>{name}</strong>
 												{rule.optical_sn && rule.optical_sn !== name ? (
-													<div style="font-size:85%;color:#888">
+													<div style="font-size:85%;color:var(--fttr-muted)">
 														<code>{rule.optical_sn}</code>
 													</div>
 												) : null}
@@ -405,7 +406,7 @@ function mqttBridgeGlobalCard(
 												<div>
 													<code>{rule.client_ip}</code>
 												</div>
-												<div style="font-size:85%;color:#888">
+												<div style="font-size:85%;color:var(--fttr-muted)">
 													<code>{rule.client_mac}</code>
 												</div>
 											</td>
@@ -413,7 +414,7 @@ function mqttBridgeGlobalCard(
 												<div>
 													<code>{`${rule.target_gw}:1883 -> ${rule.broker_ip}:1883`}</code>
 												</div>
-												<div style="font-size:85%;color:#888">
+												<div style="font-size:85%;color:var(--fttr-muted)">
 													<span>{_("Bridge MAC")}: </span>
 													<code>{rule.bridge_mac}</code>
 												</div>
@@ -421,7 +422,7 @@ function mqttBridgeGlobalCard(
 											<td>
 												<div>{renderStateBadge(rule.state ?? undefined)}</div>
 												{rule.binding_source || rule.evidence_source ? (
-													<div style="font-size:85%;color:#888;margin-top:2px">
+													<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 														<code>
 															{[rule.binding_source, rule.evidence_source]
 																.filter(Boolean)
@@ -437,10 +438,10 @@ function mqttBridgeGlobalCard(
 						</table>
 					</div>
 					<details open={rawRulesOpen} style="margin-top:8px">
-						<summary style="cursor:pointer;user-select:none;font-size:85%;color:#666">
+						<summary style="cursor:pointer;user-select:none;font-size:85%;color:var(--fttr-muted)">
 							{_("nftables redirect rules")}
 						</summary>
-						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:220px;overflow-y:auto;background:rgba(0,0,0,0.03);padding:8px;border-radius:4px;margin-top:6px">
+						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:220px;overflow-y:auto;background:var(--fttr-inset);padding:8px;border-radius:4px;margin-top:6px">
 							{`table bridge fttr_mqtt_redirect\n${rules.map((r) => `  ${r.bridge_rule}`).join("\n")}\n\ntable ip fttr_mqtt_redirect\n${rules.map((r) => `  ${r.ip_rule}`).join("\n")}`}
 						</pre>
 					</details>
@@ -523,7 +524,7 @@ function acsBridgeGlobalCard(
 				) : null}
 			</div>
 			{(ab.accepted_paths ?? []).length ? (
-				<div style="font-size:85%;color:#666;margin-bottom:6px">
+				<div style="font-size:85%;color:var(--fttr-muted);margin-bottom:6px">
 					<span class="fttr-pill-label">{_("Accepted CWMP POST paths")}:</span>{" "}
 					<code>{ab.accepted_paths.join(", ")}</code>
 				</div>
@@ -533,7 +534,7 @@ function acsBridgeGlobalCard(
 					{ab.error}
 				</div>
 			) : ab.reason ? (
-				<div style="font-size:85%;color:#666;overflow-wrap:anywhere">{ab.reason}</div>
+				<div style="font-size:85%;color:var(--fttr-muted);overflow-wrap:anywhere">{ab.reason}</div>
 			) : null}
 			{rules.length ? (
 				<div style="margin-top:10px">
@@ -558,14 +559,14 @@ function acsBridgeGlobalCard(
 											<td>
 												<strong>{rule.name || rule.id}</strong>
 												{rule.name ? (
-													<div style="font-size:85%;color:#888">
+													<div style="font-size:85%;color:var(--fttr-muted)">
 														<code>{rule.id}</code>
 													</div>
 												) : null}
 											</td>
 											<td>
 												<div>{renderAcsScopeLabel(rule.scope)}</div>
-												<div style="font-size:85%;color:#666;margin-top:2px">
+												<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 													{devLabel ? (
 														<span>
 															{devLabel}
@@ -578,7 +579,7 @@ function acsBridgeGlobalCard(
 													)}
 												</div>
 												{ifaces.length ? (
-													<div style="font-size:85%;color:#888;margin-top:2px">
+													<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 														<code>{ifaces.join(", ")}</code>
 													</div>
 												) : null}
@@ -602,7 +603,7 @@ function acsBridgeGlobalCard(
 											<td>
 												<div>{renderStateBadge(rule.state)}</div>
 												{rule.reason ? (
-													<div style="font-size:85%;color:#888;margin-top:2px">
+													<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 														{rule.reason}
 													</div>
 												) : null}
@@ -615,10 +616,10 @@ function acsBridgeGlobalCard(
 					</div>
 					{bridgeLines.length || ipLines.length ? (
 						<details open={rawRulesOpen} style="margin-top:8px">
-							<summary style="cursor:pointer;user-select:none;font-size:85%;color:#666">
+							<summary style="cursor:pointer;user-select:none;font-size:85%;color:var(--fttr-muted)">
 								{_("nftables redirect rules")}
 							</summary>
-							<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:220px;overflow-y:auto;background:rgba(0,0,0,0.03);padding:8px;border-radius:4px;margin-top:6px">
+							<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:220px;overflow-y:auto;background:var(--fttr-inset);padding:8px;border-radius:4px;margin-top:6px">
 								{[
 									bridgeLines.length
 										? `table bridge fttr_acs_redirect\n${bridgeLines.map((l) => `  ${l}`).join("\n")}`
@@ -720,19 +721,20 @@ function bootstrapCard(
 				</div>
 
 				{bootstrap.mqtt_target ? (
-					<div style="font-size:85%;color:#666;margin-top:6px;border-top:1px dashed rgba(127,140,141,0.15);padding-top:6px">
-						<span style="color:#888">{_("MQTT target")}:</span> <code>{bootstrap.mqtt_target}</code>
+					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px">
+						<span style="color:var(--fttr-muted)">{_("MQTT target")}:</span>{" "}
+						<code>{bootstrap.mqtt_target}</code>
 					</div>
 				) : null}
 
 				{bootstrap.reason ? (
-					<div style="font-size:85%;color:#d35400;margin-top:6px;overflow-wrap:anywhere">
+					<div style="font-size:85%;color:var(--fttr-warn);margin-top:6px;overflow-wrap:anywhere">
 						{bootstrap.reason}
 					</div>
 				) : null}
 
 				{bootstrap.state === "awaiting_apply" ? (
-					<div style="margin-top:10px;padding:8px;background:rgba(243,156,18,0.1);border-radius:4px;border:1px solid rgba(243,156,18,0.3)">
+					<div style="margin-top:10px;padding:8px;background:var(--fttr-warning-bg);border-radius:var(--fttr-radius-ctl);border:1px solid var(--fttr-warning-border)">
 						<button
 							type="button"
 							class="cbi-button cbi-button-positive"
@@ -741,7 +743,7 @@ function bootstrapCard(
 						>
 							{_("Authorize and apply management settings")}
 						</button>{" "}
-						<span style="font-size:85%;color:#666">
+						<span style="font-size:85%;color:var(--fttr-muted)">
 							{_(
 								"Authorizes recovery of the child ACS settings after management drift or service restart. Business synchronization uses its own transport readiness.",
 							)}
@@ -990,7 +992,7 @@ function deviceCard(
 						{op.attempts ? (
 							<>
 								<span>·</span>
-								<span style="color:#e67e22">
+								<span style="color:var(--fttr-warn)">
 									{_("Attempts")}: <strong>{op.attempts}</strong>
 								</span>
 							</>
@@ -998,7 +1000,7 @@ function deviceCard(
 						{op.next_retry_at && op.next_retry_at > Math.floor(Date.now() / 1000) ? (
 							<>
 								<span>·</span>
-								<span style="color:#d35400">
+								<span style="color:var(--fttr-warn)">
 									{_("Next self-healing retry in %d seconds").format(
 										op.next_retry_at - Math.floor(Date.now() / 1000),
 									)}
@@ -1019,7 +1021,7 @@ function deviceCard(
 						<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:90%">
 							{recovery.map(([label, value]) => (
 								<span>
-									<span style="color:#888">{label}:</span> {value}
+									<span style="color:var(--fttr-muted)">{label}:</span> {value}
 								</span>
 							))}
 						</div>
@@ -1041,31 +1043,33 @@ function deviceCard(
 							</div>
 							<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:90%">
 								<span>
-									<span style="color:#888">WAN:</span>{" "}
+									<span style="color:var(--fttr-muted)">WAN:</span>{" "}
 									{renderStateBadge(op.cwmp_contract.capabilities?.wan)}
 								</span>
 								<span>
-									<span style="color:#888">WLAN:</span>{" "}
+									<span style="color:var(--fttr-muted)">WLAN:</span>{" "}
 									{renderStateBadge(op.cwmp_contract.capabilities?.wlan)}
 								</span>
 								<span>
-									<span style="color:#888">{_("Bindings")}:</span>{" "}
+									<span style="color:var(--fttr-muted)">{_("Bindings")}:</span>{" "}
 									{renderStateBadge(op.cwmp_contract.capabilities?.binding)}
 								</span>
 								<span>
-									<span style="color:#888">{_("Cache")}:</span>{" "}
+									<span style="color:var(--fttr-muted)">{_("Cache")}:</span>{" "}
 									<span class="fttr-badge fttr-badge-info" style="font-size:80%">
 										{op.cwmp_contract.cache_hit ? _("Matched") : _("Fresh discovery")}
 									</span>
 								</span>
 							</div>
 							{op.cwmp_contract.schema ? (
-								<div style="font-size:85%;color:#666">
+								<div style="font-size:85%;color:var(--fttr-muted)">
 									{_("Schema")}: <code>{op.cwmp_contract.schema}</code>
 								</div>
 							) : null}
 							{op.cwmp_contract.reason ? (
-								<div style="font-size:85%;margin-top:4px;color:#e67e22">{op.cwmp_contract.reason}</div>
+								<div style="font-size:85%;margin-top:4px;color:var(--fttr-warn)">
+									{op.cwmp_contract.reason}
+								</div>
 							) : null}
 						</div>
 					</div>
@@ -1085,13 +1089,14 @@ function deviceCard(
 					<div style="padding:8px 0">
 						<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:90%;margin-bottom:6px">
 							<span>
-								<span style="color:#888">{_("Wi-Fi cleanup policy")}:</span> {text(op.wifi_cleanup)}
+								<span style="color:var(--fttr-muted)">{_("Wi-Fi cleanup policy")}:</span>{" "}
+								{text(op.wifi_cleanup)}
 							</span>
 							<span>
-								<span style="color:#888">{_("Wi-Fi stage")}:</span> {text(op.wifi_stage)}
+								<span style="color:var(--fttr-muted)">{_("Wi-Fi stage")}:</span> {text(op.wifi_stage)}
 							</span>
 						</div>
-						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:85%;background:rgba(0,0,0,0.03);padding:8px;border-radius:4px;max-height:240px;overflow-y:auto">
+						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:85%;background:var(--fttr-inset);padding:8px;border-radius:4px;max-height:240px;overflow-y:auto">
 							{JSON.stringify(
 								{ wan_objects: op.wan_objects ?? {}, wifi_objects: op.wifi_objects ?? {} },
 								null,
@@ -1303,9 +1308,9 @@ const main = L.view.extend({
 		);
 
 		const root = (
-			<div class="cbi-map fttr-sync">
+			<div class="cbi-map fttr-view fttr-sync">
 				<ViewStyle styles={[tokensCss, badgeCss, syncCss]} />
-				<h2>{_("FTTR synchronization")}</h2>
+				<PageHeader title={_("FTTR synchronization")} />
 				{heading}
 				{error}
 				{mqttBridgePanel}
@@ -1331,11 +1336,11 @@ const main = L.view.extend({
 						</span>
 					</span>
 					<span>
-						<span style="color:#888;margin-right:.3em">{_("Mode")}:</span>
+						<span style="color:var(--fttr-muted);margin-right:.3em">{_("Mode")}:</span>
 						<span class="fttr-badge fttr-badge-info">{text(status.mode)}</span>
 					</span>
 					<span>
-						<span style="color:#888;margin-right:.3em">{_("Revision")}:</span>
+						<span style="color:var(--fttr-muted);margin-right:.3em">{_("Revision")}:</span>
 						<code>{text(status.revision)}</code>
 					</span>
 					{status.config_load ? (
@@ -1359,13 +1364,13 @@ const main = L.view.extend({
 					) : null}
 					{(status.triggers ?? []).length ? (
 						<span>
-							<span style="color:#888;margin-right:.3em">{_("Triggers")}:</span>
+							<span style="color:var(--fttr-muted);margin-right:.3em">{_("Triggers")}:</span>
 							<code>{(status.triggers ?? []).join(", ")}</code>
 						</span>
 					) : null}
 					{status.interval_minutes ? (
 						<span>
-							<span style="color:#888;margin-right:.3em">{_("Interval (minutes)")}:</span>
+							<span style="color:var(--fttr-muted);margin-right:.3em">{_("Interval (minutes)")}:</span>
 							<span>{status.interval_minutes}</span>
 						</span>
 					) : null}
@@ -1502,7 +1507,7 @@ const main = L.view.extend({
 						<div class="fttr-card">
 							<div class="fttr-kv-row">
 								<span class="fttr-kv-label">{_("Management interface")}</span>
-								<strong>—</strong>
+								<code>{configuration ? "br-tr069" : "—"}</code>
 							</div>
 							<div class="fttr-kv-row">
 								<span class="fttr-kv-label">{_("Management VLAN")}</span>
@@ -1579,17 +1584,17 @@ const main = L.view.extend({
 						</div>
 					) : null}
 
-					<p style="font-size:85%;color:#888;margin-top:8px;margin-bottom:8px">
+					<p style="font-size:85%;color:var(--fttr-muted);margin-top:8px;margin-bottom:8px">
 						{_(
 							"Saving in manual mode does not create interfaces, change firewall rules or configure child devices. Apply explicitly to authorize the current management configuration.",
 						)}
 					</p>
 
 					<details style="margin-top:6px;margin-bottom:10px">
-						<summary style="cursor:pointer;user-select:none;font-size:85%;color:#666">
+						<summary style="cursor:pointer;user-select:none;font-size:85%;color:var(--fttr-muted)">
 							{_("Advanced diagnostics / Raw configuration (JSON)")}
 						</summary>
-						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:200px;overflow-y:auto;background:rgba(0,0,0,0.03);padding:8px;border-radius:4px">
+						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:200px;overflow-y:auto;background:var(--fttr-inset);padding:8px;border-radius:4px">
 							{JSON.stringify(
 								{ desired: host?.desired, applied: host?.applied, plan: host?.plan ?? [] },
 								null,

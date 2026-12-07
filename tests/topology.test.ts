@@ -116,11 +116,15 @@ test("observed count prefers reported totals over the preview page", () => {
 	assert.equal(layout(data, groups).positions.filter((p) => p.parent === ONU).length, CLIENT_PREVIEW_LIMIT);
 });
 
-test("measurement age uses the core source timestamp and extensions supply only observed addresses", () => {
+test("measurement age uses the core source timestamp, resists router clock skew, and extensions supply only observed addresses", () => {
 	const data = snapshot();
 	assert.equal(measurementAge(data, 3, 105), 10);
 	assert.equal(measurementAge(data, null, 105), null);
 	assert.equal(measurementAge(data, 0, 90), 0);
+	// Browser wall-clock 19 hours ahead of router generated_at=100; fetched 4s ago -> 3 + (100 - 98) + 4 = 9s.
+	const skewedNow = 71200;
+	const receivedAtMs = (skewedNow - 4) * 1000;
+	assert.equal(measurementAge(data, 3, skewedNow, receivedAtMs), 9);
 	assert.deepEqual(nodeAddresses(data.nodes[1]), []);
 });
 

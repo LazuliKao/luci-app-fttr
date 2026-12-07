@@ -110,7 +110,7 @@ export function layout(snapshot: TopologyReply, clients: ReadonlyMap<string, Cli
 		const linkRow = showLink ? LINK_ROW : 0;
 		positions.push({
 			id: node.id,
-			x: 454,
+			x: 486,
 			y: top + (contentHeight - NODE_HEIGHT) / 2,
 			width: 306,
 			height: NODE_HEIGHT,
@@ -119,7 +119,7 @@ export function layout(snapshot: TopologyReply, clients: ReadonlyMap<string, Cli
 		children.forEach((client, index) => {
 			positions.push({
 				id: clientKey(node.id, client),
-				x: 858,
+				x: 892,
 				y: top + (contentHeight - childHeight) / 2 + index * CLIENT_STEP,
 				width: 254,
 				height: CLIENT_HEIGHT,
@@ -151,13 +151,24 @@ export function layout(snapshot: TopologyReply, clients: ReadonlyMap<string, Cli
 	};
 }
 
-/** Evidence ages are referenced to fttr.status, not the later aggregation time. */
+/**
+ * Evidence ages are referenced to fttr.status, not the later aggregation time.
+ * When receivedAtMs is supplied, elapsed time is anchored to local receipt time
+ * plus the router-side (generated_at - sampled_at) delta so router/browser clock
+ * skew never inflates displayed ages.
+ */
 export function measurementAge(
 	snapshot: TopologyReply,
 	age: number | null | undefined,
 	now = Date.now() / 1000,
+	receivedAtMs?: number | null,
 ): number | null {
 	if (age == null) return null;
 	const sampled = snapshot.sources.find((s) => s.id === "fttr.status")?.sampled_at ?? snapshot.generated_at;
+	if (receivedAtMs != null && Number.isFinite(receivedAtMs)) {
+		const routerOffset = Math.max(0, snapshot.generated_at - sampled);
+		const clientElapsed = Math.max(0, now - receivedAtMs / 1000);
+		return age + routerOffset + clientElapsed;
+	}
 	return age + Math.max(0, now - sampled);
 }

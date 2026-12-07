@@ -3,7 +3,11 @@
 		"description": "Read and manage FTTR devices through the native controller",
 		"read": {
 			"uci": ["fttr"],
-			"ubus": { "luci-rpc": ["getNetworkDevices"] }
+			"ubus": {
+				"luci-rpc": ["getNetworkDevices"],
+				"luci.rtl9617c-pe": ["status"],
+				"luci.rtl9617c-pon": ["status"]
+			}
 		},
 		"write": { "uci": ["fttr"], "ubus": {} }
 	}

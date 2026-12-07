@@ -77,6 +77,7 @@ test("generated wire validation retains required false flags, nullable progress 
 			config: false,
 			sync: false,
 			hardware: false,
+			npu: false,
 			calibration: false,
 			hl202: false,
 			about: false,

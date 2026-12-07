@@ -3,7 +3,9 @@ import { getFttrClient } from "../api/client";
 import type { TopologyReply } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import { formatAge, formatSubGatewayRxWarning, isSubGatewayRxHigh } from "./components/formatters";
+import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
+import tokensCss from "./styles/tokens.css?inline";
 import {
 	countFilteredNodes,
 	createTopologyGraph,
@@ -322,15 +324,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	};
 	document.addEventListener("fullscreenchange", onFullscreenChange);
 	const element = (
-		<div class="cbi-map fttr-topology">
-			<ViewStyle styles={topologyCss} />
-			<header class="topo-header">
-				<div>
-					<h2>{_("FTTR Topology")}</h2>
-					<p class="topo-subtitle">{_("Logical PON connections and observed devices")}</p>
-				</div>
-				{countsNode}
-			</header>
+		<div class="cbi-map fttr-view fttr-topology">
+			<ViewStyle styles={[tokensCss, topologyCss]} />
+			<PageHeader
+				class="topo-header"
+				title={_("FTTR Topology")}
+				subtitle={_("Logical PON connections and observed devices")}
+				actions={countsNode}
+			/>
 			{notices}
 			<div class="topo-controls-bar">
 				<label class="topo-device-picker" htmlFor="fttr-topology-device">
@@ -554,10 +555,17 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			liveState.dataset.state = stateLabel;
 			liveState.replaceChildren(badge(stateLabel, store.error ? "warning" : "info"));
 		}
-		const age = snapshot ? Math.max(0, Math.round(Date.now() / 1000 - snapshot.generated_at)) : null;
+		const age =
+			snapshot && store.lastSuccess
+				? Math.max(0, Math.round((Date.now() - store.lastSuccess.getTime()) / 1000))
+				: null;
 		const ageText = age === null ? null : formatAge(age);
 		updated.textContent = snapshot ? `${_("Sampled")} · ${ageText ?? "—"}` : _("No successful snapshot yet");
-		updated.title = snapshot ? new Date(snapshot.generated_at * 1000).toLocaleString() : "";
+		updated.title = store.lastSuccess
+			? store.lastSuccess.toLocaleString()
+			: snapshot
+				? new Date(snapshot.generated_at * 1000).toLocaleString()
+				: "";
 		updated.dataset.stale = String(age !== null && age > REFRESH_INTERVAL * 2);
 		overlay.hidden = Boolean(snapshot?.nodes.length);
 		overlayMessage.textContent = snapshot
@@ -676,7 +684,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		if (target)
 			themeObserver.observe(target, {
 				attributes: true,
-				attributeFilter: ["class", "style", "data-darkmode", "data-theme"],
+				attributeFilter: [
+					"class",
+					"style",
+					"data-darkmode",
+					"data-theme",
+					"data-argon-mode",
+					"data-vt-look-theme",
+				],
 			});
 	const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
 	scheme?.addEventListener("change", themeChanged);

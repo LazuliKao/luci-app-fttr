@@ -13,7 +13,7 @@ import {
 	getRegistrationBadgeSpec,
 	getWifiSyncBadgeSpec,
 } from "../components/badge";
-import { formatOffload, formatUptime } from "../components/formatters";
+import { formatOffload, formatUptime, hasOffloadData } from "../components/formatters";
 import { TOPOLOGY_ICONS, type TopologyIconName } from "./icons";
 import { addressSummary, clientKey, filterClients, linkFor, measurementAge, type Selection } from "./model";
 import { type ClientState, MAX_CLIENTS_PER_NODE, type TopologyStore } from "./store";
@@ -186,8 +186,9 @@ function measured(
 	unit: string,
 	evidence?: MeasurementEvidence,
 	digits = 2,
+	receivedAtMs?: number | null,
 ): HTMLElement {
-	const age = measurementAge(snapshot, evidence?.age_seconds);
+	const age = measurementAge(snapshot, evidence?.age_seconds, Date.now() / 1000, receivedAtMs);
 	return (
 		<span class="topo-measure" title={evidence?.reason ?? undefined}>
 			{num(value, unit, digits)}
@@ -202,26 +203,54 @@ function measured(
 	);
 }
 
-function opticalDetails(node: TopologyNode, snapshot: TopologyReply, link?: TopologyLink): HTMLElement | null {
+function opticalDetails(
+	node: TopologyNode,
+	snapshot: TopologyReply,
+	link?: TopologyLink,
+	receivedAtMs?: number | null,
+): HTMLElement | null {
 	if (node.detail.kind === "controller") {
 		const o = node.detail.optical;
 		return section(
 			_("Optical module diagnostics"),
 			<dl>
 				{row(_("Module"), o.model)}
-				{row(_("Transmit power"), measured(snapshot, o.tx_power_dbm, "dBm", o.measurements.tx_power_dbm))}
+				{row(
+					_("Transmit power"),
+					measured(snapshot, o.tx_power_dbm, "dBm", o.measurements.tx_power_dbm, 2, receivedAtMs),
+				)}
 				{row(
 					_("Laser bias current"),
-					measured(snapshot, o.laser_bias_current_ma, "mA", o.measurements.laser_bias_current_ma),
+					measured(
+						snapshot,
+						o.laser_bias_current_ma,
+						"mA",
+						o.measurements.laser_bias_current_ma,
+						2,
+						receivedAtMs,
+					),
 				)}
 				{row(
 					_("Temperature"),
-					measured(snapshot, o.temperature_celsius, "°C", o.measurements.temperature_celsius),
+					measured(
+						snapshot,
+						o.temperature_celsius,
+						"°C",
+						o.measurements.temperature_celsius,
+						2,
+						receivedAtMs,
+					),
 				)}
-				{row(_("Supply voltage"), measured(snapshot, o.vcc_voltage, "V", o.measurements.vcc_voltage, 4))}
+				{row(
+					_("Supply voltage"),
+					measured(snapshot, o.vcc_voltage, "V", o.measurements.vcc_voltage, 4, receivedAtMs),
+				)}
 				{row(_("Transmitter"), o.tx_enabled == null ? null : o.tx_enabled ? _("Enabled") : _("Disabled"))}
 				{row(_("Tx / Rx wavelength"), `${o.wavelength_tx_nm} / ${o.wavelength_rx_nm} nm`)}
-				{row(_("Nominal downstream / upstream"), `${o.nominal_downlink_gbps} / ${o.nominal_uplink_gbps} Gbps`)}
+				{row(
+					_("Nominal downstream / upstream"),
+					`${num(o.nominal_downlink_gbps, "", 3)} / ${num(o.nominal_uplink_gbps, "", 3)} Gbps`,
+				)}
 				<p class="topo-muted">{_("Shared nominal PON capacity, not per-device negotiated speed.")}</p>
 			</dl>,
 		);
@@ -232,15 +261,36 @@ function opticalDetails(node: TopologyNode, snapshot: TopologyReply, link?: Topo
 		<dl>
 			{row(
 				_("Receive power (downstream)"),
-				measured(snapshot, link.onu_rx_power_dbm, "dBm", link.measurements.optical_rx_power_dbm),
+				measured(
+					snapshot,
+					link.onu_rx_power_dbm,
+					"dBm",
+					link.measurements.optical_rx_power_dbm,
+					2,
+					receivedAtMs,
+				),
 			)}
 			{row(
 				_("Transmit power (upstream)"),
-				measured(snapshot, link.onu_tx_power_dbm, "dBm", link.measurements.optical_tx_power_dbm),
+				measured(
+					snapshot,
+					link.onu_tx_power_dbm,
+					"dBm",
+					link.measurements.optical_tx_power_dbm,
+					2,
+					receivedAtMs,
+				),
 			)}
 			{row(
 				_("Equalization delay"),
-				measured(snapshot, link.equalization_delay_bits, "bits", link.measurements.equalization_delay_bits, 0),
+				measured(
+					snapshot,
+					link.equalization_delay_bits,
+					"bits",
+					link.measurements.equalization_delay_bits,
+					0,
+					receivedAtMs,
+				),
 			)}
 			{row(_("PON mode"), node.detail.pon_mode ?? null)}
 			{row(
@@ -255,7 +305,12 @@ function opticalDetails(node: TopologyNode, snapshot: TopologyReply, link?: Topo
 
 const hexEntity = (value: number): string => `0x${value.toString(16).padStart(4, "0")}`;
 
-function networkDetails(node: TopologyNode, snapshot: TopologyReply, link?: TopologyLink): HTMLElement {
+function networkDetails(
+	node: TopologyNode,
+	snapshot: TopologyReply,
+	link?: TopologyLink,
+	receivedAtMs?: number | null,
+): HTMLElement {
 	if (node.detail.kind === "controller") {
 		const d = node.detail;
 		return section(
@@ -306,20 +361,34 @@ function networkDetails(node: TopologyNode, snapshot: TopologyReply, link?: Topo
 			<dl>
 				{row(_("Data interface"), link?.data_interface)}
 				{row(_("Carrier"), link?.carrier == null ? null : link.carrier ? _("Up") : _("Down"))}
-				{row(_("Fixed binding"), bindingLabel(node))}
+				{node.detail.binding.state !== "none" ? row(_("Fixed binding"), bindingLabel(node)) : null}
 				{path ? (
 					<>
 						{row(
 							_("From ONU (controller RX)"),
-							measured(snapshot, path.current_rx_kbps, "kbps", path.measurements.current_rx_kbps, 1),
+							measured(
+								snapshot,
+								path.current_rx_kbps,
+								"kbps",
+								path.measurements.current_rx_kbps,
+								1,
+								receivedAtMs,
+							),
 						)}
 						{row(
 							_("To ONU (controller TX)"),
-							measured(snapshot, path.current_tx_kbps, "kbps", path.measurements.current_tx_kbps, 1),
+							measured(
+								snapshot,
+								path.current_tx_kbps,
+								"kbps",
+								path.measurements.current_tx_kbps,
+								1,
+								receivedAtMs,
+							),
 						)}
 						{row(_("Received bytes"), path.rx_bytes?.toLocaleString())}
 						{row(_("Transmitted bytes"), path.tx_bytes?.toLocaleString())}
-						{row(_("Offload"), formatOffload(path.offload))}
+						{hasOffloadData(path.offload) ? row(_("Offload"), formatOffload(path.offload)) : null}
 					</>
 				) : null}
 			</dl>
@@ -415,7 +484,7 @@ function networkDetails(node: TopologyNode, snapshot: TopologyReply, link?: Topo
 	);
 }
 
-function nodeDetails(node: TopologyNode, snapshot: TopologyReply): HTMLElement[] {
+function nodeDetails(node: TopologyNode, snapshot: TopologyReply, receivedAtMs?: number | null): HTMLElement[] {
 	const d = node.detail;
 	const hl = d.kind === "onu" ? d.extensions.hl202 : null;
 	const link = linkFor(snapshot, node.id);
@@ -467,7 +536,10 @@ function nodeDetails(node: TopologyNode, snapshot: TopologyReply): HTMLElement[]
 		_("Independent device states"),
 		<dl>
 			{d.kind === "controller" ? (
-				row(_("FPGA"), d.fpga_status)
+				row(
+					_("Controller status"),
+					d.fpga_status === "ready" ? badge(_("Ready"), "success", d.fpga_status) : d.fpga_status,
+				)
 			) : (
 				<>
 					{row(
@@ -483,9 +555,9 @@ function nodeDetails(node: TopologyNode, snapshot: TopologyReply): HTMLElement[]
 		</dl>,
 	);
 	const result = [identity, status];
-	const optical = opticalDetails(node, snapshot, link);
+	const optical = opticalDetails(node, snapshot, link, receivedAtMs);
 	if (optical) result.push(optical);
-	result.push(networkDetails(node, snapshot, link));
+	result.push(networkDetails(node, snapshot, link, receivedAtMs));
 	if (d.kind === "onu") {
 		if (hl)
 			result.push(
@@ -778,7 +850,7 @@ export function renderDetails(
 					)}
 				</>
 			) : (
-				nodeDetails(parent, snapshot)
+				nodeDetails(parent, snapshot, store.lastSuccess?.getTime() ?? null)
 			)}
 			{clientList(
 				parentId,

@@ -23,6 +23,7 @@ import {
 import { showOnuDetails } from "./components/onu-details";
 import { confirmOnuPin } from "./components/onu-pin";
 import { createOpticalControl } from "./components/optical-control";
+import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import type { PlatformInfoReply } from "./contracts/api";
 import { getNetworkDevices, getPlatformInfo, getStatus } from "./contracts/api";
@@ -46,7 +47,7 @@ function createPortCard(number: number): PortCard {
 		</span>
 	);
 	const iconNode = <img src="/luci-static/resources/icons/port_down.svg" alt="" aria-hidden="true" />;
-	const linkBarNode = <div style="flex:1;height:3px;opacity:0.25;background-color:rgb(240, 144, 144)" />;
+	const linkBarNode = <div class="fttr-port-bar" />;
 	const portStateNode = <span />;
 	const onuNode = <span />;
 	const macNode = <span />;
@@ -214,10 +215,8 @@ function createPortCard(number: number): PortCard {
 					: _("Unknown");
 			speedNode.setAttribute(
 				"title",
-				_("速度：%s Mbit/s，双工：%s").format(text(device?.link?.speed), text(device?.link?.duplex)),
+				_("Speed: %s Mbit/s, Duplex: %s").format(text(device?.link?.speed), text(device?.link?.duplex)),
 			);
-			linkBarNode.style.opacity = connected ? "1" : "0.25";
-			linkBarNode.style.backgroundColor = connected ? "rgb(46, 204, 113)" : "rgba(200, 200, 200, 0.4)";
 			portStateNode.textContent = text(
 				(port?.reserved_sn && port.onu_id === undefined ? _("Reserved (offline)") : port?.link_state) ??
 					port?.status ??
@@ -486,22 +485,22 @@ function createStatusView(
 	const voltageNode = <span />;
 	const biasNode = <span />;
 	const txPowerNode = <span />;
-	const pinningNode = <p role="status" />;
+	const pinningNode = <p class="fttr-pinning-notice" role="status" />;
 	const staleNotice = (
 		<p class="alert-message warning" role="status" hidden>
 			{_("Live status is unavailable. The displayed data may be stale.")}
 		</p>
 	);
 	const rxWarningNotice = <p class="alert-message warning" role="status" hidden />;
-	const opticalControl = createOpticalControl(platform.platform_id);
+	const opticalControl = createOpticalControl(platform);
 	poll.add(async () => {
 		if (!isPageHidden() && opticalControl.element.isConnected) await opticalControl.refresh();
 	}, 2);
 
 	const element = (
-		<div class="cbi-map fttr-overview">
+		<div class="cbi-map fttr-view fttr-overview">
 			<ViewStyle styles={[tokensCss, badgeCss, indexCss]} />
-			<h2>{_("FTTR overview")}</h2>
+			<PageHeader title={_("FTTR overview")} />
 			{staleNotice}
 			{opticalControl.element}
 			{pinningNode}

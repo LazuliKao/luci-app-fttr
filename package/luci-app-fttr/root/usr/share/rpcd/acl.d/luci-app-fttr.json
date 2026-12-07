@@ -26,6 +26,12 @@
 				],
 				"luci-rpc": [
 					"getNetworkDevices"
+				],
+				"luci.rtl9617c-pe": [
+					"status"
+				],
+				"luci.rtl9617c-pon": [
+					"status"
 				]
 			},
 			"uci": [

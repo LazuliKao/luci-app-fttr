@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { uciDefaults, uciPresets } from "../api/generated/uci-defaults";
+import badgeCss from "./components/badge.css?inline";
+import { PageHeader } from "./components/page-header";
+import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
 import { addBasic } from "./config/basic";
 import { addDevices } from "./config/devices";
@@ -12,6 +15,7 @@ import { checkConfig, getPlatformInfo, getStatus, reloadConfig, restartService }
 import { type Capabilities, getCapabilities } from "./contracts/capabilities";
 import type { ConfigCheck } from "./contracts/provisioning";
 import type { FttrStatus, SubGateway } from "./contracts/status";
+import tokensCss from "./styles/tokens.css?inline";
 
 const view = L.view;
 const uci = L.uci;
@@ -32,9 +36,11 @@ async function command<T>(
 ): Promise<void> {
 	try {
 		const result = await fn();
+		output.hidden = false;
 		output.textContent = JSON.stringify(result, null, 2);
 		onResult?.(result);
 	} catch (error) {
+		output.hidden = false;
 		output.textContent = String(error);
 		onResult?.({ error: String(error) });
 	}
@@ -97,7 +103,7 @@ const main = view.extend({
 		// The inherited Save & Apply handler calls this explicit page-save entry.
 		this.handleSave = () => saveConfiguration(map, initialCheck.platform);
 
-		const output = <pre style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite" />;
+		const output = <pre class="fttr-code-block" aria-live="polite" hidden />;
 		let checkNotification: Node | null = null;
 		let backendError: string | undefined;
 		const showCheck = (result: ConfigCheck | { error?: string }): void => {
@@ -170,8 +176,9 @@ const main = view.extend({
 		);
 		const renderedMap = await map.render();
 		return (
-			<div>
-				<h2 style="margin-bottom:16px">{_("FTTR configuration")}</h2>
+			<div class="cbi-map fttr-view fttr-config">
+				<ViewStyle styles={[tokensCss, badgeCss]} />
+				<PageHeader title={_("FTTR configuration")} />
 				{actions}
 				{renderedMap}
 			</div>
