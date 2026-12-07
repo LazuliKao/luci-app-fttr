@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import { OmciAuthModeSchema } from "../../api/generated/schemas";
 import { uciDefaults } from "../../api/generated/uci-defaults";
-import { type ConfigKind, type ConfigRow, type ConfigSnapshot, label, list, serviceLabels } from "./model";
+import {
+	type ConfigKind,
+	type ConfigRow,
+	type ConfigSnapshot,
+	label,
+	list,
+	serviceLabels,
+	templateAdapters,
+} from "./model";
 
 export interface ConfigIssue {
 	kind: ConfigKind;
@@ -53,31 +61,112 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		const bytes = new TextEncoder().encode(String(row.ssid || "")).length;
 		if (bytes < 1 || bytes > 32) add("wifi", row, "ssid", _("SSID must be 1–32 bytes."));
 		if (row.radio !== "2g" && row.radio !== "5g") add("wifi", row, "radio", _("Select a wireless band."));
+		if (row.enabled != null && !["", "0", "1"].includes(String(row.enabled)))
+			add("wifi", row, "enabled", _("Select 0 or 1."));
+		if (row.broadcast != null && !["", "0", "1"].includes(String(row.broadcast)))
+			add("wifi", row, "broadcast", _("Select 0 or 1."));
 		if (["wpa2-psk", "wpa3-sae", "wpa2-psk/wpa3-sae", "wpa-psk/wpa2-psk"].includes(String(row.security))) {
 			const length = new TextEncoder().encode(String(row.key || "")).length;
 			if (length < 8 || length > 63) add("wifi", row, "key", _("Password must be 8–63 bytes."));
 		}
 	}
+	const adaptersByTemplate = new Map<string, Set<string>>();
+	const getAdapters = (template: string): Set<string> => {
+		let set = adaptersByTemplate.get(template);
+		if (!set) {
+			set = templateAdapters(data, template);
+			adaptersByTemplate.set(template, set);
+		}
+		return set;
+	};
+	const boundEndpointsByTemplate = new Map<string, Set<string>>();
+	const vidsByTemplate = new Map<string, Set<number>>();
+	const boundWifisByTemplate = new Map<string, Set<string>>();
 	for (const row of data.network) {
+		const template = String(row.template || "");
+		const adapters = getAdapters(template);
+		const usesOpenwrtOmci = adapters.has("openwrt-omci");
+		const usesLegacyAdapter = [...adapters].some((adapter) => adapter !== "openwrt-omci");
 		if (!String(row.name || "").trim()) add("network", row, "name", _("Name is required."));
 		const services = validateServiceList(row.service_list);
 		if (services !== true) add("network", row, "service_list", services);
-		for (const [field, max] of [
-			["vlan", 4094],
-			["priority", 7],
-		] as const) {
-			const value = String(row[field] ?? uciDefaults.network[field] ?? "");
-			if (!/^\d+$/.test(value) || Number(value) > max)
-				add("network", row, field, _("Value is outside the allowed range."));
+		const vlanRaw = String(row.vlan ?? uciDefaults.network.vlan ?? "");
+		if (!/^\d+$/.test(vlanRaw) || Number(vlanRaw) < 1 || Number(vlanRaw) > 4094) {
+			add("network", row, "vlan", _("VLAN ID must be between 1 and 4094."));
+		} else if (usesOpenwrtOmci) {
+			const vid = Number(vlanRaw);
+			let vids = vidsByTemplate.get(template);
+			if (!vids) {
+				vids = new Set<number>();
+				vidsByTemplate.set(template, vids);
+			}
+			if (vids.has(vid)) {
+				add("network", row, "vlan", _("VLAN ID must be unique within templates used by OpenWrt OMCI devices."));
+			} else {
+				vids.add(vid);
+			}
+		}
+		const priorityRaw = String(row.priority ?? uciDefaults.network.priority ?? "");
+		if (!/^\d+$/.test(priorityRaw) || Number(priorityRaw) > 7) {
+			add("network", row, "priority", _("Value is outside the allowed range."));
+		} else if (usesOpenwrtOmci && Number(priorityRaw) !== 0) {
+			add("network", row, "priority", _("Priority must be 0 for templates used by OpenWrt OMCI devices."));
+		}
+		let boundEndpoints = boundEndpointsByTemplate.get(template);
+		if (!boundEndpoints) {
+			boundEndpoints = new Set<string>();
+			boundEndpointsByTemplate.set(template, boundEndpoints);
+		}
+		let boundWifis = boundWifisByTemplate.get(template);
+		if (!boundWifis) {
+			boundWifis = new Set<string>();
+			boundWifisByTemplate.set(template, boundWifis);
 		}
 		for (const id of list(row.ssid)) {
 			const wifi = wifiById.get(id);
-			if (!wifi || wifi.template !== row.template)
+			if (!wifi || wifi.template !== row.template) {
 				add("network", row, "ssid", _("Select SSIDs belonging to this network's template."));
+			} else if (boundEndpoints.has(`ssid:${id}`)) {
+				add("network", row, "ssid", _("Each SSID can only be bound to one network per template."));
+			} else {
+				boundEndpoints.add(`ssid:${id}`);
+				boundWifis.add(id);
+			}
 		}
-		const untaggedPorts = new Set(list(row.port));
-		if (list(row.tagged_port).some((port) => untaggedPorts.has(port))) {
+		const untagged = list(row.port);
+		const tagged = list(row.tagged_port);
+		const untaggedPorts = new Set(untagged);
+		if (tagged.some((port) => untaggedPorts.has(port))) {
 			add("network", row, "tagged_port", _("A LAN port cannot be both untagged and tagged on the same network."));
+		}
+		if (usesLegacyAdapter && tagged.length) {
+			add("network", row, "tagged_port", _("Tagged LAN ports are only supported for OpenWrt OMCI devices."));
+		}
+		for (const port of untagged) {
+			if (boundEndpoints.has(`port:${port}`)) {
+				add("network", row, "port", _("Each LAN port can only be bound to one network per template."));
+			} else {
+				boundEndpoints.add(`port:${port}`);
+			}
+		}
+		for (const port of tagged) {
+			if (boundEndpoints.has(`port:${port}`)) {
+				add("network", row, "tagged_port", _("Each LAN port can only be bound to one network per template."));
+			} else {
+				boundEndpoints.add(`port:${port}`);
+			}
+		}
+	}
+	for (const row of data.wifi) {
+		const template = String(row.template || "");
+		if (row.enabled === "0" || !getAdapters(template).has("openwrt-omci")) continue;
+		if (!boundWifisByTemplate.get(template)?.has(row[".name"])) {
+			add(
+				"wifi",
+				row,
+				"enabled",
+				_("Enabled SSIDs in an OpenWrt OMCI template must be bound to a network (or disabled)."),
+			);
 		}
 	}
 	for (const row of data.device) {

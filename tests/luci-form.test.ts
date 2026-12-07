@@ -165,7 +165,7 @@ beforeEach(() => {
 		["t2", "template", { name: "Guest" }],
 		["w1", "wifi", { template: "t1", ssid: "Home WiFi", radio: "2g" }],
 		["w2", "wifi", { template: "t2", ssid: "Guest WiFi", radio: "5g" }],
-		["n1", "network", { template: "t1", name: "Internet", vlan: "0", service_list: ["INTERNET"], ssid: ["w1"] }],
+		["n1", "network", { template: "t1", name: "Internet", vlan: "100", service_list: ["INTERNET"], ssid: ["w1"] }],
 	] as const)
 		rows.set(id, { ".name": id, ".type": kind, ...values });
 });

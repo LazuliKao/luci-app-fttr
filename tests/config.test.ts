@@ -311,3 +311,33 @@ test("openwrt_omci_managed and tagged_port validation match backend rules", () =
 	assert.ok(fields.includes("d1.openwrt_omci_managed"));
 	assert.ok(fields.includes("n1.tagged_port"));
 });
+
+test("openwrt-omci template constraints catch priority, vlan, and unbound enabled SSIDs", () => {
+	data.device[0].provisioning_adapter = "openwrt-omci";
+	data.network[0].priority = "1";
+	data.wifi.push(row("w3", { template: "t1", ssid: "Unbound2G", radio: "2g" }));
+	const issues = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
+	assert.ok(issues.includes("n1.priority"));
+	assert.ok(issues.includes("w3.enabled"));
+
+	data.network[0].priority = "0";
+	data.wifi[2].enabled = "0";
+	assert.deepEqual(validateConfig(data), []);
+
+	data.network[0].vlan = "0";
+	assert.ok(validateConfig(data).some((issue) => issue.sectionId === "n1" && issue.field === "vlan"));
+
+	data.network[0].vlan = "100";
+	data.network.push(
+		row("n2", { template: "t1", name: "Duplicate", vlan: "100", service_list: ["OTHER"], ssid: ["w1"] }),
+	);
+	const dupFields = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
+	assert.ok(dupFields.includes("n2.vlan"));
+	assert.ok(dupFields.includes("n2.ssid"));
+});
+
+test("non-openwrt-omci provisioning rejects tagged_port", () => {
+	data.device[0].provisioning_adapter = "hwtc-k155-hw";
+	data.network[0].tagged_port = ["lan2"];
+	assert.ok(validateConfig(data).some((issue) => issue.sectionId === "n1" && issue.field === "tagged_port"));
+});

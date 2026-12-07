@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-07 17:16+0800\n"
+"POT-Creation-Date: 2026-12-07 21:45+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -126,6 +126,9 @@ msgid ""
 "temperature compensation disabled."
 msgstr ""
 
+msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
+msgstr ""
+
 msgid ""
 "A 56-byte register-only file is also accepted with supplemented telemetry "
 "and temperature compensation disabled."
@@ -138,6 +141,9 @@ msgid "A fixed ONU interface is outside the configured count."
 msgstr ""
 
 msgid "A full UX3326 BOSA calibration file must be exactly"
+msgstr ""
+
+msgid "A LAN port cannot be both untagged and tagged on the same network."
 msgstr ""
 
 msgid ""
@@ -286,6 +292,9 @@ msgid ""
 msgstr ""
 
 msgid "All slots"
+msgstr ""
+
+msgid "Allow OpenWrt OMCI writes"
 msgstr ""
 
 msgid "Allow unsupported ONUs as bridge"
@@ -495,6 +504,9 @@ msgstr ""
 msgid "Bound hardware flows"
 msgstr ""
 
+msgid "Bound network"
+msgstr ""
+
 msgid "Bridge"
 msgstr ""
 
@@ -533,6 +545,9 @@ msgid "Bridge pending"
 msgstr ""
 
 msgid "Bridge-mode MQTT access"
+msgstr ""
+
+msgid "Broadcast SSID"
 msgstr ""
 
 msgid "Broker"
@@ -1171,6 +1186,9 @@ msgid ""
 "item and correct its fields, or delete it if it is no longer needed."
 msgstr ""
 
+msgid "Each LAN port can only be bound to one network per template."
+msgstr ""
+
 msgid ""
 "Each rule matches FTTR ONU traffic toward an arbitrary operator ACS "
 "IPv4/CIDR and TCP port. Exact path is default/recommended (e.g. '/tr069'); "
@@ -1178,7 +1196,13 @@ msgid ""
 "apply per active listener (LAN vs br-tr069) once rules are installed."
 msgstr ""
 
+msgid "Each SSID can only be bound to one network per template."
+msgstr ""
+
 msgid "Edit to repair"
+msgstr ""
+
+msgid "Effect uncertain"
 msgstr ""
 
 msgid "Effective data size: %s bytes"
@@ -1234,6 +1258,11 @@ msgstr ""
 msgid "Enable rule"
 msgstr ""
 
+msgid ""
+"Enable staged configuration writes over the OpenWrt private OMCI channel. "
+"When disabled, openwrt-omci only reads and previews planned changes."
+msgstr ""
+
 msgid "Enable WAN downstream offload (experimental)"
 msgstr ""
 
@@ -1241,6 +1270,11 @@ msgid "Enable WAN upstream offload (experimental)"
 msgstr ""
 
 msgid "Enabled"
+msgstr ""
+
+msgid ""
+"Enabled SSIDs in an OpenWrt OMCI template must be bound to a network (or "
+"disabled)."
 msgstr ""
 
 msgid "Engine and admission status"
@@ -1553,10 +1587,16 @@ msgstr ""
 msgid "FTTR active hardware forwarding"
 msgstr ""
 
+msgid "FTTR backend service is currently unavailable."
+msgstr ""
+
 msgid "FTTR configuration"
 msgstr ""
 
 msgid "FTTR configuration check failed"
+msgstr ""
+
+msgid "FTTR configuration check passed"
 msgstr ""
 
 msgid ""
@@ -1597,6 +1637,9 @@ msgid "FTTR topology graph"
 msgstr ""
 
 msgid "G.988 encoded field values"
+msgstr ""
+
+msgid "GEM"
 msgstr ""
 
 msgid "GEM ports"
@@ -2681,6 +2724,9 @@ msgstr ""
 msgid "ONU/external offload"
 msgstr ""
 
+msgid "Open configuration"
+msgstr ""
+
 msgid ""
 "Open Configuration → Devices & groups, add the registered ONU by optical "
 "serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters "
@@ -2716,6 +2762,9 @@ msgid "OpenWrt firmware distribution tailored for PON / FTTR gateway devices."
 msgstr ""
 
 msgid "OpenWrt FTTR Daemon"
+msgstr ""
+
+msgid "OpenWrt OMCI bearers"
 msgstr ""
 
 msgid ""
@@ -2780,6 +2829,9 @@ msgstr ""
 msgid ""
 "Optional for wired-only networks. Only SSIDs from the selected template are "
 "listed. Changing the template clears the SSID selection."
+msgstr ""
+
+msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
 msgstr ""
 
 msgid "Original ACS target"
@@ -2857,6 +2909,9 @@ msgid "Pending / not applied"
 msgstr ""
 
 msgid "Pending apply"
+msgstr ""
+
+msgid "Pending cleanup"
 msgstr ""
 
 msgid "Pending configuration changes"
@@ -2950,6 +3005,9 @@ msgid "Primary temperature parameters (Temp)"
 msgstr ""
 
 msgid "Priority"
+msgstr ""
+
+msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
 msgstr ""
 
 msgid "Processes"
@@ -3430,6 +3488,9 @@ msgstr ""
 msgid "Segment threshold: %s °C"
 msgstr ""
 
+msgid "Select 0 or 1."
+msgstr ""
+
 msgid "Select a device to inspect reports and run operations."
 msgstr ""
 
@@ -3505,6 +3566,9 @@ msgid "Self-heal / retry"
 msgstr ""
 
 msgid "Sending Connection Request…"
+msgstr ""
+
+msgid "Service"
 msgstr ""
 
 msgid "Service IP / Netmask"
@@ -3722,6 +3786,15 @@ msgstr ""
 msgid "Table / payload bytes"
 msgstr ""
 
+msgid "tagged"
+msgstr ""
+
+msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
+msgstr ""
+
+msgid "Tagged ports"
+msgstr ""
+
 msgid "Target"
 msgstr ""
 
@@ -3777,6 +3850,9 @@ msgid "Terminal search results"
 msgstr ""
 
 msgid "Text omitted at the shared byte limit."
+msgstr ""
+
+msgid "The applied FTTR configuration passed backend validation."
 msgstr ""
 
 msgid "The calibration profile changed. Reload this page."
@@ -4044,6 +4120,9 @@ msgstr ""
 msgid "Unavailable"
 msgstr ""
 
+msgid "Unbound"
+msgstr ""
+
 msgid "Unconfigured WLANs"
 msgstr ""
 
@@ -4227,6 +4306,12 @@ msgstr ""
 msgid "VLAN filters"
 msgstr ""
 
+msgid "VLAN ID must be between 1 and 4094."
+msgstr ""
+
+msgid "VLAN ID must be unique within templates used by OpenWrt OMCI devices."
+msgstr ""
+
 msgid "VLAN operations"
 msgstr ""
 
@@ -4237,6 +4322,9 @@ msgid "VLAN tables not collected"
 msgstr ""
 
 msgid "Voltage"
+msgstr ""
+
+msgid "VPORT"
 msgstr ""
 
 msgid "Waiting"

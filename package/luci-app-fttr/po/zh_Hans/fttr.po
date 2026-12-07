@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-07 17:17+0800\n"
+"POT-Creation-Date: 2026-12-07 21:45+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -126,6 +126,9 @@ msgid ""
 "temperature compensation disabled."
 msgstr "56 字节寄存器图像附带内置遥测系数；温度补偿已禁用。"
 
+msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
+msgstr "802.1p 优先级（0–7）。用于 OpenWrt OMCI 设备的模板必须设为 0。"
+
 msgid ""
 "A 56-byte register-only file is also accepted with supplemented telemetry "
 "and temperature compensation disabled."
@@ -139,6 +142,9 @@ msgstr "固定 ONU 接口超出配置数量。"
 
 msgid "A full UX3326 BOSA calibration file must be exactly"
 msgstr "完整的 UX3326 BOSA 校准文件必须恰好"
+
+msgid "A LAN port cannot be both untagged and tagged on the same network."
+msgstr "同一网络中，同一个 LAN 口不能同时设为未标记和已标记（Tagged）。"
 
 msgid ""
 "A missing group means a device points to a deleted group. Edit the device "
@@ -291,6 +297,9 @@ msgstr "所有参数均已成功解析，预览如下。请核对后点击下方
 
 msgid "All slots"
 msgstr "全部槽位"
+
+msgid "Allow OpenWrt OMCI writes"
+msgstr "允许 OpenWrt OMCI 写入"
 
 msgid "Allow unsupported ONUs as bridge"
 msgstr "允许将不支持的 ONU 作为桥接"
@@ -501,6 +510,9 @@ msgstr "同时启用（fttrN + br-tr069）"
 msgid "Bound hardware flows"
 msgstr "硬件绑定流数"
 
+msgid "Bound network"
+msgstr "绑定网络"
+
 msgid "Bridge"
 msgstr "桥接"
 
@@ -540,6 +552,9 @@ msgstr "桥接待处理"
 
 msgid "Bridge-mode MQTT access"
 msgstr "桥接模式 MQTT 定向接入"
+
+msgid "Broadcast SSID"
+msgstr "广播 SSID"
 
 msgid "Broker"
 msgstr "Broker"
@@ -1179,6 +1194,9 @@ msgid ""
 "item and correct its fields, or delete it if it is no longer needed."
 msgstr "下面列出了存在问题的配置。需要保留的条目可点击“编辑修复”修正字段；不再需要的条目可删除。"
 
+msgid "Each LAN port can only be bound to one network per template."
+msgstr "每个模板中，同一个 LAN 口只能绑定到一个网络。"
+
 msgid ""
 "Each rule matches FTTR ONU traffic toward an arbitrary operator ACS "
 "IPv4/CIDR and TCP port. Exact path is default/recommended (e.g. '/tr069'); "
@@ -1188,8 +1206,14 @@ msgstr ""
 "每条规则匹配去往指定任意 ACS IPv4/CIDR 与 TCP 端口的 FTTR ONU 流量。默认推荐精确路径（如 '/tr069'）；输入 '*' "
 "表示显式通配任意合法 CWMP POST 路径。路径策略在规则生效后分别应用于对应的活跃监听器（LAN 与 br-tr069 互不影响）。"
 
+msgid "Each SSID can only be bound to one network per template."
+msgstr "每个模板中，同一个 SSID 只能绑定到一个网络。"
+
 msgid "Edit to repair"
 msgstr "编辑修复"
+
+msgid "Effect uncertain"
+msgstr "生效结果不确定"
 
 msgid "Effective data size: %s bytes"
 msgstr "有效数据大小：%s 字节"
@@ -1244,6 +1268,11 @@ msgstr "启用配置下发"
 msgid "Enable rule"
 msgstr "启用规则"
 
+msgid ""
+"Enable staged configuration writes over the OpenWrt private OMCI channel. "
+"When disabled, openwrt-omci only reads and previews planned changes."
+msgstr "启用后将通过 OpenWrt 私有 OMCI 通道分阶段写入配置。关闭时，openwrt-omci 仅读取并预览计划变更。"
+
 msgid "Enable WAN downstream offload (experimental)"
 msgstr "启用 WAN 下行加速（实验性）"
 
@@ -1252,6 +1281,11 @@ msgstr "启用 WAN 上行加速（实验性）"
 
 msgid "Enabled"
 msgstr "已启用"
+
+msgid ""
+"Enabled SSIDs in an OpenWrt OMCI template must be bound to a network (or "
+"disabled)."
+msgstr "OpenWrt OMCI 模板中已启用的 SSID 必须绑定到一个网络（或将其禁用）。"
 
 msgid "Engine and admission status"
 msgstr "引擎与准入状态"
@@ -1566,11 +1600,17 @@ msgstr "FTTR"
 msgid "FTTR active hardware forwarding"
 msgstr "FTTR 硬件转发活跃"
 
+msgid "FTTR backend service is currently unavailable."
+msgstr "FTTR 后端服务当前不可用。"
+
 msgid "FTTR configuration"
 msgstr "FTTR 配置"
 
 msgid "FTTR configuration check failed"
 msgstr "FTTR 配置检查失败"
+
+msgid "FTTR configuration check passed"
+msgstr "FTTR 配置检查通过"
 
 msgid ""
 "FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
@@ -1611,6 +1651,9 @@ msgstr "FTTR 拓扑图画布"
 
 msgid "G.988 encoded field values"
 msgstr "G.988 编码字段值"
+
+msgid "GEM"
+msgstr "GEM"
 
 msgid "GEM ports"
 msgstr "GEM 端口"
@@ -2703,6 +2746,9 @@ msgstr "子猫实际上报的 OMCI 逻辑密码"
 msgid "ONU/external offload"
 msgstr "ONU/外部卸载"
 
+msgid "Open configuration"
+msgstr "打开配置"
+
 msgid ""
 "Open Configuration → Devices & groups, add the registered ONU by optical "
 "serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters "
@@ -2745,6 +2791,9 @@ msgstr "专为 PON / FTTR 网关设备定制的 OpenWrt 固件发行版。"
 
 msgid "OpenWrt FTTR Daemon"
 msgstr "OpenWrt FTTR 后端服务"
+
+msgid "OpenWrt OMCI bearers"
+msgstr "OpenWrt OMCI 承载"
 
 msgid ""
 "OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
@@ -2809,6 +2858,9 @@ msgid ""
 "Optional for wired-only networks. Only SSIDs from the selected template are "
 "listed. Changing the template clears the SSID selection."
 msgstr "仅使用有线端口的网络可留空。这里只列出所选模板中的 SSID。切换模板会清空已选的 SSID。"
+
+msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
+msgstr "可选：携带此网络 VLAN 标签的 Trunk LAN 口（用于 openwrt-omci）。"
 
 msgid "Original ACS target"
 msgstr "原始 ACS 目标"
@@ -2886,6 +2938,9 @@ msgstr "待处理 / 未应用"
 
 msgid "Pending apply"
 msgstr "等待应用"
+
+msgid "Pending cleanup"
+msgstr "等待清理"
 
 msgid "Pending configuration changes"
 msgstr "待应用的配置变更"
@@ -2979,6 +3034,9 @@ msgstr "主温度参数（Temp）"
 
 msgid "Priority"
 msgstr "优先级"
+
+msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
+msgstr "用于 OpenWrt OMCI 设备的模板，其优先级必须为 0。"
 
 msgid "Processes"
 msgstr "进程"
@@ -3464,6 +3522,9 @@ msgstr "安全加密"
 msgid "Segment threshold: %s °C"
 msgstr "分段阈值：%s °C"
 
+msgid "Select 0 or 1."
+msgstr "请选择 0 或 1。"
+
 msgid "Select a device to inspect reports and run operations."
 msgstr "请选择设备以查看报告并执行操作。"
 
@@ -3540,6 +3601,9 @@ msgstr "自愈 / 重试"
 
 msgid "Sending Connection Request…"
 msgstr "正在发送连接请求…"
+
+msgid "Service"
+msgstr "业务"
 
 msgid "Service IP / Netmask"
 msgstr "服务 IP / 子网掩码"
@@ -3760,6 +3824,15 @@ msgstr "同步中"
 msgid "Table / payload bytes"
 msgstr "校准表 / 载荷字节数"
 
+msgid "tagged"
+msgstr "已标记"
+
+msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
+msgstr "仅 OpenWrt OMCI 设备支持 Tagged LAN 口。"
+
+msgid "Tagged ports"
+msgstr "Tagged 端口"
+
 msgid "Target"
 msgstr "目标"
 
@@ -3816,6 +3889,9 @@ msgstr "终端搜索结果"
 
 msgid "Text omitted at the shared byte limit."
 msgstr "已因达到共享字节上限而省略文本。"
+
+msgid "The applied FTTR configuration passed backend validation."
+msgstr "当前生效的 FTTR 配置已通过后端校验。"
 
 msgid "The calibration profile changed. Reload this page."
 msgstr "校准类型已发生变化，请重新加载页面。"
@@ -4084,6 +4160,9 @@ msgstr "不可用"
 msgid "Unavailable"
 msgstr "不可用"
 
+msgid "Unbound"
+msgstr "未绑定"
+
 msgid "Unconfigured WLANs"
 msgstr "未配置的 WLAN"
 
@@ -4267,6 +4346,12 @@ msgstr "VLAN"
 msgid "VLAN filters"
 msgstr "VLAN 过滤器"
 
+msgid "VLAN ID must be between 1 and 4094."
+msgstr "VLAN ID 必须位于 1 到 4094 之间。"
+
+msgid "VLAN ID must be unique within templates used by OpenWrt OMCI devices."
+msgstr "用于 OpenWrt OMCI 设备的模板中，各网络的 VLAN ID 不能重复。"
+
 msgid "VLAN operations"
 msgstr "VLAN 操作"
 
@@ -4278,6 +4363,9 @@ msgstr "未收集 VLAN 表"
 
 msgid "Voltage"
 msgstr "电压"
+
+msgid "VPORT"
+msgstr "VPORT"
 
 msgid "Waiting"
 msgstr "等待中"

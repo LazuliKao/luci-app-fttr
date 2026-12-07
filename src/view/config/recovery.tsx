@@ -56,6 +56,12 @@ function fieldTitle(field: string): string {
 			service_list: _("WAN Service List (multi-select)"),
 			vlan: _("VLAN"),
 			priority: _("Priority"),
+			port: _("Ports"),
+			tagged_port: _("Tagged ports"),
+			enabled: _("Enabled"),
+			broadcast: _("Broadcast SSID"),
+			openwrt_omci_managed: _("Allow OpenWrt OMCI writes"),
+			optical_sn: _("Connected device"),
 		}[field] || field
 	);
 }

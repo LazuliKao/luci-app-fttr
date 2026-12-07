@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
 import { dynamicChoices, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
-import { list, serviceLabels, snapshot, wifiChoices } from "./model";
+import { list, serviceLabels, snapshot, templateAdapters, wifiChoices } from "./model";
 import { removeTemplate } from "./operations";
 import { validateServiceList } from "./validation";
 import { addWifi } from "./wifi";
@@ -58,12 +58,26 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 		);
 		for (const value of serviceLabels) services.value(value, value);
 		for (const [key, title, datatype] of [
-			["vlan", _("VLAN"), "range(0,4094)"],
+			["vlan", _("VLAN"), "range(1,4094)"],
 			["priority", _("Priority"), "range(0,7)"],
 		] as const) {
 			const option = field(s, L.form.Value, key, title, datatype);
-			if (key === "vlan") option.default = uciPresets.network.vlan;
-			else omitRuntimeDefault(option, uciDefaults.network.priority);
+			if (key === "vlan") {
+				option.default = uciPresets.network.vlan === "0" ? "" : uciPresets.network.vlan;
+				option.placeholder = "1–4094";
+			} else {
+				omitRuntimeDefault(option, uciDefaults.network.priority);
+				option.description = _("802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices.");
+				option.validate = function (id: string, value: unknown): boolean | string {
+					const owner = String(
+						this.section.getOption("template")?.formvalue(id) ?? L.uci.get("fttr", id, "template") ?? "",
+					);
+					if (value && Number(value) !== 0 && templateAdapters(snapshot(), owner).has("openwrt-omci")) {
+						return _("Priority must be 0 for templates used by OpenWrt OMCI devices.");
+					}
+					return true;
+				};
+			}
 			option.rmempty = false;
 			option.modalonly = true;
 		}
@@ -106,11 +120,24 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 		taggedPorts.rmempty = true;
 		taggedPorts.description = _("Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci).");
 		for (let i = 1; i <= 4; i++) taggedPorts.value(`lan${i}`, `LAN${i}`);
-		taggedPorts.validate = (id: string, value: unknown): boolean | string => {
-			const untagged = new Set(list(ports.formvalue(id) ?? L.uci.get("fttr", id, "port")));
-			return list(value).some((port) => untagged.has(port))
-				? _("A LAN port cannot be both untagged and tagged on the same network.")
-				: true;
+		taggedPorts.validate = function (id: string, value: unknown): boolean | string {
+			const untagged = new Set(
+				list(this.section.getOption("port")?.formvalue(id) ?? L.uci.get("fttr", id, "port")),
+			);
+			const selected = list(value);
+			if (selected.some((port) => untagged.has(port))) {
+				return _("A LAN port cannot be both untagged and tagged on the same network.");
+			}
+			const owner = String(
+				this.section.getOption("template")?.formvalue(id) ?? L.uci.get("fttr", id, "template") ?? "",
+			);
+			if (
+				selected.length &&
+				[...templateAdapters(snapshot(), owner)].some((adapter) => adapter !== "openwrt-omci")
+			) {
+				return _("Tagged LAN ports are only supported for OpenWrt OMCI devices.");
+			}
+			return true;
 		};
 	});
 }

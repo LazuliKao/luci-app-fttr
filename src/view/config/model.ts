@@ -42,3 +42,18 @@ export function label(row: ConfigRow): string {
 export function wifiChoices(data: ConfigSnapshot, template: string): Array<[string, string]> {
 	return data.wifi.filter((wifi) => wifi.template === template).map((wifi) => [wifi[".name"], label(wifi)]);
 }
+
+export function templateAdapters(data: ConfigSnapshot, template: string): Set<string> {
+	const groups = new Set(data.group.filter((group) => group.template === template).map((group) => group[".name"]));
+	const adapters = new Set<string>();
+	for (const device of data.device) {
+		if (!groups.has(String(device.group || ""))) continue;
+		const adapter = String(device.provisioning_adapter || "").trim();
+		if (adapter && adapter !== "none") adapters.add(adapter);
+	}
+	return adapters;
+}
+
+export function boundNetworksForWifi(data: ConfigSnapshot, wifiId: string, template: string): ConfigRow[] {
+	return data.network.filter((network) => network.template === template && list(network.ssid).includes(wifiId));
+}

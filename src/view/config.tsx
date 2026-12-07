@@ -52,16 +52,48 @@ type InitialCheck = {
 	pinning?: FttrStatus["onu_pinning"];
 	downstream?: FttrStatus["downstream"];
 	npu?: FttrStatus["npu"];
-	capabilities: Capabilities;
+	capabilities?: Capabilities;
 	platform: PlatformInfoReply;
 };
+
+const fallbackPlatform: PlatformInfoReply = {
+	schema_version: 1,
+	selection: "selected",
+	platform_id: "unknown",
+	vendor: "Unknown",
+	model: "Unknown",
+	onus: [],
+	operations: {
+		optical_control: false,
+		transceiver_telemetry: false,
+		fpga_diagnostics: false,
+		bosa_diagnostics: false,
+		calibration_profile: null,
+		npu_offload: false,
+		omci_mib: false,
+		downstream_fec: false,
+	},
+};
+
 const main = view.extend({
 	async load(): Promise<InitialCheck> {
-		const [capabilities, platform] = await Promise.all([getCapabilities(), getPlatformInfo()]);
-		if (!capabilities.pages.config) {
+		let capabilities: Capabilities | undefined;
+		let capabilityError: string | undefined;
+		try {
+			capabilities = await getCapabilities();
+		} catch (error) {
+			capabilityError = String(error instanceof Error ? error.message : error);
+		}
+		if (capabilities && !capabilities.pages.config) {
 			throw new Error(_("This page is not supported by the installed FTTR build."));
 		}
-		await uci.load("fttr");
+		const [platformResult] = await Promise.all([
+			getPlatformInfo().catch((error: unknown) => ({
+				error: String(error instanceof Error ? error.message : error),
+			})),
+			uci.load("fttr"),
+		]);
+		const platform = "error" in platformResult ? fallbackPlatform : platformResult;
 		addMissingSection("acs", uciPresets.acs);
 		if (platform.platform_id === "fiberhome-an4475-g2") addMissingSection("fiberhome", uciDefaults.fiberhome);
 		addMissingSection("provisioning", uciPresets.provisioning);
@@ -69,12 +101,18 @@ const main = view.extend({
 		addMissingSection("mqtt_bridge", uciDefaults.mqtt_bridge);
 		addMissingSection("acs_bridge", uciDefaults.acs_bridge);
 		addMissingSection("omci_auth", uciPresets.omci_auth, "omci_auth_global");
-		const [check, status] = await Promise.all([
-			checkConfig().catch((error: unknown) => ({ error: String(error) })),
-			getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
-		]);
+		const [check, status] = capabilityError
+			? [{ error: capabilityError }, { sub_gateways: [] as SubGateway[] }]
+			: await Promise.all([
+					checkConfig().catch((error: unknown) => ({ error: String(error) })),
+					getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
+				]);
 		return {
-			error: ("error" in check ? check.error : undefined) || ("error" in status ? status.error : undefined),
+			error:
+				capabilityError ||
+				("error" in platformResult ? platformResult.error : undefined) ||
+				("error" in check ? check.error : undefined) ||
+				("error" in status ? status.error : undefined),
 			connectedDevices: status.sub_gateways,
 			pinning: "onu_pinning" in status ? status.onu_pinning : undefined,
 			downstream: "downstream" in status ? status.downstream : undefined,
@@ -106,7 +144,7 @@ const main = view.extend({
 		const output = <pre class="fttr-code-block" aria-live="polite" hidden />;
 		let checkNotification: Node | null = null;
 		let backendError: string | undefined;
-		const showCheck = (result: ConfigCheck | { error?: string }): void => {
+		const showCheck = (result: ConfigCheck | { error?: string }, notifySuccess = false): void => {
 			backendError = "error" in result ? result.error : undefined;
 			checkNotification?.parentNode?.removeChild(checkNotification);
 			checkNotification = null;
@@ -125,6 +163,12 @@ const main = view.extend({
 					</div>,
 					"error",
 				);
+			} else if (notifySuccess) {
+				checkNotification = L.ui.addNotification(
+					_("FTTR configuration check passed"),
+					<p>{_("The applied FTTR configuration passed backend validation.")}</p>,
+					"info",
+				);
 			}
 		};
 		showCheck(initialCheck);
@@ -141,7 +185,7 @@ const main = view.extend({
 					<button
 						class="cbi-button cbi-button-action"
 						type="button"
-						onclick={() => command<ConfigCheck>(checkConfig, output, showCheck)}
+						onclick={() => command<ConfigCheck>(checkConfig, output, (result) => showCheck(result, true))}
 					>
 						{_("Check")}
 					</button>
@@ -156,7 +200,7 @@ const main = view.extend({
 									return await checkConfig();
 								},
 								output,
-								showCheck,
+								(result) => showCheck(result, true),
 							)
 						}
 					>

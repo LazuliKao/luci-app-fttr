@@ -631,19 +631,47 @@ let pageView: StatusView | null = null;
 let refreshing = false;
 let lastSuccess = Date.now();
 
+type LoadResult = { status: FttrStatus; devices: NetworkDevices; platform: PlatformInfoReply } | { error: string };
+
 export const main = view.extend({
-	async load(): Promise<{ status: FttrStatus; devices: NetworkDevices; platform: PlatformInfoReply }> {
-		const [status, deviceResult, platform] = await Promise.all([
-			getStatus(),
-			getNetworkDevices().catch((error) => {
-				console.warn("Failed to load network device details", error);
-				return {};
-			}),
-			getPlatformInfo(),
-		]);
-		return { status, devices: deviceResult, platform };
+	async load(): Promise<LoadResult> {
+		try {
+			const [status, deviceResult, platform] = await Promise.all([
+				getStatus(),
+				getNetworkDevices().catch((error) => {
+					console.warn("Failed to load network device details", error);
+					return {};
+				}),
+				getPlatformInfo(),
+			]);
+			return { status, devices: deviceResult, platform };
+		} catch (error) {
+			return { error: String(error instanceof Error ? error.message : error) };
+		}
 	},
-	render(data: { status: FttrStatus; devices: NetworkDevices; platform: PlatformInfoReply }): HTMLElement {
+	render(data: LoadResult): HTMLElement {
+		if ("error" in data) {
+			return (
+				<div class="cbi-map fttr-view fttr-overview">
+					<ViewStyle styles={[tokensCss, badgeCss, indexCss]} />
+					<PageHeader title={_("FTTR overview")} />
+					<div class="alert-message error" role="alert">
+						<p>
+							<strong>{_("FTTR backend service is currently unavailable.")}</strong>
+						</p>
+						<p>{data.error}</p>
+						<p>
+							<a class="cbi-button cbi-button-action" href={L.url("admin", "network", "fttr", "config")}>
+								{_("Open configuration")}
+							</a>{" "}
+							<button class="cbi-button" type="button" onclick={() => location.reload()}>
+								{_("Retry")}
+							</button>
+						</p>
+					</div>
+				</div>
+			);
+		}
 		pageView = createStatusView(data.status, data.devices, data.platform);
 		pageRoot = pageView.element;
 		poll.add(async () => {

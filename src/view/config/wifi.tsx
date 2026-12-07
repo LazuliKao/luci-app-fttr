@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciPresets } from "../../api/generated/uci-defaults";
-import { choice, field, grid, guardRemoval, preview, templateReference } from "./form";
+import { choice, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
+import { boundNetworksForWifi, label, snapshot } from "./model";
 import { canMoveWifi, removeWifi } from "./operations";
 
 export function addWifi(section: LuCI.form.AbstractSection): void {
@@ -22,6 +23,20 @@ export function addWifi(section: LuCI.form.AbstractSection): void {
 			const security = String(L.uci.get("fttr", id, "security") || "");
 			return security === "none" ? _("None (Open)") : security || _("Keep current key");
 		});
+		preview(s, "_networks", _("Bound network"), (id) => {
+			if (L.uci.get("fttr", id, "enabled") === "0") return _("Disabled");
+			const owner = String(L.uci.get("fttr", id, "template") || "");
+			const bound = boundNetworksForWifi(snapshot(), id, owner);
+			return bound.length ? bound.map((item) => label(item)).join(", ") : _("Unbound");
+		});
+		const enabled = field(s, L.form.Flag, "enabled", _("Enabled"));
+		enabled.modalonly = true;
+		omitRuntimeDefault(enabled, "1");
+		enabled.rmempty = false;
+		const broadcast = field(s, L.form.Flag, "broadcast", _("Broadcast SSID"));
+		broadcast.modalonly = true;
+		omitRuntimeDefault(broadcast, "1");
+		broadcast.rmempty = false;
 		const ssid = field(s, L.form.Value, "ssid", _("SSID"));
 		ssid.modalonly = true;
 		ssid.rmempty = false;
