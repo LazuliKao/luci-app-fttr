@@ -8,7 +8,14 @@ import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
 import type { NpuStatus } from "./contracts/status";
 import npuCss from "./npu.scss?inline";
-import { directionMaskText, enginePathLabel, exactCounter, maskText } from "./npu-data";
+import {
+	directionMaskText,
+	enginePathLabel,
+	exactCounter,
+	maskText,
+	resolveEnginePath,
+	splitNpuNotices,
+} from "./npu-data";
 import tokensCss from "./styles/tokens.scss?inline";
 
 function row(label: string, value: string | number | HTMLElement): HTMLElement {
@@ -48,6 +55,8 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 	if (routed) modes.push(directionOnly ? _("ONU/external offload") : _("WAN routed offload"));
 	if (npu.onu_bridge) modes.push(_("ONU bridge offload"));
 	const configuredMode = npu.config_valid ? modes.join(" + ") || _("None") : "—";
+	const { warnings, cpuDirectCountersDisabled } = splitNpuNotices(npu);
+	const resolvedEnginePath = resolveEnginePath(npu.engine_valid, npu.engine_attached, npu.engine_path);
 	return (
 		<div>
 			{npu.sampled_at_ms === undefined ? (
@@ -55,14 +64,21 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 					{_("Backend reliability metadata is unavailable. Update fttrctl before trusting these readings.")}
 				</p>
 			) : null}
-			{npu.errors?.length ? (
+			{warnings.length ? (
 				<div class="alert-message warning">
 					<strong>{_("Some data sources are unavailable")}</strong>
 					<ul>
-						{npu.errors.map((error) => (
+						{warnings.map((error) => (
 							<li>{error}</li>
 						))}
 					</ul>
+				</div>
+			) : null}
+			{cpuDirectCountersDisabled ? (
+				<div class="alert-message info" style="margin-bottom:14px">
+					{_(
+						"CPU direct (PPE) mode is active: hardware flow binding and packet forwarding operate directly through the PPE, while per-flow packet and byte counters are disabled in this kernel mode.",
+					)}
 				</div>
 			) : null}
 			<div class="fttr-npu-grid">
@@ -83,9 +99,9 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 					)}
 					{row(
 						_("Engine path"),
-						npu.engine_valid && npu.engine_attached && npu.engine_path ? (
-							<span class={`fttr-npu-state ${npu.engine_path === "cpu_direct" ? "info" : "ready"}`}>
-								{enginePathLabel(npu.engine_path)}
+						resolvedEnginePath ? (
+							<span class={`fttr-npu-state ${resolvedEnginePath === "cpu_direct" ? "info" : "ready"}`}>
+								{enginePathLabel(resolvedEnginePath)}
 							</span>
 						) : (
 							"—"
@@ -135,9 +151,13 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 						)}
 					</p>
 					<p class="fttr-npu-note">
-						{_(
-							"Counters cover only currently bound flows and may decrease when flows expire. Driver-exported zeroes are not proof of no traffic. AN7581 native L2B counters are unavailable; — means unavailable, not zero.",
-						)}
+						{npu.engine_path === "cpu_direct" && !npu.counters_valid
+							? _(
+									"Per-flow packet and byte counters are disabled in CPU direct (PPE) mode; bound flow counts and active flow entries still reflect active hardware offload. — means unavailable, not zero.",
+								)
+							: _(
+									"Counters cover only currently bound flows and may decrease when flows expire. Driver-exported zeroes are not proof of no traffic. AN7581 native L2B counters are unavailable; — means unavailable, not zero.",
+								)}
 					</p>
 				</div>
 			</div>

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-08 10:33+0800\n"
+"POT-Creation-Date: 2026-12-08 12:18+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -918,6 +918,12 @@ msgstr "CPE 连接请求用户名"
 
 msgid "CPU direct (PPE)"
 msgstr "CPU 直配 (PPE)"
+
+msgid ""
+"CPU direct (PPE) mode is active: hardware flow binding and packet forwarding "
+"operate directly through the PPE, while per-flow packet and byte counters "
+"are disabled in this kernel mode."
+msgstr "当前处于 CPU 直配 (PPE) 模式：硬件流绑定与数据包转发直接由 PPE 处理，此内核模式下流级包数/字节数统计已关闭。"
 
 msgid "CPU usage (raw)"
 msgstr "CPU 使用率（原始）"
@@ -2959,6 +2965,12 @@ msgstr "待应用的配置变更"
 
 msgid "Pending restart"
 msgstr "待重启生效"
+
+msgid ""
+"Per-flow packet and byte counters are disabled in CPU direct (PPE) mode; "
+"bound flow counts and active flow entries still reflect active hardware "
+"offload. — means unavailable, not zero."
+msgstr "CPU 直配 (PPE) 模式下流级包数和字节数统计不可用；上方的已绑定流数量和活动硬件流表仍真实反映当前硬件卸载状态。— 表示不可用，并非零值。"
 
 msgid "Periodic"
 msgstr "周期性触发"

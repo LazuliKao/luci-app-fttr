@@ -1,8 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { NpuEnginePath } from "../api/generated/types";
 
+export const PPE_COUNTERS_DISABLED_ERROR = "PPE counters: disabled in kernel";
+
 export function enginePathLabel(path: NpuEnginePath): string {
 	return path === "cpu_direct" ? _("CPU direct (PPE)") : _("NPU attached");
+}
+
+export function resolveEnginePath(
+	engineValid: boolean,
+	engineAttached: boolean,
+	enginePath?: NpuEnginePath,
+): NpuEnginePath | undefined {
+	if (!engineValid || !engineAttached) return undefined;
+	return enginePath ?? "npu_attached";
+}
+
+export function splitNpuNotices(npu: { engine_path?: NpuEnginePath; counters_valid: boolean; errors?: string[] }): {
+	warnings: string[];
+	cpuDirectCountersDisabled: boolean;
+} {
+	const errors = npu.errors ?? [];
+	const cpuDirectCountersDisabled =
+		npu.engine_path === "cpu_direct" &&
+		!npu.counters_valid &&
+		(errors.length === 0 || errors.includes(PPE_COUNTERS_DISABLED_ERROR));
+	const warnings = cpuDirectCountersDisabled
+		? errors.filter((error) => error !== PPE_COUNTERS_DISABLED_ERROR)
+		: errors;
+	return { warnings, cpuDirectCountersDisabled };
 }
 
 /** Never route hardware u64 counters through a JavaScript Number. */

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-08 10:33+0800\n"
+"POT-Creation-Date: 2026-12-08 12:18+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -909,6 +909,12 @@ msgid "CPE Connection Request username"
 msgstr ""
 
 msgid "CPU direct (PPE)"
+msgstr ""
+
+msgid ""
+"CPU direct (PPE) mode is active: hardware flow binding and packet forwarding "
+"operate directly through the PPE, while per-flow packet and byte counters "
+"are disabled in this kernel mode."
 msgstr ""
 
 msgid "CPU usage (raw)"
@@ -2930,6 +2936,12 @@ msgid "Pending configuration changes"
 msgstr ""
 
 msgid "Pending restart"
+msgstr ""
+
+msgid ""
+"Per-flow packet and byte counters are disabled in CPU direct (PPE) mode; "
+"bound flow counts and active flow entries still reflect active hardware "
+"offload. — means unavailable, not zero."
 msgstr ""
 
 msgid "Periodic"

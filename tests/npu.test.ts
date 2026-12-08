@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { directionMaskText, exactCounter, maskText } from "../src/view/npu-data";
+import {
+	directionMaskText,
+	exactCounter,
+	maskText,
+	PPE_COUNTERS_DISABLED_ERROR,
+	resolveEnginePath,
+	splitNpuNotices,
+} from "../src/view/npu-data";
 
 test("u64 counters remain exact; unknowns and L2B placeholders never become measured zero", () => {
 	assert.equal(exactCounter("9007199254740993", true), BigInt("9007199254740993").toLocaleString());
@@ -17,6 +24,29 @@ test("u64 counters remain exact; unknowns and L2B placeholders never become meas
 	assert.equal(directionMaskText(7, true), "0x7 (ONU → external + external → ONU + ONU → ONU)");
 	assert.equal(directionMaskText(3, false), "—");
 	assert.equal(directionMaskText(8, true), "—");
+
+	assert.equal(resolveEnginePath(true, true, "cpu_direct"), "cpu_direct");
+	assert.equal(resolveEnginePath(true, true, "npu_attached"), "npu_attached");
+	assert.equal(resolveEnginePath(true, true, undefined), "npu_attached");
+	assert.equal(resolveEnginePath(true, false, "cpu_direct"), undefined);
+	assert.equal(resolveEnginePath(false, true, "npu_attached"), undefined);
+
+	assert.deepEqual(
+		splitNpuNotices({ engine_path: "cpu_direct", counters_valid: false, errors: [PPE_COUNTERS_DISABLED_ERROR] }),
+		{ warnings: [], cpuDirectCountersDisabled: true },
+	);
+	assert.deepEqual(
+		splitNpuNotices({
+			engine_path: "cpu_direct",
+			counters_valid: false,
+			errors: [PPE_COUNTERS_DISABLED_ERROR, "PPE bind: read or parse failed"],
+		}),
+		{ warnings: ["PPE bind: read or parse failed"], cpuDirectCountersDisabled: true },
+	);
+	assert.deepEqual(
+		splitNpuNotices({ engine_path: "npu_attached", counters_valid: false, errors: [PPE_COUNTERS_DISABLED_ERROR] }),
+		{ warnings: [PPE_COUNTERS_DISABLED_ERROR], cpuDirectCountersDisabled: false },
+	);
 });
 
 class TestNode {
@@ -163,4 +193,53 @@ test("NPU page preserves edits, invalidates pre-save polls, rejects failed opera
 	assert.match(root.textContent, /PPE debug logging Disabled/);
 	assert.doesNotMatch(root.textContent, /Bridge offload mask/);
 	assert.doesNotMatch(root.textContent, /Routed offload mask/);
+
+	// cpu_direct with kernel stats disabled shows an informational notice (not a warning) and keeps bound flows visible.
+	get = async () => ({
+		supported: true, admission_model: "direction_only", direction_mask: 7, direction_mask_valid: true,
+		sampled_at_ms: Date.now(), errors: [PPE_COUNTERS_DISABLED_ERROR], config_valid: true, engine_valid: true,
+		mask_valid: false, routed_mask_valid: false, debug_valid: true, flows_valid: true, entries_valid: true,
+		counters_valid: false, hooks_valid: true, total_packets_exact: "0", total_bytes_exact: "0",
+		engine_attached: true, engine_path: "cpu_direct", bridge_offload_enabled: true, bridge: "br-lan", bridge_offload_mask: 0,
+		wan_upstream: true, wan_downstream: true, onu_bridge: true,
+		routed_offload_mask: 0, bridge_offload_debug: false, active_ports: ["fttr3", "fttr128"],
+		fw4_hooks_ready: true, total_entries: 18, bound_entries: 1, bound_ipv4_entries: 1, bound_ipv6_entries: 0,
+		total_packets: 0, total_bytes: 0,
+		bound_flows: [{
+			index: "01d8c", state: "BND", pkt_type: "IPv4 5T",
+			orig_tuple: "192.0.2.5:38632->192.0.2.120:19008",
+			new_tuple: "192.0.2.5:38632->192.0.2.120:19008",
+			eth: "02:00:00:00:00:01->02:00:00:00:00:02", vlan: "128,0",
+			packets: 0, bytes: 0, counters_valid: false, packets_exact: "0", bytes_exact: "0",
+		}],
+	});
+	await poll();
+	assert.match(root.textContent, /CPU direct \(PPE\) mode is active/);
+	assert.doesNotMatch(root.textContent, /Some data sources are unavailable/);
+	assert.match(root.textContent, /Bound hardware flows 1/);
+	assert.match(root.textContent, /192\.0\.2\.5:38632->192\.0\.2\.120:19008/);
+	assert.match(root.textContent, /01d8c IPv4 5T .* 128,0 — —/);
+
+	// Legacy daemon payload omitting engine_path still resolves to NPU attached for backward compatibility.
+	const { engine_path: _omitted, ...legacySnapshot } = snapshot;
+	get = async () => legacySnapshot;
+	await poll();
+	assert.match(root.textContent, /NPU engine Attached/);
+	assert.match(root.textContent, /Engine path NPU attached/);
+
+	const { formatOffload } = await import("../src/view/components/formatters");
+	assert.match(
+		formatOffload({
+			enabled: true, routed_enabled: true, bridge_enabled: true,
+			engine_attached: true, engine_path: "cpu_direct", forwarding_verified: null,
+		}),
+		/NPU engine: Initialized · Engine path: CPU direct \(PPE\)/,
+	);
+	assert.match(
+		formatOffload({
+			enabled: true, routed_enabled: false, bridge_enabled: true,
+			engine_attached: true, forwarding_verified: null,
+		}),
+		/Engine attached: Yes · Forwarding verified: Unknown/,
+	);
 });

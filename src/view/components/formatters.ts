@@ -18,11 +18,21 @@ export function hasOffloadData(offload: DataPathOffloadStatus | null | undefined
 
 export function formatOffload(offload: DataPathOffloadStatus): string {
 	const tri = (value: boolean | null | undefined) => (value == null ? _("Unknown") : value ? _("Yes") : _("No"));
+	const enginePart =
+		offload.engine_path === "cpu_direct"
+			? `${_("NPU engine")}: ${
+					offload.engine_attached == null
+						? _("Unknown")
+						: offload.engine_attached
+							? _("Initialized")
+							: _("Detached")
+				}`
+			: `${_("Engine attached")}: ${tri(offload.engine_attached)}`;
 	const parts = [
 		`${_("Enabled")}: ${tri(offload.enabled)}`,
 		`${_("Routed")}: ${tri(offload.routed_enabled)}`,
 		`${_("Bridge")}: ${tri(offload.bridge_enabled)}`,
-		`${_("Engine attached")}: ${tri(offload.engine_attached)}`,
+		enginePart,
 	];
 	if (offload.engine_path) {
 		parts.push(`${_("Engine path")}: ${enginePathLabel(offload.engine_path)}`);
