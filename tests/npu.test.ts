@@ -62,6 +62,7 @@ class TestNode {
 		this.disabled = Boolean(attrs.disabled);
 	}
 	addEventListener(name: string, handler: () => void) { this.listeners[name] = handler; }
+	append(...children: unknown[]) { this.children.push(...children.filter((v) => v != null)); }
 	replaceChildren(...nodes: TestNode[]) { this.children = nodes; }
 	set textContent(value: string) { this.children = [value]; }
 	get textContent(): string { return this.children.map(v => v instanceof TestNode ? v.textContent : v).join(" "); }
@@ -86,6 +87,7 @@ test("NPU page preserves edits, invalidates pre-save polls, rejects failed opera
 	let writable = true;
 	Object.assign(globalThis, {
 		_: (value: string) => value, Node: TestNode,
+		document: { createDocumentFragment: () => new TestNode("#fragment") },
 		E: (tag: string, attrs: any, children: any) => new TestNode(tag, attrs, children),
 		L: {
 			view: { extend: (value: unknown) => value },

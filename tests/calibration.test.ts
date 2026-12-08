@@ -127,6 +127,9 @@ class CalibrationNode {
 	replaceChildren(...children: unknown[]) {
 		this.children = children;
 	}
+	append(...children: unknown[]) {
+		this.children.push(...children.filter((v) => v != null && v !== false));
+	}
 	addEventListener(type: string, handler: () => Promise<void>) {
 		if (type === "click") this.onclick = handler;
 	}
@@ -147,6 +150,7 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 	Object.assign(globalThis, {
 		_: (text: string) => text,
 		Node: CalibrationNode,
+		document: { createDocumentFragment: () => new CalibrationNode("#fragment") },
 		L: { hasViewPermission: () => true },
 		E: (tag: string, attrs: Record<string, unknown>, children: unknown) =>
 			new CalibrationNode(tag, attrs, children),
@@ -193,6 +197,7 @@ test("calibration profile dispatch and native reapply respect completion, busy s
 	const calls: string[] = [];
 	Object.assign(globalThis, {
 		window: { location: { pathname: "/calibration" }, setTimeout },
+		document: { createDocumentFragment: () => new CalibrationNode("#fragment") },
 		L: {
 			hasViewPermission: () => writable,
 			view: { extend: (value: unknown) => value },
