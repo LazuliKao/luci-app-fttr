@@ -2,6 +2,21 @@
  * Mixins only — this partial emits no CSS on its own, so views that include it
  * do not duplicate rules in their injected <style> blocks. */
 
+/* Theme probes. LuCI themes flag themselves on <html>, so rules that only make
+ * sense under one theme must be gated on that attribute. `$under` narrows the
+ * probe to a subtree, e.g. is-theme-argon("#view >"). */
+@mixin is-theme-argon($under: "") {
+	html[data-argon-mode] #{$under}& {
+		@content;
+	}
+}
+
+@mixin is-theme-vantage {
+	html[data-vt-look-theme] & {
+		@content;
+	}
+}
+
 @mixin fttr-card($padding: 14px 16px) {
 	padding: $padding;
 	border: 1px solid var(--fttr-border);

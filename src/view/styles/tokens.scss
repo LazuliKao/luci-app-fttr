@@ -1,5 +1,7 @@
 /* RTL9617C FTTR Dashboard — Vantage, Argon & Bootstrap (light/dark & mobile adaptive) */
 
+@use "shared" as *;
+
 $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.cbi-button-positive):not(.cbi-button-add):not(.cbi-button-save):not(.cbi-button-remove):not(.cbi-button-negative):not(.cbi-button-reset):not(.cbi-button-success):not(.cbi-button-download):not(.cbi-button-edit):not(.cbi-button-reload):not(.cbi-button-link):not(.primary):not(.danger):not(.btn-danger)";
 
 @mixin fttr-dark-palette {
@@ -150,12 +152,19 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.fttr-eyebrow {
+		/* Vantage and Bootstrap draw no hero banner, so the eyebrow only reads as
+		 * an accent label once Argon's card chrome is present. */
+		display: none;
 		color: var(--fttr-accent);
 		font-size: var(--v-fs-micro, 11px);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		margin: 0 0 4px;
 		text-transform: uppercase;
+
+		@include is-theme-argon {
+			display: block;
+		}
 	}
 
 	.fttr-page-header h2 {
@@ -196,9 +205,11 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		white-space: normal !important;
 	}
 
-	html[data-vt-look-theme] & .fttr-page-header h2 {
-		letter-spacing: -0.02em;
-		line-height: 1.2;
+	@include is-theme-vantage {
+		.fttr-page-header h2 {
+			letter-spacing: -0.02em;
+			line-height: 1.2;
+		}
 	}
 
 	.fttr-page-sub {
@@ -217,42 +228,44 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		flex-shrink: 0;
 	}
 
-	html[data-argon-mode] #view > & {
+	@include is-theme-argon("#view >") {
 		/* Argon paints a 2rem header::after primary banner behind #maincontent; elevate hero into a native card. */
 		gap: 0;
 	}
 
-	html[data-argon-mode] & .fttr-page-header {
-		margin: 0 0 18px;
-		padding: 18px 22px;
-		border: 1px solid var(--fttr-border);
-		border-radius: var(--fttr-radius);
-		background: var(--fttr-surface);
-		box-shadow: var(--fttr-shadow);
-	}
+	@include is-theme-argon {
+		.fttr-page-header {
+			margin: 0 0 18px;
+			padding: 18px 22px;
+			border: 1px solid var(--fttr-border);
+			border-radius: var(--fttr-radius);
+			background: var(--fttr-surface);
+			box-shadow: var(--fttr-shadow);
+		}
 
-	html[data-argon-mode] & label > input[type="checkbox"],
-	html[data-argon-mode] & label > input[type="radio"] {
-		/* Argon checkbox/radio alignment */
-		position: static;
-		top: auto;
-		right: auto;
-		vertical-align: middle;
-		flex: none;
-		margin: 0;
-	}
+		label > input[type="checkbox"],
+		label > input[type="radio"] {
+			/* Argon checkbox/radio alignment */
+			position: static;
+			top: auto;
+			right: auto;
+			vertical-align: middle;
+			flex: none;
+			margin: 0;
+		}
 
-	html[data-argon-mode] & :is(.cbi-button, .btn)#{$argon-button-exclusions} {
-		/* Argon neutral button contrast */
-		background-color: var(--fttr-btn-bg);
-		color: var(--fttr-btn-text);
-		border: 1px solid var(--fttr-btn-border);
-	}
+		:is(.cbi-button, .btn)#{$argon-button-exclusions} {
+			/* Argon neutral button contrast */
+			background-color: var(--fttr-btn-bg);
+			color: var(--fttr-btn-text);
+			border: 1px solid var(--fttr-btn-border);
+		}
 
-	html[data-argon-mode] & :is(.cbi-button, .btn)#{$argon-button-exclusions}:hover:not(:disabled) {
-		background-color: var(--fttr-btn-hover);
-		border-color: var(--fttr-accent-line);
-		color: var(--fttr-accent);
+		:is(.cbi-button, .btn)#{$argon-button-exclusions}:hover:not(:disabled) {
+			background-color: var(--fttr-btn-hover);
+			border-color: var(--fttr-accent-line);
+			color: var(--fttr-accent);
+		}
 	}
 
 	.cbi-section {
@@ -332,11 +345,13 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		border-bottom: 0;
 	}
 
-	html[data-vt-look-theme] & table.table thead th {
-		font-size: var(--v-fs-micro, 10.5px);
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		border-bottom-color: var(--v-line-2);
+	@include is-theme-vantage {
+		table.table thead th {
+			font-size: var(--v-fs-micro, 10.5px);
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			border-bottom-color: var(--v-line-2);
+		}
 	}
 
 	select {
@@ -457,9 +472,11 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 			gap: 10px;
 		}
 
-		html[data-argon-mode] & .fttr-page-header {
-			margin: 0 0 14px;
-			padding: 14px 16px;
+		@include is-theme-argon {
+			.fttr-page-header {
+				margin: 0 0 14px;
+				padding: 14px 16px;
+			}
 		}
 
 		.fttr-page-header h2,
