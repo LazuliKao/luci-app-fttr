@@ -150,20 +150,30 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		min-width: 0;
 		flex: 1 1 260px;
 	}
-
-	.fttr-eyebrow {
-		/* Vantage and Bootstrap draw no hero banner, so the eyebrow only reads as
+	/* Vantage and Bootstrap draw no hero banner, so the eyebrow only reads as
 		 * an accent label once Argon's card chrome is present. */
-		display: none;
-		color: var(--fttr-accent);
-		font-size: var(--v-fs-micro, 11px);
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		margin: 0 0 4px;
-		text-transform: uppercase;
-
+	> .fttr-page-title,
+	> .fttr-page-sub {
+		display: block;
 		@include is-theme-argon {
-			display: block;
+			display: none;
+		}
+	}
+	.fttr-page-header {
+		.fttr-page-heading {
+			display: none;
+			@include is-theme-argon {
+				display: block;
+			}
+			.fttr-eyebrow {
+				display: block;
+				color: var(--fttr-accent);
+				font-size: var(--v-fs-micro, 11px);
+				font-weight: 600;
+				letter-spacing: 0.12em;
+				margin: 0 0 4px;
+				text-transform: uppercase;
+			}
 		}
 	}
 
