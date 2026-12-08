@@ -8,7 +8,7 @@ import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
 import type { NpuStatus } from "./contracts/status";
 import npuCss from "./npu.css?inline";
-import { directionMaskText, exactCounter, maskText } from "./npu-data";
+import { directionMaskText, enginePathLabel, exactCounter, maskText } from "./npu-data";
 import tokensCss from "./styles/tokens.css?inline";
 
 function row(label: string, value: string | number | HTMLElement): HTMLElement {
@@ -72,7 +72,25 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 						_("Saved configuration"),
 						flag(npu.bridge_offload_enabled, npu.config_valid, _("Enabled"), _("Disabled")),
 					)}
-					{row(_("NPU engine"), flag(npu.engine_attached, npu.engine_valid, _("Attached"), _("Detached")))}
+					{row(
+						_("NPU engine"),
+						flag(
+							npu.engine_attached,
+							npu.engine_valid,
+							npu.engine_path === "cpu_direct" ? _("Initialized") : _("Attached"),
+							_("Detached"),
+						),
+					)}
+					{row(
+						_("Engine path"),
+						npu.engine_valid && npu.engine_attached && npu.engine_path ? (
+							<span class={`fttr-npu-state ${npu.engine_path === "cpu_direct" ? "info" : "ready"}`}>
+								{enginePathLabel(npu.engine_path)}
+							</span>
+						) : (
+							"—"
+						),
+					)}
 					{row(
 						directionOnly ? _("Direction admission") : _("Port admission"),
 						flag(admitted, admissionValid, _("Admitted"), _("Not admitted")),

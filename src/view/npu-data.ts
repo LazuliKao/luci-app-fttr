@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { NpuEnginePath } from "../api/generated/types";
+
+export function enginePathLabel(path: NpuEnginePath): string {
+	return path === "cpu_direct" ? _("CPU direct (PPE)") : _("NPU attached");
+}
 
 /** Never route hardware u64 counters through a JavaScript Number. */
 export function exactCounter(value: string | undefined, valid: boolean | undefined): string {

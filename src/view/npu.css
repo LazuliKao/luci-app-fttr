@@ -50,6 +50,11 @@
 	border-color: var(--fttr-warning-border);
 }
 
+.fttr-npu-state.info {
+	color: var(--fttr-info-color);
+	border-color: var(--fttr-info-border);
+}
+
 .fttr-npu-flows {
 	font-size: 12px;
 }

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-07 21:45+0800\n"
+"POT-Creation-Date: 2026-12-08 10:33+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -916,6 +916,9 @@ msgstr "CPE 连接请求端口"
 msgid "CPE Connection Request username"
 msgstr "CPE 连接请求用户名"
 
+msgid "CPU direct (PPE)"
+msgstr "CPU 直配 (PPE)"
+
 msgid "CPU usage (raw)"
 msgstr "CPU 使用率（原始）"
 
@@ -1292,6 +1295,9 @@ msgstr "引擎与准入状态"
 
 msgid "Engine attached"
 msgstr "引擎已挂接"
+
+msgid "Engine path"
+msgstr "引擎路径"
 
 msgid "Enroll device and select adapters"
 msgstr "纳管设备并选择适配器"
@@ -1862,6 +1868,9 @@ msgid ""
 "Inherit uses the entire global policy. A device override uses only the "
 "credentials entered here."
 msgstr "继承时使用整套全局策略；单独覆盖时仅使用在此填写的凭据。"
+
+msgid "Initialized"
+msgstr "已初始化"
 
 msgid "Inner filter (priority / VID / TPID-DEI)"
 msgstr "内层过滤（优先级 / VID / TPID-DEI）"
@@ -2561,6 +2570,9 @@ msgstr "注意：寄存器"
 
 msgid "NPU"
 msgstr "NPU"
+
+msgid "NPU attached"
+msgstr "NPU 挂接"
 
 msgid "NPU configuration"
 msgstr "NPU 配置"

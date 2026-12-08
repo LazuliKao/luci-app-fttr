@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-07 21:45+0800\n"
+"POT-Creation-Date: 2026-12-08 10:33+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -908,6 +908,9 @@ msgstr ""
 msgid "CPE Connection Request username"
 msgstr ""
 
+msgid "CPU direct (PPE)"
+msgstr ""
+
 msgid "CPU usage (raw)"
 msgstr ""
 
@@ -1281,6 +1284,9 @@ msgid "Engine and admission status"
 msgstr ""
 
 msgid "Engine attached"
+msgstr ""
+
+msgid "Engine path"
 msgstr ""
 
 msgid "Enroll device and select adapters"
@@ -1844,6 +1850,9 @@ msgstr ""
 msgid ""
 "Inherit uses the entire global policy. A device override uses only the "
 "credentials entered here."
+msgstr ""
+
+msgid "Initialized"
 msgstr ""
 
 msgid "Inner filter (priority / VID / TPID-DEI)"
@@ -2543,6 +2552,9 @@ msgid "Note: Register"
 msgstr ""
 
 msgid "NPU"
+msgstr ""
+
+msgid "NPU attached"
 msgstr ""
 
 msgid "NPU configuration"

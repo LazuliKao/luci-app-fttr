@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { DataPathOffloadStatus } from "../../api/generated/types";
+import { enginePathLabel } from "../npu-data";
 
 export const text = (value: unknown): string =>
 	value === null || value === undefined || value === "" ? "—" : String(value);
@@ -17,13 +18,17 @@ export function hasOffloadData(offload: DataPathOffloadStatus | null | undefined
 
 export function formatOffload(offload: DataPathOffloadStatus): string {
 	const tri = (value: boolean | null | undefined) => (value == null ? _("Unknown") : value ? _("Yes") : _("No"));
-	return [
+	const parts = [
 		`${_("Enabled")}: ${tri(offload.enabled)}`,
 		`${_("Routed")}: ${tri(offload.routed_enabled)}`,
 		`${_("Bridge")}: ${tri(offload.bridge_enabled)}`,
 		`${_("Engine attached")}: ${tri(offload.engine_attached)}`,
-		`${_("Forwarding verified")}: ${tri(offload.forwarding_verified)}`,
-	].join(" · ");
+	];
+	if (offload.engine_path) {
+		parts.push(`${_("Engine path")}: ${enginePathLabel(offload.engine_path)}`);
+	}
+	parts.push(`${_("Forwarding verified")}: ${tri(offload.forwarding_verified)}`);
+	return parts.join(" · ");
 }
 
 /**
