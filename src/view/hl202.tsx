@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { isPageHidden } from "../visibility";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { PageHeader } from "./components/page-header";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
@@ -10,8 +10,8 @@ import type { DeviceMeta } from "./contracts/hl202";
 import { setHl202Badge, text } from "./hl202/dom";
 import { createAccountsPanel, createConsolePanel, createReportPanel, isBusy } from "./hl202/panels";
 import { list, type Target } from "./hl202/rpc";
-import hl202Css from "./hl202.css?inline";
-import tokensCss from "./styles/tokens.css?inline";
+import hl202Css from "./hl202.scss?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 function renderPage(): HTMLElement {
 	const select = (

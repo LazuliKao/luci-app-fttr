@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { NativeCalibrationInfo, PlatformInfoReply } from "../../api/generated/types";
-import calibrationCss from "../calibration.css?inline";
+import calibrationCss from "../calibration.scss?inline";
 import { applyCalibration, getCalibrationDetails } from "../contracts/api";
-import tokensCss from "../styles/tokens.css?inline";
-import badgeCss from "./badge.css?inline";
+import tokensCss from "../styles/tokens.scss?inline";
+import badgeCss from "./badge.scss?inline";
 import { PageHeader } from "./page-header";
 import { ViewStyle } from "./view-style";
 

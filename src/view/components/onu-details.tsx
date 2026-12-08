@@ -13,7 +13,7 @@ import {
 	type Value,
 } from "../contracts/mib";
 import type { SubGateway as OnuDetails } from "../contracts/status";
-import tokensCss from "../styles/tokens.css?inline";
+import tokensCss from "../styles/tokens.scss?inline";
 import { withTimeout } from "../timeout";
 import {
 	Badge,
@@ -26,9 +26,9 @@ import {
 	RegistrationBadge,
 	WifiSyncBadge,
 } from "./badge";
-import badgeCss from "./badge.css?inline";
+import badgeCss from "./badge.scss?inline";
 import { formatOffload, formatPower, formatUptime, hasOffloadData, isSubGatewayRxHigh, text } from "./formatters";
-import onuDetailsCss from "./onu-details.css?inline";
+import onuDetailsCss from "./onu-details.scss?inline";
 import { createTabMenu } from "./tabs";
 import { ViewStyle } from "./view-style";
 

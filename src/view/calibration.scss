@@ -1,0 +1,110 @@
+@use "styles/shared" as *;
+
+.fttr-calibration {
+	.fttr-grid-2 {
+		@include fttr-grid(300px, 14px);
+	}
+
+	.fttr-grid-3 {
+		@include fttr-grid(200px, 12px);
+	}
+
+	.fttr-grid-4 {
+		@include fttr-grid(140px, 12px);
+	}
+
+	.fttr-card {
+		@include fttr-card(14px 16px);
+	}
+
+	.fttr-stat-tile {
+		@include fttr-card(10px 12px);
+	}
+
+	.fttr-stat-tile .label {
+		font-size: 11.5px;
+		color: var(--fttr-muted);
+		margin-bottom: 4px;
+	}
+
+	.fttr-stat-tile .val {
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--fttr-text);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fttr-kv-row {
+		@include fttr-kv-row;
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.fttr-kv-label {
+		color: var(--fttr-muted);
+	}
+
+	.fttr-dropzone {
+		border: 1px dashed var(--fttr-border-2);
+		border-radius: var(--fttr-radius-ctl);
+		padding: 22px;
+		text-align: center;
+		background: var(--fttr-inset);
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease;
+
+		&:hover {
+			background: var(--fttr-accent-soft);
+			border-color: var(--fttr-accent-line);
+		}
+	}
+
+	.fttr-hash {
+		font-family: var(--fttr-mono);
+		font-size: 12px;
+		background: var(--fttr-inset);
+		padding: 2px 6px;
+		border-radius: var(--fttr-radius-ctl);
+		border: 1px solid var(--fttr-border);
+		color: var(--fttr-text);
+		cursor: pointer;
+		user-select: all;
+		transition:
+			border-color 0.18s ease,
+			background-color 0.18s ease;
+
+		&:hover {
+			border-color: var(--fttr-accent-line);
+			background: var(--fttr-accent-soft);
+		}
+
+		&.copied {
+			background: var(--fttr-success-bg);
+			color: var(--fttr-success-color);
+			border-color: var(--fttr-success-border);
+		}
+	}
+
+	.cbi-tabmenu {
+		margin-top: 12px;
+		margin-bottom: 0;
+		user-select: none;
+	}
+
+	#fttr-cal-panels-container > .cbi-section {
+		margin-top: 0;
+		border-top-left-radius: 0;
+	}
+
+	.fttr-cal-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-top: 14px;
+	}
+}

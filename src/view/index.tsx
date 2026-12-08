@@ -9,7 +9,7 @@ import {
 	getWifiSyncBadgeSpec,
 	updateBadge,
 } from "./components/badge";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import {
 	formatBytes,
 	formatFirmware,
@@ -28,8 +28,8 @@ import { ViewStyle } from "./components/view-style";
 import type { PlatformInfoReply } from "./contracts/api";
 import { getNetworkDevices, getPlatformInfo, getStatus } from "./contracts/api";
 import type { FttrStatus, NetworkDevices, SubGateway, SwitchPortStatus } from "./contracts/status";
-import indexCss from "./index.css?inline";
-import tokensCss from "./styles/tokens.css?inline";
+import indexCss from "./index.scss?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 const poll = L.Poll;

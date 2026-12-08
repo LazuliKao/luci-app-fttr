@@ -2,7 +2,7 @@
 
 import type { PlatformInfoReply } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { createFecMonitor } from "./components/fec-monitor";
 import {
 	formatAge,
@@ -21,8 +21,8 @@ import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import { getPlatformInfo, getStatus } from "./contracts/api";
 import { eqdText, type FttrStatus as FttrHardwareStatus, type SubGateway } from "./contracts/status";
-import hardwareCss from "./hardware.css?inline";
-import tokensCss from "./styles/tokens.css?inline";
+import hardwareCss from "./hardware.scss?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 

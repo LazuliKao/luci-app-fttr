@@ -1,0 +1,76 @@
+@use "styles/shared" as *;
+
+.fttr-hardware {
+	.fttr-grid-2 {
+		@include fttr-grid(300px, 14px);
+	}
+
+	.fttr-grid-3 {
+		@include fttr-grid(220px, 14px);
+	}
+
+	.fttr-card {
+		@include fttr-card(14px 16px);
+	}
+
+	.fttr-kv-row {
+		@include fttr-kv-row;
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.fttr-kv-label {
+		color: var(--fttr-muted);
+	}
+
+	.fttr-onu-card {
+		position: relative;
+		margin-bottom: 16px;
+	}
+
+	.fttr-card-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.fttr-card-title-group {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.fttr-card-meta-tags {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.fttr-btn-subtle {
+		@include fttr-btn-subtle(4px 10px);
+
+		&:hover {
+			background: var(--fttr-accent-soft);
+			border-color: var(--fttr-accent-line);
+			color: var(--fttr-accent);
+		}
+	}
+
+	.cbi-tabmenu {
+		margin-top: 12px;
+		margin-bottom: 0;
+		user-select: none;
+	}
+
+	#fttr-panels-container > .cbi-section {
+		margin-top: 0;
+		border-top-left-radius: 0;
+	}
+}

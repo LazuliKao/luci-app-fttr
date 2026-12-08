@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { CalibrationMode, CalibrationVersion, PlatformInfoReply } from "../api/generated/types";
-import calibrationCss from "./calibration.css?inline";
-import badgeCss from "./components/badge.css?inline";
+import calibrationCss from "./calibration.scss?inline";
+import badgeCss from "./components/badge.scss?inline";
 import {
 	calibratedAdc,
 	calibratedTemperature,
@@ -23,7 +23,7 @@ import {
 	saveCalibration,
 	selectCalibration,
 } from "./contracts/api";
-import tokensCss from "./styles/tokens.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 

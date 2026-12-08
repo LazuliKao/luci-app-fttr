@@ -2,14 +2,14 @@
 
 import { uciDefaults } from "../api/generated/uci-defaults";
 import { isPageHidden } from "../visibility";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
 import type { NpuStatus } from "./contracts/status";
-import npuCss from "./npu.css?inline";
+import npuCss from "./npu.scss?inline";
 import { directionMaskText, enginePathLabel, exactCounter, maskText } from "./npu-data";
-import tokensCss from "./styles/tokens.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 function row(label: string, value: string | number | HTMLElement): HTMLElement {
 	return (

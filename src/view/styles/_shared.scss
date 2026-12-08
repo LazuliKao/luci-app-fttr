@@ -1,0 +1,43 @@
+/* Shared building blocks for FTTR view stylesheets.
+ * Mixins only — this partial emits no CSS on its own, so views that include it
+ * do not duplicate rules in their injected <style> blocks. */
+
+@mixin fttr-card($padding: 14px 16px) {
+	padding: $padding;
+	border: 1px solid var(--fttr-border);
+	border-radius: var(--fttr-radius-ctl);
+	background: var(--fttr-inset);
+}
+
+@mixin fttr-grid($min-width, $gap: 14px, $margin: 10px 0) {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, #{$min-width}), 1fr));
+	gap: $gap;
+	margin: $margin;
+}
+
+@mixin fttr-kv-row($padding: 6px 0) {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: $padding;
+	border-bottom: 1px dashed var(--fttr-border);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+@mixin fttr-btn-subtle($padding: 3px 9px, $text-decoration: none) {
+	font-size: 12px;
+	padding: $padding;
+	border: 1px solid var(--fttr-border-2);
+	background: var(--fttr-surface);
+	color: var(--fttr-text);
+	border-radius: var(--fttr-radius-ctl);
+	cursor: pointer;
+	text-decoration: $text-decoration;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease,
+		color 0.15s ease;
+}

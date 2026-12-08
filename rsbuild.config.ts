@@ -1,6 +1,8 @@
 import { defineConfig, rspack } from "@rsbuild/core";
+import { pluginSass } from "@rsbuild/plugin-sass";
 
 export default defineConfig({
+	plugins: [pluginSass()],
 	source: {
 		entry: {
 			index: "./src/view/index.tsx",

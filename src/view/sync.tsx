@@ -2,7 +2,7 @@
 
 import type { AcsWakeStatus } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
@@ -11,8 +11,8 @@ import { ViewStyle } from "./components/view-style";
 import { checkConfig, getStatus, getSync, type SyncAction, sync } from "./contracts/api";
 import { requirePage } from "./contracts/capabilities";
 import type { AcsBootstrap, ConfigCheck, DeviceSync, Lifecycle, SyncItem, SyncStatus } from "./contracts/provisioning";
-import tokensCss from "./styles/tokens.css?inline";
-import syncCss from "./sync.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
+import syncCss from "./sync.scss?inline";
 
 const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | "danger" | "info" | "neutral" }> = {
 	ready: { label: _("Ready"), type: "success" },

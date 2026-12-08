@@ -29,18 +29,19 @@
 		"prepare": "husky"
 	},
 	"lint-staged": {
-		"src/**/*.{js,ts,tsx,jsx,json}": [
+		"src/**/*.{js,ts,tsx,jsx,json,scss}": [
 			"biome check --write --no-errors-on-unmatched"
 		]
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.0",
+		"@biomejs/biome": "^2.6.10",
 		"@commitlint/cli": "^19.8.1",
 		"@commitlint/config-conventional": "^19.8.1",
 		"@dotenvx/dotenvx": "^2.19.1",
 		"@iconify-json/fluent": "^1.2.61",
 		"@lazulikao/luci-types": "github:LazuliKao/luci-types#4794a5462f1ba66bff5e3cf13058feab09c20eb4",
 		"@rsbuild/core": "^2.1.9",
+		"@rsbuild/plugin-sass": "2.1.0",
 		"@types/node": "^22.19.21",
 		"husky": "^9.1.7",
 		"lint-staged": "^14.0.1",

@@ -5,7 +5,7 @@ import { isPageHidden } from "../visibility";
 import { formatAge, formatSubGatewayRxWarning, isSubGatewayRxHigh } from "./components/formatters";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
-import tokensCss from "./styles/tokens.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 import {
 	countFilteredNodes,
 	createTopologyGraph,
@@ -17,7 +17,7 @@ import { TOPOLOGY_ICONS, type TopologyIconName } from "./topology/icons";
 import { CONTROLLER_ID, clientKey, counts, type Selection } from "./topology/model";
 import { badge, relationText, renderDetails } from "./topology/presentation";
 import { errorText, TopologyStore } from "./topology/store";
-import topologyCss from "./topology/style.css?inline";
+import topologyCss from "./topology/style.scss?inline";
 
 const view = L.view;
 const poll = L.Poll;

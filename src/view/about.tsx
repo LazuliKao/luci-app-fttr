@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type { PlatformInfoReply } from "../api/generated/types";
-import aboutCss from "./about.css?inline";
-import badgeCss from "./components/badge.css?inline";
+import aboutCss from "./about.scss?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getPlatformInfo } from "./contracts/api";
-import tokensCss from "./styles/tokens.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 

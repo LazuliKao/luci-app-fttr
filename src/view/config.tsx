@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { uciDefaults, uciPresets } from "../api/generated/uci-defaults";
-import badgeCss from "./components/badge.css?inline";
+import badgeCss from "./components/badge.scss?inline";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
@@ -15,7 +15,7 @@ import { checkConfig, getPlatformInfo, getStatus, reloadConfig, restartService }
 import { type Capabilities, getCapabilities } from "./contracts/capabilities";
 import type { ConfigCheck } from "./contracts/provisioning";
 import type { FttrStatus, SubGateway } from "./contracts/status";
-import tokensCss from "./styles/tokens.css?inline";
+import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 const uci = L.uci;

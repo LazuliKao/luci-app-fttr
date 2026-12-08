@@ -2,7 +2,7 @@ import { registerHooks } from "node:module";
 
 registerHooks({
 	load(url, context, nextLoad) {
-		if (url.endsWith(".css?inline") || url.endsWith(".css")) {
+		if (url.endsWith(".scss?inline") || url.endsWith(".scss")) {
 			return {
 				format: "module",
 				source: "export default '';",

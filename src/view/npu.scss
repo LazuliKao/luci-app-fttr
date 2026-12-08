@@ -1,3 +1,5 @@
+@use "styles/shared" as *;
+
 .fttr-npu-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -12,15 +14,15 @@
 	border-bottom: 1px dashed var(--fttr-border);
 	font-size: 13px;
 	font-variant-numeric: tabular-nums;
-}
 
-.fttr-npu-row:last-child {
-	border-bottom: none;
-}
+	&:last-child {
+		border-bottom: none;
+	}
 
-.fttr-npu-row strong {
-	text-align: right;
-	overflow-wrap: anywhere;
+	strong {
+		text-align: right;
+		overflow-wrap: anywhere;
+	}
 }
 
 .fttr-npu-note {
@@ -38,36 +40,33 @@
 	border-radius: var(--fttr-radius-ctl);
 	background: var(--fttr-inset);
 	font-size: 12px;
-}
 
-.fttr-npu-state.ready {
-	color: var(--fttr-good);
-	border-color: var(--fttr-success-border);
-}
+	&.ready {
+		color: var(--fttr-good);
+		border-color: var(--fttr-success-border);
+	}
 
-.fttr-npu-state.pending {
-	color: var(--fttr-warn);
-	border-color: var(--fttr-warning-border);
-}
+	&.pending {
+		color: var(--fttr-warn);
+		border-color: var(--fttr-warning-border);
+	}
 
-.fttr-npu-state.info {
-	color: var(--fttr-info-color);
-	border-color: var(--fttr-info-border);
+	&.info {
+		color: var(--fttr-info-color);
+		border-color: var(--fttr-info-border);
+	}
 }
 
 .fttr-npu-flows {
 	font-size: 12px;
-}
 
-.fttr-npu-flows td {
-	overflow-wrap: anywhere;
+	td {
+		overflow-wrap: anywhere;
+	}
 }
 
 .fttr-npu-card {
-	padding: 14px 16px;
-	border: 1px solid var(--fttr-border);
-	border-radius: var(--fttr-radius-ctl);
-	background: var(--fttr-inset);
+	@include fttr-card(14px 16px);
 	margin-bottom: 14px;
 }
 
@@ -92,14 +91,14 @@
 	cursor: pointer;
 	margin: 0;
 	user-select: none;
-}
 
-.fttr-npu-checkbox-label input[type="checkbox"] {
-	margin: 0;
-	cursor: pointer;
-	width: 17px;
-	height: 17px;
-	flex-shrink: 0;
+	input[type="checkbox"] {
+		margin: 0;
+		cursor: pointer;
+		width: 17px;
+		height: 17px;
+		flex-shrink: 0;
+	}
 }
 
 .fttr-npu-label-text {
@@ -122,13 +121,13 @@
 
 .fttr-npu-dir-header {
 	margin: 16px 0 10px;
-}
 
-.fttr-npu-dir-header h4 {
-	margin: 0;
-	font-size: 14px;
-	font-weight: 600;
-	color: var(--fttr-text);
+	h4 {
+		margin: 0;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--fttr-text);
+	}
 }
 
 .fttr-npu-dir-grid {
@@ -139,10 +138,7 @@
 }
 
 .fttr-npu-dir-card {
-	padding: 12px 14px;
-	border: 1px solid var(--fttr-border);
-	border-radius: var(--fttr-radius-ctl);
-	background: var(--fttr-inset);
+	@include fttr-card(12px 14px);
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
@@ -150,10 +146,10 @@
 	transition:
 		border-color 0.18s ease,
 		background-color 0.18s ease;
-}
 
-.fttr-npu-dir-card:hover {
-	border-color: var(--fttr-accent-line);
+	&:hover {
+		border-color: var(--fttr-accent-line);
+	}
 }
 
 .fttr-npu-card-desc {
@@ -173,10 +169,10 @@
 	font-size: 12.5px;
 	line-height: 1.55;
 	color: var(--fttr-text);
-}
 
-.fttr-npu-notes-box p {
-	margin: 4px 0;
+	p {
+		margin: 4px 0;
+	}
 }
 
 .fttr-npu-actions {

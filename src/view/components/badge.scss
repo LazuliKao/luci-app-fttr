@@ -1,0 +1,69 @@
+/* RTL9617C dot-pill status badges matching luci-app-rtl9617c-{pon,pe,qos-v2} */
+
+@use "sass:list";
+
+$badge-variants: (
+	"success": (
+		"--fttr-good",
+		"#2dce89",
+		"28%",
+	),
+	"warning": (
+		"--fttr-warn",
+		"#fb6340",
+		"32%",
+	),
+	"danger": (
+		"--fttr-danger",
+		"#f5365c",
+		"32%",
+	),
+	"info": (
+		"--fttr-accent",
+		"#5e72e4",
+		"30%",
+	),
+);
+
+:is(.fttr-badge, .hl202-badge) {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 9px;
+	border-radius: var(--fttr-radius-ctl, 6px);
+	background: var(--fttr-inset, #f6f9fc);
+	border: 1px solid var(--fttr-border-soft, var(--fttr-border, #dee2e6));
+	color: var(--fttr-text, inherit);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.4;
+	white-space: nowrap;
+	flex-shrink: 0;
+	max-width: 100%;
+	font-variant-numeric: tabular-nums;
+
+	&::before {
+		content: "";
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--fttr-muted, #626f80);
+		flex-shrink: 0;
+	}
+}
+
+@each $name, $variant in $badge-variants {
+	$color: "var(#{list.nth($variant, 1)}, #{list.nth($variant, 2)})";
+
+	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name}) {
+		border-color: color-mix(in srgb, #{$color} #{list.nth($variant, 3)}, var(--fttr-border, #dee2e6));
+	}
+
+	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name})::before {
+		background: #{$color};
+	}
+}
+
+:is(.fttr-badge-neutral, .hl202-badge-neutral)::before {
+	background: var(--fttr-muted, #626f80);
+}
