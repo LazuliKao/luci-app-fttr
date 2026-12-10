@@ -23,6 +23,9 @@
 				"luci-rpc": [
 					"getNetworkDevices"
 				],
+				"luci.fttr_device": [
+					"status"
+				],
 				"luci.rtl9617c-pe": [
 					"status"
 				],

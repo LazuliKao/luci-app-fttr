@@ -2,6 +2,7 @@
 import { getFttrClient } from "../api/client";
 import type { TopologyReply } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatAge, formatSubGatewayRxWarning, isSubGatewayRxHigh } from "./components/formatters";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
@@ -773,15 +774,18 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 }
 
 export const main = view.extend({
-	async load(): Promise<LoadResult> {
-		try {
-			return { snapshot: await getFttrClient().getTopology(), error: null };
-		} catch (error) {
-			return { snapshot: null, error: errorText(error) };
-		}
+	async load(): Promise<Guarded<LoadResult>> {
+		return loadWithDeviceTree(async () => {
+			try {
+				return { snapshot: await getFttrClient().getTopology(), error: null };
+			} catch (error) {
+				return { snapshot: null, error: errorText(error) };
+			}
+		});
 	},
-	render(initial: LoadResult): HTMLElement {
+	render(initial: Guarded<LoadResult>): HTMLElement {
 		activePage?.destroy();
+		if (initial === MISSING_NODE) return missingNodePage(_("Topology"));
 		activePage = createTopologyPage(initial);
 		return activePage.element;
 	},

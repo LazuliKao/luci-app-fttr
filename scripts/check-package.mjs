@@ -15,10 +15,14 @@ export function checkPackage(directory) {
 	const aclFile = path.join(root, "usr/share/rpcd/acl.d/luci-app-fttr.json");
 	requireFile(menuFile);
 	requireFile(aclFile);
+	requireFile(path.join(root, "usr/libexec/rpcd/luci.fttr_device"));
 	const menu = JSON.parse(fs.readFileSync(menuFile, "utf8"));
 	const acl = JSON.parse(fs.readFileSync(aclFile, "utf8"));
 	if (!menu["admin/network/fttr"] || !acl["luci-app-fttr"]) {
 		throw new Error("Missing FTTR menu or ACL group");
+	}
+	if (!acl["luci-app-fttr"].read?.ubus?.["luci.fttr_device"]?.includes("status")) {
+		throw new Error("Missing FTTR device-tree status ACL");
 	}
 	requireFile(path.join(htdocs, "luci-static/resources/view/fttr/index.js"));
 	let views = 0;

@@ -3,6 +3,7 @@
 import type { PlatformInfoReply } from "../api/generated/types";
 import aboutCss from "./about.scss?inline";
 import badgeCss from "./components/badge.scss?inline";
+import { loadWithDeviceTree, MISSING_NODE } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getPlatformInfo } from "./contracts/api";
@@ -236,7 +237,8 @@ function renderAboutPage(platform: PlatformInfoReply | null): HTMLElement {
 
 const main = view.extend({
 	async load(): Promise<PlatformInfoReply | null> {
-		return getPlatformInfo().catch(() => null);
+		const result = await loadWithDeviceTree(() => getPlatformInfo().catch(() => null));
+		return result === MISSING_NODE ? null : result;
 	},
 	render(platform: PlatformInfoReply | null): HTMLElement {
 		return renderAboutPage(platform);

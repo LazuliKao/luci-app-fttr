@@ -22,7 +22,8 @@ function fixture(t) {
 	const menuPath = path.join(sourceDir, "root/usr/share/luci/menu.d/luci-app-fttr.json");
 	const files = {
 		"root/usr/share/luci/menu.d/luci-app-fttr.json": JSON.stringify(menu),
-		"root/usr/share/rpcd/acl.d/luci-app-fttr.json": '{"luci-app-fttr":{"read":{}}}',
+		"root/usr/share/rpcd/acl.d/luci-app-fttr.json": '{"luci-app-fttr":{"read":{"ubus":{"luci.fttr_device":["status"]}}}}',
+		"root/usr/libexec/rpcd/luci.fttr_device": "#!/bin/sh\n",
 		"htdocs/luci-static/resources/view/fttr/index.js": "return {};",
 		"htdocs/luci-static/resources/view/fttr/about.js": "return {};",
 		"po/templates/fttr.pot": 'msgid "Status"\nmsgstr ""\n',
@@ -86,7 +87,7 @@ test("missing ACL or translations prevents publication", (t) => {
 	const f = fixture(t);
 	fs.rmSync(path.join(f.sourceDir, "root/usr/share/rpcd/acl.d/luci-app-fttr.json"));
 	assert.throws(() => generatePackage(f), /luci-app-fttr\.json/);
-	fs.writeFileSync(path.join(f.sourceDir, "root/usr/share/rpcd/acl.d/luci-app-fttr.json"), '{"luci-app-fttr":{"read":{}}}');
+	fs.writeFileSync(path.join(f.sourceDir, "root/usr/share/rpcd/acl.d/luci-app-fttr.json"), '{"luci-app-fttr":{"read":{"ubus":{"luci.fttr_device":["status"]}}}}');
 	fs.rmSync(path.join(f.sourceDir, "po/zh_Hans"), { recursive: true });
 	assert.throws(() => generatePackage(f), /no translations/);
 });

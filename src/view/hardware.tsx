@@ -3,6 +3,7 @@
 import type { PlatformInfoReply } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { createFecMonitor } from "./components/fec-monitor";
 import {
 	formatAge,
@@ -442,11 +443,14 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 }
 
 const main = view.extend({
-	async load(): Promise<{ status: FttrHardwareStatus; platform: PlatformInfoReply }> {
-		const [status, platform] = await Promise.all([getStatus(), getPlatformInfo()]);
-		return { status, platform };
+	async load(): Promise<Guarded<{ status: FttrHardwareStatus; platform: PlatformInfoReply }>> {
+		return loadWithDeviceTree(async () => {
+			const [status, platform] = await Promise.all([getStatus(), getPlatformInfo()]);
+			return { status, platform };
+		});
 	},
-	render(data: { status: FttrHardwareStatus; platform: PlatformInfoReply }): HTMLElement {
+	render(data: Guarded<{ status: FttrHardwareStatus; platform: PlatformInfoReply }>): HTMLElement {
+		if (data === MISSING_NODE) return missingNodePage(_("FTTR hardware status"));
 		return renderHardwarePage(data.status, data.platform);
 	},
 	handleSaveApply: null,

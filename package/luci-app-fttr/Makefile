@@ -13,6 +13,10 @@ LUCI_MAINTAINER:=LazuliKao
 # Rsbuild already minifies modern JS that the legacy jsmin cannot parse.
 LUCI_MINIFY_JS:=0
 
+define Build/Prepare/luci-app-fttr
+	chmod 0755 $(PKG_BUILD_DIR)/root/usr/libexec/rpcd/luci.fttr_device
+endef
+
 include $(TOPDIR)/feeds/luci/luci.mk
 
 # call BuildPackage - OpenWrt buildroot signature

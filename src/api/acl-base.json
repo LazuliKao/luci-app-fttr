@@ -4,6 +4,7 @@
 		"read": {
 			"uci": ["fttr"],
 			"ubus": {
+				"luci.fttr_device": ["status"],
 				"luci-rpc": ["getNetworkDevices"],
 				"luci.rtl9617c-pe": ["status"],
 				"luci.rtl9617c-pon": ["status"]

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Read only the running device tree; this endpoint does not depend on fttrd.
+case "$1" in
+	list) echo '{"status":{}}' ;;
+	call)
+		[ "$2" = status ] || exit 1
+		dt=/sys/firmware/devicetree/base
+		state=unknown
+		if [ -d "$dt" ] && [ -r "$dt" ] && [ -x "$dt" ] && [ -r "$dt/compatible" ]; then
+			compatible=$(tr '\000' '\n' < "$dt/compatible")
+			if printf '%s\n' "$compatible" | grep -Fxq 'h3c,hm2004-du'; then
+				if [ -d "$dt/fmcs" ]; then
+					state=present
+				elif [ ! -e "$dt/fmcs" ]; then
+					state=missing_node
+				fi
+			fi
+		fi
+		printf '{"state":"%s"}\n' "$state"
+		;;
+	*) exit 1 ;;
+esac

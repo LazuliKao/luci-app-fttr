@@ -15,6 +15,7 @@ export function generatePackage({ sourceDir, outputDir, version, sourceCommit, l
 	for (const directory of ["htdocs", "root", "po"]) {
 		fs.cpSync(path.join(sourceDir, directory), path.join(outputDir, directory), { recursive: true });
 	}
+	fs.chmodSync(path.join(outputDir, "root/usr/libexec/rpcd/luci.fttr_device"), 0o755);
 	const template = fs.readFileSync(path.join(sourceDir, "Makefile"), "utf8");
 	if ((template.match(/^PKG_VERSION:=.*$/gm) || []).length !== 1) throw new Error("Expected one PKG_VERSION");
 	fs.writeFileSync(path.join(outputDir, "Makefile"), template.replace(/^PKG_VERSION:=.*$/m, `PKG_VERSION:=${version}`));

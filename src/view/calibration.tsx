@@ -10,6 +10,7 @@ import {
 	calibrationApplyOutcome,
 	temperatureTarget,
 } from "./components/calibration-model";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { renderFactoryCalibration } from "./components/factory-calibration";
 import { PageHeader } from "./components/page-header";
 import { createTabMenu, type TabItem } from "./components/tabs";
@@ -1336,18 +1337,25 @@ export async function loadCalibrationPage() {
 }
 
 const main = view.extend({
-	async load(): Promise<{
-		platform: PlatformInfoReply;
-		info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
-	}> {
-		const platform = await getPlatformInfo();
-		const info = await loadCalibrationForPlatform(platform);
-		return { platform, info };
+	async load(): Promise<
+		Guarded<{
+			platform: PlatformInfoReply;
+			info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
+		}>
+	> {
+		return loadWithDeviceTree(async () => {
+			const platform = await getPlatformInfo();
+			const info = await loadCalibrationForPlatform(platform);
+			return { platform, info };
+		});
 	},
-	render(data: {
-		platform: PlatformInfoReply;
-		info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
-	}): HTMLElement {
+	render(
+		data: Guarded<{
+			platform: PlatformInfoReply;
+			info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
+		}>,
+	): HTMLElement {
+		if (data === MISSING_NODE) return missingNodePage(_("Optical calibration"));
 		const { platform, info } = data;
 		if (!info)
 			return (

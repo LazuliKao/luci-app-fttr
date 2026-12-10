@@ -3,6 +3,7 @@
 import { uciDefaults } from "../api/generated/uci-defaults";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
@@ -518,11 +519,14 @@ function renderPage(): HTMLElement {
 }
 
 const main = L.view.extend({
-	async load(): Promise<{ supported: boolean; platformId: string | null }> {
-		const platform = await getPlatformInfo();
-		return { supported: platform.operations.npu_offload, platformId: platform.platform_id };
+	async load(): Promise<Guarded<{ supported: boolean; platformId: string | null }>> {
+		return loadWithDeviceTree(async () => {
+			const platform = await getPlatformInfo();
+			return { supported: platform.operations.npu_offload, platformId: platform.platform_id };
+		});
 	},
-	render(data: boolean | { supported: boolean; platformId: string | null }): HTMLElement {
+	render(data: Guarded<boolean | { supported: boolean; platformId: string | null }>): HTMLElement {
+		if (data === MISSING_NODE) return missingNodePage(_("NPU"));
 		const supported = typeof data === "boolean" ? data : data.supported;
 		const platformId = typeof data === "boolean" ? null : data.platformId;
 		if (!supported)

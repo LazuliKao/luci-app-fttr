@@ -2,6 +2,7 @@
 
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
@@ -345,8 +346,9 @@ const view = L.view;
 if (!("extend" in view) || typeof view.extend !== "function") throw new Error("LuCI view extension is unavailable");
 const main: unknown = Reflect.apply(view.extend, view, [
 	{
-		load: () => requirePage("hl202"),
-		render: renderPage,
+		load: () => loadWithDeviceTree(() => requirePage("hl202")),
+		render: (data: Guarded<void>) =>
+			data === MISSING_NODE ? missingNodePage(_("HL202 sub-gateway management")) : renderPage(),
 		handleSave: null,
 		handleSaveApply: null,
 		handleReset: null,

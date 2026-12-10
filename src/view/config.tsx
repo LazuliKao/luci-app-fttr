@@ -2,6 +2,7 @@
 
 import { uciDefaults, uciPresets } from "../api/generated/uci-defaults";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
@@ -76,52 +77,60 @@ const fallbackPlatform: PlatformInfoReply = {
 };
 
 const main = view.extend({
-	async load(): Promise<InitialCheck> {
-		let capabilities: Capabilities | undefined;
-		let capabilityError: string | undefined;
-		try {
-			capabilities = await getCapabilities();
-		} catch (error) {
-			capabilityError = String(error instanceof Error ? error.message : error);
-		}
-		if (capabilities && !capabilities.pages.config) {
-			throw new Error(_("This page is not supported by the installed FTTR build."));
-		}
-		const [platformResult] = await Promise.all([
-			getPlatformInfo().catch((error: unknown) => ({
-				error: String(error instanceof Error ? error.message : error),
-			})),
-			uci.load("fttr"),
-		]);
-		const platform = "error" in platformResult ? fallbackPlatform : platformResult;
-		addMissingSection("acs", uciPresets.acs);
-		if (platform.platform_id === "fiberhome-an4475-g2") addMissingSection("fiberhome", uciDefaults.fiberhome);
-		addMissingSection("provisioning", uciPresets.provisioning);
-		addMissingSection("management", uciPresets.management);
-		addMissingSection("mqtt_bridge", uciDefaults.mqtt_bridge);
-		addMissingSection("acs_bridge", uciDefaults.acs_bridge);
-		addMissingSection("omci_auth", uciPresets.omci_auth, "omci_auth_global");
-		const [check, status] = capabilityError
-			? [{ error: capabilityError }, { sub_gateways: [] as SubGateway[] }]
-			: await Promise.all([
-					checkConfig().catch((error: unknown) => ({ error: String(error) })),
-					getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
-				]);
-		return {
-			error:
-				capabilityError ||
-				("error" in platformResult ? platformResult.error : undefined) ||
-				("error" in check ? check.error : undefined) ||
-				("error" in status ? status.error : undefined),
-			connectedDevices: status.sub_gateways,
-			pinning: "onu_pinning" in status ? status.onu_pinning : undefined,
-			downstream: "downstream" in status ? status.downstream : undefined,
-			npu: "npu" in status ? status.npu : undefined,
-			capabilities,
-			platform,
-		};
+	async load(): Promise<Guarded<InitialCheck>> {
+		return loadWithDeviceTree(async () => {
+			let capabilities: Capabilities | undefined;
+			let capabilityError: string | undefined;
+			try {
+				capabilities = await getCapabilities();
+			} catch (error) {
+				capabilityError = String(error instanceof Error ? error.message : error);
+			}
+			if (capabilities && !capabilities.pages.config) {
+				throw new Error(_("This page is not supported by the installed FTTR build."));
+			}
+			const [platformResult] = await Promise.all([
+				getPlatformInfo().catch((error: unknown) => ({
+					error: String(error instanceof Error ? error.message : error),
+				})),
+				uci.load("fttr"),
+			]);
+			const platform = "error" in platformResult ? fallbackPlatform : platformResult;
+			addMissingSection("acs", uciPresets.acs);
+			if (platform.platform_id === "fiberhome-an4475-g2") addMissingSection("fiberhome", uciDefaults.fiberhome);
+			addMissingSection("provisioning", uciPresets.provisioning);
+			addMissingSection("management", uciPresets.management);
+			addMissingSection("mqtt_bridge", uciDefaults.mqtt_bridge);
+			addMissingSection("acs_bridge", uciDefaults.acs_bridge);
+			addMissingSection("omci_auth", uciPresets.omci_auth, "omci_auth_global");
+			const [check, status] = capabilityError
+				? [{ error: capabilityError }, { sub_gateways: [] as SubGateway[] }]
+				: await Promise.all([
+						checkConfig().catch((error: unknown) => ({ error: String(error) })),
+						getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
+					]);
+			return {
+				error:
+					capabilityError ||
+					("error" in platformResult ? platformResult.error : undefined) ||
+					("error" in check ? check.error : undefined) ||
+					("error" in status ? status.error : undefined),
+				connectedDevices: status.sub_gateways,
+				pinning: "onu_pinning" in status ? status.onu_pinning : undefined,
+				downstream: "downstream" in status ? status.downstream : undefined,
+				npu: "npu" in status ? status.npu : undefined,
+				capabilities,
+				platform,
+			};
+		});
 	},
-	async render(initialCheck: InitialCheck): Promise<Node> {
+	async render(initialCheck: Guarded<InitialCheck>): Promise<Node> {
+		if (initialCheck === MISSING_NODE) {
+			this.handleSaveApply = null;
+			this.handleSave = null;
+			this.handleReset = null;
+			return missingNodePage(_("FTTR configuration"));
+		}
 		const map = new form.Map("fttr");
 		const section = map.section(form.NamedSection, "acs", "acs");
 		section.addremove = false;

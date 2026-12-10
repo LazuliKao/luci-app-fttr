@@ -3,6 +3,7 @@
 import type { AcsWakeStatus } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
@@ -1179,11 +1180,15 @@ function deviceCard(
 }
 
 const main = L.view.extend({
-	async load(): Promise<[SyncStatus, ConfigCheck]> {
-		await requirePage("sync");
-		return Promise.all([getSync(), checkConfig()]);
+	async load(): Promise<Guarded<[SyncStatus, ConfigCheck]>> {
+		return loadWithDeviceTree(async () => {
+			await requirePage("sync");
+			return Promise.all([getSync(), checkConfig()]);
+		});
 	},
-	render([initial, initialCheck]: [SyncStatus, ConfigCheck]): HTMLElement {
+	render(data: Guarded<[SyncStatus, ConfigCheck]>): HTMLElement {
+		if (data === MISSING_NODE) return missingNodePage(_("Synchronization"));
+		const [initial, initialCheck] = data;
 		const heading = <div />;
 		const error = <p class="alert-message warning" hidden aria-live="polite" />;
 		const result = <div class="fttr-sync-result" aria-live="polite" style="margin:10px 0" />;

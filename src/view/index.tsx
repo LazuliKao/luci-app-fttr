@@ -10,6 +10,7 @@ import {
 	updateBadge,
 } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
+import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import {
 	formatBytes,
 	formatFirmware,
@@ -634,22 +635,25 @@ let lastSuccess = Date.now();
 type LoadResult = { status: FttrStatus; devices: NetworkDevices; platform: PlatformInfoReply } | { error: string };
 
 export const main = view.extend({
-	async load(): Promise<LoadResult> {
-		try {
-			const [status, deviceResult, platform] = await Promise.all([
-				getStatus(),
-				getNetworkDevices().catch((error) => {
-					console.warn("Failed to load network device details", error);
-					return {};
-				}),
-				getPlatformInfo(),
-			]);
-			return { status, devices: deviceResult, platform };
-		} catch (error) {
-			return { error: String(error instanceof Error ? error.message : error) };
-		}
+	async load(): Promise<Guarded<LoadResult>> {
+		return loadWithDeviceTree(async () => {
+			try {
+				const [status, deviceResult, platform] = await Promise.all([
+					getStatus(),
+					getNetworkDevices().catch((error) => {
+						console.warn("Failed to load network device details", error);
+						return {};
+					}),
+					getPlatformInfo(),
+				]);
+				return { status, devices: deviceResult, platform };
+			} catch (error) {
+				return { error: String(error instanceof Error ? error.message : error) };
+			}
+		});
 	},
-	render(data: LoadResult): HTMLElement {
+	render(data: Guarded<LoadResult>): HTMLElement {
+		if (data === MISSING_NODE) return missingNodePage(_("FTTR overview"));
 		if ("error" in data) {
 			return (
 				<div class="cbi-map fttr-view fttr-overview">
