@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { configData } from "./draft";
 import { type ConfigKind, type ConfigRow, type ConfigSnapshot, label, list, snapshot } from "./model";
 import { type ConfigIssue, validateConfig } from "./validation";
 
@@ -68,6 +69,7 @@ function fieldTitle(field: string): string {
 
 async function perform(event: Event, action: () => Promise<unknown>): Promise<void> {
 	const button = event.currentTarget as HTMLButtonElement;
+	if (button.disabled) return;
 	button.disabled = true;
 	try {
 		await action();
@@ -76,6 +78,10 @@ async function perform(event: Event, action: () => Promise<unknown>): Promise<vo
 	} finally {
 		button.disabled = !L.hasViewPermission();
 	}
+}
+
+function canRepair(root: LuCI.form.AbstractSection): boolean {
+	return !root.map.readonly && Boolean(L.hasViewPermission());
 }
 
 function confirmRemoval(root: LuCI.form.AbstractSection, entry: RecoveryEntry, backendError?: string): void {
@@ -109,10 +115,10 @@ function confirmRemoval(root: LuCI.form.AbstractSection, entry: RecoveryEntry, b
 					<button
 						class="cbi-button cbi-button-negative"
 						type="button"
-						disabled={!L.hasViewPermission()}
+						disabled={!canRepair(root)}
 						onclick={(event: Event) =>
 							perform(event, async () => {
-								if (!L.hasViewPermission()) return;
+								if (!canRepair(root)) return;
 								const editor = recoveryEditor(root, entry.kind);
 								if (!editor) throw new Error(_("Configuration editor is unavailable."));
 								await editor.handleRemove(entry.sectionId, event);
@@ -129,7 +135,7 @@ function confirmRemoval(root: LuCI.form.AbstractSection, entry: RecoveryEntry, b
 }
 
 export function openRecovery(root: LuCI.form.AbstractSection, backendError?: string): void {
-	const entries = recoveryEntries(snapshot());
+	const entries = recoveryEntries(snapshot(configData(root.map)));
 	L.ui.showModal(
 		_("Review and repair configuration"),
 		<div>
@@ -146,7 +152,7 @@ export function openRecovery(root: LuCI.form.AbstractSection, backendError?: str
 				</p>,
 				<p>
 					{_(
-						"Repairs are staged in LuCI. Close this dialog, use Save & Apply, then run Check again to verify the applied configuration.",
+						"Repairs update the page draft. Close this dialog and use Save or Save & Apply to validate and save the draft.",
 					)}
 				</p>,
 				...(entries.length
@@ -176,10 +182,10 @@ export function openRecovery(root: LuCI.form.AbstractSection, backendError?: str
 								<button
 									class="cbi-button cbi-button-action"
 									type="button"
-									disabled={!L.hasViewPermission()}
+									disabled={!canRepair(root)}
 									onclick={(event: Event) =>
 										perform(event, async () => {
-											if (!L.hasViewPermission()) return;
+											if (!canRepair(root)) return;
 											const editor = recoveryEditor(root, entry.kind);
 											if (!editor) throw new Error(_("Configuration editor is unavailable."));
 											L.ui.hideModal();
@@ -192,7 +198,7 @@ export function openRecovery(root: LuCI.form.AbstractSection, backendError?: str
 								<button
 									class="cbi-button cbi-button-negative"
 									type="button"
-									disabled={!L.hasViewPermission()}
+									disabled={!canRepair(root)}
 									onclick={() => confirmRemoval(root, entry, backendError)}
 								>
 									{_("Delete this configuration")}
@@ -202,7 +208,7 @@ export function openRecovery(root: LuCI.form.AbstractSection, backendError?: str
 					: [
 							<p>
 								{_(
-									"No problems were found by the local configuration checks. Use Check to see the backend result after Save & Apply.",
+									"No repair suggestions were found. Close this dialog and use Validate draft to check the current changes with the FTTR backend.",
 								)}
 							</p>,
 						]),

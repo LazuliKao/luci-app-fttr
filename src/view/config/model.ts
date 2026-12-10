@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { ConfigData } from "./draft";
 
 export const serviceLabels = ["INTERNET", "OTHER", "IPTV", "VOIP"];
 export const configKinds = ["template", "wifi", "network", "group", "device"] as const;
@@ -17,9 +18,9 @@ export function list(value: unknown): string[] {
 				.filter(Boolean);
 }
 
-export function snapshot(): ConfigSnapshot {
+export function snapshot(source: ConfigData = L.uci): ConfigSnapshot {
 	const read = (kind: ConfigKind): ConfigRow[] =>
-		L.uci
+		source
 			.sections("fttr", kind)
 			.map((row) =>
 				Object.fromEntries(
@@ -49,7 +50,7 @@ export function templateAdapters(data: ConfigSnapshot, template: string): Set<st
 	for (const device of data.device) {
 		if (!groups.has(String(device.group || ""))) continue;
 		const adapter = String(device.provisioning_adapter || "").trim();
-		if (adapter && adapter !== "none") adapters.add(adapter);
+		adapters.add(adapter || "none");
 	}
 	return adapters;
 }

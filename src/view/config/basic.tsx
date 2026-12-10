@@ -4,14 +4,16 @@ import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
 import type { PlatformInfoReply } from "../contracts/api";
 import type { Capabilities } from "../contracts/capabilities";
 import type { FttrStatus } from "../contracts/status";
+import { configData } from "./draft";
 import { choice, dynamicChoices, field, grid, omitRuntimeDefault, preview, tabfield } from "./form";
+import { settingsSection } from "./settings";
 
 function addDownstream(
 	section: LuCI.form.AbstractSection,
 	status: FttrStatus["downstream"],
 	npu: FttrStatus["npu"],
 ): void {
-	const data = L.uci;
+	const data = configData(section.map);
 	const configure = (key: string, title: string) => {
 		const option = tabfield(section, "basic", L.form.Value, `_downstream_${key}`, title);
 		option.optional = true;
@@ -105,11 +107,11 @@ function validAcsRedirectPath(value: unknown): true | string {
 export function addBasic(
 	section: LuCI.form.AbstractSection,
 	tab: string,
-	globalId: string,
 	platform: PlatformInfoReply,
 	capabilities?: Capabilities,
 	status?: Pick<FttrStatus, "downstream" | "npu">,
 ): void {
+	const data = configData(section.map);
 	section.tab("basic", tab);
 	if (
 		platform.platform_id === "h3c-hm2004-du" ||
@@ -120,15 +122,16 @@ export function addBasic(
 		addDownstream(section, status?.downstream, status?.npu);
 	}
 	if (platform.platform_id === "fiberhome-an4475-g2") {
-		const fiberhome = section.taboption(
+		const { section: fiberhome, id } = settingsSection(
+			section,
 			"basic",
-			L.form.SectionValue,
-			"_fiberhome",
-			L.form.NamedSection,
 			"fiberhome",
+			_("FiberHome interfaces"),
 			"fiberhome",
-		).subsection;
-		fiberhome.addremove = false;
+			{
+				onu_count: uciDefaults.fiberhome.onu_count,
+			},
+		);
 		const count = field(fiberhome, L.form.Value, "onu_count", _("ONU interface count"), "range(1,128)");
 		count.default = uciDefaults.fiberhome.onu_count;
 		count.rmempty = false;
@@ -143,15 +146,12 @@ export function addBasic(
 		);
 		const status = field(fiberhome, L.form.DummyValue, "_count_status", _("Saved / active count"));
 		status.cfgvalue = () => {
-			const saved = Number(L.uci.get("fttr", "fiberhome", "onu_count") || uciDefaults.fiberhome.onu_count);
+			const saved = Number(data.get("fttr", id, "onu_count") || uciDefaults.fiberhome.onu_count);
 			const active = platform.onus.length;
 			return `${saved} / ${active}${saved !== active ? ` · ${_("Pending restart")}` : ""}`;
 		};
 	}
-	const acs = section.taboption("basic", L.form.SectionValue, "_acs", L.form.NamedSection, "acs", "acs");
-	const a = acs.subsection;
-	a.addremove = false;
-	a.anonymous = false;
+	const { section: a, id: acsId } = settingsSection(section, "basic", "acs", _("ACS listener"));
 	let option: LuCI.form.Value = field(a, L.form.Flag, "enabled", _("Enable ACS"));
 	omitRuntimeDefault(option, uciDefaults.acs.enabled);
 	option.rmempty = false;
@@ -170,15 +170,12 @@ export function addBasic(
 	option.password = true;
 	option.optional = true;
 	option.rmempty = true;
-	const management = section.taboption(
+	const { section: management, id: managementId } = settingsSection(
+		section,
 		"basic",
-		L.form.SectionValue,
-		"_management",
-		L.form.NamedSection,
 		"management",
-		"management",
-	).subsection;
-	management.addremove = false;
+		_("management network"),
+	);
 	option = field(management, L.form.Flag, "enabled", _("Enable management network"));
 	omitRuntimeDefault(option, uciDefaults.management.enabled);
 	option.rmempty = false;
@@ -199,12 +196,11 @@ export function addBasic(
 	);
 	option = field(management, L.form.DummyValue, "_generated_acs_url", _("Generated ACS URL"));
 	option.cfgvalue = () => {
-		const data = section.map.data;
-		const address = String(data.get("fttr", "management", "address") ?? "")
+		const address = String(data.get("fttr", managementId, "address") ?? "")
 			.trim()
 			.split("/")[0];
-		const port = data.get("fttr", "acs", "port") || uciDefaults.acs.port;
-		const path = data.get("fttr", "acs", "path") || uciDefaults.acs.path;
+		const port = data.get("fttr", acsId, "port") || uciDefaults.acs.port;
+		const path = data.get("fttr", acsId, "path") || uciDefaults.acs.path;
 		return address ? `http://${address}:${port}${path}` : "—";
 	};
 	option = field(management, L.form.DynamicList, "vlan", _("TR069 VLANs"), "range(1,4094)");
@@ -243,17 +239,7 @@ export function addBasic(
 		option.depends("dhcp_enabled", "1");
 	}
 
-	const policy = section.taboption(
-		"basic",
-		L.form.SectionValue,
-		"_policy",
-		L.form.NamedSection,
-		globalId,
-		"provisioning",
-	);
-	const p = policy.subsection;
-	p.addremove = false;
-	p.anonymous = false;
+	const { section: p } = settingsSection(section, "basic", "provisioning", _("provisioning policy"));
 	option = field(p, L.form.Flag, "enabled", _("Enable provisioning"));
 	omitRuntimeDefault(option, uciDefaults.provisioning.enabled);
 	option.rmempty = false;
@@ -297,16 +283,7 @@ export function addBasic(
 	omitRuntimeDefault(option, uciDefaults.provisioning.freshness);
 
 	if (capabilities?.features["mqtt-bridge"] ?? capabilities?.features.mqtt ?? true) {
-		const mqttBridge = section.taboption(
-			"basic",
-			L.form.SectionValue,
-			"_mqtt_bridge",
-			L.form.NamedSection,
-			"mqtt_bridge",
-			"mqtt_bridge",
-		).subsection;
-		mqttBridge.addremove = false;
-		mqttBridge.anonymous = false;
+		const { section: mqttBridge } = settingsSection(section, "basic", "mqtt_bridge", _("MQTT redirect"));
 		const enabled = field(mqttBridge, L.form.Flag, "enabled", _("Enable bridge-mode MQTT redirect"));
 		omitRuntimeDefault(enabled, uciDefaults.mqtt_bridge.enabled);
 		enabled.rmempty = false;
@@ -316,16 +293,7 @@ export function addBasic(
 	}
 
 	if (capabilities?.features["acs-bridge"] ?? capabilities?.features.acs ?? true) {
-		const acsBridge = section.taboption(
-			"basic",
-			L.form.SectionValue,
-			"_acs_bridge",
-			L.form.NamedSection,
-			"acs_bridge",
-			"acs_bridge",
-		).subsection;
-		acsBridge.addremove = false;
-		acsBridge.anonymous = false;
+		const { section: acsBridge } = settingsSection(section, "basic", "acs_bridge", _("ACS redirect"));
 		const abEnabled = field(acsBridge, L.form.Flag, "enabled", _("Enable arbitrary-IP ACS hijack & redirect"));
 		omitRuntimeDefault(abEnabled, uciDefaults.acs_bridge.enabled);
 		abEnabled.rmempty = false;
@@ -350,33 +318,33 @@ export function addBasic(
 				"Each rule matches FTTR ONU traffic toward an arbitrary operator ACS IPv4/CIDR and TCP port. Exact path is default/recommended (e.g. '/tr069'); enter '*' explicitly to wildcard any valid CWMP POST path. Path policies apply per active listener (LAN vs br-tr069) once rules are installed.",
 			);
 			preview(s, "_rule_summary", _("Rule"), (id) => {
-				const ruleName = String(L.uci.get("fttr", id, "name") || "").trim();
-				const target = String(L.uci.get("fttr", id, "target_ip") || "—");
-				const port = String(L.uci.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
-				const on = (L.uci.get("fttr", id, "enabled") ?? uciDefaults.acs_redirect.enabled) !== "0";
+				const ruleName = String(data.get("fttr", id, "name") || "").trim();
+				const target = String(data.get("fttr", id, "target_ip") || "—");
+				const port = String(data.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
+				const on = (data.get("fttr", id, "enabled") ?? uciDefaults.acs_redirect.enabled) !== "0";
 				return `${ruleName || `${target}:${port}`} · ${on ? _("Enabled") : _("Disabled")}`;
 			});
 			preview(s, "_scope_preview", _("Scope"), (id) => {
-				const scope = String(L.uci.get("fttr", id, "scope") || uciDefaults.acs_redirect.scope);
+				const scope = String(data.get("fttr", id, "scope") || uciDefaults.acs_redirect.scope);
 				if (scope === "management") return _("TR069 management (br-tr069)");
 				if (scope === "both") return _("Both (fttrN + br-tr069)");
 				return _("Bridge / LAN (fttrN port)");
 			});
 			preview(s, "_target_preview", _("Original ACS target"), (id) => {
-				const target = String(L.uci.get("fttr", id, "target_ip") || "—");
-				const port = String(L.uci.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
+				const target = String(data.get("fttr", id, "target_ip") || "—");
+				const port = String(data.get("fttr", id, "target_port") || uciDefaults.acs_redirect.target_port);
 				return `${target}:${port}`;
 			});
 			preview(s, "_path_mode_preview", _("CWMP path matching"), (id) => {
-				const raw = String(L.uci.get("fttr", id, "path") ?? "").trim();
+				const raw = String(data.get("fttr", id, "path") ?? "").trim();
 				if (raw === "*") return _("Explicit wildcard (* — any valid path)");
 				if (raw.startsWith("/")) return _("Exact path: %s").format(raw);
 				return _("Missing path (edit required)");
 			});
 			preview(s, "_device_preview", _("Target FTTR ONU"), (id) => {
-				const devId = String(L.uci.get("fttr", id, "device") || "").trim();
+				const devId = String(data.get("fttr", id, "device") || "").trim();
 				if (!devId) return _("All online FTTR ONUs (scope-filtered)");
-				const row = L.uci
+				const row = data
 					.sections("fttr", "device")
 					.find(
 						(d) => d[".name"] === devId || String(d.optical_sn || "").toUpperCase() === devId.toUpperCase(),
@@ -436,7 +404,7 @@ export function addBasic(
 			);
 			dynamicChoices(rDevice, () => [
 				["", _("All online FTTR ONUs (fttrN / br-tr069)")],
-				...L.uci.sections("fttr", "device").map((row): [string, string] => {
+				...data.sections("fttr", "device").map((row): [string, string] => {
 					const name = String(row.name || "").trim();
 					const sn = String(row.optical_sn || "").trim();
 					return [row[".name"], name && sn ? `${name} (${sn})` : name || sn || row[".name"]];

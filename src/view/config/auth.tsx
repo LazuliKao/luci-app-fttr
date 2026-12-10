@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciDefaults } from "../../api/generated/uci-defaults";
 import { OMCI_AUTH_MODE_LABELS } from "../components/badge";
+import { configData } from "./draft";
 import { choice, field, omitRuntimeDefault, tabchoice, tabfield } from "./form";
+import { settingsSection } from "./settings";
 import { isPloamAuth, isPloamHex, isPrintableCredential, validatePloamChoice } from "./validation";
 
 export function authFields(section: LuCI.form.AbstractSection, device = false): void {
@@ -27,8 +29,8 @@ export function authFields(section: LuCI.form.AbstractSection, device = false): 
 	} else {
 		mode.default = uciDefaults.omci_auth.auth_mode;
 		mode.write = (id, text) => {
-			L.uci.set("fttr", id, "auth_mode", text);
-			L.uci.set("fttr", id, "schema_version", uciDefaults.omci_auth.schema_version);
+			configData(section.map).set("fttr", id, "auth_mode", text);
+			configData(section.map).set("fttr", id, "schema_version", uciDefaults.omci_auth.schema_version);
 		};
 	}
 	mode.validate = function (id, selected) {
@@ -76,16 +78,15 @@ export function authFields(section: LuCI.form.AbstractSection, device = false): 
 
 export function addAuth(section: LuCI.form.AbstractSection): void {
 	section.tab("auth", _("ONU authentication"));
-	const id = L.uci.sections("fttr", "omci_auth")[0]?.[".name"] || "omci_auth_global";
-	const nested = section.taboption(
+	const { section: nested } = settingsSection(
+		section,
 		"auth",
-		L.form.SectionValue,
-		"_omci_auth",
-		L.form.NamedSection,
-		id,
 		"omci_auth",
-	).subsection;
-	nested.addremove = false;
-	nested.anonymous = false;
+		_("ONU authentication"),
+		"omci_auth_global",
+		{
+			schema_version: uciDefaults.omci_auth.schema_version,
+		},
+	);
 	authFields(nested);
 }

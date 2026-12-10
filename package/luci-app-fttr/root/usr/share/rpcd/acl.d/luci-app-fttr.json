@@ -41,6 +41,7 @@
 			"ubus": {
 				"fttr": [
 					"optical_set",
+					"config_check_candidate",
 					"config_reload",
 					"restart_service",
 					"sync",

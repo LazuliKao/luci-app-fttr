@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { configData } from "./draft";
 
 const form = L.form;
 
@@ -80,6 +81,7 @@ export function reference(
 	kind: string,
 	optional = false,
 ): LuCI.form.RichListValue {
+	const data = configData(section.map);
 	// Keep validation and presentation in the same LuCI widget. Themes may
 	// replace native selects and strand validation messages behind the proxy.
 	const option = field(section, form.RichListValue, name, title);
@@ -88,7 +90,7 @@ export function reference(
 	option.default = "";
 	dynamicChoices(option, () => [
 		...(optional ? [["", _("None")] as [string, string]] : []),
-		...L.uci
+		...data
 			.sections("fttr", kind)
 			.map((item): [string, string] => [
 				item[".name"],
@@ -96,7 +98,7 @@ export function reference(
 			]),
 	]);
 	option.validate = (_id, value) =>
-		(optional && !value) || L.uci.sections("fttr", kind).some((item) => item[".name"] === value)
+		(optional && !value) || data.sections("fttr", kind).some((item) => item[".name"] === value)
 			? true
 			: _("Select an existing item.");
 	return option;
@@ -109,22 +111,28 @@ export function tabreference(
 	title: string,
 	kind: string,
 	optional = false,
+	getChoices?: (id: string) => Array<[string, string]>,
 ): LuCI.form.RichListValue {
+	const data = configData(section.map);
 	const option = tabfield(section, tab, form.RichListValue, name, title);
 	option.rmempty = optional;
 	option.optional = optional;
 	option.default = "";
-	dynamicChoices(option, () => [
-		...(optional ? [["", _("None")] as [string, string]] : []),
-		...L.uci
-			.sections("fttr", kind)
-			.map((item): [string, string] => [
-				item[".name"],
-				String(item.name || item.ssid || item.optical_sn || item[".name"]),
+	dynamicChoices(
+		option,
+		getChoices ??
+			(() => [
+				...(optional ? [["", _("None")] as [string, string]] : []),
+				...data
+					.sections("fttr", kind)
+					.map((item): [string, string] => [
+						item[".name"],
+						String(item.name || item.ssid || item.optical_sn || item[".name"]),
+					]),
 			]),
-	]);
+	);
 	option.validate = (_id, value) =>
-		(optional && !value) || L.uci.sections("fttr", kind).some((item) => item[".name"] === value)
+		(optional && !value) || data.sections("fttr", kind).some((item) => item[".name"] === value)
 			? true
 			: _("Select an existing item.");
 	return option;
@@ -155,6 +163,7 @@ export function grid(
 	kind: string,
 	title: string,
 	setup: (section: LuCI.form.GridSection) => void,
+	initialize?: (id: string) => void,
 ): LuCI.form.GridSection {
 	const value = parent.taboption(tab, form.SectionValue, key, form.GridSection, kind, title);
 	const section = value.subsection;
@@ -164,26 +173,40 @@ export function grid(
 		handleAdd(event: Event | null, name?: string): Promise<void>;
 	};
 	const add = gridSection.handleAdd;
+	let adding: string | undefined;
+	let index = 1;
+	const reserved = new Set(
+		configData(parent.map)
+			.sections("fttr")
+			.map((row) => row[".name"]),
+	);
 	gridSection.handleAdd = function (event, name): Promise<void> {
 		// References must survive UCI commits and changes to section ordering.
 		let id = name;
 		if (!id) {
-			let index = 1;
 			do id = `fttr_${kind}_${index++}`;
-			while (L.uci.get("fttr", id));
+			while (reserved.has(id) || configData(parent.map).get("fttr", id));
 		}
-		return add.call(this, event, id);
+		reserved.add(id);
+		adding = id;
+		return add.call(this, event, id).finally(() => {
+			adding = undefined;
+		});
 	};
 	section.modaltitle = (id: string) =>
-		String(L.uci.get("fttr", id, "name") || L.uci.get("fttr", id, "ssid") || title);
+		String(
+			configData(parent.map).get("fttr", id, "name") || configData(parent.map).get("fttr", id, "ssid") || title,
+		);
 	setup(section);
 	section.addModalOptions = (modal, id): void => {
+		if (id === adding) initialize?.(id);
 		const parse = modal.map.parse;
 		modal.map.parse = function (): Promise<void> {
 			// Native parsing writes valid options while other options may reject.
 			// Validate the complete single-item editor before allowing any writes.
 			let valid = true;
 			for (const option of modal.children) {
+				if (option instanceof form.Button || option instanceof form.DummyValue) continue;
 				if (!option.isActive(id)) continue;
 				// triggerValidation() reports a state change, not validity.
 				option.triggerValidation(id);
@@ -217,8 +240,9 @@ export function preview(
 
 export function templateReference(section: LuCI.form.AbstractSection): LuCI.form.RichListValue {
 	preview(section, "_template", _("Template"), (id) => {
-		const template = String(L.uci.get("fttr", id, "template") || "");
-		return String(L.uci.get("fttr", template, "name") || template || _("Missing template"));
+		const data = configData(section.map);
+		const template = String(data.get("fttr", id, "template") || "");
+		return String(data.get("fttr", template, "name") || template || _("Missing template"));
 	});
 	const option = reference(section, "template", _("Template"), "template");
 	option.modalonly = true;

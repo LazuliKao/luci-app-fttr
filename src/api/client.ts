@@ -33,6 +33,7 @@ export const fttrValidators = {
 	getSync: { parse: (value: unknown) => syncStatus.parse(checked(value)) },
 	configCheck,
 	npuStatus: nativeNpuStatus,
+	configCheckCandidate: configCheck,
 	configReload: { parse: (value: unknown) => syncStatus.parse(checked(value)) },
 	restartService: { parse: (value: unknown) => restartReply.parse(checked(value)) },
 	sync: { parse: (value: unknown) => actionResult.parse(checked(value)) },

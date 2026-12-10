@@ -170,7 +170,8 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		}
 	}
 	for (const row of data.device) {
-		if (!groups.has(String(row.group || ""))) add("device", row, "group", _("Select an existing group."));
+		if (!groups.has(String(row.group || "")) && (row.group || row.provisioning_adapter !== "openwrt-omci"))
+			add("device", row, "group", _("Select an existing group."));
 		if (row.openwrt_omci_managed != null && !["", "0", "1"].includes(String(row.openwrt_omci_managed))) {
 			add("device", row, "openwrt_omci_managed", _("Select 0 or 1."));
 		}

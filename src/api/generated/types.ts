@@ -30,6 +30,11 @@ export type CapabilityFeatures = { acs: boolean, "acs-bridge": boolean, mqtt: bo
 export type CapabilityFunctions = { optical: boolean, bridge_offload: boolean, omci_mib: boolean, mqtt_telemetry: boolean, hl202_management: boolean, cwmp: boolean, command_provisioning: boolean, };
 export type CapabilityPages = { status: boolean, config: boolean, sync: boolean, hardware: boolean, npu: boolean, calibration: boolean, hl202: boolean, about: boolean, };
 export type CommandError = { error: string, };
+export type ConfigCandidateRequest = {
+/**
+ * JSON-encoded ordered sections. Option values are scalars or ordered lists.
+ */
+candidate: string, };
 export type ConfigCheckReply = { valid: true, revision: string, devices: number, } | { error: string, };
 export type ConfigLoadBlocker = { operation_id: number, device: string, state: OperationPhase, started_at: number, };
 export type ConfigLoadState = "waiting" | "applied";

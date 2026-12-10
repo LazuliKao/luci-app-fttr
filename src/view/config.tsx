@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { uciDefaults, uciPresets } from "../api/generated/uci-defaults";
+import { getFttrClient } from "../api/client";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
@@ -8,6 +8,7 @@ import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
 import { addBasic } from "./config/basic";
 import { addDevices } from "./config/devices";
+import { createDraft, isolatedUci } from "./config/draft";
 import { openRecovery } from "./config/recovery";
 import { saveConfiguration } from "./config/save";
 import { addServices } from "./config/services";
@@ -19,16 +20,14 @@ import type { FttrStatus, SubGateway } from "./contracts/status";
 import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
-const uci = L.uci;
 const form = L.form;
 
-function addMissingSection(type: string, values: Record<string, string | readonly string[]>, id = type): void {
-	if (uci.sections("fttr", type).length) return;
-	uci.add("fttr", type, id);
-	for (const [key, value] of Object.entries(values)) {
-		uci.set("fttr", id, key, typeof value === "string" ? value : [...value]);
-	}
-}
+const canWriteConfig = L.rpc.declare<boolean, [string, string, string]>({
+	object: "session",
+	method: "access",
+	params: ["scope", "object", "function"],
+	expect: { access: false },
+});
 
 async function command<T>(
 	fn: () => Promise<T>,
@@ -48,6 +47,7 @@ async function command<T>(
 }
 
 type InitialCheck = {
+	transport: ReturnType<typeof isolatedUci>;
 	error?: string;
 	connectedDevices: SubGateway[];
 	pinning?: FttrStatus["onu_pinning"];
@@ -55,6 +55,7 @@ type InitialCheck = {
 	npu?: FttrStatus["npu"];
 	capabilities?: Capabilities;
 	platform: PlatformInfoReply;
+	readonly: boolean;
 };
 
 const fallbackPlatform: PlatformInfoReply = {
@@ -89,20 +90,15 @@ const main = view.extend({
 			if (capabilities && !capabilities.pages.config) {
 				throw new Error(_("This page is not supported by the installed FTTR build."));
 			}
-			const [platformResult] = await Promise.all([
+			const transport = isolatedUci();
+			const [platformResult, , writable] = await Promise.all([
 				getPlatformInfo().catch((error: unknown) => ({
 					error: String(error instanceof Error ? error.message : error),
 				})),
-				uci.load("fttr"),
+				transport.load("fttr"),
+				canWriteConfig("uci", "fttr", "write").catch(() => false),
 			]);
 			const platform = "error" in platformResult ? fallbackPlatform : platformResult;
-			addMissingSection("acs", uciPresets.acs);
-			if (platform.platform_id === "fiberhome-an4475-g2") addMissingSection("fiberhome", uciDefaults.fiberhome);
-			addMissingSection("provisioning", uciPresets.provisioning);
-			addMissingSection("management", uciPresets.management);
-			addMissingSection("mqtt_bridge", uciDefaults.mqtt_bridge);
-			addMissingSection("acs_bridge", uciDefaults.acs_bridge);
-			addMissingSection("omci_auth", uciPresets.omci_auth, "omci_auth_global");
 			const [check, status] = capabilityError
 				? [{ error: capabilityError }, { sub_gateways: [] as SubGateway[] }]
 				: await Promise.all([
@@ -110,6 +106,7 @@ const main = view.extend({
 						getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
 					]);
 			return {
+				transport,
 				error:
 					capabilityError ||
 					("error" in platformResult ? platformResult.error : undefined) ||
@@ -121,6 +118,7 @@ const main = view.extend({
 				npu: "npu" in status ? status.npu : undefined,
 				capabilities,
 				platform,
+				readonly: !writable || !L.hasViewPermission(),
 			};
 		});
 	},
@@ -131,13 +129,24 @@ const main = view.extend({
 			this.handleReset = null;
 			return missingNodePage(_("FTTR configuration"));
 		}
-		const map = new form.Map("fttr");
-		const section = map.section(form.NamedSection, "acs", "acs");
+		const draft = createDraft(initialCheck.readonly, initialCheck.transport, async (candidate) => {
+			const result = await getFttrClient()
+				.configCheckCandidate({ candidate })
+				.catch(() => {
+					throw new Error(
+						_(
+							"Could not validate this draft. Check that the FTTR service supports candidate validation and is running.",
+						),
+					);
+				});
+			if ("error" in result) throw new Error(result.error);
+		});
+		const map = draft.map;
+		const section = map.section(form.NamedSection, draft.root, "_fttr_workspace");
 		section.addremove = false;
 		section.anonymous = false;
 
-		const globalId = uci.sections("fttr", "provisioning")[0]?.[".name"] ?? "provisioning";
-		addBasic(section, _("Basic"), globalId, initialCheck.platform, initialCheck.capabilities, initialCheck);
+		addBasic(section, _("Basic"), initialCheck.platform, initialCheck.capabilities, initialCheck);
 		addAuth(section);
 		addDevices(
 			section,
@@ -148,7 +157,14 @@ const main = view.extend({
 		);
 		addServices(section);
 		// The inherited Save & Apply handler calls this explicit page-save entry.
-		this.handleSave = () => saveConfiguration(map, initialCheck.platform);
+		if (initialCheck.readonly) {
+			this.handleSave = null;
+			this.handleSaveApply = null;
+			this.handleReset = null;
+		} else {
+			this.handleSave = () => saveConfiguration(map, draft.stage);
+			this.handleReset = () => draft.reset();
+		}
 
 		const output = <pre class="fttr-code-block" aria-live="polite" hidden />;
 		let checkNotification: Node | null = null;
@@ -175,7 +191,11 @@ const main = view.extend({
 			} else if (notifySuccess) {
 				checkNotification = L.ui.addNotification(
 					_("FTTR configuration check passed"),
-					<p>{_("The applied FTTR configuration passed backend validation.")}</p>,
+					<p>
+						{_(
+							"The configuration currently visible to the FTTR service passed validation. This check does not include the page draft.",
+						)}
+					</p>,
 					"info",
 				);
 			}
@@ -184,6 +204,29 @@ const main = view.extend({
 		const actions = (
 			<div class="cbi-section" style="margin-bottom:16px">
 				<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0">
+					<button
+						class="cbi-button cbi-button-action"
+						type="button"
+						disabled={initialCheck.readonly}
+						onclick={() =>
+							map
+								.save(draft.check)
+								.then(() => {
+									L.ui.addNotification(
+										_("Draft passed validation"),
+										<p>
+											{_(
+												"The FTTR backend accepted the current draft. No configuration was saved.",
+											)}
+										</p>,
+										"info",
+									);
+								})
+								.catch(() => {})
+						}
+					>
+						{_("Validate draft")}
+					</button>
 					<button
 						class="cbi-button cbi-button-action"
 						type="button"
@@ -196,7 +239,7 @@ const main = view.extend({
 						type="button"
 						onclick={() => command<ConfigCheck>(checkConfig, output, (result) => showCheck(result, true))}
 					>
-						{_("Check")}
+						{_("Check service configuration")}
 					</button>
 					<button
 						class="cbi-button cbi-button-action"

@@ -4,7 +4,6 @@ import { beforeEach, test } from "node:test";
 import { type ConfigRow, type ConfigSnapshot, list, snapshot, wifiChoices } from "../src/view/config/model";
 import { canMoveWifi, removeGroup, removeTemplate, removeWifi } from "../src/view/config/operations";
 import { recoveryEntries } from "../src/view/config/recovery";
-import { saveConfiguration } from "../src/view/config/save";
 import { formatIssues, validateConfig, validateServiceList } from "../src/view/config/validation";
 
 let data: ConfigSnapshot;
@@ -236,66 +235,13 @@ test("template deletion also cleans already-invalid references from surviving ne
 	assert.deepEqual(data.network[0].ssid, ["w2"]);
 });
 
-// This small Map adapter exposes the documented parse -> callback -> transport
-// boundary. Native GridSection add/cancel behaviour is verified separately.
-function mapAdapter(parse: () => void = () => {}) {
-	const calls: string[] = [];
-	return {
-		calls,
-		async save(callback?: () => void) {
-			calls.push("parse");
-			parse();
-			callback?.();
-			calls.push("transport");
-		},
-	};
-}
-const asMap = (map: ReturnType<typeof mapAdapter>) => map as unknown as Parameters<typeof saveConfiguration>[0];
-const platform = { platform_id: "other" } as Parameters<typeof saveConfiguration>[1];
-
-test("page save validates the parsed result before transport", async () => {
-	data.network[0].service_list = [];
-	const map = mapAdapter(() => {
-		data.network[0].service_list = ["INTERNET"];
-	});
-	await saveConfiguration(asMap(map), platform);
-	assert.deepEqual(map.calls, ["parse", "transport"]);
-});
-
-test("AN4475 save rejects a pin outside the parsed count without exposing identity", async () => {
-	const an4475 = { platform_id: "fiberhome-an4475-g2" } as Parameters<typeof saveConfiguration>[1];
-	data.device[0].onu_id = "31";
-	data.device[0].optical_sn = "TESTREDACTED";
-	fiberhomeCount = "32";
-	const accepted = mapAdapter();
-	await saveConfiguration(asMap(accepted), an4475);
-	const rejected = mapAdapter(() => { fiberhomeCount = "31"; });
-	await assert.rejects(saveConfiguration(asMap(rejected), an4475), (error: Error) =>
-		/outside the configured count/.test(error.message) && !error.message.includes("TESTREDACTED"));
-	assert.deepEqual(rejected.calls, ["parse"]);
-});
-
-test("failed global validation stops transport; subsequent internal saves remain native", async () => {
-	data.network[0].service_list = [];
-	const map = mapAdapter();
-	const nativeSave = map.save;
-	await assert.rejects(saveConfiguration(asMap(map), platform), /n1.service_list/);
-	assert.deepEqual(map.calls, ["parse"]);
-	assert.equal(map.save, nativeSave);
-	await map.save();
-	assert.deepEqual(map.calls, ["parse", "parse", "transport"]);
-});
-
-test("an unrelated invalid network does not prevent group removal", async () => {
+test("an unrelated invalid network does not prevent group removal", () => {
 	data.network[0].service_list = [];
 	data.device = [];
 	removeGroup("g1");
 	L.uci.remove("fttr", "g1");
-	const map = mapAdapter();
-	await map.save();
 	assert.deepEqual(data.group, []);
-	assert.deepEqual(map.calls, ["parse", "transport"]);
-	await assert.rejects(saveConfiguration(asMap(map), platform), /n1.service_list/);
+	assert.ok(validateConfig(data).some((issue) => issue.sectionId === "n1" && issue.field === "service_list"));
 });
 
 test("openwrt_omci_managed and tagged_port validation match backend rules", () => {

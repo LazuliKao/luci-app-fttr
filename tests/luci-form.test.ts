@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Contract tests against real, pinned LuCI classes. Only DOM-facing APIs and
-// the UCI transport are replaced; no native form lifecycle method is copied.
+// Contract tests against real, pinned LuCI classes. DOM and ubus I/O are
+// faked; no native form or UCI lifecycle method is copied.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
@@ -11,7 +11,7 @@ async function source(name: string): Promise<string> {
 	if (!response.ok) throw new Error(`Cannot load LuCI ${name}: ${response.status}`);
 	return response.text();
 }
-const [coreSource, formSource, uiSource] = await Promise.all([source("luci"), source("form"), source("ui")]);
+const [coreSource, formSource, uiSource, uciSource] = await Promise.all([source("luci"), source("form"), source("ui"), source("uci")]);
 Object.defineProperty(String.prototype, "format", {
 	value: function (...values: unknown[]) {
 		let index = 0;
@@ -42,10 +42,11 @@ const uci = {
 	unset: (_config: string, id: string, key: string) => {
 		if (rows.has(id)) delete rows.get(id)![key];
 	},
-	sections: (_config: string, kind: string) => [...rows.values()].filter((row) => row[".type"] === kind),
+	sections: (_config: string, kind?: string) => [...rows.values()].filter((row) => !kind || row[".type"] === kind),
+	unload: () => {},
 	add: (_config: string, kind: string, name?: string) => {
 		const id = name || `new${++serial}`;
-		rows.set(id, { ".name": id, ".type": kind });
+		rows.set(id, { ".name": id, ".type": kind, ".anonymous": !name });
 		return id;
 	},
 	remove: (_config: string, id: string) => rows.delete(id),
@@ -116,6 +117,7 @@ const L: any = {
 		}),
 	},
 	hasViewPermission: () => true,
+	naturalCompare: (left: string, right: string) => left.localeCompare(right),
 	bind: (fn: Function, self: unknown, ...args: unknown[]) => fn.bind(self, ...args),
 	toArray: (value: unknown) => (value == null ? [] : Array.isArray(value) ? value : [value]),
 	isObject: (value: unknown) => value != null && typeof value === "object" && !Array.isArray(value),
@@ -128,7 +130,7 @@ Object.assign(globalThis, {
 	_: (text: string) => text,
 	E: element,
 	Node: TestNode,
-	document: { createDocumentFragment: () => new TestNode() },
+	document: { createDocumentFragment: () => new TestNode(), dispatchEvent: () => {} },
 });
 const Form = new Function("baseclass", "L", "ui", "uci", "rpc", "dom", "_", "E", formSource)(
 	baseclass,
@@ -150,8 +152,10 @@ const { addBasic } = await import("../src/view/config/basic");
 const { addServices } = await import("../src/view/config/services");
 const { addDevices } = await import("../src/view/config/devices");
 const { saveConfiguration } = await import("../src/view/config/save");
+const { createDraft, configData, isolatedUci } = await import("../src/view/config/draft");
 const { openRecovery } = await import("../src/view/config/recovery");
 const { reference } = await import("../src/view/config/form");
+const { settingsSection } = await import("../src/view/config/settings");
 const { uciDefaults, uciPresets } = await import("../src/api/generated/uci-defaults");
 
 beforeEach(() => {
@@ -170,15 +174,17 @@ beforeEach(() => {
 		rows.set(id, { ".name": id, ".type": kind, ...values });
 });
 
-function editor() {
-	const map = new L.form.Map("fttr");
-	const root = map.section(L.form.NamedSection, "acs", "acs");
+function editor(check: (candidate: string) => Promise<void> = async () => {}) {
+	const draft = createDraft(false, L.uci, check);
+	const map = draft.map;
+	const root = map.section(L.form.NamedSection, draft.root, "_fttr_workspace");
 	addServices(root);
-	const grids = root.children.map((option: any) => option.subsection);
-	return { map, root, grids };
+	const grids = root.children.flatMap((option: any) => option.subsection ? [option.subsection] : []);
+	return { draft, map, root, grids, data: configData(map) };
 }
 function modal(grid: any, id: string) {
-	const map = new L.form.Map("fttr");
+	const map = grid.map instanceof L.form.JSONMap ? new L.form.JSONMap({}) : new L.form.Map("fttr");
+	map.data = grid.map.data;
 	map.findElement = () => null;
 	const section = map.section(L.form.NamedSection, id, grid.sectiontype);
 	grid.cloneOptions(grid, section);
@@ -204,6 +210,101 @@ test("all service grids are siblings; their item modals have no nested sections"
 	}
 });
 
+test("the template selector scopes both native grids and switches without staging", async () => {
+	const { map, root, grids, draft } = editor();
+	headlessSave(map);
+	assert.deepEqual(grids[1].cfgsections(), ["w1"]);
+	assert.deepEqual(grids[2].cfgsections(), ["n1"]);
+	const widget = root.getOption("_template_workspace").renderWidget(draft.root, 0, null) as TestNode;
+	const select = widget.children[0] as TestNode;
+	await select.handlers.change({ currentTarget: { value: "t2" } });
+	assert.deepEqual(grids[1].cfgsections(), ["w2"]);
+	assert.deepEqual(grids[2].cfgsections(), []);
+	assert.equal(transports, 0);
+});
+
+test("missing settings stay absent until explicitly added to the draft", async () => {
+	const { map, root, draft, data } = editor();
+	headlessSave(map);
+	const { id, section } = settingsSection(root, "templates", "provisioning", "Provisioning");
+	section.parse = () => { throw new Error("must not parse a missing section"); };
+	const option = root.getOption("_provisioning");
+	await option.parse(draft.root);
+	assert.equal(data.get("fttr", id), undefined);
+	const widget = option.renderWidget(draft.root, 0, null) as TestNode;
+	await widget.handlers.click();
+	assert.equal(data.sections("fttr", "provisioning").length, 1);
+	assert.equal(rows.has(id), false);
+	assert.equal(transports, 0);
+});
+
+function nativeUciFixture() {
+	const packages: Record<string, Record<string, Row>> = {
+		fttr: Object.fromEntries([...rows].map(([id, row], index) => [id, { ".anonymous": false, ".index": index, ...row }])),
+		network: { lan: { ".anonymous": false, ".index": 0, ".name": "lan", ".type": "interface", proto: "static" } },
+	};
+	const writes: string[] = [];
+	let rejectSection = "";
+	const rpc = { declare: ({ method }: { method: string }) => async (pkg: string, id: string, values: Row) => {
+		if (method === "get") return structuredClone(packages[pkg]);
+		writes.push(`${method}:${pkg}:${id}`);
+		if (id === rejectSection) throw new Error("simulated ubus failure");
+		if (method === "set") Object.assign(packages[pkg]![id]!, structuredClone(values));
+		else throw new Error(`Unexpected RPC ${method}`);
+	} };
+	const Uci = new Function("baseclass", "rpc", "L", uciSource)(baseclass, rpc, L);
+	const globalUci = new Uci();
+	const old = L.uci;
+	L.uci = globalUci;
+	let transport: ReturnType<typeof isolatedUci>;
+	try { transport = isolatedUci(); }
+	finally { L.uci = old; }
+	return { packages, writes, transport, globalUci, reject: (id: string) => { rejectSection = id; } };
+}
+
+test("native UCI saves the checked order, list and scalar data without flushing other local caches", async () => {
+	const { writes, transport, globalUci, packages } = nativeUciFixture();
+	await globalUci.load("network");
+	globalUci.set("network", "lan", "proto", "dhcp");
+	await transport.load("fttr");
+	let candidate: any[] = [];
+	const draft = createDraft(false, transport, async (text) => { candidate = JSON.parse(text); });
+	const data = configData(draft.map);
+	data.set("fttr", "n1", "service_list", ["OTHER", "INTERNET"]);
+	data.set("fttr", "n1", "priority", "0");
+	await draft.check();
+	assert.deepEqual(candidate.map((row) => row.name), ["acs", "t1", "t2", "w1", "w2", "n1"]);
+	assert.deepEqual(candidate.at(-1)?.options.service_list, ["OTHER", "INTERNET"]);
+	assert.equal(candidate.at(-1)?.options.priority, "0");
+	assert.deepEqual(writes, []);
+	await draft.stage();
+	assert.deepEqual(writes, ["set:fttr:n1"]);
+	assert.equal(packages.network.lan.proto, "static");
+});
+
+test("native transport writes nothing on rejection or a stale baseline; partial RPC failure blocks retry", async () => {
+	const { writes, transport, packages, reject } = nativeUciFixture();
+	await transport.load("fttr");
+	let valid = false;
+	const draft = createDraft(false, transport, async () => { if (!valid) throw new Error("candidate rejected"); });
+	const data = configData(draft.map);
+	data.set("fttr", "n1", "vlan", "101");
+	data.set("fttr", "w1", "ssid", "Updated");
+	await assert.rejects(draft.stage(), /candidate rejected/);
+	valid = true;
+	packages.fttr.t2.name = "Other editor";
+	await assert.rejects(draft.stage(), /changed since/);
+	assert.deepEqual(writes, []);
+	packages.fttr.t2.name = "Guest";
+	reject("n1");
+	await assert.rejects(draft.stage(), /could not confirm/);
+	assert.equal(packages.fttr.w1.ssid, "Updated");
+	assert.equal(packages.fttr.n1.vlan, "100");
+	const attempted = writes.length;
+	await assert.rejects(draft.stage(), /cannot be saved/);
+	assert.equal(writes.length, attempted);
+});
+
 test("required references offer real choices only and reject missing targets", () => {
 	const map = new L.form.Map("fttr");
 	const section = map.section(L.form.NamedSection, "n1", "network");
@@ -223,26 +324,30 @@ test("required references offer real choices only and reject missing targets", (
 	assert.equal(optional.validate("n1", ""), true);
 });
 
-test("native add/cancel removes a new section for every editor and preserves existing sections", async () => {
-	const { map, grids } = editor();
+test("native add/cancel isolates new items and initializes their workspace owner", async () => {
+	const { map, grids, data } = editor();
+	const globalBefore = structuredClone([...rows]);
 	for (const grid of grids) {
-		const original = structuredClone([...rows]);
+		const original = structuredClone(data.sections("fttr"));
 		grid.getPreviousModalMap = () => null;
-		grid.renderMoreOptionsModal = async () => {};
+		grid.renderMoreOptionsModal = async (id: string) => { modal(grid, id); };
 		await grid.handleAdd(null);
 		const id = map.addedSection;
-		assert.ok(rows.has(id));
+		assert.ok(data.get("fttr", id));
+		if (grid.sectiontype !== "template") assert.equal(data.get("fttr", id, "template"), "t1");
 		assert.match(id, new RegExp(`^fttr_${grid.sectiontype}_[0-9]+$`));
 		await grid.handleModalCancel(null, null, false);
-		assert.deepEqual([...rows], original);
+		assert.deepEqual(data.sections("fttr"), original);
 		assert.equal(map.addedSection, undefined);
 		await grid.handleModalCancel(null, null, false);
-		assert.deepEqual([...rows], original);
+		assert.deepEqual(data.sections("fttr"), original);
 	}
+	assert.deepEqual([...rows], globalBefore);
+	assert.equal(transports, 0);
 });
 
 test("cloned modal options use their own template value, with safe empty choices", () => {
-	const { grids } = editor();
+	const { grids, data } = editor();
 	const grid = grids.find((item: any) => item.sectiontype === "network");
 	const section = modal(grid, "n1");
 	const ssids = section.getOption("ssid");
@@ -251,7 +356,7 @@ test("cloned modal options use their own template value, with safe empty choices
 	assert.deepEqual(widget.choices, { w2: "Guest WiFi" });
 	assert.notEqual(ssids.validate("n1", ["w1"]), true);
 	assert.equal(ssids.validate("n1", ["w2"]), true);
-	rows.delete("w2");
+	data.remove("fttr", "w2");
 	assert.deepEqual(ssids.renderWidget("n1", 0, []).choices, {});
 	assert.equal(ssids.validate("n1", []), true);
 });
@@ -288,28 +393,67 @@ test("field validation blocks moving a bound SSID and invalid service labels", (
 	assert.notEqual(network.getOption("template").validate("n1", ""), true);
 });
 
-test("native row removal and native Map.save stay independent of global page validation", async () => {
-	const { map, grids } = editor();
+test("native Wi-Fi option parsing preserves stored empty flags, aliases and inactive passwords", async () => {
+	const { grids, data } = editor();
+	data.set("fttr", "w1", "enabled", "");
+	data.set("fttr", "w1", "broadcast", "false");
+	data.set("fttr", "w1", "key", "test-only-key");
+	const wifi = modal(grids[1], "w1");
+	const enabled = wifi.getOption("enabled");
+	const broadcast = wifi.getOption("broadcast");
+	const key = wifi.getOption("key");
+	for (const option of [enabled, broadcast]) {
+		await option.load("w1");
+		option.isActive = () => true;
+		option.isValid = () => true;
+	}
+	const enabledWidget = enabled.renderWidget("w1", 0, "");
+	const broadcastWidget = broadcast.renderWidget("w1", 0, "false");
+	assert.equal(enabledWidget.choices[enabledWidget.value], "Keep stored empty value");
+	assert.equal(broadcastWidget.choices.false, "No (existing value)");
+	enabled.formvalue = () => enabledWidget.value;
+	broadcast.formvalue = () => broadcastWidget.value;
+	key.isActive = () => false;
+	await enabled.parse("w1");
+	await broadcast.parse("w1");
+	await key.parse("w1");
+	assert.equal(data.get("fttr", "w1", "enabled"), "");
+	assert.equal(data.get("fttr", "w1", "broadcast"), "false");
+	assert.equal(data.get("fttr", "w1", "key"), "test-only-key");
+	enabled.formvalue = () => "1";
+	await enabled.parse("w1");
+	assert.equal(data.get("fttr", "w1", "enabled"), "1");
+	assert.equal(transports, 0);
+});
+
+test("native row removal stays in the draft; only page Save validates and transports it", async () => {
+	let accepted = false;
+	const { draft, map, grids, data } = editor(async (candidate) => {
+		const network = JSON.parse(candidate).find((row: Row) => row.name === "n1");
+		if (!accepted) throw new Error("n1.service_list is invalid");
+		assert.equal(network.options.name, "Edited");
+	});
 	headlessSave(map);
-	rows.get("n1")!.service_list = [];
 	const nativeSave = map.save;
-	await assert.rejects(saveConfiguration(map, { platform_id: "other" } as Parameters<typeof saveConfiguration>[1]), /n1.service_list/);
+	await assert.rejects(saveConfiguration(map, draft.stage), /n1.service_list/);
 	assert.equal(transports, 0);
 	assert.equal(map.save, nativeSave);
 	assert.equal(notifications.length, 1);
-	rows.set("n2", { ".name": "n2", ".type": "network", template: "t1" });
+	data.add("fttr", "network", "n2");
 	await grids.find((item: any) => item.sectiontype === "network").handleRemove("n2", null);
-	assert.equal(rows.has("n2"), false);
-	assert.equal(transports, 1);
+	assert.equal(data.get("fttr", "n2"), undefined);
+	assert.equal(transports, 0);
 	map.parse = async () => {
-		rows.get("n1")!.service_list = ["INTERNET"];
+		data.set("fttr", "n1", "name", "Edited");
 	};
-	await saveConfiguration(map, { platform_id: "other" } as Parameters<typeof saveConfiguration>[1]);
-	assert.equal(transports, 2);
+	accepted = true;
+	await saveConfiguration(map, draft.stage);
+	assert.equal(transports, 1);
+	assert.equal(rows.get("n1")?.name, "Edited");
 });
 
 test("invalid modal confirmation cannot partially write other fields before cancellation", async () => {
-	const { grids } = editor();
+	const { grids, data } = editor();
 	const grid = grids.find((item: any) => item.sectiontype === "network");
 	const section = modal(grid, "n1");
 	const values: Row = { ...rows.get("n1"), name: "Edited", service_list: [] };
@@ -328,8 +472,10 @@ test("invalid modal confirmation cannot partially write other fields before canc
 	section.map.load = async () => {};
 	section.map.renderContents = async () => {};
 	const before = structuredClone([...rows]);
+	const beforeDraft = structuredClone(data.sections("fttr"));
 	await assert.rejects(section.map.save(null, true), /Correct the invalid fields/);
 	assert.deepEqual([...rows], before);
+	assert.deepEqual(data.sections("fttr"), beforeDraft);
 	assert.deepEqual(invalid, ["service_list"]);
 	assert.equal(transports, 0);
 	grid.getPreviousModalMap = () => null;
@@ -337,13 +483,14 @@ test("invalid modal confirmation cannot partially write other fields before canc
 	assert.deepEqual([...rows], before);
 	values.service_list = ["INTERNET"];
 	await section.map.save(null, true);
-	assert.equal(rows.get("n1")!.name, "Edited");
-	assert.equal(transports, 1);
+	assert.equal(data.get("fttr", "n1", "name"), "Edited");
+	assert.deepEqual([...rows], before);
+	assert.equal(transports, 0);
 	// Native triggerValidation returns false for an unchanged, valid field.
 	assert.equal(section.getOption("name").triggerValidation("n1"), false);
 	assert.equal(section.getOption("name").isValid("n1"), true);
 	await section.map.save(null, true);
-	assert.equal(transports, 2);
+	assert.equal(transports, 0);
 });
 
 function buttons(node: TestNode): TestNode[] {
@@ -362,8 +509,8 @@ async function click(text: string): Promise<void> {
 }
 
 test("recovery routes the broken group reference to the exact device editor", async () => {
-	const { map, root } = editor();
 	rows.set("d1", { ".name": "d1", ".type": "device", optical_sn: "TEST-ONU", group: "sg631_probe_group" });
+	const { map, root } = editor();
 	root.tab("devices", "Devices");
 	const device = root.taboption("devices", L.form.SectionValue, "_devices", L.form.GridSection, "device").subsection;
 	let edited: string | undefined;
@@ -380,23 +527,24 @@ test("recovery routes the broken group reference to the exact device editor", as
 });
 
 test("recovery cleanup confirms the target then uses native removal for that row only", async () => {
-	const { map, root } = editor();
-	headlessSave(map);
 	rows.get("n1")!.service_list = [];
-	const others = structuredClone([...rows].filter(([id]) => id !== "n1"));
+	const { map, root, data } = editor();
+	headlessSave(map);
+	const others = structuredClone(data.sections("fttr").filter((row) => row[".name"] !== "n1"));
 	openRecovery(root);
 	await click("Delete this configuration");
 	assert.ok(rows.has("n1"));
 	await click("Delete this configuration");
-	assert.equal(rows.has("n1"), false);
-	assert.deepEqual([...rows], others);
-	assert.equal(transports, 1);
-	assert.match(currentDialog().text, /No problems were found/);
+	assert.equal(data.get("fttr", "n1"), undefined);
+	assert.ok(rows.has("n1"));
+	assert.deepEqual(data.sections("fttr"), others);
+	assert.equal(transports, 0);
+	assert.match(currentDialog().text, /No repair suggestions were found/);
 });
 
 test("read-only users can inspect recovery but cannot edit or delete", async () => {
-	const { root } = editor();
 	rows.get("n1")!.service_list = [];
+	const { root } = editor();
 	L.hasViewPermission = () => false;
 	const before = structuredClone([...rows]);
 	openRecovery(root);
@@ -413,6 +561,7 @@ test("read-only users can inspect recovery but cannot edit or delete", async () 
 test("device editor modal configures general, cwmp, advanced, and auth tabs", () => {
 	const map = new L.form.Map("fttr");
 	const root = map.section(L.form.NamedSection, "main", "main");
+	rows.set("g1", { ".name": "g1", ".type": "group", name: "Household", template: "t1" });
 	addDevices(root, [], { onus: [] } as any);
 	const deviceGrid = root.children.find((opt: any) => opt.subsection?.sectiontype === "device").subsection;
 	assert.ok(deviceGrid instanceof L.form.GridSection);
@@ -438,6 +587,7 @@ test("device editor modal configures general, cwmp, advanced, and auth tabs", ()
 	);
 	assert.ok(adapterOptions.every((option: any) => !/^[ABC] ·/.test(option.title)));
 	assert.ok(general.includes("group"));
+	assert.equal(deviceGrid.getOption("group").renderWidget("d1", 0, "g1").choices.g1, "Household · Home");
 	assert.ok(general.includes("onu_id"));
 	assert.ok(general.includes("_pin_current"));
 
@@ -544,33 +694,26 @@ test("device editor presents adapter functions and recommends selections from ca
 	assert.deepEqual(choices("bootstrap_adapter"), ["none", "manual-acs"]);
 	assert.deepEqual(choices("provisioning_adapter"), ["none", "hl202-mqtt", "hwtc-hw"]);
 
-	// Save a newly assigned HL202; the editor selects auto OMCI and recommends transport choices.
-	const serialOpt = deviceGrid.children.find((opt: any) => opt.option === "optical_sn");
-	rows.set("dev1", { ".name": "dev1", ".type": "device" });
+	const existing = { ".name": "dev1", ".type": "device", omci_adapter: "generic", bootstrap_adapter: "manual-acs", provisioning_adapter: "none" };
+	rows.set("dev1", { ...existing });
+	const local = modal(deviceGrid, "dev1");
+	const serialOpt = local.getOption("optical_sn");
 	serialOpt.write("dev1", "H3CT12345678");
-	assert.equal(rows.get("dev1")?.optical_sn, "H3CT12345678");
-	assert.equal(rows.get("dev1")?.omci_adapter, "auto");
-	assert.equal(rows.get("dev1")?.bootstrap_adapter, "none");
-	assert.equal(rows.get("dev1")?.provisioning_adapter, "hl202-mqtt");
-
-	// Unknown business contracts stay disabled while OMCI defaults to auto.
-	rows.set("dev2", { ".name": "dev2", ".type": "device" });
-	serialOpt.write("dev2", "STAR12345678");
-	assert.equal(rows.get("dev2")?.optical_sn, "STAR12345678");
-	assert.equal(rows.get("dev2")?.omci_adapter, "auto");
-	assert.equal(rows.get("dev2")?.bootstrap_adapter, "none");
-	assert.equal(rows.get("dev2")?.provisioning_adapter, "none");
-
-	rows.set("dev3", { ".name": "dev3", ".type": "device" });
-	serialOpt.write("dev3", "HWTC12345678");
-	assert.equal(rows.get("dev3")?.omci_adapter, "auto");
-	assert.equal(rows.get("dev3")?.bootstrap_adapter, "manual-acs");
-	assert.equal(rows.get("dev3")?.provisioning_adapter, "hwtc-hw");
-
-	// Existing internal choices survive saves when the serial is unchanged.
-	rows.get("dev1")!.bootstrap_adapter = "manual-acs";
-	serialOpt.write("dev1", "H3CT12345678");
-	assert.equal(rows.get("dev1")?.bootstrap_adapter, "manual-acs");
+	assert.deepEqual(rows.get("dev1"), { ...existing, optical_sn: "H3CT12345678" });
+	const recommendation = local.getOption("_recommend_adapters");
+	for (const [sn, expected] of [
+		["H3CT12345678", ["auto", "none", "hl202-mqtt"]],
+		["STAR12345678", ["auto", "none", "none"]],
+		["HWTC12345678", ["auto", "manual-acs", "hwtc-hw"]],
+	] as const) {
+		serialOpt.formvalue = () => sn;
+		const applied: string[] = [];
+		for (const key of ["omci_adapter", "bootstrap_adapter", "provisioning_adapter"])
+			local.getOption(key).getUIElement = () => ({ setValue: (value: string) => applied.push(value) });
+		recommendation.onclick.call(recommendation, null, "dev1");
+		assert.deepEqual(applied, expected);
+		assert.deepEqual(rows.get("dev1"), { ...existing, optical_sn: "H3CT12345678" });
+	}
 
 	// Bootstrap and business transport are independently configurable.
 	const bootstrap = deviceGrid.children.find((opt: any) => opt.option === "bootstrap_adapter");
@@ -659,12 +802,12 @@ test("device adapter validation uses modal selections, not persisted UCI values"
 test("basic settings omit runtime defaults and retain overrides", async () => {
 	const map = new L.form.Map("fttr");
 	const root = map.section(L.form.NamedSection, "acs", "acs");
-	addBasic(root, "Basic", "provisioning", {
+	addBasic(root, "Basic", {
 		platform_id: "h3c-hm2004-du",
 		onus: [],
-	} as Parameters<typeof addBasic>[3]);
+	} as Parameters<typeof addBasic>[2]);
 	const acs = root.getOption("_acs").subsection;
-	const policy = root.getOption("_policy").subsection;
+	const policy = root.getOption("_provisioning").subsection;
 	rows.set("provisioning", { ".name": "provisioning", ".type": "provisioning" });
 	rows.set("downstream", { ".name": "downstream", ".type": "downstream", bridge: "br-custom", bridge_ports: "8" });
 
@@ -702,9 +845,9 @@ test("basic settings omit runtime defaults and retain overrides", async () => {
 });
 
 test("network modal omits zero priority but stores the required VLAN preset", async () => {
-	const { grids } = editor();
+	const { grids, data } = editor();
 	const section = modal(grids[2], "n1");
-	rows.set("n1", { ".name": "n1", ".type": "network", priority: "4" });
+	data.set("fttr", "n1", "priority", "4");
 	for (const [name, value] of [
 		["priority", uciDefaults.network.priority],
 		["vlan", uciPresets.network.vlan],
@@ -715,8 +858,8 @@ test("network modal omits zero priority but stores the required VLAN preset", as
 		option.formvalue = () => value;
 		await option.parse("n1");
 	}
-	assert.equal(rows.get("n1")?.priority, undefined);
-	assert.equal(rows.get("n1")?.vlan, uciPresets.network.vlan);
+	assert.equal(data.get("fttr", "n1", "priority"), null);
+	assert.equal(data.get("fttr", "n1", "vlan"), uciPresets.network.vlan);
 });
 
 test("acs_bridge config exposes wildcard vs exact CWMP path validation and FTTR-only device scope", () => {
@@ -746,7 +889,7 @@ test("acs_bridge config exposes wildcard vs exact CWMP path validation and FTTR-
 	const map = new L.form.Map("fttr");
 	map.findElement = () => null;
 	const root = map.section(L.form.NamedSection, "acs", "acs");
-	addBasic(root, "Basic", "provisioning", { platform_id: "h3c", onus: [] } as any, {
+	addBasic(root, "Basic", { platform_id: "h3c", onus: [] } as any, {
 		schema_version: 1,
 		version: "test",
 		features: { acs: true, "acs-bridge": true, mqtt: true, "mqtt-bridge": true },

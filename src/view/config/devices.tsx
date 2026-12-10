@@ -6,6 +6,7 @@ import { adaptersFromCapabilities, type Capabilities } from "../contracts/capabi
 import { platformOnu, platformOnuLabel } from "../contracts/platform";
 import type { FttrStatus } from "../contracts/status";
 import { authFields } from "./auth";
+import { configData } from "./draft";
 import {
 	field,
 	grid,
@@ -66,7 +67,8 @@ export function addDevices(
 	pinning?: FttrStatus["onu_pinning"],
 	capabilities?: Capabilities,
 ): void {
-	const bySerial = new Map(connected.map((device) => [device.serial_number, device]));
+	const data = configData(section.map);
+	const bySerial = new Map(connected.map((device) => [device.serial_number.toUpperCase(), device]));
 	const supportedAdapters = {
 		omci: new Set(adaptersFromCapabilities(capabilities, "omci").map(([key]) => key)),
 		bootstrap: new Set(adaptersFromCapabilities(capabilities, "bootstrap").map(([key]) => key)),
@@ -76,32 +78,51 @@ export function addDevices(
 	const bootstrapChoices = adaptersFromCapabilities(capabilities, "bootstrap");
 	const provisioningChoices = adaptersFromCapabilities(capabilities, "provisioning");
 	const label = (serial: string): string => {
-		const device = bySerial.get(serial);
-		const configured = L.uci.sections("fttr", "device").find((item) => item.optical_sn === serial);
+		const canonical = serial.toUpperCase();
+		const device = bySerial.get(canonical);
+		const configured = data
+			.sections("fttr", "device")
+			.find((item) => String(item.optical_sn ?? "").toUpperCase() === canonical);
 		const model = device?.model || String(configured?.model || _("Unknown model"));
 		return `${model} · ${serial} · ${device?.state === "o5_operation" ? _("Connected") : _("Offline")}${device?.onu_id != null ? ` · ONU ${device.onu_id}` : ""}`;
 	};
+	const assignment = (group: string): string => {
+		if (!group) return _("No group");
+		if (!data.get("fttr", group)) return _("Missing group: %s").format(group);
+		const template = String(data.get("fttr", group, "template") || "");
+		return `${String(data.get("fttr", group, "name") || group)} · ${String(data.get("fttr", template, "name") || template || _("Missing template"))}`;
+	};
 	section.tab("devices", _("Devices & groups"));
 	const groups = grid(section, "devices", "_groups", "group", _("Groups"), (s) => {
-		preview(s, "_name", _("Group"), (id) => String(L.uci.get("fttr", id, "name") || id));
+		preview(s, "_name", _("Group"), (id) => String(data.get("fttr", id, "name") || id));
+		preview(s, "_template", _("Template"), (id) => {
+			const template = String(data.get("fttr", id, "template") || "");
+			return String(data.get("fttr", template, "name") || template || _("Missing template"));
+		});
+		preview(s, "_members", _("Devices"), (id) =>
+			String(data.sections("fttr", "device").filter((row) => row.group === id).length),
+		);
 		field(s, L.form.Value, "name", _("Name")).modalonly = true;
 		reference(s, "template", _("Template"), "template").modalonly = true;
 	});
-	guardRemoval(groups, removeGroup);
+	guardRemoval(groups, (id) => removeGroup(id, data));
 	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.platform_id !== "tianyi-tyfza1");
 	grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
 		preview(s, "_device", _("Device"), (id) => {
-			const serial = String(L.uci.get("fttr", id, "optical_sn") || "");
+			const serial = String(data.get("fttr", id, "optical_sn") || "");
 			return serial ? label(serial) : _("New device");
 		});
+		preview(s, "_assignment", _("Group / template"), (id) =>
+			assignment(String(data.get("fttr", id, "group") || "")),
+		);
 		if (supportsPinning) {
 			preview(s, "_active_pin", _("Active allocation"), (id) => {
-				const sn = String(L.uci.get("fttr", id, "optical_sn") || "");
+				const sn = String(data.get("fttr", id, "optical_sn") || "");
 				const active = pinning?.active[sn.toUpperCase()];
 				const actual = connected.find(
 					(device) => device.serial_number.toUpperCase() === sn.toUpperCase(),
 				)?.onu_id;
-				const desired = L.uci.get("fttr", id, "onu_id");
+				const desired = data.get("fttr", id, "onu_id");
 				const pending = (desired == null || desired === "" ? undefined : Number(desired)) !== active;
 				return [
 					actual != null ? platformOnuLabel(platform, actual) : _("Not registered"),
@@ -131,18 +152,19 @@ export function addDevices(
 		serial.renderWidget = function (id, index, configured) {
 			this.keylist = [];
 			this.vallist = [];
-			const current = String(L.uci.get("fttr", id, "optical_sn") || "");
+			const current = String(data.get("fttr", id, "optical_sn") || "");
 			const used = new Set(
-				L.uci
+				data
 					.sections("fttr", "device")
 					.filter((item) => item[".name"] !== id)
-					.map((item) => item.optical_sn),
+					.map((item) => String(item.optical_sn ?? "").toUpperCase()),
 			);
 			for (const device of connected)
 				if (
 					device.state === "o5_operation" &&
 					adapterFor(device, supportedAdapters.omci) &&
-					!used.has(device.serial_number)
+					!used.has(device.serial_number.toUpperCase()) &&
+					device.serial_number.toUpperCase() !== current.toUpperCase()
 				)
 					this.value(device.serial_number, label(device.serial_number));
 			if (current && !this.keylist.includes(current)) this.value(current, label(current));
@@ -189,37 +211,39 @@ export function addDevices(
 		openwrtOmciManaged.description = _(
 			"Enable staged configuration writes over the OpenWrt private OMCI channel. When disabled, openwrt-omci only reads and previews planned changes.",
 		);
-		const setRecommendations = (id: string, value: string): void => {
-			const selected = selectionFor(bySerial.get(value), supportedAdapters);
-			omciAdapter.getUIElement(id)?.setValue(selected.omci);
-			bootstrapAdapter.getUIElement(id)?.setValue(selected.bootstrap);
-			provisioningAdapter.getUIElement(id)?.setValue(selected.provisioning);
+		const recommendation = s.taboption(
+			"general",
+			L.form.Button,
+			"_recommend_adapters",
+			_("Adapter recommendation"),
+		);
+		recommendation.modalonly = true;
+		recommendation.inputtitle = _("Use recommended adapters");
+		recommendation.onclick = function (_event, id) {
+			const value = String(this.section.getOption("optical_sn")?.formvalue(id) ?? "");
+			const selected = selectionFor(bySerial.get(value.toUpperCase()), supportedAdapters);
+			for (const [key, adapter] of [
+				["omci_adapter", selected.omci],
+				["bootstrap_adapter", selected.bootstrap],
+				["provisioning_adapter", selected.provisioning],
+			] as const)
+				this.section.getOption(key)?.getUIElement(id)?.setValue(adapter);
 		};
-		serial.onchange = (_event, id, value): void => setRecommendations(id, String(value ?? ""));
 		serial.validate = (id, value): boolean | string => {
 			if (typeof value !== "string" || !value) return _("Select device.");
-			return L.uci.sections("fttr", "device").some((item) => item[".name"] !== id && item.optical_sn === value)
+			return data
+				.sections("fttr", "device")
+				.some(
+					(item) =>
+						item[".name"] !== id && String(item.optical_sn ?? "").toUpperCase() === value.toUpperCase(),
+				)
 				? _("Device already configured.")
 				: true;
-		};
-		serial.write = (id, input): void => {
-			const value = String(input);
-			const previous = String(L.uci.get("fttr", id, "optical_sn") || "");
-			L.uci.set("fttr", id, "optical_sn", value);
-			const selection = selectionFor(bySerial.get(value), supportedAdapters);
-			const changed = previous !== value;
-			for (const [option, recommended] of [
-				["omci_adapter", selection.omci],
-				["bootstrap_adapter", selection.bootstrap],
-				["provisioning_adapter", selection.provisioning],
-			] as const) {
-				if (changed || !L.uci.get("fttr", id, option)) L.uci.set("fttr", id, option, recommended);
-			}
 		};
 		for (const option of [omciAdapter, bootstrapAdapter, provisioningAdapter]) {
 			const renderOption = option.renderWidget;
 			option.renderWidget = function (id, index, configured) {
-				const selected = configured || String(L.uci.get("fttr", id, option.option) || "");
+				const selected = configured || String(data.get("fttr", id, option.option) || "");
 				if (selected && !this.keylist?.includes(String(selected)))
 					this.value(String(selected), `${selected} (${_("unavailable")})`);
 				return renderOption.call(this, id, index, selected || option.default);
@@ -238,7 +262,23 @@ export function addDevices(
 			option.validate = (_id, value): boolean | string =>
 				supported.has(String(value || fallback)) ? true : message;
 		}
-		tabreference(s, "general", "group", _("Group"), "group").modalonly = true;
+		const group = tabreference(s, "general", "group", _("Group"), "group", true, (id) => {
+			const options: Array<[string, string]> = [["", _("No group")]];
+			for (const row of data.sections("fttr", "group")) options.push([row[".name"], assignment(row[".name"])]);
+			const current = String(data.get("fttr", id, "group") || "");
+			if (current && !options.some(([key]) => key === current)) options.push([current, assignment(current)]);
+			return options;
+		});
+		group.modalonly = true;
+		group.description = _(
+			"The group determines the device's template. Only OpenWrt OMCI devices may have no group; without a group there is no template target.",
+		);
+		const validateGroup = group.validate;
+		group.validate = function (id, value) {
+			if (!value && this.section.getOption("provisioning_adapter")?.formvalue(id) !== "openwrt-omci")
+				return _("Select an existing group.");
+			return validateGroup.call(this, id, value);
+		};
 		if (supportsPinning) {
 			const pin = tabchoice(
 				s,
@@ -270,8 +310,10 @@ export function addDevices(
 			pinCurrent.modalonly = true;
 			pinCurrent.inputtitle = _("Pin current interface");
 			pinCurrent.inputstyle = "apply";
-			pinCurrent.onclick = (_event, id) => {
-				const selected = String(serial.formvalue(id) ?? L.uci.get("fttr", id, "optical_sn") ?? "");
+			pinCurrent.onclick = function (_event, id) {
+				const selected = String(
+					this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
+				);
 				const current = connected.find(
 					(device) => device.serial_number.toUpperCase() === selected.toUpperCase(),
 				);
@@ -287,7 +329,7 @@ export function addDevices(
 					);
 					return;
 				}
-				pin.getUIElement(id)?.setValue(String(current.onu_id));
+				this.section.getOption("onu_id")?.getUIElement(id)?.setValue(String(current.onu_id));
 			};
 			pin.validate = (id, value): boolean | string => {
 				if (!value) return true;
@@ -299,7 +341,7 @@ export function addDevices(
 						: !platformOnu(platform, selectedId))
 				)
 					return _("Select an ONU interface exposed by the selected platform.");
-				return L.uci.sections("fttr", "device").some((item) => {
+				return data.sections("fttr", "device").some((item) => {
 					if (item[".name"] === id) return false;
 					const other = pin.formvalue(item[".name"]) ?? item.onu_id;
 					return other != null && String(other) === value;
@@ -334,10 +376,10 @@ export function addDevices(
 		requestDefaults.retain = true;
 		requestDefaults.depends("connection_request", "1");
 		requestDefaults.cfgvalue = (id: string): string => {
-			const configured = L.uci.get("fttr", id, "connection_request_defaults");
+			const configured = data.get("fttr", id, "connection_request_defaults");
 			if (configured != null) return String(configured);
-			return L.uci.get("fttr", id, "connection_request_username") &&
-				L.uci.get("fttr", id, "connection_request_password")
+			return data.get("fttr", id, "connection_request_username") &&
+				data.get("fttr", id, "connection_request_password")
 				? "0"
 				: uciDefaults.device.connection_request_defaults;
 		};

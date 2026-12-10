@@ -41,6 +41,7 @@ export const CapabilityFeaturesSchema = z.object({ "acs": z.boolean(), "acs-brid
 export const CapabilityFunctionsSchema = z.object({ "optical": z.boolean(), "bridge_offload": z.boolean(), "omci_mib": z.boolean(), "mqtt_telemetry": z.boolean(), "hl202_management": z.boolean(), "cwmp": z.boolean(), "command_provisioning": z.boolean() }) satisfies z.ZodMiniType<wire.CapabilityFunctions>;
 export const CapabilityPagesSchema = z.object({ "status": z.boolean(), "config": z.boolean(), "sync": z.boolean(), "hardware": z.boolean(), "npu": z.boolean(), "calibration": z.boolean(), "hl202": z.boolean(), "about": z.boolean() }) satisfies z.ZodMiniType<wire.CapabilityPages>;
 export const CapabilitiesSchema = z.object({ "schema_version": z.literal(1), "version": z.string(), "features": CapabilityFeaturesSchema, "functions": CapabilityFunctionsSchema, "pages": CapabilityPagesSchema, "adapters": AdapterCapabilitiesSchema }) satisfies z.ZodMiniType<wire.Capabilities>;
+export const ConfigCandidateRequestSchema = z.object({ "candidate": z.string() }) satisfies z.ZodMiniType<wire.ConfigCandidateRequest>;
 export const ConfigCheckReplySchema = z.union([z.object({ "valid": z.literal(true), "revision": z.string(), "devices": z.number() }), z.object({ "error": z.string() })]) satisfies z.ZodMiniType<wire.ConfigCheckReply>;
 export const OperationPhaseSchema = z.union([z.literal("disabled"), z.literal("waiting"), z.literal("wan_reconciling"), z.literal("wan_verifying"), z.literal("wifi_reconciling"), z.literal("discovering"), z.literal("reading"), z.literal("disabling"), z.literal("disabling_read"), z.literal("writing"), z.literal("verifying"), z.literal("settling"), z.literal("completed"), z.literal("not_started"), z.literal("reset_pending"), z.literal("interrupted"), z.literal("recovering"), z.literal("waiting_management"), z.literal("waiting_task")]) satisfies z.ZodMiniType<wire.OperationPhase>;
 export const ConfigLoadBlockerSchema = z.object({ "operation_id": z.number(), "device": z.string(), "state": OperationPhaseSchema, "started_at": z.number() }) satisfies z.ZodMiniType<wire.ConfigLoadBlocker>;
@@ -304,6 +305,8 @@ export type SchemaContracts = [
 	Assert<[wire.CapabilityPages] extends [z.infer<typeof CapabilityPagesSchema>] ? true : false>,
 	Assert<[z.infer<typeof CapabilitiesSchema>] extends [wire.Capabilities] ? true : false>,
 	Assert<[wire.Capabilities] extends [z.infer<typeof CapabilitiesSchema>] ? true : false>,
+	Assert<[z.infer<typeof ConfigCandidateRequestSchema>] extends [wire.ConfigCandidateRequest] ? true : false>,
+	Assert<[wire.ConfigCandidateRequest] extends [z.infer<typeof ConfigCandidateRequestSchema>] ? true : false>,
 	Assert<[z.infer<typeof ConfigCheckReplySchema>] extends [wire.ConfigCheckReply] ? true : false>,
 	Assert<[wire.ConfigCheckReply] extends [z.infer<typeof ConfigCheckReplySchema>] ? true : false>,
 	Assert<[z.infer<typeof OperationPhaseSchema>] extends [wire.OperationPhase] ? true : false>,
