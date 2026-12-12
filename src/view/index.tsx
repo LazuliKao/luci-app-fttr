@@ -38,7 +38,14 @@ const poll = L.Poll;
 
 interface PortCard {
 	element: HTMLElement;
-	update(status: FttrStatus, devices: NetworkDevices): void;
+	update(status: FttrStatus, devices: NetworkDevices, lookups?: PortLookups): void;
+}
+
+/// Per-poll lookup tables: a 128-port platform makes the per-card linear scans
+/// quadratic across every status refresh.
+interface PortLookups {
+	ports: Map<number, SwitchPortStatus>;
+	gateways: Map<number | undefined, SubGateway>;
 }
 
 function createPortCard(number: number): PortCard {
@@ -181,13 +188,15 @@ function createPortCard(number: number): PortCard {
 
 	return {
 		element,
-		update(status, devices) {
-			const port = (status.switch_ports ?? []).find((item) => item.port === number);
+		update(status, devices, lookups?) {
+			const port = lookups?.ports.get(number) ?? (status.switch_ports ?? []).find((item) => item.port === number);
 			const ifname = port?.interface;
 			const device = ifname ? devices[ifname] : undefined;
 			const stats = device?.stats;
 			const carrier = port?.carrier ?? device?.carrier ?? (device?.link?.speed !== undefined ? true : undefined);
-			const onu = (status.sub_gateways ?? []).find((item) => item.onu_id === port?.onu_id);
+			const onu =
+				lookups?.gateways.get(port?.onu_id) ??
+				(status.sub_gateways ?? []).find((item) => item.onu_id === port?.onu_id);
 			const connected = carrier === true;
 			const rxBytes = stats?.rx_bytes;
 			const txBytes = stats?.tx_bytes;
@@ -599,6 +608,13 @@ function createStatusView(
 		rxWarningNotice.hidden = !rxWarning;
 
 		onuTable.update(status.sub_gateways ?? [], status.onu_pinning, status.switch_ports ?? []);
+		const lookups: PortLookups = {
+			// Map keeps the last duplicate key; switch_ports.port and
+			// sub_gateways.onu_id are unique per backend contract, so this
+			// matches the previous first-match lookup.
+			ports: new Map((status.switch_ports ?? []).map((item) => [item.port, item])),
+			gateways: new Map((status.sub_gateways ?? []).map((item) => [item.onu_id, item])),
+		};
 		const currentPorts = new Set<number>();
 		for (const [index, portStatus] of (status.switch_ports ?? []).entries()) {
 			if (currentPorts.has(portStatus.port)) continue;
@@ -608,7 +624,7 @@ function createStatusView(
 				port = createPortCard(portStatus.port);
 				ports.set(portStatus.port, port);
 			}
-			port.update(status, devices);
+			port.update(status, devices, lookups);
 			const current = portsGrid.children.item(index);
 			if (current !== port.element) portsGrid.insertBefore(port.element, current);
 		}

@@ -15,7 +15,9 @@ import {
 
 export {
 	CalibrationAppliedSchema as applyCalibrationResult,
-	CalibrationInfoSchema as calibrationInfo,
+	// HM2004 editor payload and the AN4475-G2 native factory-table payload share
+	// one untagged reply; view code narrows via the `factory_table`/`active_path` keys.
+	CalibrationInfoReplySchema as calibrationInfo,
 	CalibrationSavedSchema as saveCalibrationResult,
 	CapabilitiesSchema as capabilities,
 	JobChunkSchema as jobChunk,

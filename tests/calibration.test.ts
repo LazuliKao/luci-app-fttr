@@ -87,6 +87,21 @@ test("source selection has a typed write method and sends only the explicit sour
 	assert.equal(fttrMethods.find((method) => method.method === "select_calibration")?.access, "write");
 });
 
+test("calibration reply validator accepts native factory-table and HM2004 payloads", () => {
+	const hardware = {
+		source: "firmware" as const,
+		active_path: "/etc/config/ux3326.bin",
+		size: 2048,
+		sha256: "b".repeat(64),
+		data: "",
+		factory: { detected: false, device: "", has_data: false, sha256: "", data: "" },
+		firmware: { exists: false, path: "/etc/config/ux3326.bin", size: 0, sha256: "", data: "" },
+	};
+	assert.deepEqual(fttrValidators.getCalibration.parse(native), native);
+	assert.deepEqual(fttrValidators.getCalibration.parse(hardware), hardware);
+	assert.throws(() => fttrValidators.getCalibration.parse({ error: "unavailable" }), /unavailable/);
+});
+
 const native = {
 	profile: "ux3326s_factory" as const,
 	factory_table: {

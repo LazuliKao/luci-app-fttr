@@ -34,13 +34,3 @@ export async function requirePlatformOperation(
 	}
 	return platform;
 }
-
-export async function requireCalibrationProfile(
-	profile: NonNullable<PlatformInfoReply["operations"]["calibration_profile"]>,
-): Promise<PlatformInfoReply> {
-	const platform = await getPlatformInfo();
-	if (platform.operations.calibration_profile !== profile) {
-		throw new Error(_("This calibration profile is not supported by the selected platform."));
-	}
-	return platform;
-}

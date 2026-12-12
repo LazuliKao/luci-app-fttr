@@ -731,15 +731,23 @@ export function clientList(
 }
 
 export function sourcesDetails(sources: TopologySource[]): HTMLElement {
+	// `not_applicable` is a confirmed property of the platform (no local radio),
+	// not a data-source fault: it counts neither toward failures nor warnings.
+	const failed = sources.filter((s) => s.state !== "ok" && s.state !== "not_applicable").length;
+	const notApplicable = sources.filter((s) => s.state === "not_applicable").length;
 	return (
 		<details class="topo-sources">
 			<summary>
-				{_("Data sources")} · {sources.filter((s) => s.state !== "ok").length} {_("partial / unavailable")}
+				{_("Data sources")} · {failed} {_("partial / unavailable")}
+				{notApplicable ? ` · ${notApplicable} ${_("not applicable")}` : ""}
 			</summary>
 			{sources.map((source) => (
 				<div class="topo-source">
 					<strong>{source.id}</strong>
-					{badge(source.state, source.state === "ok" ? "info" : "warning")}
+					{badge(
+						source.state,
+						source.state === "ok" || source.state === "not_applicable" ? "info" : "warning",
+					)}
 					<small>
 						{new Date(source.sampled_at * 1000).toLocaleTimeString()}
 						{source.reason ? ` · ${source.reason}` : ""}

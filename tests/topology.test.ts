@@ -387,3 +387,35 @@ test("destroyed pages ignore in-flight responses and never emit further renders"
 	assert.equal(store.snapshot, null);
 	assert.equal(renders, before);
 });
+
+test("data sources treat not_applicable as confirmed platform property, not a fault", async () => {
+	Object.assign(globalThis, {
+		_: (value: string) => value,
+		Node: class {
+			isConnected = true;
+			children: any[];
+			constructor(public tag: string, public attrs: any = {}, children: any = []) {
+				this.children = (Array.isArray(children) ? children : [children]).filter((v) => v != null);
+			}
+			set textContent(value: string) {
+				this.children = [value];
+			}
+			get textContent(): string {
+				return this.children
+					.map((v: any) => (typeof v === "object" && v !== null && "textContent" in v ? v.textContent : v))
+					.join(" ");
+			}
+		},
+		E: (tag: string, attrs: any, children: any) => new (globalThis as any).Node(tag, attrs, children),
+	});
+	const { sourcesDetails } = await import("../src/view/topology/presentation");
+	const sources = [
+		{ id: "fttr.status", state: "ok", sampled_at: 98, reason: null },
+		{ id: "network.wireless.status", state: "not_applicable", sampled_at: 98, reason: "no local wireless" },
+		{ id: "cwmp", state: "unavailable", sampled_at: 98, reason: "rpc failed" },
+	] as any[];
+	const details = sourcesDetails(sources) as any;
+	assert.match(details.textContent, /·\s+1\s+partial \/ unavailable\s+·\s+1\s+not applicable/);
+	assert.match(details.textContent, /network\.wireless\.status/);
+	assert.match(JSON.stringify(details), /topo-chip topo-info/);
+});
