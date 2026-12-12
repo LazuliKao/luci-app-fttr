@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { uciPresets } from "../../api/generated/uci-defaults";
 import { configData } from "./draft";
-import { choice, dynamicChoices, field, grid, guardRemoval, preview, templateReference } from "./form";
+import { choice, field, grid, guardRemoval, preview, templateReference } from "./form";
 import { boundNetworksForWifi, label, snapshot } from "./model";
 import { canMoveWifi, removeWifi } from "./operations";
 
@@ -41,47 +41,32 @@ export function addWifi(section: LuCI.form.AbstractSection, owner: () => string)
 				["enabled", _("Enabled")],
 				["broadcast", _("Broadcast SSID")],
 			] as const) {
-				const option = field(s, L.form.ListValue, key, title);
+				const option = field(s, L.form.Flag, key, title);
 				option.modalonly = true;
 				option.rmempty = false;
 				option.default = "1";
-				const keepEmpty = "_keep_empty";
-				dynamicChoices(option, (id) => {
-					const stored = data.get("fttr", id, key);
-					const choices: Array<[string, string]> = [
-						["1", _("Yes")],
-						["0", _("No")],
-					];
-					if (stored === "") choices.push([keepEmpty, _("Keep stored empty value")]);
-					if (stored === "true") choices.push([stored, _("Yes (existing value)")]);
-					if (stored === "false") choices.push([stored, _("No (existing value)")]);
-					return choices;
-				});
+				const touched = new Set<string>();
 				const render = option.renderWidget;
 				option.renderWidget = function (id, index, value) {
-					return render.call(this, id, index, value === "" ? keepEmpty : value);
+					touched.delete(id);
+					const normalized = value === "true" ? "1" : value === "false" ? "0" : value;
+					const widget = render.call(this, id, index, normalized);
+					const trackChanges = (node: Node) => {
+						node.addEventListener("change", () => touched.add(id));
+						return node;
+					};
+					return widget instanceof Promise ? widget.then(trackChanges) : trackChanges(widget);
 				};
 				const parse = option.parse;
 				option.parse = function (id) {
-					if (this.isActive(id) && this.isValid(id)) {
+					if (this.isActive(id) && this.isValid(id) && !touched.has(id)) {
 						const stored = data.get("fttr", id, key);
-						const value = this.formvalue(id);
-						if ((stored === "" && value === keepEmpty) || (stored == null && value === "1"))
+						if (stored == null || stored === "" || stored === "true" || stored === "false")
 							return Promise.resolve();
 					}
 					return parse.call(this, id);
 				};
-				option.validate = (id, value) => {
-					const stored = data.get("fttr", id, key);
-					return (
-						value === "1" ||
-						value === "0" ||
-						(stored === "" && value === keepEmpty) ||
-						((stored === "true" || stored === "false") && value === stored) ||
-						_("Select Yes or No.")
-					);
-				};
-				option.description = _("An existing empty value is kept unless you select Yes or No.");
+				option.description = _("An existing empty value is kept unless you change this setting.");
 			}
 			const ssid = field(s, L.form.Value, "ssid", _("SSID"));
 			ssid.modalonly = true;

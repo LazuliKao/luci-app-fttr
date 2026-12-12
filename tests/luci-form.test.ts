@@ -93,11 +93,20 @@ class Dropdown {
 		Object.assign(this.choices, labels);
 	}
 }
+class Checkbox {
+	constructor(public value: unknown, public options: Row) {}
+	render() {
+		const node = new TestNode("checkbox");
+		node.attributes.value = this.value;
+		return node;
+	}
+}
 const element = (tag?: string, attributes?: Row, children?: any) => new TestNode(tag, attributes, children);
 const ui = {
 	AbstractElement: Dropdown,
 	Dropdown,
 	Select: Dropdown,
+	Checkbox,
 	hideModal: () => {},
 	showModal: (...args: unknown[]) => notifications.push(args),
 	addNotification: (...args: unknown[]) => notifications.push(args),
@@ -393,7 +402,7 @@ test("field validation blocks moving a bound SSID and invalid service labels", (
 	assert.notEqual(network.getOption("template").validate("n1", ""), true);
 });
 
-test("native Wi-Fi option parsing preserves stored empty flags, aliases and inactive passwords", async () => {
+test("native Wi-Fi checkboxes preserve untouched empty flags and aliases, and write explicit changes", async () => {
 	const { grids, data } = editor();
 	data.set("fttr", "w1", "enabled", "");
 	data.set("fttr", "w1", "broadcast", "false");
@@ -409,10 +418,12 @@ test("native Wi-Fi option parsing preserves stored empty flags, aliases and inac
 	}
 	const enabledWidget = enabled.renderWidget("w1", 0, "");
 	const broadcastWidget = broadcast.renderWidget("w1", 0, "false");
-	assert.equal(enabledWidget.choices[enabledWidget.value], "Keep stored empty value");
-	assert.equal(broadcastWidget.choices.false, "No (existing value)");
-	enabled.formvalue = () => enabledWidget.value;
-	broadcast.formvalue = () => broadcastWidget.value;
+	assert.ok(enabled instanceof L.form.Flag);
+	assert.ok(broadcast instanceof L.form.Flag);
+	assert.equal(enabledWidget.attributes.value, "");
+	assert.equal(broadcastWidget.attributes.value, "0");
+	enabled.formvalue = () => "0";
+	broadcast.formvalue = () => "0";
 	key.isActive = () => false;
 	await enabled.parse("w1");
 	await broadcast.parse("w1");
@@ -420,10 +431,46 @@ test("native Wi-Fi option parsing preserves stored empty flags, aliases and inac
 	assert.equal(data.get("fttr", "w1", "enabled"), "");
 	assert.equal(data.get("fttr", "w1", "broadcast"), "false");
 	assert.equal(data.get("fttr", "w1", "key"), "test-only-key");
+	enabledWidget.handlers.change();
 	enabled.formvalue = () => "1";
 	await enabled.parse("w1");
 	assert.equal(data.get("fttr", "w1", "enabled"), "1");
+	broadcastWidget.handlers.change();
+	broadcast.formvalue = () => "1";
+	await broadcast.parse("w1");
+	assert.equal(data.get("fttr", "w1", "broadcast"), "1");
 	assert.equal(transports, 0);
+});
+
+test("Wi-Fi checkboxes preserve missing and true values until changed, including after reopening", async () => {
+	const { grids, data } = editor();
+	data.set("fttr", "w1", "broadcast", "true");
+	const wifi = modal(grids[1], "w1");
+	const enabled = wifi.getOption("enabled");
+	const broadcast = wifi.getOption("broadcast");
+	for (const option of [enabled, broadcast]) {
+		await option.load("w1");
+		option.isActive = () => true;
+		option.isValid = () => true;
+		option.formvalue = () => "1";
+	}
+	const enabledWidget = enabled.renderWidget("w1", 0, null);
+	const broadcastWidget = broadcast.renderWidget("w1", 0, "true");
+	assert.equal(enabledWidget.attributes.value, "1");
+	assert.equal(broadcastWidget.attributes.value, "1");
+	await enabled.parse("w1");
+	await broadcast.parse("w1");
+	assert.equal(data.get("fttr", "w1", "enabled"), null);
+	assert.equal(data.get("fttr", "w1", "broadcast"), "true");
+	// Closing without parsing and reopening must discard the previous interaction.
+	broadcastWidget.handlers.change();
+	broadcast.renderWidget("w1", 0, "true");
+	await broadcast.parse("w1");
+	assert.equal(data.get("fttr", "w1", "broadcast"), "true");
+	enabledWidget.handlers.change();
+	enabled.formvalue = () => "0";
+	await enabled.parse("w1");
+	assert.equal(data.get("fttr", "w1", "enabled"), "0");
 });
 
 test("native row removal stays in the draft; only page Save validates and transports it", async () => {
