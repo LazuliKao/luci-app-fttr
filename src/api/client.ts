@@ -39,6 +39,7 @@ export const fttrValidators = {
 	sync: { parse: (value: unknown) => actionResult.parse(checked(value)) },
 	npuSet: npuReply,
 	mibStart: { parse: (value: unknown) => jobStart.parse(checked(value)) },
+	onuReboot: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	mibResult: { parse: (value: unknown) => mibResult.parse(checked(value)) },
 	jobRelease: { parse: (value: unknown) => releaseReply.parse(checked(value)) },
 	hl202List: { parse: (value: unknown) => deviceList.parse(checked(value)) },

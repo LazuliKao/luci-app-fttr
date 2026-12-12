@@ -175,6 +175,9 @@ export const PpeFlowEntrySchema = z.object({ "index": z.string(), "state": z.str
 export const NpuStatusSchema = z.object({ "sampled_at_ms": z.number(), "errors": z.array(z.string()), "config_valid": z.boolean(), "engine_valid": z.boolean(), "mask_valid": z.boolean(), "routed_mask_valid": z.boolean(), "debug_valid": z.boolean(), "flows_valid": z.boolean(), "entries_valid": z.boolean(), "counters_valid": z.boolean(), "hooks_valid": z.boolean(), "total_packets_exact": z.string(), "total_bytes_exact": z.string(), "supported": z.boolean(), "engine_attached": z.boolean(), "engine_path": z.optional(NpuEnginePathSchema), "bridge_offload_enabled": z.boolean(), "wan_upstream": z.boolean(), "wan_downstream": z.boolean(), "onu_bridge": z.boolean(), "bridge_offload_mask": z.number(), "routed_offload_mask": z.number(), "bridge_offload_debug": z.boolean(), "bridge": z.string(), "active_ports": z.array(z.string()), "fw4_hooks_ready": z.boolean(), "total_entries": z.number(), "bound_entries": z.number(), "bound_ipv4_entries": z.number(), "bound_ipv6_entries": z.number(), "total_packets": z.number(), "total_bytes": z.number(), "bound_flows": z.array(PpeFlowEntrySchema), "admission_model": z.optional(NpuAdmissionModelSchema), "direction_mask": z.number(), "direction_mask_valid": z.boolean() }) satisfies z.ZodMiniType<wire.NpuStatus>;
 export const OnuIdentitySchema = z.object({ "equipment_id": z.union([z.string(), z.null()]), "hardware_version": z.union([z.string(), z.null()]), "software_images": z.array(z.string()), "omcc_version": z.union([z.number(), z.null()]), "errors": z.array(z.string()) }) satisfies z.ZodMiniType<wire.OnuIdentity>;
 export const OnuPinningSchema = z.object({ "desired": z.record(z.string(), z.number()), "active": z.record(z.string(), z.number()), "pending_restart": z.boolean(), "allocation_blocked": z.boolean(), "startup_error": z.union([z.string(), z.null()]), "config_error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.OnuPinning>;
+export const OnuRebootStatusSchema = z.union([z.literal("success"), z.literal("not_sent"), z.literal("rejected"), z.literal("unknown")]) satisfies z.ZodMiniType<wire.OnuRebootStatus>;
+export const OnuRebootReplySchema = z.object({ "status": OnuRebootStatusSchema, "error": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.OnuRebootReply>;
+export const OnuRebootRequestSchema = z.object({ "onu_id": z.number(), "serial": z.string(), "generation": z.number() }) satisfies z.ZodMiniType<wire.OnuRebootRequest>;
 export const OpticalActionSchema = z.union([z.literal("optical_on"), z.literal("optical_off"), z.literal("optical_status"), z.literal("optical_reload"), z.literal("optical_reinitialize"), z.literal("optical_shutdown")]) satisfies z.ZodMiniType<wire.OpticalAction>;
 export const OpticalSettingsSchema = z.object({ "enabled": z.boolean(), "downstream_tx_enabled": z.boolean(), "fec_enabled": z.boolean() }) satisfies z.ZodMiniType<wire.OpticalSettings>;
 export const PonMacStatusSchema = z.object({ "desired_tx_enabled": z.boolean(), "desired_fec_enabled": z.boolean(), "register": z.union([z.number(), z.null()]), "tx_enabled": z.union([z.boolean(), z.null()]), "fec_enabled": z.union([z.boolean(), z.null()]), "error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.PonMacStatus>;
@@ -573,6 +576,12 @@ export type SchemaContracts = [
 	Assert<[wire.OnuIdentity] extends [z.infer<typeof OnuIdentitySchema>] ? true : false>,
 	Assert<[z.infer<typeof OnuPinningSchema>] extends [wire.OnuPinning] ? true : false>,
 	Assert<[wire.OnuPinning] extends [z.infer<typeof OnuPinningSchema>] ? true : false>,
+	Assert<[z.infer<typeof OnuRebootStatusSchema>] extends [wire.OnuRebootStatus] ? true : false>,
+	Assert<[wire.OnuRebootStatus] extends [z.infer<typeof OnuRebootStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof OnuRebootReplySchema>] extends [wire.OnuRebootReply] ? true : false>,
+	Assert<[wire.OnuRebootReply] extends [z.infer<typeof OnuRebootReplySchema>] ? true : false>,
+	Assert<[z.infer<typeof OnuRebootRequestSchema>] extends [wire.OnuRebootRequest] ? true : false>,
+	Assert<[wire.OnuRebootRequest] extends [z.infer<typeof OnuRebootRequestSchema>] ? true : false>,
 	Assert<[z.infer<typeof OpticalActionSchema>] extends [wire.OpticalAction] ? true : false>,
 	Assert<[wire.OpticalAction] extends [z.infer<typeof OpticalActionSchema>] ? true : false>,
 	Assert<[z.infer<typeof OpticalSettingsSchema>] extends [wire.OpticalSettings] ? true : false>,

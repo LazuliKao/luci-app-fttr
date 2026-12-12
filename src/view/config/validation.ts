@@ -81,7 +81,6 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 	};
 	const boundEndpointsByTemplate = new Map<string, Set<string>>();
 	const vidsByTemplate = new Map<string, Set<number>>();
-	const boundWifisByTemplate = new Map<string, Set<string>>();
 	for (const row of data.network) {
 		const template = String(row.template || "");
 		const adapters = getAdapters(template);
@@ -117,11 +116,6 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			boundEndpoints = new Set<string>();
 			boundEndpointsByTemplate.set(template, boundEndpoints);
 		}
-		let boundWifis = boundWifisByTemplate.get(template);
-		if (!boundWifis) {
-			boundWifis = new Set<string>();
-			boundWifisByTemplate.set(template, boundWifis);
-		}
 		for (const id of list(row.ssid)) {
 			const wifi = wifiById.get(id);
 			if (!wifi || wifi.template !== row.template) {
@@ -130,7 +124,6 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 				add("network", row, "ssid", _("Each SSID can only be bound to one network per template."));
 			} else {
 				boundEndpoints.add(`ssid:${id}`);
-				boundWifis.add(id);
 			}
 		}
 		const untagged = list(row.port);
@@ -155,18 +148,6 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			} else {
 				boundEndpoints.add(`port:${port}`);
 			}
-		}
-	}
-	for (const row of data.wifi) {
-		const template = String(row.template || "");
-		if (row.enabled === "0" || !getAdapters(template).has("openwrt-omci")) continue;
-		if (!boundWifisByTemplate.get(template)?.has(row[".name"])) {
-			add(
-				"wifi",
-				row,
-				"enabled",
-				_("Enabled SSIDs in an OpenWrt OMCI template must be bound to a network (or disabled)."),
-			);
 		}
 	}
 	for (const row of data.device) {

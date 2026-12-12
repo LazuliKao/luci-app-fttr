@@ -35,7 +35,7 @@ export function addWifi(section: LuCI.form.AbstractSection, owner: () => string)
 				if (enabled === "0" || enabled === "false") return _("Disabled");
 				const templateId = String(data.get("fttr", id, "template") || "");
 				const bound = boundNetworksForWifi(snapshot(data), id, templateId);
-				return bound.length ? bound.map((item) => label(item)).join(", ") : _("Unbound");
+				return bound.length ? bound.map((item) => label(item)).join(", ") : _("Default network");
 			});
 			for (const [key, title] of [
 				["enabled", _("Enabled")],

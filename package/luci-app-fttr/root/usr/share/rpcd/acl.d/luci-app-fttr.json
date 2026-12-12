@@ -46,6 +46,7 @@
 					"restart_service",
 					"sync",
 					"npu_set",
+					"onu_reboot",
 					"mib_start",
 					"job_release",
 					"hl202_report",

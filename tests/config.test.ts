@@ -66,6 +66,12 @@ test("valid configuration, including wired-only networks and empty SSID collecti
 	assert.deepEqual(wifiChoices(data, "t1"), []);
 });
 
+test("OpenWrt OMCI permits enabled WLANs without an explicit business network", () => {
+	data.device[0].provisioning_adapter = "openwrt-omci";
+	delete data.network[0].ssid;
+	assert.equal(validateConfig(data).filter((issue) => issue.kind === "wifi" && issue.field === "enabled").length, 0);
+});
+
 test("device authentication overrides require complete local credentials and preserve spaces", () => {
 	Object.assign(data.device[0], { auth_mode: "loid_password", auth_loid: "test-onu " });
 	assert.deepEqual(
@@ -258,16 +264,15 @@ test("openwrt_omci_managed and tagged_port validation match backend rules", () =
 	assert.ok(fields.includes("n1.tagged_port"));
 });
 
-test("openwrt-omci template constraints catch priority, vlan, and unbound enabled SSIDs", () => {
+test("openwrt-omci template constraints catch priority and vlan", () => {
 	data.device[0].provisioning_adapter = "openwrt-omci";
 	data.network[0].priority = "1";
 	data.wifi.push(row("w3", { template: "t1", ssid: "Unbound2G", radio: "2g" }));
 	const issues = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
 	assert.ok(issues.includes("n1.priority"));
-	assert.ok(issues.includes("w3.enabled"));
+	assert.ok(!issues.includes("w3.enabled"));
 
 	data.network[0].priority = "0";
-	data.wifi[2].enabled = "0";
 	assert.deepEqual(validateConfig(data), []);
 
 	data.network[0].vlan = "0";

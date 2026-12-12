@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-08 12:18+0800\n"
+"POT-Creation-Date: 2026-12-12 16:11+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -10,9 +10,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-
-msgid "The device tree does not contain the corresponding node."
-msgstr "设备树未包含对应节点"
 
 msgid "—"
 msgstr "—"
@@ -132,6 +129,9 @@ msgstr "56 字节寄存器图像附带内置遥测系数；温度补偿已禁用
 msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
 msgstr "802.1p 优先级（0–7）。用于 OpenWrt OMCI 设备的模板必须设为 0。"
 
+msgid "802.1p priority (PCP)"
+msgstr "802.1p 优先级 (PCP)"
+
 msgid ""
 "A 56-byte register-only file is also accepted with supplemented telemetry "
 "and temperature compensation disabled."
@@ -139,9 +139,6 @@ msgstr "附带补充遥测且温度补偿禁用的 56 字节仅寄存器文件�
 
 msgid "A default route does not prove Internet reachability."
 msgstr "默认路由并不能证明互联网可达性。"
-
-msgid "A fixed ONU interface is outside the configured count."
-msgstr "固定 ONU 接口超出配置数量。"
 
 msgid "A full UX3326 BOSA calibration file must be exactly"
 msgstr "完整的 UX3326 BOSA 校准文件必须恰好"
@@ -179,6 +176,12 @@ msgstr "ACS 引导配置"
 msgid "ACS Connection Request"
 msgstr "ACS 主动连接请求"
 
+msgid "ACS listener"
+msgstr "ACS 监听器"
+
+msgid "ACS redirect"
+msgstr "ACS 重定向"
+
 msgid "ACS redirect rules (FTTR ONUs)"
 msgstr "ACS 重定向规则（FTTR ONU）"
 
@@ -208,6 +211,9 @@ msgstr "生效规则"
 
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr "实际 OMCI GEM / VLAN 清单"
+
+msgid "Adapter recommendation"
+msgstr "适配器推荐"
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
 msgstr "ADC 诊断多项式转换系数（偏移 %s）"
@@ -309,6 +315,9 @@ msgstr "允许将不支持的 ONU 作为桥接"
 
 msgid "Alternate temperature parameters (Alt Temp)"
 msgstr "备用温度参数（Alt Temp）"
+
+msgid "An existing empty value is kept unless you change this setting."
+msgstr "除非您更改此设置，否则现有的空值将被保留。"
 
 msgid "AN4475-G2 factory optical calibration"
 msgstr "AN4475-G2 原厂光路校准"
@@ -583,6 +592,11 @@ msgid "Business provisioning"
 msgstr "业务配置"
 
 msgid ""
+"Business service will be interrupted during reboot. The request is sent once "
+"only; do not blindly retry if its result is unknown."
+msgstr "重启期间业务将中断。请求只发送一次；若结果未知，请勿盲目重试。"
+
+msgid ""
 "By default, extra WLANs are disabled and retained. Deleting objects is "
 "destructive and should only be selected deliberately."
 msgstr "默认情况下，多余的 WLAN 仅被禁用并保留。删除对象属于破坏性操作，请谨慎选择。"
@@ -668,11 +682,11 @@ msgstr "载波连接"
 msgid "Center selected device"
 msgstr "居中选中设备"
 
-msgid "Check"
-msgstr "检查"
-
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
+
+msgid "Check service configuration"
+msgstr "检查服务配置"
 
 msgid "Checking"
 msgstr "检查中"
@@ -750,6 +764,9 @@ msgstr "已完成的寄存器写入次数"
 msgid "Configuration"
 msgstr "配置"
 
+msgid "Configuration cannot be saved. Reopen the page and review pending changes."
+msgstr "无法保存配置。请重新打开页面并检查待处理的更改。"
+
 msgid "Configuration changed"
 msgstr "配置发生变更"
 
@@ -770,6 +787,9 @@ msgid ""
 "take several seconds and requires eligible ports and firewall policy."
 msgstr "配置已保存。请查看驱动准入回读；启用可能需要数秒，且须满足端口及防火墙策略条件。"
 
+msgid "Configure %s"
+msgstr "配置 %s"
+
 msgid "Configured mode"
 msgstr "配置模式"
 
@@ -784,6 +804,9 @@ msgstr "配置设置"
 
 msgid "Confirm"
 msgstr "确认"
+
+msgid "Confirm ONU reboot"
+msgstr "确认重启 ONU"
 
 msgid "Conflicting values; inspect observations"
 msgstr "存在冲突数值；请检查观测记录"
@@ -896,6 +919,11 @@ msgid ""
 "port."
 msgstr "未能完成连接请求。请检查管理网络和端口。"
 
+msgid ""
+"Could not validate this draft. Check that the FTTR service supports "
+"candidate validation and is running."
+msgstr "无法验证此草稿。请检查 FTTR 服务是否支持候选验证且正在运行。"
+
 msgid "Counter slots"
 msgstr "计数器槽位"
 
@@ -931,16 +959,16 @@ msgstr "当前处于 CPU 直配 (PPE) 模式：硬件流绑定与数据包转发
 msgid "CPU usage (raw)"
 msgstr "CPU 使用率（原始）"
 
-msgid ""
-"Create a template first, then add its SSIDs and networks in their tabs. Each "
-"editor changes one item. Confirm stages changes; Save & Apply applies the "
-"page configuration."
-msgstr "先创建模板，再到“SSID 列表”和“网络配置”标签页添加其内容。每次只编辑一个条目。弹窗确认会暂存更改；“保存并应用”才会应用整页配置。"
+msgid "Create a template to configure its Wi-Fi and networks."
+msgstr "创建一个模板以配置其 Wi-Fi 和网络。"
 
 msgid ""
-"Create SSIDs here before selecting them in a network. Every SSID belongs to "
-"one template."
-msgstr "请先在这里创建 SSID，再到网络配置中选择。每个 SSID 只属于一个模板。"
+"Create or select a template, then configure its Wi-Fi, networks and bindings "
+"here. Confirm only updates the page draft."
+msgstr "创建或选择一个模板，然后在此处配置其 Wi-Fi、网络和绑定。确认仅更新页面草稿。"
+
+msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
+msgstr "为此模板创建 Wi-Fi，然后将其绑定到下方的网络之一。"
 
 msgid "Current bound-flow bytes"
 msgstr "当前绑定流字节合计"
@@ -1007,6 +1035,9 @@ msgstr "数据 VLAN"
 
 msgid "Decoded"
 msgstr "已解析"
+
+msgid "Default network"
+msgstr "默认网络"
 
 msgid "Default only"
 msgstr "仅默认路径"
@@ -1175,6 +1206,9 @@ msgstr "从 1MB Factory 分区提取的下行光路校准参数（偏移 %s）"
 msgid "Downstream ports"
 msgstr "下联端口"
 
+msgid "Draft passed validation"
+msgstr "草稿已通过验证"
+
 msgid "Drag mode"
 msgstr "拖动模式"
 
@@ -1293,11 +1327,6 @@ msgstr "启用 WAN 上行加速（实验性）"
 
 msgid "Enabled"
 msgstr "已启用"
-
-msgid ""
-"Enabled SSIDs in an OpenWrt OMCI template must be bound to a network (or "
-"disabled)."
-msgstr "OpenWrt OMCI 模板中已启用的 SSID 必须绑定到一个网络（或将其禁用）。"
 
 msgid "Engine and admission status"
 msgstr "引擎与准入状态"
@@ -1496,6 +1525,9 @@ msgstr "保存 NPU 配置失败"
 msgid "FEC seconds"
 msgstr "FEC 秒数"
 
+msgid "FiberHome interfaces"
+msgstr "FiberHome 接口"
+
 msgid "Field"
 msgstr "字段"
 
@@ -1621,6 +1653,11 @@ msgstr "FTTR 后端服务当前不可用。"
 msgid "FTTR configuration"
 msgstr "FTTR 配置"
 
+msgid ""
+"FTTR configuration changed since this page was opened. Reopen it before "
+"saving."
+msgstr "自打开此页面以来，FTTR 配置已更改。保存前请重新打开它。"
+
 msgid "FTTR configuration check failed"
 msgstr "FTTR 配置检查失败"
 
@@ -1722,6 +1759,9 @@ msgstr "GPON TX 控制寄存器"
 
 msgid "Group"
 msgstr "分组"
+
+msgid "Group / template"
+msgstr "组 / 模板"
 
 msgid "Group is used by devices. Reassign those devices before deleting it."
 msgstr "该组仍被设备使用。请先将这些设备分配到其他组，再删除此组。"
@@ -2154,6 +2194,11 @@ msgstr "LOID 和密码"
 msgid "LOID only"
 msgstr "仅 LOID"
 
+msgid ""
+"LuCI could not confirm the save. Review the pending changes before applying "
+"or retrying."
+msgstr "LuCI 无法确认保存。在应用或重试之前，请检查待处理的更改。"
+
 msgid "LuCI FTTR App"
 msgstr "LuCI FTTR 管理界面"
 
@@ -2222,6 +2267,9 @@ msgstr "管理接口"
 
 msgid "Management IPv4 address/prefix"
 msgstr "管理 IPv4 地址/掩码前缀"
+
+msgid "management network"
+msgstr "管理网络"
 
 msgid "Management operation started; status is refreshed below."
 msgstr "管理操作已启动，状态将在下方刷新。"
@@ -2298,6 +2346,9 @@ msgstr "MIB 请求超时；请检查 FTTR 服务并重试。"
 msgid "MIB snapshot cannot be serialized"
 msgstr "MIB 快照无法序列化"
 
+msgid "Missing group: %s"
+msgstr "缺少组：%s"
+
 msgid "Missing path (edit required)"
 msgstr "缺少路径（需编辑补全）"
 
@@ -2350,6 +2401,9 @@ msgstr "更多搜索结果"
 
 msgid "MQTT ready"
 msgstr "MQTT 已就绪"
+
+msgid "MQTT redirect"
+msgstr "MQTT 重定向"
 
 msgid "MQTT report"
 msgstr "MQTT 报告"
@@ -2450,6 +2504,9 @@ msgstr "该 ME 类无实体记录。"
 msgid "No GEM ports reported."
 msgstr "未上报 GEM 端口。"
 
+msgid "No group"
+msgstr "无组"
+
 msgid "No HL202 optical devices were found."
 msgstr "未找到 HL202 光设备。"
 
@@ -2471,16 +2528,16 @@ msgstr "此快照中未观察到对象。"
 msgid "No output returned."
 msgstr "未返回输出。"
 
-msgid ""
-"No problems were found by the local configuration checks. Use Check to see "
-"the backend result after Save & Apply."
-msgstr "本地配置检查未发现问题。请在“保存并应用”后点击“检查”，确认后端检查结果。"
-
 msgid "No redirect rule"
 msgstr "无重定向规则"
 
 msgid "No registered sub-gateways."
 msgstr "无已注册的从网关。"
+
+msgid ""
+"No repair suggestions were found. Close this dialog and use Validate draft "
+"to check the current changes with the FTTR backend."
+msgstr "未找到修复建议。关闭此对话框，使用“验证草稿”来检查当前更改是否与 FTTR 后端匹配。"
 
 msgid "No SSIDs selected"
 msgstr "未选择 SSID"
@@ -3083,6 +3140,9 @@ msgstr "配置详情"
 msgid "Provisioning is disabled"
 msgstr "配置下发已禁用"
 
+msgid "provisioning policy"
+msgstr "配置策略"
+
 msgid "Publication"
 msgstr "发布状态"
 
@@ -3202,6 +3262,17 @@ msgstr "重新应用会暂时停止 ONU 业务、关闭下行传输，验证在�
 msgid "Reason / desired changes"
 msgstr "原因 / 目标变更"
 
+msgid "Reboot"
+msgstr "重启"
+
+msgid ""
+"Reboot is available only for FiberHome ONUs with a current identity and "
+"registration generation."
+msgstr "仅当前身份与注册代次有效的 FiberHome ONU 可重启。"
+
+msgid "Reboot now"
+msgstr "立即重启"
+
 msgid "Receive dropped"
 msgstr "接收丢包数"
 
@@ -3253,6 +3324,9 @@ msgstr "已安装重定向"
 msgid "Redirect target"
 msgstr "重定向目标"
 
+msgid "Referenced by %s groups and %s devices."
+msgstr "被 %s 个组和 %s 个设备引用。"
+
 msgid "Refresh"
 msgstr "刷新"
 
@@ -3291,6 +3365,9 @@ msgstr "注册状态"
 msgid "Registration freshness unavailable"
 msgstr "注册新鲜度不可用"
 
+msgid "Registration generation"
+msgstr "注册代次"
+
 msgid "Registration token"
 msgstr "注册代次标识"
 
@@ -3310,9 +3387,9 @@ msgid "Remove tags"
 msgstr "剥离 VLAN 标签"
 
 msgid ""
-"Repairs are staged in LuCI. Close this dialog, use Save & Apply, then run "
-"Check again to verify the applied configuration."
-msgstr "修复修改会暂存在 LuCI 中。请关闭此窗口，点击“保存并应用”，然后再次点击“检查”验证已应用的配置。"
+"Repairs update the page draft. Close this dialog and use Save or Save & "
+"Apply to validate and save the draft."
+msgstr "修复会更新页面草稿。关闭此对话框，使用“保存”或“保存并应用”来验证并保存草稿。"
 
 msgid "Report age"
 msgstr "报告年龄"
@@ -3635,6 +3712,9 @@ msgstr "业务"
 msgid "Service IP / Netmask"
 msgstr "服务 IP / 子网掩码"
 
+msgid "Services"
+msgstr "服务"
+
 msgid "Set password"
 msgstr "设置密码"
 
@@ -3875,6 +3955,9 @@ msgstr "目标代码"
 msgid "Target FTTR ONU"
 msgstr "目标 FTTR ONU"
 
+msgid "Target SN"
+msgstr "目标 SN"
+
 msgid "Target storage path"
 msgstr "目标存储路径"
 
@@ -3905,6 +3988,9 @@ msgstr "模板"
 msgid "Template is in use."
 msgstr "模板正在使用中。"
 
+msgid "Template workspace"
+msgstr "模板工作区"
+
 msgid "Templates"
 msgstr "模板配置"
 
@@ -3917,11 +4003,13 @@ msgstr "终端搜索结果"
 msgid "Text omitted at the shared byte limit."
 msgstr "已因达到共享字节上限而省略文本。"
 
-msgid "The applied FTTR configuration passed backend validation."
-msgstr "当前生效的 FTTR 配置已通过后端校验。"
-
 msgid "The calibration profile changed. Reload this page."
 msgstr "校准类型已发生变化，请重新加载页面。"
+
+msgid ""
+"The configuration currently visible to the FTTR service passed validation. "
+"This check does not include the page draft."
+msgstr "当前对 FTTR 服务可见的配置已通过验证。此检查不包括页面草稿。"
 
 msgid "The Connection Request HTTP response exceeded the size limit."
 msgstr "连接请求的 HTTP 响应超过大小限制。"
@@ -3952,10 +4040,21 @@ msgid ""
 "Connection Request port and the device's Digest support."
 msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连接请求端口和设备是否支持 Digest。"
 
+msgid "The device tree does not contain the corresponding node."
+msgstr "设备树未包含对应节点"
+
 msgid ""
 "The file must contain 288 bytes, or 56 register bytes with supplemented "
 "telemetry and no temperature compensation."
 msgstr "文件必须包含 288 字节，或 56 个寄存器字节，带有补充遥测且无温度补偿。"
+
+msgid "The FTTR backend accepted the current draft. No configuration was saved."
+msgstr "FTTR 后端已接受当前草稿。未保存任何配置。"
+
+msgid ""
+"The group determines the device's template. Only OpenWrt OMCI devices may "
+"have no group; without a group there is no template target."
+msgstr "组决定设备的模板。只有 OpenWrt OMCI 设备可以没有组；没有组就没有模板目标。"
 
 msgid ""
 "The local ACS binds to this address. The child ACS URL is generated from "
@@ -3969,6 +4068,20 @@ msgstr "操作在没有版本确认的情况下完成。在解释结果之前刷
 
 msgid "The path must start with '/'."
 msgstr "路径必须以 '/' 开头。"
+
+msgid "The reboot request was accepted."
+msgstr "重启请求已接受。"
+
+msgid "The reboot request was not sent."
+msgstr "重启请求未发送。"
+
+msgid "The reboot request was rejected."
+msgstr "重启请求已被拒绝。"
+
+msgid ""
+"The reboot result is unknown. Do not retry blindly; check the ONU status "
+"first."
+msgstr "重启结果未知。请勿盲目重试；先检查 ONU 状态。"
 
 msgid "The response belongs to another snapshot. Refresh the topology."
 msgstr "该响应属于另一个快照。刷新拓扑图。"
@@ -4056,6 +4169,9 @@ msgid ""
 "This SSID is bound to a network. Remove its network bindings before changing "
 "the template."
 msgstr "该 SSID 已绑定到网络。请先解除网络中的绑定，再更改所属模板。"
+
+msgid "This will reboot the ONU and interrupt all services using it."
+msgstr "这将重启 ONU，并中断所有使用该 ONU 的业务。"
 
 msgid "Threshold ≤ %s °C"
 msgstr "阈值 ≤ %s °C"
@@ -4173,6 +4289,9 @@ msgstr "类型"
 msgid "Typical raw simulated value"
 msgstr "典型原始值模拟结果"
 
+msgid "UCI cannot save a new explicit empty value."
+msgstr "UCI 无法保存新的显式空值。"
+
 msgid "Unable to load topology"
 msgstr "无法加载拓扑图"
 
@@ -4186,9 +4305,6 @@ msgstr "不可用"
 
 msgid "Unavailable"
 msgstr "不可用"
-
-msgid "Unbound"
-msgstr "未绑定"
 
 msgid "Unconfigured WLANs"
 msgstr "未配置的 WLAN"
@@ -4223,6 +4339,9 @@ msgstr "未注册"
 msgid "Unsupported"
 msgstr "不支持"
 
+msgid "Untagged LAN ports"
+msgstr "未标记的 LAN 端口"
+
 msgid "Unverified"
 msgstr "下发未校验"
 
@@ -4234,6 +4353,9 @@ msgstr "更新校准文件"
 
 msgid "Uplink PHY rate"
 msgstr "上行物理层速率"
+
+msgid "Uplink VLAN"
+msgstr "上行链路 VLAN"
 
 msgid "Upload a new UX3326 calibration file"
 msgstr "上传新的 UX3326 校准文件"
@@ -4311,6 +4433,9 @@ msgstr "使用后端连接请求默认值"
 msgid "Use current interface"
 msgstr "使用当前接口"
 
+msgid "Use recommended adapters"
+msgstr "使用推荐适配器"
+
 msgid "Use the Upload tab to upload the %s-byte"
 msgstr "使用“上传”标签页上传 %s 字节的"
 
@@ -4333,6 +4458,9 @@ msgstr "UX3326S1 使用本机原始出厂校准表，不适用 HM2004 的系数�
 
 msgid "Valid"
 msgstr "有效"
+
+msgid "Validate draft"
+msgstr "验证草稿"
 
 msgid "Value"
 msgstr "数值"
@@ -4524,6 +4652,9 @@ msgstr "无线关联"
 
 msgid "Write attempted"
 msgstr "已尝试写入"
+
+msgid "Write permission is required to reboot an ONU."
+msgstr "重启 ONU 需要写入权限。"
 
 msgid "Write settings and execution"
 msgstr "写入设置与执行"

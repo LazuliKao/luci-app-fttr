@@ -23,6 +23,7 @@ import {
 } from "./components/formatters";
 import { showOnuDetails } from "./components/onu-details";
 import { confirmOnuPin } from "./components/onu-pin";
+import { createOnuRebootAction } from "./components/onu-reboot";
 import { createOpticalControl } from "./components/optical-control";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
@@ -261,7 +262,7 @@ interface OnuRow {
 function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (status: FttrStatus) => void): OnuRow {
 	let current = onu;
 	let currentPinning: FttrStatus["onu_pinning"];
-	let currentPorts: SwitchPortStatus[] = [];
+	const currentPorts: SwitchPortStatus[] = [];
 	const pinButton = (
 		<button
 			type="button"
@@ -271,6 +272,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 		/>
 	) as HTMLButtonElement;
 	const onuIdNode = <span />;
+	const rebootAction = createOnuRebootAction(() => current, platform);
 	const vendorNode = <span />;
 	const modelNode = <span />;
 	const serialNode = <code style="font-size:90%" />;
@@ -302,6 +304,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			<td>{cwmpNode}</td>
 			<td>{provisioningNode}</td>
 			<td>{wifiSyncNode}</td>
+			<td>{rebootAction.button}</td>
 			<td style="text-align:right">
 				<button type="button" class="cbi-button cbi-button-neutral" onclick={() => showOnuDetails(current)}>
 					{_("Details")}
@@ -327,7 +330,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 		update(value, pinning, switchPorts) {
 			current = value;
 			currentPinning = pinning;
-			currentPorts = switchPorts;
+			rebootAction.update(value);
 			const serial = value.serial_number.toUpperCase();
 			const desired = pinning?.desired[serial];
 			pinButton.textContent = desired !== undefined ? _("Unpin") : _("Pin");
@@ -395,7 +398,7 @@ function createOnuTable(
 	for (const onu of onus) rows.set(onu.onu_id, createOnuRow(onu, platform, onSaved));
 	const emptyRow = (
 		<tr>
-			<td colSpan={12}>{_("No registered sub-gateways.")}</td>
+			<td colSpan={13}>{_("No registered sub-gateways.")}</td>
 		</tr>
 	);
 	let showingEmpty = onus.length === 0;
@@ -416,6 +419,7 @@ function createOnuTable(
 						<th>{_("CWMP")}</th>
 						<th>{_("Synchronization")}</th>
 						<th>{_("Wi-Fi sync")}</th>
+						<th>{_("Reboot")}</th>
 						<th style="text-align:right">{_("Details")}</th>
 					</tr>
 				</thead>
