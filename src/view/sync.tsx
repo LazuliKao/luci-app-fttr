@@ -1615,6 +1615,29 @@ const main = L.view.extend({
 						</div>
 					</div>
 
+					<div class="fttr-card" style="margin-top:10px">
+						<div class="fttr-kv-row">
+							<span class="fttr-kv-label">{_("Management DNS desired / applied")}</span>
+							<span>
+								{[host?.desired?.dns_redirect, host?.applied?.dns_redirect]
+									.map((dns) =>
+										dns?.enabled
+											? _("%d rules; DHCP DNS %s").format(
+													dns.rule_count,
+													dns.advertise_dns ? _("enabled") : _("disabled"),
+												)
+											: _("Inactive or not reported"),
+									)
+									.join(" / ")}
+							</span>
+						</div>
+						<div>
+							{_(
+								"Configuration status only; clients may need to renew DHCP leases. Verify DNS and CWMP separately.",
+							)}
+						</div>
+					</div>
+
 					{planChanges.length ? (
 						<div style="margin-top:10px">
 							<h5 style="margin-bottom:4px;font-size:90%">{_("Pending configuration changes")}</h5>

@@ -48,6 +48,16 @@ export const uciDefaults = {
 		dhcp_limit: "100",
 		dhcp_leasetime: "12h",
 	},
+	dns_redirect: {
+		enabled: "auto",
+		scope: "management",
+		advertise_dns: "1",
+		unmatched: "refuse",
+	},
+	dns_redirect_rule: {
+		enabled: "1",
+		answer: "management",
+	},
 	template: {
 		name: "Home",
 	},
@@ -150,6 +160,12 @@ export const uciPresets = {
 		dhcp_start: "100",
 		dhcp_limit: "100",
 		dhcp_leasetime: "12h",
+	},
+	dns_redirect: {
+		enabled: "auto",
+		scope: "management",
+		advertise_dns: "1",
+		unmatched: "refuse",
 	},
 	template: {
 		name: "Home",

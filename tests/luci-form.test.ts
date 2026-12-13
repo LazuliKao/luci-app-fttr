@@ -167,6 +167,30 @@ const { reference } = await import("../src/view/config/form");
 const { settingsSection } = await import("../src/view/config/settings");
 const { uciDefaults, uciPresets } = await import("../src/api/generated/uci-defaults");
 
+test("management DNS exposes the auto switch and validates exact domain rules", async () => {
+	const map = new L.form.Map("fttr");
+	const root = map.section(L.form.NamedSection, "acs", "acs");
+	addBasic(root, "Basic", { platform_id: "h3c", onus: [] } as any);
+	const dns = root.getOption("_dns_redirect").subsection;
+	const mode = dns.getOption("enabled");
+	assert.equal(mode.default, "auto");
+	assert.deepEqual(mode.keylist, ["auto", "1", "0"]);
+	rows.set("management_dns", { ".name": "management_dns", ".type": "dns_redirect" });
+	mode.isActive = () => true;
+	mode.isValid = () => true;
+	mode.formvalue = () => "0";
+	await mode.parse("management_dns");
+	assert.equal(rows.get("management_dns")?.enabled, "0");
+	mode.formvalue = () => "auto";
+	await mode.parse("management_dns");
+	assert.equal(rows.get("management_dns")?.enabled, undefined);
+	const rules = root.getOption("_dns_redirect_rule").subsection;
+	const domain = rules.getOption("domain");
+	for (const name of ["rms.example.invalid", "RMS.Example.invalid.", "a-b.example"]) assert.equal(domain.validate("x", name), true);
+	for (const name of ["", "*.example", "-a.example", "a..example", "example..", `${"a".repeat(64)}.example`])
+		assert.notEqual(domain.validate("x", name), true);
+});
+
 beforeEach(() => {
 	rows = new Map();
 	transports = 0;

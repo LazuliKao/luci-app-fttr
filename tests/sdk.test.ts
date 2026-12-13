@@ -8,7 +8,18 @@ import {
 	CapabilitiesSchema,
 	ConfigLoadStatusSchema,
 	JobChunkSchema,
+	NetworkConfigSchema,
 } from "../src/api/generated/schemas";
+
+test("management DNS status survives wire validation while older status remains valid", () => {
+	const network = {
+		enabled: true, mode: "auto", vlan: [3950], priority: 7, address: "192.0.2.1/24",
+		acs_url: "http://example.invalid/cwmp", port: 7547, path: "/cwmp", dhcp_enabled: true,
+	};
+	assert.equal(NetworkConfigSchema.safeParse(network).success, true);
+	const dns = { enabled: true, advertise_dns: false, rule_count: 2 };
+	assert.deepEqual(NetworkConfigSchema.parse({ ...network, dns_redirect: dns }).dns_redirect, dns);
+});
 
 test("configuration loading distinguishes queued activation from applied configuration", () => {
 	const waiting = {

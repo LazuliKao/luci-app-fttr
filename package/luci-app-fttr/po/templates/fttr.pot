@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-12 16:09+0800\n"
+"POT-Creation-Date: 2026-12-13 17:18+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -83,6 +83,9 @@ msgid "%d minutes ago"
 msgstr ""
 
 msgid "%d of %d available ports in this bridge"
+msgstr ""
+
+msgid "%d rules; DHCP DNS %s"
 msgstr ""
 
 msgid "%d second ago"
@@ -257,6 +260,9 @@ msgstr ""
 msgid "Advertise isolated management gateway (DHCP Option 3)"
 msgstr ""
 
+msgid "Advertise management DNS (DHCP Option 6)"
+msgstr ""
+
 msgid ""
 "Advertises the management bridge IP as default gateway (DHCP Option 3) on "
 "br-tr069 while keeping firewall forwarding rejected, so FTTR ONUs pointing "
@@ -425,7 +431,16 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+msgid "Automatic (follow ACS)"
+msgstr ""
+
 msgid "Automatic allocation"
+msgstr ""
+
+msgid ""
+"Automatic requires an enabled management network, ACS and at least one "
+"enabled DNS rule. Explicit enable requires an enabled management network and "
+"rule, even when ACS is disabled."
 msgstr ""
 
 msgid "Automatic triggers"
@@ -673,6 +688,11 @@ msgstr ""
 msgid "Carrier up"
 msgstr ""
 
+msgid ""
+"Case-insensitive; an optional trailing dot is allowed. Wildcards are not "
+"supported."
+msgstr ""
+
 msgid "Center selected device"
 msgstr ""
 
@@ -779,6 +799,11 @@ msgstr ""
 msgid ""
 "Configuration saved. Waiting for driver admission readback; enabling may "
 "take several seconds and requires eligible ports and firewall policy."
+msgstr ""
+
+msgid ""
+"Configuration status only; clients may need to renew DHCP leases. Verify DNS "
+"and CWMP separately."
 msgstr ""
 
 msgid "Configure %s"
@@ -1145,6 +1170,9 @@ msgstr ""
 msgid "Disable (keep the WLAN object)"
 msgstr ""
 
+msgid "disabled"
+msgstr ""
+
 msgid "Disabled"
 msgstr ""
 
@@ -1170,6 +1198,12 @@ msgid "Discovering management WAN"
 msgstr ""
 
 msgid "Dispatching to %s (timeout: %s s)..."
+msgstr ""
+
+msgid "DNS redirect mode"
+msgstr ""
+
+msgid "Domain"
 msgstr ""
 
 msgid "Down"
@@ -1315,6 +1349,9 @@ msgstr ""
 msgid "Enable WAN upstream offload (experimental)"
 msgstr ""
 
+msgid "enabled"
+msgstr ""
+
 msgid "Enabled"
 msgstr ""
 
@@ -1348,6 +1385,9 @@ msgid "Enter a valid Linux interface name (up to 15 characters)."
 msgstr ""
 
 msgid "Enter a VLAN ID in 1–4094."
+msgstr ""
+
+msgid "Enter an exact ASCII DNS name with valid labels (no wildcard)."
 msgstr ""
 
 msgid "Enter an IPv4 address or CIDR prefix (e.g. 10.0.0.1 or 10.20.30.0/24)."
@@ -1417,6 +1457,15 @@ msgstr ""
 msgid "Exact"
 msgstr ""
 
+msgid "Exact domain"
+msgstr ""
+
+msgid ""
+"Exact names resolve to the management address only on br-tr069. Other names "
+"are refused; LAN DNS is unchanged. ACS port and CWMP path require separate "
+"redirect rules."
+msgstr ""
+
 msgid "Exact path must not contain whitespace, query, fragment, backslash, or '..'."
 msgstr ""
 
@@ -1441,6 +1490,11 @@ msgstr ""
 msgid ""
 "Execution outcome is unknown. Timeout does not cancel the remote command; do "
 "not automatically retry."
+msgstr ""
+
+msgid ""
+"Existing DHCP clients may need to renew their leases. When disabled, "
+"configure the DNS server on clients separately."
 msgstr ""
 
 msgid "Exists (%s bytes)"
@@ -1870,6 +1924,9 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
+msgid "Inactive or not reported"
+msgstr ""
+
 msgid "Incomplete MIB snapshot"
 msgstr ""
 
@@ -2234,6 +2291,15 @@ msgid "Management ACS listener"
 msgstr ""
 
 msgid "Management application mode"
+msgstr ""
+
+msgid "Management DNS desired / applied"
+msgstr ""
+
+msgid "Management DNS redirect"
+msgstr ""
+
+msgid "Management DNS rules"
 msgstr ""
 
 msgid "Management fresh"

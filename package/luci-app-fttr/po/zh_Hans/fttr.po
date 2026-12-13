@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-12 16:11+0800\n"
+"POT-Creation-Date: 2026-12-13 17:18+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -84,6 +84,9 @@ msgstr "%d 分钟前"
 
 msgid "%d of %d available ports in this bridge"
 msgstr "此桥接中 %d 个可用端口中的 %d 个"
+
+msgid "%d rules; DHCP DNS %s"
+msgstr "%d 条规则；DHCP DNS %s"
 
 msgid "%d second ago"
 msgstr "%d 秒前"
@@ -256,6 +259,9 @@ msgstr "高级设置"
 
 msgid "Advertise isolated management gateway (DHCP Option 3)"
 msgstr "下发隔离管理网关（DHCP Option 3）"
+
+msgid "Advertise management DNS (DHCP Option 6)"
+msgstr "下发管理网 DNS（DHCP Option 6）"
 
 msgid ""
 "Advertises the management bridge IP as default gateway (DHCP Option 3) on "
@@ -431,8 +437,17 @@ msgstr "自动检测顺序"
 msgid "Automatic"
 msgstr "自动"
 
+msgid "Automatic (follow ACS)"
+msgstr "自动（跟随 ACS）"
+
 msgid "Automatic allocation"
 msgstr "自动分配"
+
+msgid ""
+"Automatic requires an enabled management network, ACS and at least one "
+"enabled DNS rule. Explicit enable requires an enabled management network and "
+"rule, even when ACS is disabled."
+msgstr "自动模式要求管理网络、ACS 和至少一条 DNS 规则已启用。显式启用时，即使 ACS 已禁用，也要求管理网络和至少一条规则已启用。"
 
 msgid "Automatic triggers"
 msgstr "自动触发机制"
@@ -679,6 +694,11 @@ msgstr "载波断开"
 msgid "Carrier up"
 msgstr "载波连接"
 
+msgid ""
+"Case-insensitive; an optional trailing dot is allowed. Wildcards are not "
+"supported."
+msgstr "不区分大小写；末尾可以带点。不支持通配符。"
+
 msgid "Center selected device"
 msgstr "居中选中设备"
 
@@ -786,6 +806,11 @@ msgid ""
 "Configuration saved. Waiting for driver admission readback; enabling may "
 "take several seconds and requires eligible ports and firewall policy."
 msgstr "配置已保存。请查看驱动准入回读；启用可能需要数秒，且须满足端口及防火墙策略条件。"
+
+msgid ""
+"Configuration status only; clients may need to renew DHCP leases. Verify DNS "
+"and CWMP separately."
+msgstr "这里只显示配置状态；客户端可能需要更新 DHCP 租约。请分别验证 DNS 和 CWMP。"
 
 msgid "Configure %s"
 msgstr "配置 %s"
@@ -1153,6 +1178,9 @@ msgstr "禁用"
 msgid "Disable (keep the WLAN object)"
 msgstr "禁用（保留 WLAN 对象）"
 
+msgid "disabled"
+msgstr "已禁用"
+
 msgid "Disabled"
 msgstr "已禁用"
 
@@ -1179,6 +1207,12 @@ msgstr "发现管理 WAN"
 
 msgid "Dispatching to %s (timeout: %s s)..."
 msgstr "正在下发至 %s（超时：%s 秒）..."
+
+msgid "DNS redirect mode"
+msgstr "DNS 重定向模式"
+
+msgid "Domain"
+msgstr "域名"
 
 msgid "Down"
 msgstr "断开"
@@ -1325,6 +1359,9 @@ msgstr "启用 WAN 下行加速（实验性）"
 msgid "Enable WAN upstream offload (experimental)"
 msgstr "启用 WAN 上行加速（实验性）"
 
+msgid "enabled"
+msgstr "已启用"
+
 msgid "Enabled"
 msgstr "已启用"
 
@@ -1359,6 +1396,9 @@ msgstr "输入有效的 Linux 接口名称（最多 15 个字符）。"
 
 msgid "Enter a VLAN ID in 1–4094."
 msgstr "请输入 1–4094 之间的 VLAN ID。"
+
+msgid "Enter an exact ASCII DNS name with valid labels (no wildcard)."
+msgstr "请输入标签有效的精确 ASCII 域名（不支持通配符）。"
 
 msgid "Enter an IPv4 address or CIDR prefix (e.g. 10.0.0.1 or 10.20.30.0/24)."
 msgstr "请输入 IPv4 地址或 CIDR 网段（例如 10.0.0.1 或 10.20.30.0/24）。"
@@ -1427,6 +1467,15 @@ msgstr "凭据新鲜度"
 msgid "Exact"
 msgstr "精确路径"
 
+msgid "Exact domain"
+msgstr "精确域名"
+
+msgid ""
+"Exact names resolve to the management address only on br-tr069. Other names "
+"are refused; LAN DNS is unchanged. ACS port and CWMP path require separate "
+"redirect rules."
+msgstr "仅在 br-tr069 上将精确匹配的域名解析为管理网地址，其他域名将被拒绝；LAN DNS 不受影响。ACS 端口和 CWMP 路径需要单独配置重定向规则。"
+
 msgid "Exact path must not contain whitespace, query, fragment, backslash, or '..'."
 msgstr "精确路径不能包含空白字符、查询参数、片段标记、反斜杠或 '..'。"
 
@@ -1452,6 +1501,11 @@ msgid ""
 "Execution outcome is unknown. Timeout does not cancel the remote command; do "
 "not automatically retry."
 msgstr "执行结果未知。超时不会取消远程命令；请勿自动重试。"
+
+msgid ""
+"Existing DHCP clients may need to renew their leases. When disabled, "
+"configure the DNS server on clients separately."
+msgstr "已有 DHCP 客户端可能需要更新租约。禁用时，请单独在客户端配置 DNS 服务器。"
 
 msgid "Exists (%s bytes)"
 msgstr "已存在（%s 字节）"
@@ -1883,6 +1937,9 @@ msgstr "与应用版本同步"
 msgid "Inactive"
 msgstr "未使用"
 
+msgid "Inactive or not reported"
+msgstr "未启用或未报告"
+
 msgid "Incomplete MIB snapshot"
 msgstr "MIB 快照不完整"
 
@@ -2252,6 +2309,15 @@ msgstr "管理网 ACS 监听"
 
 msgid "Management application mode"
 msgstr "管理应用模式"
+
+msgid "Management DNS desired / applied"
+msgstr "管理网 DNS 期望 / 已应用"
+
+msgid "Management DNS redirect"
+msgstr "管理网 DNS 重定向"
+
+msgid "Management DNS rules"
+msgstr "管理网 DNS 规则"
 
 msgid "Management fresh"
 msgstr "管理有效"
