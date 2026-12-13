@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-13 17:18+0800\n"
+"POT-Creation-Date: 2026-12-13 22:49+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -318,6 +318,9 @@ msgstr "允许 OpenWrt OMCI 写入"
 
 msgid "Allow unsupported ONUs as bridge"
 msgstr "允许将不支持的 ONU 作为桥接"
+
+msgid "Also clean up vendor-reserved WLANs"
+msgstr "同时清理厂商保留的 WLAN"
 
 msgid "Alternate temperature parameters (Alt Temp)"
 msgstr "备用温度参数（Alt Temp）"
@@ -966,6 +969,9 @@ msgstr "计数来自最近完成的15分钟PM区间，并非实时或累计流�
 msgid "CPE Connection Request password"
 msgstr "CPE 连接请求密码"
 
+msgid "CPE Connection Request path"
+msgstr "CPE 连接请求路径"
+
 msgid "CPE Connection Request port"
 msgstr "CPE 连接请求端口"
 
@@ -1474,7 +1480,9 @@ msgid ""
 "Exact names resolve to the management address only on br-tr069. Other names "
 "are refused; LAN DNS is unchanged. ACS port and CWMP path require separate "
 "redirect rules."
-msgstr "仅在 br-tr069 上将精确匹配的域名解析为管理网地址，其他域名将被拒绝；LAN DNS 不受影响。ACS 端口和 CWMP 路径需要单独配置重定向规则。"
+msgstr ""
+"仅在 br-tr069 上将精确匹配的域名解析为管理网地址，其他域名将被拒绝；LAN DNS 不受影响。ACS 端口和 CWMP "
+"路径需要单独配置重定向规则。"
 
 msgid "Exact path must not contain whitespace, query, fragment, backslash, or '..'."
 msgstr "精确路径不能包含空白字符、查询参数、片段标记、反斜杠或 '..'。"
@@ -3003,6 +3011,13 @@ msgid ""
 "listed. Changing the template clears the SSID selection."
 msgstr "仅使用有线端口的网络可留空。这里只列出所选模板中的 SSID。切换模板会清空已选的 SSID。"
 
+msgid ""
+"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty "
+"(default) infers the path from the ConnectionRequestURL reported by the "
+"device in its Inform; the host always comes from the reported URL and the "
+"configured port overrides its port."
+msgstr "连接请求 URL 的可选路径后缀，例如 /cwmp/cr。留空（默认）时从设备 Inform 上报的 ConnectionRequestURL 推断路径；主机始终取自上报的 URL，配置的端口会覆盖其端口。"
+
 msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
 msgstr "可选：携带此网络 VLAN 标签的 Trunk LAN 口（用于 openwrt-omci）。"
 
@@ -3835,6 +3850,12 @@ msgstr "部分数据源不可用"
 
 msgid "Some gateway inventories could not be searched."
 msgstr "部分网关的终端记录未能搜索。"
+
+msgid ""
+"Some models keep WLAN instances for vendor features such as mesh onboarding "
+"or quick pairing. They are excluded from the policy above by default; enable "
+"this only when those SSIDs must be removed or disabled as well."
+msgstr "部分机型会为 Mesh 入网、快捷配对等厂商功能保留 WLAN 实例。默认情况下它们不受上述策略影响；只有在确实需要删除或禁用这些 SSID 时才启用。"
 
 msgid "Source"
 msgstr "源"

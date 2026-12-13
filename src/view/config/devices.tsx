@@ -430,6 +430,21 @@ export function addDevices(
 		requestPort.rmempty = false;
 		requestPort.retain = true;
 		requestPort.depends({ connection_request: "1", connection_request_defaults: "0" });
+		const requestPath = tabfield(
+			s,
+			"cwmp",
+			L.form.Value,
+			"connection_request_path",
+			_("CPE Connection Request path"),
+		);
+		requestPath.modalonly = true;
+		requestPath.optional = true;
+		requestPath.rmempty = true;
+		requestPath.retain = true;
+		requestPath.depends({ connection_request: "1", connection_request_defaults: "0" });
+		requestPath.description = _(
+			"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL and the configured port overrides its port.",
+		);
 		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
 			["disable", _("Disable (keep the WLAN object)")],
 			["preserve", _("Leave unchanged")],
@@ -439,6 +454,20 @@ export function addDevices(
 		omitRuntimeDefault(cleanup, uciDefaults.device.wifi_cleanup);
 		cleanup.description = _(
 			"By default, extra WLANs are disabled and retained. Deleting objects is destructive and should only be selected deliberately.",
+		);
+		const cleanupReserved = tabfield(
+			s,
+			"advanced",
+			L.form.Flag,
+			"wifi_cleanup_reserved",
+			_("Also clean up vendor-reserved WLANs"),
+		);
+		cleanupReserved.modalonly = true;
+		omitRuntimeDefault(cleanupReserved, uciDefaults.device.wifi_cleanup_reserved);
+		cleanupReserved.depends("wifi_cleanup", "disable");
+		cleanupReserved.depends("wifi_cleanup", "delete");
+		cleanupReserved.description = _(
+			"Some models keep WLAN instances for vendor features such as mesh onboarding or quick pairing. They are excluded from the policy above by default; enable this only when those SSIDs must be removed or disabled as well.",
 		);
 	});
 }

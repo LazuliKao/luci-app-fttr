@@ -102,8 +102,10 @@ export const uciDefaults = {
 		connection_request: "1",
 		connection_request_defaults: "1",
 		connection_request_port: "7547",
+		connection_request_path: null,
 		manage_periodic_inform: "1",
 		wifi_cleanup: "disable",
+		wifi_cleanup_reserved: "0",
 	},
 	wifi: {
 		radio: null,
