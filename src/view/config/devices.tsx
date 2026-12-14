@@ -363,29 +363,6 @@ export function addDevices(
 		connectionRequest.description = _(
 			"Independent per device; enabled by default for all adapters. Enabled: on-demand sessions with periodic Inform enabled and an interval of at most 12 hours (backend default: 43200 seconds). Disabled: manually set PeriodicInformEnable to true and PeriodicInformInterval to at most 180 seconds; no interval is written automatically. Requires reachable CWMP, verified standard parameters, HTTP Digest support, a prior Inform with a ConnectionRequestURL and valid CPE credentials. Firmware support is not guaranteed. Acceptance is not proof of a session or completed RPCs.",
 		);
-		const requestDefaults = tabfield(
-			s,
-			"cwmp",
-			L.form.Flag,
-			"connection_request_defaults",
-			_("Use backend Connection Request defaults"),
-		);
-		requestDefaults.modalonly = true;
-		requestDefaults.default = uciDefaults.device.connection_request_defaults;
-		requestDefaults.rmempty = false;
-		requestDefaults.retain = true;
-		requestDefaults.depends("connection_request", "1");
-		requestDefaults.cfgvalue = (id: string): string => {
-			const configured = data.get("fttr", id, "connection_request_defaults");
-			if (configured != null) return String(configured);
-			return data.get("fttr", id, "connection_request_username") &&
-				data.get("fttr", id, "connection_request_password")
-				? "0"
-				: uciDefaults.device.connection_request_defaults;
-		};
-		requestDefaults.description = _(
-			"Uses a backend-reserved profile; factory credentials are not yet verified. Disable to enter this CPE's existing credentials and port. Saved custom values are retained while hidden.",
-		);
 		const requestUsername = tabfield(
 			s,
 			"cwmp",
@@ -397,7 +374,7 @@ export function addDevices(
 		requestUsername.optional = true;
 		requestUsername.rmempty = true;
 		requestUsername.retain = true;
-		requestUsername.depends({ connection_request: "1", connection_request_defaults: "0" });
+		requestUsername.depends("connection_request", "1");
 		requestUsername.description = _(
 			"Enter this CPE's existing Connection Request credentials, not the ACS inbound HTTP Basic credentials. No custom credential defaults are assumed.",
 		);
@@ -413,9 +390,9 @@ export function addDevices(
 		requestPassword.optional = true;
 		requestPassword.rmempty = true;
 		requestPassword.retain = true;
-		requestPassword.depends({ connection_request: "1", connection_request_defaults: "0" });
+		requestPassword.depends("connection_request", "1");
 		requestPassword.description = _(
-			"Saved custom values are retained when Connection Requests are disabled or backend defaults are selected. Leave these fields unchanged to preserve their saved values.",
+			"Saved custom values are retained when Connection Requests are disabled. Leave these fields unchanged to preserve their saved values.",
 		);
 		const requestPort = tabfield(
 			s,
@@ -429,7 +406,7 @@ export function addDevices(
 		omitRuntimeDefault(requestPort, uciDefaults.device.connection_request_port);
 		requestPort.rmempty = false;
 		requestPort.retain = true;
-		requestPort.depends({ connection_request: "1", connection_request_defaults: "0" });
+		requestPort.depends("connection_request", "1");
 		const requestPath = tabfield(
 			s,
 			"cwmp",
@@ -441,7 +418,7 @@ export function addDevices(
 		requestPath.optional = true;
 		requestPath.rmempty = true;
 		requestPath.retain = true;
-		requestPath.depends({ connection_request: "1", connection_request_defaults: "0" });
+		requestPath.depends("connection_request", "1");
 		requestPath.description = _(
 			"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL and the configured port overrides its port.",
 		);

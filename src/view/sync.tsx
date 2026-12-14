@@ -83,9 +83,6 @@ function renderStateBadge(value?: string, customTitle?: string): HTMLElement {
 function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
 	if (!status) return null;
 	const hints = {
-		default_credentials_unavailable: _(
-			"No verified default credentials. Turn off backend defaults and enter this device's existing Connection Request credentials.",
-		),
 		missing_credentials: _("Enter this device's Connection Request username and password in its CWMP settings."),
 		authentication_rejected: _(
 			"The device returned 401 after Digest authentication. Check its Connection Request username and password.",
@@ -106,9 +103,7 @@ function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
 		callback_observed: _("HTTP request accepted and Event 6 Inform observed."),
 	};
 	const warning = !["requesting", "waiting_callback", "callback_observed"].includes(status.state);
-	const showSettings = ["default_credentials_unavailable", "missing_credentials", "authentication_rejected"].includes(
-		status.state,
-	);
+	const showSettings = ["missing_credentials", "authentication_rejected"].includes(status.state);
 	return (
 		<p class={warning ? "alert-message warning" : "alert-message info"} role="status">
 			<strong>{_("ACS Connection Request")}:</strong> {hints[status.state]}

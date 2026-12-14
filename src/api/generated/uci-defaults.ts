@@ -100,7 +100,6 @@ export const uciDefaults = {
 		provisioning_adapter: "none",
 		openwrt_omci_managed: "0",
 		connection_request: "1",
-		connection_request_defaults: "1",
 		connection_request_port: "7547",
 		connection_request_path: null,
 		manage_periodic_inform: "1",

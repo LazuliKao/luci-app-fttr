@@ -663,7 +663,7 @@ test("device editor modal configures general, cwmp, advanced, and auth tabs", ()
 	assert.ok(general.includes("_pin_current"));
 
 	assert.ok(cwmp.includes("connection_request"));
-	assert.ok(cwmp.includes("connection_request_defaults"));
+	assert.ok(!cwmp.includes("connection_request_defaults"));
 	assert.ok(cwmp.includes("connection_request_username"));
 	assert.ok(cwmp.includes("connection_request_password"));
 	assert.ok(cwmp.includes("connection_request_port"));

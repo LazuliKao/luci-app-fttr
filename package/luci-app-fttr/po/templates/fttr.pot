@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-14 13:17+0800\n"
+"POT-Creation-Date: 2026-12-14 15:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2606,11 +2606,6 @@ msgstr ""
 msgid "No valid data"
 msgstr ""
 
-msgid ""
-"No verified default credentials. Turn off backend defaults and enter this "
-"device's existing Connection Request credentials."
-msgstr ""
-
 msgid "No VLAN filters reported."
 msgstr ""
 
@@ -3625,9 +3620,8 @@ msgid "Saved configuration"
 msgstr ""
 
 msgid ""
-"Saved custom values are retained when Connection Requests are disabled or "
-"backend defaults are selected. Leave these fields unchanged to preserve "
-"their saved values."
+"Saved custom values are retained when Connection Requests are disabled. "
+"Leave these fields unchanged to preserve their saved values."
 msgstr ""
 
 msgid "Saved, but configuration reload or status refresh failed:"
@@ -4478,9 +4472,6 @@ msgid ""
 "hyphens."
 msgstr ""
 
-msgid "Use backend Connection Request defaults"
-msgstr ""
-
 msgid "Use current interface"
 msgstr ""
 
@@ -4491,12 +4482,6 @@ msgid "Use the Upload tab to upload the %s-byte"
 msgstr ""
 
 msgid "User management"
-msgstr ""
-
-msgid ""
-"Uses a backend-reserved profile; factory credentials are not yet verified. "
-"Disable to enter this CPE's existing credentials and port. Saved custom "
-"values are retained while hidden."
 msgstr ""
 
 msgid "Utilization"

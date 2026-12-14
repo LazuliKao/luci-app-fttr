@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-14 13:17+0800\n"
+"POT-Creation-Date: 2026-12-14 15:12+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -2625,11 +2625,6 @@ msgstr "尚未成功生成快照"
 msgid "No valid data"
 msgstr "无有效数据"
 
-msgid ""
-"No verified default credentials. Turn off backend defaults and enter this "
-"device's existing Connection Request credentials."
-msgstr "没有已验证的默认凭据。请关闭后端默认凭据，填写此设备现有的连接请求用户名和密码。"
-
 msgid "No VLAN filters reported."
 msgstr "未上报 VLAN 过滤器。"
 
@@ -3663,10 +3658,9 @@ msgid "Saved configuration"
 msgstr "已保存配置"
 
 msgid ""
-"Saved custom values are retained when Connection Requests are disabled or "
-"backend defaults are selected. Leave these fields unchanged to preserve "
-"their saved values."
-msgstr "禁用连接请求或选择后端默认值时，已保存的自定义值仍会保留。保持这些字段不变即可保留其已保存的值。"
+"Saved custom values are retained when Connection Requests are disabled. "
+"Leave these fields unchanged to preserve their saved values."
+msgstr "禁用连接请求时，已保存的自定义值仍会保留。保持这些字段不变即可保留其已保存的值。"
 
 msgid "Saved, but configuration reload or status refresh failed:"
 msgstr "已保存，但配置重载或状态刷新失败："
@@ -4522,9 +4516,6 @@ msgid ""
 "hyphens."
 msgstr "桥接接口名须为 1–15 个字母、数字、点、下划线或连字符。"
 
-msgid "Use backend Connection Request defaults"
-msgstr "使用后端连接请求默认值"
-
 msgid "Use current interface"
 msgstr "使用当前接口"
 
@@ -4536,12 +4527,6 @@ msgstr "使用“上传”标签页上传 %s 字节的"
 
 msgid "User management"
 msgstr "用户管理"
-
-msgid ""
-"Uses a backend-reserved profile; factory credentials are not yet verified. "
-"Disable to enter this CPE's existing credentials and port. Saved custom "
-"values are retained while hidden."
-msgstr "使用后端预留配置；原厂凭据尚未验证。禁用后可输入此 CPE 现有的凭据和端口。自定义值隐藏时仍会保留已保存的值。"
 
 msgid "Utilization"
 msgstr "占用率"
