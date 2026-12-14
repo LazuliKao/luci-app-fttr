@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { getFttrClient } from "../api/client";
+import type { DeviceSync } from "../api/generated/types";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
@@ -50,6 +51,7 @@ type InitialCheck = {
 	transport: ReturnType<typeof isolatedUci>;
 	error?: string;
 	connectedDevices: SubGateway[];
+	provisioningDevices: DeviceSync[];
 	pinning?: FttrStatus["onu_pinning"];
 	downstream?: FttrStatus["downstream"];
 	npu?: FttrStatus["npu"];
@@ -113,6 +115,7 @@ const main = view.extend({
 					("error" in check ? check.error : undefined) ||
 					("error" in status ? status.error : undefined),
 				connectedDevices: status.sub_gateways,
+				provisioningDevices: "provisioning" in status ? (status.provisioning?.devices ?? []) : [],
 				pinning: "onu_pinning" in status ? status.onu_pinning : undefined,
 				downstream: "downstream" in status ? status.downstream : undefined,
 				npu: "npu" in status ? status.npu : undefined,
@@ -155,7 +158,7 @@ const main = view.extend({
 			initialCheck.pinning,
 			initialCheck.capabilities,
 		);
-		addServices(section);
+		addServices(section, initialCheck.connectedDevices ?? [], initialCheck.provisioningDevices ?? []);
 		// The inherited Save & Apply handler calls this explicit page-save entry.
 		if (initialCheck.readonly) {
 			this.handleSave = null;

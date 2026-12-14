@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-13 22:49+0800\n"
+"POT-Creation-Date: 2026-12-14 13:17+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2683,6 +2683,9 @@ msgstr ""
 msgid "Not supported"
 msgstr ""
 
+msgid "not supported, disabled"
+msgstr ""
+
 msgid "Not verified"
 msgstr ""
 
@@ -4170,6 +4173,9 @@ msgid "This device already has an active synchronization operation"
 msgstr ""
 
 msgid "This disconnects all ONUs on this PON. Apply these settings?"
+msgstr ""
+
+msgid "This encryption mode is not supported by %s; the SSID is disabled."
 msgstr ""
 
 msgid "This field is required."

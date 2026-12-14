@@ -40,13 +40,22 @@ export type ConfigLoadBlocker = { operation_id: number, device: string, state: O
 export type ConfigLoadState = "waiting" | "applied";
 export type ConfigLoadStatus = { state: ConfigLoadState, requested_revision: string, requested_at: number | null, blocking_operations: Array<ConfigLoadBlocker>, reset_pending: boolean, };
 export type ConfigReloadReply = SyncStatusReply | CommandError;
-export type CwmpCapabilities = { wan: string, wlan: string, binding: string, };
+export type CwmpCapabilities = { wan: string, wlan: string, binding: string,
+/**
+ * Encryption modes the resolved contract has verified, in offer order.
+ */
+wlan_modes: Array<string>, };
 export type CwmpContract = { state: string, requested: string, contract: string | null, reason: string, cache_hit: boolean, schema: string, capabilities: CwmpCapabilities | null, };
 export type DataPathOffloadStatus = { enabled: boolean | null, routed_enabled: boolean | null, bridge_enabled: boolean | null, engine_attached: boolean | null, engine_path?: NpuEnginePath, forwarding_verified: boolean | null, };
 export type DataPathStatus = { interface: string, gem_ports: Array<number> | null, vlan_id: number | null, onu_inventory: OnuOmciInventory | null, tx_bytes: number | null, rx_bytes: number | null, current_tx_kbps: number | null, current_rx_kbps: number | null, olt_channel_gem?: number, forwarding_verified?: boolean, offload: DataPathOffloadStatus, measurements: { [key in string]: MeasurementEvidence }, };
 export type DeviceMqttBridgeStatus = { state: string, address_origin: string, mode: string, rule_installed: boolean, telemetry_verified: boolean, interface?: string | null, client_mac?: string | null, client_ip?: string | null, target_broker?: string | null, binding_source?: string | null, evidence_source?: string | null, evidence_updated_at?: number | null, mqtt_last_seen?: number | null, reason?: string | null, };
 export type DeviceOmciManagement = { state: string, enabled: boolean, reason?: string | null, revision?: string, vlan?: number, updated_at?: number, };
-export type DeviceSync = { device: string, name: string | null, group: string | null, group_name: string | null, template: string | null, template_name: string | null, optical_sn: string, omci_adapter: string, omci_auth?: OmciAuthStatus, bootstrap_adapter: string, provisioning_adapter: string, omci_management: DeviceOmciManagement, management: ManagementStatus | null, mqtt: MqttStatus | null, mqtt_bridge?: DeviceMqttBridgeStatus, acs_bootstrap: AcsBootstrap, provisioning: ProvisioningStatus, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync, };
+export type DeviceSync = { device: string, name: string | null, group: string | null, group_name: string | null, template: string | null, template_name: string | null, optical_sn: string, omci_adapter: string, omci_auth?: OmciAuthStatus, bootstrap_adapter: string, provisioning_adapter: string, omci_management: DeviceOmciManagement, management: ManagementStatus | null, mqtt: MqttStatus | null, mqtt_bridge?: DeviceMqttBridgeStatus, acs_bootstrap: AcsBootstrap, provisioning: ProvisioningStatus, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync,
+/**
+ * Encryption modes the device's resolved contract supports, even when the
+ * backend is a command transport and no CWMP session exists.
+ */
+wlan_modes: Array<string>, };
 export type DownstreamPort = { number: number, interface: string, selected: boolean, master: string | null, managed: boolean, error: string | null, };
 export type DownstreamStatus = { bridge: string, bridge_ports: number | null, bridge_available: boolean, pending_restart: boolean, config_error: string | null, apply_error: string | null, ports: Array<DownstreamPort>, };
 export type EmptyRequest = Record<symbol, never>;

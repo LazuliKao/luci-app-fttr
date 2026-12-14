@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-13 22:49+0800\n"
+"POT-Creation-Date: 2026-12-14 13:17+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -2702,6 +2702,9 @@ msgstr "未开始"
 msgid "Not supported"
 msgstr "不支持"
 
+msgid "not supported, disabled"
+msgstr "不支持，已关闭"
+
 msgid "Not verified"
 msgstr "未验证"
 
@@ -3016,7 +3019,9 @@ msgid ""
 "(default) infers the path from the ConnectionRequestURL reported by the "
 "device in its Inform; the host always comes from the reported URL and the "
 "configured port overrides its port."
-msgstr "连接请求 URL 的可选路径后缀，例如 /cwmp/cr。留空（默认）时从设备 Inform 上报的 ConnectionRequestURL 推断路径；主机始终取自上报的 URL，配置的端口会覆盖其端口。"
+msgstr ""
+"连接请求 URL 的可选路径后缀，例如 /cwmp/cr。留空（默认）时从设备 Inform 上报的 ConnectionRequestURL "
+"推断路径；主机始终取自上报的 URL，配置的端口会覆盖其端口。"
 
 msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
 msgstr "可选：携带此网络 VLAN 标签的 Trunk LAN 口（用于 openwrt-omci）。"
@@ -4211,6 +4216,9 @@ msgstr "此设备已有正在进行的同步操作"
 
 msgid "This disconnects all ONUs on this PON. Apply these settings?"
 msgstr "此操作会断开本PON的所有ONU，是否应用？"
+
+msgid "This encryption mode is not supported by %s; the SSID is disabled."
+msgstr "%s 不支持该加密方式，已关闭此 SSID。"
 
 msgid "This field is required."
 msgstr "此字段为必填项。"

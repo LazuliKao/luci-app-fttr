@@ -55,6 +55,11 @@ export function templateAdapters(data: ConfigSnapshot, template: string): Set<st
 	return adapters;
 }
 
+export function templateDevices(data: ConfigSnapshot, template: string): ConfigRow[] {
+	const groups = new Set(data.group.filter((group) => group.template === template).map((group) => group[".name"]));
+	return data.device.filter((device) => groups.has(String(device.group || "")));
+}
+
 export function boundNetworksForWifi(data: ConfigSnapshot, wifiId: string, template: string): ConfigRow[] {
 	return data.network.filter((network) => network.template === template && list(network.ssid).includes(wifiId));
 }

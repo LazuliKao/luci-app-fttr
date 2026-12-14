@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
+
+import type { DeviceSync } from "../../api/generated/types";
 import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
+import type { SubGateway } from "../contracts/status";
 import { configData } from "./draft";
 import { dynamicChoices, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
 import { list, serviceLabels, snapshot, templateAdapters, wifiChoices } from "./model";
@@ -7,7 +10,11 @@ import { removeTemplate } from "./operations";
 import { validateServiceList } from "./validation";
 import { addWifi } from "./wifi";
 
-export function addServices(section: LuCI.form.AbstractSection): void {
+export function addServices(
+	section: LuCI.form.AbstractSection,
+	connected: SubGateway[] = [],
+	devices: DeviceSync[] = [],
+): void {
 	const data = configData(section.map);
 	const templateRows = () => data.sections("fttr", "template");
 	let selected = "";
@@ -74,7 +81,7 @@ export function addServices(section: LuCI.form.AbstractSection): void {
 			</div>
 		);
 	};
-	const wifi = addWifi(section, owner);
+	const wifi = addWifi(section, owner, connected, devices);
 	const networks = grid(
 		section,
 		"templates",
