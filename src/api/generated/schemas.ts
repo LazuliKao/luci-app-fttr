@@ -11,7 +11,7 @@ export const BootstrapUnavailablePhaseSchema = z.union([z.literal("not_required"
 export const AcsBootstrapSchema = z.union([BootstrapSnapshotSchema, z.object({ "state": BootstrapUnavailablePhaseSchema, "reason": z.string() })]) satisfies z.ZodMiniType<wire.AcsBootstrap>;
 export const AcsBridgeRuleSchema = z.object({ "id": z.string(), "name": z.optional(z.union([z.string(), z.null()])), "scope": z.string(), "target_ip": z.string(), "target_port": z.number(), "path": z.optional(z.union([z.string(), z.null()])), "path_mode": z.string(), "device": z.optional(z.union([z.string(), z.null()])), "optical_sn": z.optional(z.union([z.string(), z.null()])), "interfaces": z.array(z.string()), "acs_target": z.optional(z.union([z.string(), z.null()])), "bridge_rules": z.array(z.string()), "ip_rules": z.array(z.string()), "state": z.string(), "reason": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.AcsBridgeRule>;
 export const AcsBridgeStatusSchema = z.object({ "enabled": z.boolean(), "management_gateway": z.boolean(), "state": z.string(), "lan_origin": z.string(), "lan_listen": z.optional(z.union([z.string(), z.null()])), "management_listen": z.optional(z.union([z.string(), z.null()])), "path_mode": z.string(), "accepted_paths": z.array(z.string()), "active_rules": z.number(), "rules": z.array(AcsBridgeRuleSchema), "reason": z.optional(z.union([z.string(), z.null()])), "error": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.AcsBridgeStatus>;
-export const AcsWakeStateSchema = z.union([z.literal("missing_credentials"), z.literal("invalid_url"), z.literal("authentication_rejected"), z.literal("digest_challenge_unavailable"), z.literal("http_rejected"), z.literal("unauthenticated"), z.literal("transport_error"), z.literal("response_too_large"), z.literal("requesting"), z.literal("waiting_callback"), z.literal("callback_not_observed"), z.literal("callback_observed")]) satisfies z.ZodMiniType<wire.AcsWakeState>;
+export const AcsWakeStateSchema = z.union([z.literal("missing_credentials"), z.literal("address_unresolved"), z.literal("invalid_url"), z.literal("authentication_rejected"), z.literal("digest_challenge_unavailable"), z.literal("http_rejected"), z.literal("unauthenticated"), z.literal("transport_error"), z.literal("response_too_large"), z.literal("requesting"), z.literal("waiting_callback"), z.literal("callback_not_observed"), z.literal("callback_observed")]) satisfies z.ZodMiniType<wire.AcsWakeState>;
 export const AcsWakeStatusSchema = z.object({ "state": AcsWakeStateSchema, "http_status": z.optional(z.number()) }) satisfies z.ZodMiniType<wire.AcsWakeStatus>;
 export const AdapterCapabilitySchema = z.object({ "id": z.string(), "name": z.string() }) satisfies z.ZodMiniType<wire.AdapterCapability>;
 export const AdapterCapabilitiesSchema = z.object({ "omci": z.array(AdapterCapabilitySchema), "bootstrap": z.array(AdapterCapabilitySchema), "provisioning": z.array(AdapterCapabilitySchema) }) satisfies z.ZodMiniType<wire.AdapterCapabilities>;
@@ -98,6 +98,10 @@ export const OnuVlanOperationSchema = z.object({ "entity_id": z.number(), "recei
 export const OnuOmciInventorySchema = z.object({ "age_seconds": z.number(), "gem_ports": z.array(OnuGemPortSchema), "vlan_filters": z.array(OnuVlanFilterSchema), "vlan_operations": z.array(OnuVlanOperationSchema) }) satisfies z.ZodMiniType<wire.OnuOmciInventory>;
 export const MeasurementEvidenceSchema = z.object({ "source": z.string(), "unit": z.string(), "reason": z.union([z.string(), z.null()]), "raw": z.union([z.string(), z.null()]), "age_seconds": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.MeasurementEvidence>;
 export const DataPathStatusSchema = z.object({ "interface": z.string(), "gem_ports": z.union([z.array(z.number()), z.null()]), "vlan_id": z.union([z.number(), z.null()]), "onu_inventory": z.union([OnuOmciInventorySchema, z.null()]), "tx_bytes": z.union([z.number(), z.null()]), "rx_bytes": z.union([z.number(), z.null()]), "current_tx_kbps": z.union([z.number(), z.null()]), "current_rx_kbps": z.union([z.number(), z.null()]), "olt_channel_gem": z.optional(z.number()), "forwarding_verified": z.optional(z.boolean()), "offload": DataPathOffloadStatusSchema, "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.DataPathStatus>;
+export const TopologyRelationSchema = z.union([z.literal("pon_logical"), z.literal("associated_with"), z.literal("learned_behind")]) satisfies z.ZodMiniType<wire.TopologyRelation>;
+export const DeviceMacHintSchema = z.object({ "mac": z.string(), "hostname": z.union([z.string(), z.null()]), "relation": TopologyRelationSchema, "source": z.string() }) satisfies z.ZodMiniType<wire.DeviceMacHint>;
+export const DeviceMacHintsReplySchema = z.object({ "macs": z.array(DeviceMacHintSchema) }) satisfies z.ZodMiniType<wire.DeviceMacHintsReply>;
+export const DeviceMacHintsRequestSchema = z.object({ "optical_sn": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.DeviceMacHintsRequest>;
 export const DownstreamPortSchema = z.object({ "number": z.number(), "interface": z.string(), "selected": z.boolean(), "master": z.union([z.string(), z.null()]), "managed": z.boolean(), "error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.DownstreamPort>;
 export const DownstreamStatusSchema = z.object({ "bridge": z.string(), "bridge_ports": z.union([z.number(), z.null()]), "bridge_available": z.boolean(), "pending_restart": z.boolean(), "config_error": z.union([z.string(), z.null()]), "apply_error": z.union([z.string(), z.null()]), "ports": z.array(DownstreamPortSchema) }) satisfies z.ZodMiniType<wire.DownstreamStatus>;
 export const EmptyRequestSchema = z.object({}) satisfies z.ZodMiniType<wire.EmptyRequest>;
@@ -204,7 +208,6 @@ export const SyncRequestSchema = z.object({ "action": SyncActionSchema, "target"
 export const TopologyBindingStateSchema = z.union([z.literal("none"), z.literal("effective"), z.literal("pending_add"), z.literal("pending_change"), z.literal("pending_remove")]) satisfies z.ZodMiniType<wire.TopologyBindingState>;
 export const TopologyBindingSchema = z.object({ "active_onu_id": z.union([z.number(), z.null()]), "desired_onu_id": z.union([z.number(), z.null()]), "state": TopologyBindingStateSchema, "pending_restart": z.boolean() }) satisfies z.ZodMiniType<wire.TopologyBinding>;
 export const TopologyBridgeLearningSchema = z.object({ "bridge": z.string(), "age_seconds": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyBridgeLearning>;
-export const TopologyRelationSchema = z.union([z.literal("pon_logical"), z.literal("associated_with"), z.literal("learned_behind")]) satisfies z.ZodMiniType<wire.TopologyRelation>;
 export const TopologyWifiClientSchema = z.object({ "ssid": z.union([z.string(), z.null()]), "signal_dbm": z.union([z.number(), z.null()]), "frequency_mhz": z.union([z.number(), z.null()]), "rx_kbps": z.union([z.number(), z.null()]), "tx_kbps": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyWifiClient>;
 export const TopologyClientSchema = z.object({ "id": z.string(), "mac": z.string(), "hostname": z.union([z.string(), z.null()]), "addresses": z.array(z.string()), "relation": TopologyRelationSchema, "source": z.string(), "interface": z.union([z.string(), z.null()]), "bridge_learning": z.optional(TopologyBridgeLearningSchema), "wifi": z.optional(TopologyWifiClientSchema) }) satisfies z.ZodMiniType<wire.TopologyClient>;
 export const TopologySourceStateSchema = z.union([z.literal("ok"), z.literal("partial"), z.literal("unavailable"), z.literal("not_applicable")]) satisfies z.ZodMiniType<wire.TopologySourceState>;
@@ -423,6 +426,14 @@ export type SchemaContracts = [
 	Assert<[wire.MeasurementEvidence] extends [z.infer<typeof MeasurementEvidenceSchema>] ? true : false>,
 	Assert<[z.infer<typeof DataPathStatusSchema>] extends [wire.DataPathStatus] ? true : false>,
 	Assert<[wire.DataPathStatus] extends [z.infer<typeof DataPathStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof TopologyRelationSchema>] extends [wire.TopologyRelation] ? true : false>,
+	Assert<[wire.TopologyRelation] extends [z.infer<typeof TopologyRelationSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceMacHintSchema>] extends [wire.DeviceMacHint] ? true : false>,
+	Assert<[wire.DeviceMacHint] extends [z.infer<typeof DeviceMacHintSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceMacHintsReplySchema>] extends [wire.DeviceMacHintsReply] ? true : false>,
+	Assert<[wire.DeviceMacHintsReply] extends [z.infer<typeof DeviceMacHintsReplySchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceMacHintsRequestSchema>] extends [wire.DeviceMacHintsRequest] ? true : false>,
+	Assert<[wire.DeviceMacHintsRequest] extends [z.infer<typeof DeviceMacHintsRequestSchema>] ? true : false>,
 	Assert<[z.infer<typeof DownstreamPortSchema>] extends [wire.DownstreamPort] ? true : false>,
 	Assert<[wire.DownstreamPort] extends [z.infer<typeof DownstreamPortSchema>] ? true : false>,
 	Assert<[z.infer<typeof DownstreamStatusSchema>] extends [wire.DownstreamStatus] ? true : false>,
@@ -635,8 +646,6 @@ export type SchemaContracts = [
 	Assert<[wire.TopologyBinding] extends [z.infer<typeof TopologyBindingSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyBridgeLearningSchema>] extends [wire.TopologyBridgeLearning] ? true : false>,
 	Assert<[wire.TopologyBridgeLearning] extends [z.infer<typeof TopologyBridgeLearningSchema>] ? true : false>,
-	Assert<[z.infer<typeof TopologyRelationSchema>] extends [wire.TopologyRelation] ? true : false>,
-	Assert<[wire.TopologyRelation] extends [z.infer<typeof TopologyRelationSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyWifiClientSchema>] extends [wire.TopologyWifiClient] ? true : false>,
 	Assert<[wire.TopologyWifiClient] extends [z.infer<typeof TopologyWifiClientSchema>] ? true : false>,
 	Assert<[z.infer<typeof TopologyClientSchema>] extends [wire.TopologyClient] ? true : false>,

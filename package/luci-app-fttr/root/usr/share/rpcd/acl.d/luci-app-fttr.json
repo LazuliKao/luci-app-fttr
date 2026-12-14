@@ -12,6 +12,7 @@
 					"get_topology",
 					"get_topology_node",
 					"get_topology_clients",
+					"get_device_mac_hints",
 					"get_sync",
 					"config_check",
 					"npu_status",

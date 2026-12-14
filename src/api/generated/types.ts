@@ -4,7 +4,7 @@ export type AcsBootstrap = BootstrapSnapshot | { state: BootstrapUnavailablePhas
 export type AcsBridgeRule = { id: string, name?: string | null, scope: string, target_ip: string, target_port: number, path?: string | null, path_mode: string, device?: string | null, optical_sn?: string | null, interfaces: Array<string>, acs_target?: string | null, bridge_rules: Array<string>, ip_rules: Array<string>, state: string, reason?: string | null, };
 export type AcsBridgeStatus = { enabled: boolean, management_gateway: boolean, state: string, lan_origin: string, lan_listen?: string | null, management_listen?: string | null, path_mode: string, accepted_paths: Array<string>, active_rules: number, rules: Array<AcsBridgeRule>, reason?: string | null, error?: string | null, };
 export type AcsListener = { enabled: boolean, listen: string | null, path: string | null, error: string | null, };
-export type AcsWakeState = "missing_credentials" | "invalid_url" | "authentication_rejected" | "digest_challenge_unavailable" | "http_rejected" | "unauthenticated" | "transport_error" | "response_too_large" | "requesting" | "waiting_callback" | "callback_not_observed" | "callback_observed";
+export type AcsWakeState = "missing_credentials" | "address_unresolved" | "invalid_url" | "authentication_rejected" | "digest_challenge_unavailable" | "http_rejected" | "unauthenticated" | "transport_error" | "response_too_large" | "requesting" | "waiting_callback" | "callback_not_observed" | "callback_observed";
 export type AcsWakeStatus = { state: AcsWakeState, http_status?: number, };
 export type AdapterCapabilities = { omci: Array<AdapterCapability>, bootstrap: Array<AdapterCapability>, provisioning: Array<AdapterCapability>, };
 export type AdapterCapability = { id: string, name: string, };
@@ -48,6 +48,21 @@ wlan_modes: Array<string>, };
 export type CwmpContract = { state: string, requested: string, contract: string | null, reason: string, cache_hit: boolean, schema: string, capabilities: CwmpCapabilities | null, };
 export type DataPathOffloadStatus = { enabled: boolean | null, routed_enabled: boolean | null, bridge_enabled: boolean | null, engine_attached: boolean | null, engine_path?: NpuEnginePath, forwarding_verified: boolean | null, };
 export type DataPathStatus = { interface: string, gem_ports: Array<number> | null, vlan_id: number | null, onu_inventory: OnuOmciInventory | null, tx_bytes: number | null, rx_bytes: number | null, current_tx_kbps: number | null, current_rx_kbps: number | null, olt_channel_gem?: number, forwarding_verified?: boolean, offload: DataPathOffloadStatus, measurements: { [key in string]: MeasurementEvidence }, };
+export type DeviceMacHint = {
+/**
+ * Lowercase colon-separated MAC address.
+ */
+mac: string, hostname: string | null,
+/**
+ * Reuses the topology relation vocabulary; no separate encoding.
+ */
+relation: TopologyRelation, source: string, };
+export type DeviceMacHintsReply = { macs: Array<DeviceMacHint>, };
+export type DeviceMacHintsRequest = {
+/**
+ * Uppercase-normalized on the server. When absent, an empty list is returned.
+ */
+optical_sn?: string, };
 export type DeviceMqttBridgeStatus = { state: string, address_origin: string, mode: string, rule_installed: boolean, telemetry_verified: boolean, interface?: string | null, client_mac?: string | null, client_ip?: string | null, target_broker?: string | null, binding_source?: string | null, evidence_source?: string | null, evidence_updated_at?: number | null, mqtt_last_seen?: number | null, reason?: string | null, };
 export type DeviceOmciManagement = { state: string, enabled: boolean, reason?: string | null, revision?: string, vlan?: number, updated_at?: number, };
 export type DeviceSync = { device: string, name: string | null, group: string | null, group_name: string | null, template: string | null, template_name: string | null, optical_sn: string, omci_adapter: string, omci_auth?: OmciAuthStatus, bootstrap_adapter: string, provisioning_adapter: string, omci_management: DeviceOmciManagement, management: ManagementStatus | null, mqtt: MqttStatus | null, mqtt_bridge?: DeviceMqttBridgeStatus, acs_bootstrap: AcsBootstrap, provisioning: ProvisioningStatus, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync,

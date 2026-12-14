@@ -107,6 +107,7 @@ test("connection request warnings do not change the CWMP online badge", async ()
 	assert.doesNotMatch(render().textContent, /ACS Connection Request/);
 	for (const [acs_wake, tone, message, settings] of [
 		[{ state: "missing_credentials" }, "warning", /Enter this device's Connection Request/, true],
+		[{ state: "address_unresolved" }, "warning", /resolve an IP address.*MAC/, true],
 		[{ state: "authentication_rejected", http_status: 401 }, "warning", /401 after Digest/, true],
 		[{ state: "waiting_callback", http_status: 200 }, "info", /waiting for Event 6 Inform.*HTTP 200/, false],
 		[{ state: "callback_not_observed", http_status: 200 }, "warning", /no Event 6 Inform.*HTTP 200/, false],

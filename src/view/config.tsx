@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { getFttrClient } from "../api/client";
-import type { DeviceSync } from "../api/generated/types";
+import type { DeviceMacHint, DeviceSync } from "../api/generated/types";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
 import { addBasic } from "./config/basic";
-import { addDevices } from "./config/devices";
+import { addDevices, type DeviceMacHintsBySn, type HostHints } from "./config/devices";
 import { createDraft, isolatedUci } from "./config/draft";
 import { openRecovery } from "./config/recovery";
 import { saveConfiguration } from "./config/save";
@@ -47,6 +47,22 @@ async function command<T>(
 	}
 }
 
+/** Prefetch topology-observed MAC hints for each connected ONU serial. */
+async function loadDeviceMacHints(devices: SubGateway[]): Promise<DeviceMacHintsBySn> {
+	const serials = [...new Set(devices.map((device) => device.serial_number.trim().toUpperCase()).filter(Boolean))];
+	const entries = await Promise.all(
+		serials.map(async (serial): Promise<[string, DeviceMacHint[]]> => {
+			try {
+				const reply = await getFttrClient().getDeviceMacHints({ optical_sn: serial });
+				return [serial, reply.macs ?? []];
+			} catch {
+				return [serial, []];
+			}
+		}),
+	);
+	return new Map(entries);
+}
+
 type InitialCheck = {
 	transport: ReturnType<typeof isolatedUci>;
 	error?: string;
@@ -58,6 +74,8 @@ type InitialCheck = {
 	capabilities?: Capabilities;
 	platform: PlatformInfoReply;
 	readonly: boolean;
+	hostHints?: HostHints;
+	deviceMacHints: DeviceMacHintsBySn;
 };
 
 const fallbackPlatform: PlatformInfoReply = {
@@ -93,10 +111,15 @@ const main = view.extend({
 				throw new Error(_("This page is not supported by the installed FTTR build."));
 			}
 			const transport = isolatedUci();
-			const [platformResult, , writable] = await Promise.all([
+			const [platformResult, hostHints, , writable] = await Promise.all([
 				getPlatformInfo().catch((error: unknown) => ({
 					error: String(error instanceof Error ? error.message : error),
 				})),
+				typeof L.require === "function"
+					? L.require("network")
+							.then((network: { getHostHints: () => Promise<HostHints> }) => network.getHostHints())
+							.catch(() => undefined)
+					: undefined,
 				transport.load("fttr"),
 				canWriteConfig("uci", "fttr", "write").catch(() => false),
 			]);
@@ -107,6 +130,7 @@ const main = view.extend({
 						checkConfig().catch((error: unknown) => ({ error: String(error) })),
 						getStatus().catch((error: unknown) => ({ error: String(error), sub_gateways: [] })),
 					]);
+			const deviceMacHints = await loadDeviceMacHints(status.sub_gateways ?? []);
 			return {
 				transport,
 				error:
@@ -122,6 +146,8 @@ const main = view.extend({
 				capabilities,
 				platform,
 				readonly: !writable || !L.hasViewPermission(),
+				hostHints,
+				deviceMacHints,
 			};
 		});
 	},
@@ -157,6 +183,8 @@ const main = view.extend({
 			initialCheck.platform,
 			initialCheck.pinning,
 			initialCheck.capabilities,
+			initialCheck.hostHints,
+			initialCheck.deviceMacHints,
 		);
 		addServices(section, initialCheck.connectedDevices ?? [], initialCheck.provisioningDevices ?? []);
 		// The inherited Save & Apply handler calls this explicit page-save entry.

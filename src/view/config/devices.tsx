@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type { DeviceMacHint } from "../../api/generated/types";
 import { uciDefaults } from "../../api/generated/uci-defaults";
 import type { PlatformInfoReply } from "../contracts/api";
 import { adaptersFromCapabilities, type Capabilities } from "../contracts/capabilities";
@@ -60,12 +61,52 @@ function selectionFor(
 	return { omci, bootstrap: "none", provisioning: "none" };
 }
 
+export interface HostHints {
+	getMACHints?: () => Array<[string, string]>;
+}
+
+/** Topology-observed MAC hints, keyed by uppercase optical SN. */
+export type DeviceMacHintsBySn = Map<string, DeviceMacHint[]>;
+
+function getMatchingMacsForDevice(
+	opticalSn: string,
+	hostHints?: HostHints,
+	macHintsBySn?: DeviceMacHintsBySn,
+): Array<[string, string]> {
+	const sn = opticalSn.trim().toUpperCase();
+	const hints = sn ? macHintsBySn?.get(sn) : undefined;
+	if (!hints || hints.length === 0) return [];
+
+	// Prefer the human-friendly name from the local host hints, but never infer
+	// membership from it: the candidate set is exclusively the RPC's topology
+	// observations for this exact ONU.
+	const names = new Map<string, string>();
+	if (hostHints && typeof hostHints.getMACHints === "function") {
+		for (const [mac, name] of hostHints.getMACHints()) {
+			if (mac) names.set(mac.toLowerCase(), name);
+		}
+	}
+
+	const matched: Array<[string, string]> = [];
+	const seen = new Set<string>();
+	for (const hint of hints) {
+		const mac = hint.mac.toLowerCase();
+		if (!mac || seen.has(mac)) continue;
+		seen.add(mac);
+		matched.push([mac, names.get(mac) || hint.hostname || ""]);
+	}
+
+	return matched;
+}
+
 export function addDevices(
 	section: LuCI.form.AbstractSection,
 	connected: ConnectedDevice[],
 	platform: PlatformInfoReply,
 	pinning?: FttrStatus["onu_pinning"],
 	capabilities?: Capabilities,
+	hostHints?: HostHints,
+	macHintsBySn?: DeviceMacHintsBySn,
 ): void {
 	const data = configData(section.map);
 	const bySerial = new Map(connected.map((device) => [device.serial_number.toUpperCase(), device]));
@@ -420,8 +461,41 @@ export function addDevices(
 		requestPath.retain = true;
 		requestPath.depends("connection_request", "1");
 		requestPath.description = _(
-			"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL and the configured port overrides its port.",
+			"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL (or the resolved MAC below before Inform) and the configured port overrides its port.",
 		);
+		const requestMac = tabfield(
+			s,
+			"cwmp",
+			L.form.Value,
+			"connection_request_mac",
+			_("CPE Connection Request MAC"),
+			"macaddr",
+		);
+		requestMac.modalonly = true;
+		requestMac.optional = true;
+		requestMac.rmempty = true;
+		requestMac.retain = true;
+		requestMac.depends("connection_request", "1");
+		requestMac.description = _(
+			"Optional management-interface MAC address (e.g. 78:26:a6:64:96:f2). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
+		);
+		const renderRequestMac = requestMac.renderWidget;
+		requestMac.renderWidget = function (id, index, configured) {
+			this.keylist = [];
+			this.vallist = [];
+			const sn = String(data.get("fttr", id, "optical_sn") || "");
+			const macs = getMatchingMacsForDevice(sn, hostHints, macHintsBySn);
+			for (const [mac, name] of macs) {
+				const formatted = mac.toLowerCase();
+				const label = name ? `${formatted} (${name})` : formatted;
+				this.value(formatted, label);
+			}
+			const current = String(data.get("fttr", id, "connection_request_mac") || "").toLowerCase();
+			if (current && this.keylist.length > 0 && !this.keylist.includes(current)) {
+				this.value(current, current);
+			}
+			return renderRequestMac.call(this, id, index, configured || current);
+		};
 		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
 			["disable", _("Disable (keep the WLAN object)")],
 			["preserve", _("Leave unchanged")],
