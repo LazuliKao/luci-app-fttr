@@ -105,6 +105,7 @@ const element = (tag?: string, attributes?: Row, children?: any) => new TestNode
 const ui = {
 	AbstractElement: Dropdown,
 	Dropdown,
+	Combobox: Dropdown,
 	Select: Dropdown,
 	Checkbox,
 	hideModal: () => {},
@@ -670,6 +671,37 @@ test("device editor modal configures general, cwmp, advanced, and auth tabs", ()
 	assert.ok(cwmp.includes("connection_request_mac"));
 
 	assert.ok(advanced.includes("wifi_cleanup"));
+});
+
+test("device editor updates connection_request_mac choices when optical_sn changes", () => {
+	const map = new L.form.Map("fttr");
+	const root = map.section(L.form.NamedSection, "main", "main");
+	rows.set("d1", { ".name": "d1", ".type": "device", optical_sn: "ZTEGD969E937" });
+	const hostHints = {
+		hosts: {
+			"78:26:a6:64:96:f2": { ipaddrs: ["192.168.46.128"] },
+			"74:ad:cb:3b:a2:1d": { name: "HL202-DU-C.lan", ipaddrs: ["192.168.46.120"] },
+		},
+	};
+	const macHintsBySn = new Map([
+		["ZTEGD969E937", [{ mac: "78:26:a6:64:96:f2", hostname: "" }]],
+		["CIOT29D267A8", [{ mac: "74:ad:cb:3b:a2:1d", hostname: "" }]],
+	]);
+	addDevices(root, [], { onus: [] } as any, undefined, undefined, hostHints, macHintsBySn);
+	const deviceGrid = root.children.find((opt: any) => opt.subsection?.sectiontype === "device").subsection;
+	const local = modal(deviceGrid, "d1");
+
+	const macOption = local.getOption("connection_request_mac");
+	const macWidget = macOption.renderWidget("d1", 0, "");
+	macOption.getUIElement = () => macWidget;
+	assert.equal(macWidget.choices[""], "Automatic");
+	assert.equal(macWidget.choices["78:26:a6:64:96:f2"], "78:26:a6:64:96:f2 (192.168.46.128)");
+
+	local.getOption("optical_sn").onchange({}, "d1", "CIOT29D267A8");
+	assert.deepEqual(macWidget.value, []);
+	assert.equal(macWidget.choices[""], "Automatic");
+	assert.equal(macWidget.choices["74:ad:cb:3b:a2:1d"], "74:ad:cb:3b:a2:1d (HL202-DU-C · 192.168.46.120)");
+	assert.equal(macWidget.choices["78:26:a6:64:96:f2"], undefined);
 });
 
 test("global form and cloned device auth modal validate and save one PLOAM representation", async () => {

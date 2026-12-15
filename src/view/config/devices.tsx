@@ -70,15 +70,10 @@ export interface HostHints {
 /** Topology-observed MAC hints, keyed by uppercase optical SN. */
 export type DeviceMacHintsBySn = Map<string, DeviceMacHint[]>;
 
-function getMatchingMacsForDevice(
-	opticalSn: string,
-	hostHints?: HostHints,
-	macHintsBySn?: DeviceMacHintsBySn,
-): Array<[string, string]> {
-	const sn = opticalSn.trim().toUpperCase();
-	const hints = sn ? macHintsBySn?.get(sn) : undefined;
-	if (!hints || hints.length === 0) return [];
-
+function collectHostHints(hostHints?: HostHints): {
+	names: Map<string, string>;
+	ips: Map<string, string>;
+} {
 	const names = new Map<string, string>();
 	const ips = new Map<string, string>();
 
@@ -97,35 +92,60 @@ function getMatchingMacsForDevice(
 			const m = rawMac.toLowerCase();
 			if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(val)) {
 				if (!ips.has(m)) ips.set(m, val);
-			} else {
-				if (!names.has(m)) names.set(m, val.replace(/\.lan$/i, ""));
+			} else if (!names.has(m)) {
+				names.set(m, val.replace(/\.lan$/i, ""));
 			}
 		}
 	}
 
-	const matched: Array<[string, string]> = [];
+	return { names, ips };
+}
+
+function formatMacChoice(
+	mac: string,
+	fallbackHostname: string | null | undefined,
+	names: Map<string, string>,
+	ips: Map<string, string>,
+): [string, string] {
+	const formatted = mac.toLowerCase();
+	const name = names.get(formatted) || fallbackHostname || "";
+	const ip = ips.get(formatted) || "";
+
+	let desc = "";
+	if (name && ip) desc = `${name} · ${ip}`;
+	else if (name) desc = name;
+	else if (ip) desc = ip;
+
+	return [formatted, desc ? `${formatted} (${desc})` : formatted];
+}
+
+function requestMacChoices(
+	opticalSn: string,
+	currentMac: string,
+	hostHints?: HostHints,
+	macHintsBySn?: DeviceMacHintsBySn,
+): Array<[string, string]> {
+	const choices: Array<[string, string]> = [["", _("Automatic")]];
+	const { names, ips } = collectHostHints(hostHints);
 	const seen = new Set<string>();
-	for (const hint of hints) {
-		const mac = hint.mac.toLowerCase();
-		if (!mac || seen.has(mac)) continue;
-		seen.add(mac);
 
-		const name = names.get(mac) || hint.hostname || "";
-		const ip = ips.get(mac) || "";
-
-		let desc = "";
-		if (name && ip) {
-			desc = `${name} · ${ip}`;
-		} else if (name) {
-			desc = name;
-		} else if (ip) {
-			desc = ip;
+	const sn = opticalSn.trim().toUpperCase();
+	const hints = sn ? macHintsBySn?.get(sn) : undefined;
+	if (hints) {
+		for (const hint of hints) {
+			const mac = hint.mac.toLowerCase();
+			if (!mac || seen.has(mac)) continue;
+			seen.add(mac);
+			choices.push(formatMacChoice(mac, hint.hostname, names, ips));
 		}
-
-		matched.push([mac, desc]);
 	}
 
-	return matched;
+	const current = currentMac.trim().toLowerCase();
+	if (current && !seen.has(current)) {
+		choices.push(formatMacChoice(current, "", names, ips));
+	}
+
+	return choices;
 }
 
 export function addDevices(
@@ -240,6 +260,16 @@ export function addDevices(
 			if (current && !this.keylist.includes(current)) this.value(current, label(current));
 			const selected = configured || current || this.keylist[0] || "";
 			return render.call(this, id, index, selected);
+		};
+		serial.onchange = function (_event, id, value): void {
+			const widget = this.section.getOption("connection_request_mac")?.getUIElement(id);
+			if (!(widget instanceof L.ui.Dropdown)) return;
+			const choices = requestMacChoices(String(value ?? this.formvalue(id) ?? ""), "", hostHints, macHintsBySn);
+			widget.clearChoices(true);
+			widget.addChoices(
+				choices.map(([key]) => key),
+				Object.fromEntries(choices),
+			);
 		};
 		const omciAdapter = tabchoice(s, "general", "omci_adapter", _("OMCI adapter"), omciChoices);
 		const bootstrapAdapter = tabchoice(s, "general", "bootstrap_adapter", _("ACS bootstrap"), bootstrapChoices);
@@ -510,106 +540,14 @@ export function addDevices(
 			"Optional management-interface MAC address (e.g. 00:11:22:33:44:55). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
 		);
 
-		dynamicChoices(requestMac, (id) => {
-			const choices: Array<[string, string]> = [["", _("Automatic")]];
-			const sn = String(data.get("fttr", id, "optical_sn") || "");
-			const macs = getMatchingMacsForDevice(sn, hostHints, macHintsBySn);
-			for (const [mac, desc] of macs) {
-				const formatted = mac.toLowerCase();
-				const label = desc ? `${formatted} (${desc})` : formatted;
-				choices.push([formatted, label]);
-			}
-			const current = String(data.get("fttr", id, "connection_request_mac") || "").toLowerCase();
-			if (current && !choices.some(([k]) => k === current)) {
-				let desc = "";
-				if (hostHints?.hosts) {
-					const info = hostHints.hosts[current] || hostHints.hosts[current.toUpperCase()];
-					if (info) {
-						const name = info.name ? info.name.replace(/\.lan$/i, "") : "";
-						const ip = info.ipaddrs && info.ipaddrs.length > 0 ? info.ipaddrs[0] : "";
-						if (name && ip) desc = `${name} · ${ip}`;
-						else if (name) desc = name;
-						else if (ip) desc = ip;
-					}
-				}
-				if (!desc && hostHints && typeof hostHints.getMACHints === "function") {
-					for (const [rawMac, val] of hostHints.getMACHints()) {
-						if (rawMac && rawMac.toLowerCase() === current) {
-							desc = val.replace(/\.lan$/i, "");
-							break;
-						}
-					}
-				}
-				const label = desc ? `${current} (${desc})` : current;
-				choices.push([current, label]);
-			}
-			return choices;
+		dynamicChoices(requestMac, function (id) {
+			const sn = String(
+				this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
+			);
+			const current = String(data.get("fttr", id, "connection_request_mac") || "");
+			return requestMacChoices(sn, current, hostHints, macHintsBySn);
 		});
 
-		const renderRequestMac = requestMac.renderWidget;
-		requestMac.renderWidget = function (...args) {
-			const node = renderRequestMac.apply(this, args);
-			Promise.resolve(node).then((element) => {
-				if (!element || typeof element !== "object") return;
-				const root =
-					"closest" in element && typeof element.closest === "function"
-						? element.closest(".cbi-section-node") || element.closest(".modal") || document.body
-						: document.body;
-
-				const updateMacChoices = () => {
-					const snSelect =
-						(root.querySelector('[id$="-optical_sn"] select') as HTMLSelectElement | null) ||
-						(root.querySelector('[id$="-optical_sn"] input[type="hidden"]') as HTMLInputElement | null);
-					const macContainer = root.querySelector(
-						'[id$="-connection_request_mac"] .cbi-dropdown',
-					) as HTMLElement | null;
-					if (!snSelect || !macContainer) return;
-
-					const newSn = snSelect.value;
-					const newMacs = getMatchingMacsForDevice(newSn, hostHints, macHintsBySn);
-					const uls = Array.from(macContainer.querySelectorAll("ul"));
-					for (const ul of uls) {
-						if (ul.classList.contains("preview")) continue;
-						ul.innerHTML = "";
-
-						const emptyLi = document.createElement("li");
-						emptyLi.setAttribute("data-value", "");
-						emptyLi.setAttribute("placeholder", "");
-						emptyLi.tabIndex = 0;
-						emptyLi.textContent = _("Automatic");
-						ul.appendChild(emptyLi);
-
-						for (const [mac, desc] of newMacs) {
-							const formatted = mac.toLowerCase();
-							const label = desc ? `${formatted} (${desc})` : formatted;
-							const li = document.createElement("li");
-							li.setAttribute("data-value", formatted);
-							li.textContent = label;
-							li.tabIndex = 0;
-							ul.appendChild(li);
-						}
-
-						const customLi = document.createElement("li");
-						customLi.setAttribute("data-value", "-");
-						customLi.setAttribute("unselectable", "");
-						const customInput = document.createElement("input");
-						customInput.type = "text";
-						customInput.className = "create-item-input";
-						customInput.placeholder = _("-- custom --");
-						customLi.appendChild(customInput);
-						ul.appendChild(customLi);
-					}
-				};
-
-				if (!("fttrMacListenerAttached" in root)) {
-					(root as unknown as Record<string, boolean>).fttrMacListenerAttached = true;
-					root.addEventListener("change", updateMacChoices);
-					root.addEventListener("cbi-dropdown-change", updateMacChoices);
-					root.addEventListener("click", updateMacChoices);
-				}
-			});
-			return node;
-		};
 		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
 			["disable", _("Disable (keep the WLAN object)")],
 			["preserve", _("Leave unchanged")],
