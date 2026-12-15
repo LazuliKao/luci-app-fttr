@@ -64,6 +64,7 @@ function selectionFor(
 
 export interface HostHints {
 	getMACHints?: () => Array<[string, string]>;
+	hosts?: Record<string, { name?: string; ipaddrs?: string[]; ip6addrs?: string[] }>;
 }
 
 /** Topology-observed MAC hints, keyed by uppercase optical SN. */
@@ -78,13 +79,27 @@ function getMatchingMacsForDevice(
 	const hints = sn ? macHintsBySn?.get(sn) : undefined;
 	if (!hints || hints.length === 0) return [];
 
-	// Prefer the human-friendly name from the local host hints, but never infer
-	// membership from it: the candidate set is exclusively the RPC's topology
-	// observations for this exact ONU.
 	const names = new Map<string, string>();
+	const ips = new Map<string, string>();
+
+	if (hostHints?.hosts) {
+		for (const [key, info] of Object.entries(hostHints.hosts)) {
+			const m = key.toLowerCase();
+			if (info.name) names.set(m, info.name.replace(/\.lan$/i, ""));
+			const firstIp = info.ipaddrs?.[0];
+			if (firstIp) ips.set(m, firstIp);
+		}
+	}
+
 	if (hostHints && typeof hostHints.getMACHints === "function") {
-		for (const [mac, name] of hostHints.getMACHints()) {
-			if (mac) names.set(mac.toLowerCase(), name);
+		for (const [rawMac, val] of hostHints.getMACHints()) {
+			if (!rawMac || !val) continue;
+			const m = rawMac.toLowerCase();
+			if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(val)) {
+				if (!ips.has(m)) ips.set(m, val);
+			} else {
+				if (!names.has(m)) names.set(m, val.replace(/\.lan$/i, ""));
+			}
 		}
 	}
 
@@ -94,7 +109,20 @@ function getMatchingMacsForDevice(
 		const mac = hint.mac.toLowerCase();
 		if (!mac || seen.has(mac)) continue;
 		seen.add(mac);
-		matched.push([mac, names.get(mac) || hint.hostname || ""]);
+
+		const name = names.get(mac) || hint.hostname || "";
+		const ip = ips.get(mac) || "";
+
+		let desc = "";
+		if (name && ip) {
+			desc = `${name} · ${ip}`;
+		} else if (name) {
+			desc = name;
+		} else if (ip) {
+			desc = ip;
+		}
+
+		matched.push([mac, desc]);
 	}
 
 	return matched;
@@ -477,25 +505,101 @@ export function addDevices(
 		requestMac.rmempty = true;
 		requestMac.retain = true;
 		requestMac.depends("connection_request", "1");
+		requestMac.placeholder = _("Automatic");
 		requestMac.description = _(
-			"Optional management-interface MAC address (e.g. 78:26:a6:64:96:f2). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
+			"Optional management-interface MAC address (e.g. 00:11:22:33:44:55). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
 		);
 
 		dynamicChoices(requestMac, (id) => {
-			const choices: Array<[string, string]> = [];
+			const choices: Array<[string, string]> = [["", _("Automatic")]];
 			const sn = String(data.get("fttr", id, "optical_sn") || "");
 			const macs = getMatchingMacsForDevice(sn, hostHints, macHintsBySn);
-			for (const [mac, name] of macs) {
+			for (const [mac, desc] of macs) {
 				const formatted = mac.toLowerCase();
-				const label = name ? `${formatted} (${name})` : formatted;
+				const label = desc ? `${formatted} (${desc})` : formatted;
 				choices.push([formatted, label]);
 			}
 			const current = String(data.get("fttr", id, "connection_request_mac") || "").toLowerCase();
 			if (current && !choices.some(([k]) => k === current)) {
-				choices.push([current, current]);
+				let desc = "";
+				if (hostHints?.hosts) {
+					const info = hostHints.hosts[current] || hostHints.hosts[current.toUpperCase()];
+					if (info) {
+						const name = info.name ? info.name.replace(/\.lan$/i, "") : "";
+						const ip = info.ipaddrs && info.ipaddrs.length > 0 ? info.ipaddrs[0] : "";
+						if (name && ip) desc = `${name} · ${ip}`;
+						else if (name) desc = name;
+						else if (ip) desc = ip;
+					}
+				}
+				if (!desc && hostHints && typeof hostHints.getMACHints === "function") {
+					for (const [rawMac, val] of hostHints.getMACHints()) {
+						if (rawMac && rawMac.toLowerCase() === current) {
+							desc = val.replace(/\.lan$/i, "");
+							break;
+						}
+					}
+				}
+				const label = desc ? `${current} (${desc})` : current;
+				choices.push([current, label]);
 			}
 			return choices;
 		});
+
+		const renderRequestMac = requestMac.renderWidget;
+		requestMac.renderWidget = function (...args) {
+			const node = renderRequestMac.apply(this, args);
+			Promise.resolve(node).then((element) => {
+				if (!element || typeof element !== "object") return;
+				const root =
+					"closest" in element && typeof element.closest === "function"
+						? element.closest(".cbi-section-node") || element.closest(".modal") || document.body
+						: document.body;
+				const snSelect = root.querySelector('[id$="-optical_sn"] select') as HTMLSelectElement | null;
+				const macContainer = root.querySelector(
+					'[id$="-connection_request_mac"] .cbi-dropdown',
+				) as HTMLElement | null;
+				if (snSelect && macContainer && !("fttrMacListenerAttached" in snSelect)) {
+					(snSelect as unknown as Record<string, boolean>).fttrMacListenerAttached = true;
+					snSelect.addEventListener("change", () => {
+						const newSn = snSelect.value;
+						const newMacs = getMatchingMacsForDevice(newSn, hostHints, macHintsBySn);
+						const ul = macContainer.querySelector("ul.dropdown");
+						if (!ul) return;
+						ul.innerHTML = "";
+
+						const emptyLi = document.createElement("li");
+						emptyLi.setAttribute("placeholder", "");
+						emptyLi.tabIndex = 0;
+						const em = document.createElement("em");
+						em.textContent = _("Automatic");
+						emptyLi.appendChild(em);
+						ul.appendChild(emptyLi);
+
+						for (const [mac, desc] of newMacs) {
+							const formatted = mac.toLowerCase();
+							const label = desc ? `${formatted} (${desc})` : formatted;
+							const li = document.createElement("li");
+							li.setAttribute("data-value", formatted);
+							li.textContent = label;
+							li.tabIndex = 0;
+							ul.appendChild(li);
+						}
+
+						const customLi = document.createElement("li");
+						customLi.setAttribute("data-value", "-");
+						customLi.setAttribute("unselectable", "");
+						const customInput = document.createElement("input");
+						customInput.type = "text";
+						customInput.className = "create-item-input";
+						customInput.placeholder = _("-- custom --");
+						customLi.appendChild(customInput);
+						ul.appendChild(customLi);
+					});
+				}
+			});
+			return node;
+		};
 		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
 			["disable", _("Disable (keep the WLAN object)")],
 			["preserve", _("Leave unchanged")],
