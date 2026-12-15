@@ -9,6 +9,7 @@ import type { FttrStatus } from "../contracts/status";
 import { authFields } from "./auth";
 import { configData } from "./draft";
 import {
+	dynamicChoices,
 	field,
 	grid,
 	guardRemoval,
@@ -479,23 +480,22 @@ export function addDevices(
 		requestMac.description = _(
 			"Optional management-interface MAC address (e.g. 78:26:a6:64:96:f2). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
 		);
-		const renderRequestMac = requestMac.renderWidget;
-		requestMac.renderWidget = function (id, index, configured) {
-			this.keylist = [];
-			this.vallist = [];
+
+		dynamicChoices(requestMac, (id) => {
+			const choices: Array<[string, string]> = [];
 			const sn = String(data.get("fttr", id, "optical_sn") || "");
 			const macs = getMatchingMacsForDevice(sn, hostHints, macHintsBySn);
 			for (const [mac, name] of macs) {
 				const formatted = mac.toLowerCase();
 				const label = name ? `${formatted} (${name})` : formatted;
-				this.value(formatted, label);
+				choices.push([formatted, label]);
 			}
 			const current = String(data.get("fttr", id, "connection_request_mac") || "").toLowerCase();
-			if (current && this.keylist.length > 0 && !this.keylist.includes(current)) {
-				this.value(current, current);
+			if (current && !choices.some(([k]) => k === current)) {
+				choices.push([current, current]);
 			}
-			return renderRequestMac.call(this, id, index, configured || current);
-		};
+			return choices;
+		});
 		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
 			["disable", _("Disable (keep the WLAN object)")],
 			["preserve", _("Leave unchanged")],
