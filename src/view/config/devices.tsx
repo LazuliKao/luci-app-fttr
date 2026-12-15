@@ -555,25 +555,28 @@ export function addDevices(
 					"closest" in element && typeof element.closest === "function"
 						? element.closest(".cbi-section-node") || element.closest(".modal") || document.body
 						: document.body;
-				const snSelect = root.querySelector('[id$="-optical_sn"] select') as HTMLSelectElement | null;
-				const macContainer = root.querySelector(
-					'[id$="-connection_request_mac"] .cbi-dropdown',
-				) as HTMLElement | null;
-				if (snSelect && macContainer && !("fttrMacListenerAttached" in snSelect)) {
-					(snSelect as unknown as Record<string, boolean>).fttrMacListenerAttached = true;
-					snSelect.addEventListener("change", () => {
-						const newSn = snSelect.value;
-						const newMacs = getMatchingMacsForDevice(newSn, hostHints, macHintsBySn);
-						const ul = macContainer.querySelector("ul.dropdown");
-						if (!ul) return;
+
+				const updateMacChoices = () => {
+					const snSelect =
+						(root.querySelector('[id$="-optical_sn"] select') as HTMLSelectElement | null) ||
+						(root.querySelector('[id$="-optical_sn"] input[type="hidden"]') as HTMLInputElement | null);
+					const macContainer = root.querySelector(
+						'[id$="-connection_request_mac"] .cbi-dropdown',
+					) as HTMLElement | null;
+					if (!snSelect || !macContainer) return;
+
+					const newSn = snSelect.value;
+					const newMacs = getMatchingMacsForDevice(newSn, hostHints, macHintsBySn);
+					const uls = Array.from(macContainer.querySelectorAll("ul"));
+					for (const ul of uls) {
+						if (ul.classList.contains("preview")) continue;
 						ul.innerHTML = "";
 
 						const emptyLi = document.createElement("li");
+						emptyLi.setAttribute("data-value", "");
 						emptyLi.setAttribute("placeholder", "");
 						emptyLi.tabIndex = 0;
-						const em = document.createElement("em");
-						em.textContent = _("Automatic");
-						emptyLi.appendChild(em);
+						emptyLi.textContent = _("Automatic");
 						ul.appendChild(emptyLi);
 
 						for (const [mac, desc] of newMacs) {
@@ -595,7 +598,14 @@ export function addDevices(
 						customInput.placeholder = _("-- custom --");
 						customLi.appendChild(customInput);
 						ul.appendChild(customLi);
-					});
+					}
+				};
+
+				if (!("fttrMacListenerAttached" in root)) {
+					(root as unknown as Record<string, boolean>).fttrMacListenerAttached = true;
+					root.addEventListener("change", updateMacChoices);
+					root.addEventListener("cbi-dropdown-change", updateMacChoices);
+					root.addEventListener("click", updateMacChoices);
 				}
 			});
 			return node;
