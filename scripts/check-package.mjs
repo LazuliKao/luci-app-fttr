@@ -8,6 +8,18 @@ function requireFile(file) {
 	}
 }
 
+export function promoteMenu(menu) {
+	const promoted = {};
+	for (const [key, entry] of Object.entries(menu)) {
+		let next = key;
+		if (key === "admin/network/fttr") next = "admin/fttr";
+		else if (key.startsWith("admin/network/fttr/")) next = `admin/fttr/${key.slice("admin/network/fttr/".length)}`;
+		if (next in promoted) throw new Error(`Duplicate FTTR menu path after promotion: ${next}`);
+		promoted[next] = entry;
+	}
+	return promoted;
+}
+
 export function checkPackage(directory) {
 	const root = path.join(directory, "root");
 	const htdocs = path.join(directory, "htdocs");
@@ -20,6 +32,10 @@ export function checkPackage(directory) {
 	const acl = JSON.parse(fs.readFileSync(aclFile, "utf8"));
 	if (!menu["admin/network/fttr"] || !acl["luci-app-fttr"]) {
 		throw new Error("Missing FTTR menu or ACL group");
+	}
+	const promoted = promoteMenu(menu);
+	if (!promoted["admin/fttr"] || Object.keys(promoted).some((key) => key.startsWith("admin/network/fttr"))) {
+		throw new Error("Invalid promoted FTTR menu");
 	}
 	if (!acl["luci-app-fttr"].read?.ubus?.["luci.fttr_device"]?.includes("status")) {
 		throw new Error("Missing FTTR device-tree status ACL");
@@ -41,6 +57,15 @@ export function checkPackage(directory) {
 	}
 	const makefile = fs.readFileSync(path.join(directory, "Makefile"), "utf8");
 	if (!/^PKG_VERSION:=\d+(?:\.\d+)*$/m.test(makefile)) throw new Error("Invalid package version");
+	if (
+		!/^\s*config LUCI_APP_FTTR_TOP_LEVEL_MENU$/m.test(makefile) ||
+		!/^PKG_CONFIG_DEPENDS\s*:?\+?=.*\bCONFIG_LUCI_APP_FTTR_TOP_LEVEL_MENU\b/m.test(makefile) ||
+		!/CONFIG_LUCI_APP_FTTR_TOP_LEVEL_MENU\),y\)/.test(makefile) ||
+		!makefile.includes('s,"admin/network/fttr","admin/fttr",') ||
+		!makefile.includes('s,"admin/network/fttr/,"admin/fttr/",g')
+	) {
+		throw new Error("Missing top-level FTTR menu build option");
+	}
 	const po = path.join(directory, "po");
 	requireFile(path.join(po, "templates/fttr.pot"));
 	const languages = fs.readdirSync(po, { withFileTypes: true })

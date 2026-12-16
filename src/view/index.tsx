@@ -21,6 +21,7 @@ import {
 	isSubGatewayRxHigh,
 	text,
 } from "./components/formatters";
+import { fttrUrl } from "./components/navigation";
 import { showOnuDetails } from "./components/onu-details";
 import { confirmOnuPin } from "./components/onu-pin";
 import { createOnuRebootAction } from "./components/onu-reboot";
@@ -570,11 +571,7 @@ function createStatusView(
 					.join(" ")
 			: "";
 		if (pinningMessage && (pinning?.allocation_blocked || pinning?.config_error)) {
-			pinningNode.replaceChildren(
-				pinningMessage,
-				" ",
-				<a href={L.url("admin", "network", "fttr", "config")}>{_("Open configuration")}</a>,
-			);
+			pinningNode.replaceChildren(pinningMessage, " ", <a href={fttrUrl("config")}>{_("Open configuration")}</a>);
 		} else {
 			pinningNode.textContent = pinningMessage;
 		}
@@ -685,7 +682,7 @@ export const main = view.extend({
 						</p>
 						<p>{data.error}</p>
 						<p>
-							<a class="cbi-button cbi-button-action" href={L.url("admin", "network", "fttr", "config")}>
+							<a class="cbi-button cbi-button-action" href={fttrUrl("config")}>
 								{_("Open configuration")}
 							</a>{" "}
 							<button class="cbi-button" type="button" onclick={() => location.reload()}>

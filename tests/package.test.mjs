@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { generatePackage } from "../scripts/generate-package.mjs";
-import { checkPackage } from "../scripts/check-package.mjs";
+import { checkPackage, promoteMenu } from "../scripts/check-package.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
@@ -90,6 +90,31 @@ test("missing ACL or translations prevents publication", (t) => {
 	fs.writeFileSync(path.join(f.sourceDir, "root/usr/share/rpcd/acl.d/luci-app-fttr.json"), '{"luci-app-fttr":{"read":{"ubus":{"luci.fttr_device":["status"]}}}}');
 	fs.rmSync(path.join(f.sourceDir, "po/zh_Hans"), { recursive: true });
 	assert.throws(() => generatePackage(f), /no translations/);
+});
+
+test("promotes the packaged FTTR menu without losing entries", () => {
+	const menuPath = path.join(repo, "package/luci-app-fttr/root/usr/share/luci/menu.d/luci-app-fttr.json");
+	const menu = JSON.parse(fs.readFileSync(menuPath, "utf8"));
+	const promoted = promoteMenu(menu);
+	assert.equal(Object.keys(promoted).length, Object.keys(menu).length);
+	assert.equal(promoted["admin/fttr"]?.title, "FTTR");
+	assert.equal(promoted["admin/fttr"]?.action?.type, "firstchild");
+	assert.ok(Object.keys(promoted).every((key) => key === "admin/fttr" || key.startsWith("admin/fttr/")));
+	const views = Object.values(promoted)
+		.filter((entry) => entry.action?.type === "view")
+		.map((entry) => entry.action.path)
+		.sort();
+	assert.deepEqual(views, [
+		"fttr/about",
+		"fttr/calibration",
+		"fttr/config",
+		"fttr/hardware",
+		"fttr/hl202",
+		"fttr/index",
+		"fttr/npu",
+		"fttr/sync",
+		"fttr/topology",
+	]);
 });
 
 test("invalid versions and legacy build placeholders are rejected", (t) => {

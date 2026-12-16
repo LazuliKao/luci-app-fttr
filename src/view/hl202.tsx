@@ -3,6 +3,7 @@
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
+import { fttrUrl } from "./components/navigation";
 import { PageHeader } from "./components/page-header";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
@@ -60,7 +61,7 @@ function renderPage(): HTMLElement {
 					{summaryGenNode}
 				</div>
 				<div class="hl202-device-links">
-					<a href={L.url("admin", "network", "fttr", "hardware")} class="fttr-btn-subtle">
+					<a href={fttrUrl("hardware")} class="fttr-btn-subtle">
 						{_("Open optical status and ONU/MIB details")} →
 					</a>
 				</div>

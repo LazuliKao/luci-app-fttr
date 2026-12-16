@@ -75,7 +75,11 @@ in `pnpm check`.
 
 ## Use the application
 
-After installing the package, open **Network → FTTR** in LuCI.
+After installing the package, open **Network → FTTR** in LuCI. By default the
+FTTR menu stays under **Network**. Enabling `LUCI_APP_FTTR_TOP_LEVEL_MENU` in
+the package configuration (`make menuconfig` → **LuCI → Applications →
+luci-app-fttr**) installs it as a top-level **FTTR** menu instead; the same
+frontend assets adapt their internal links to whichever layout is installed.
 
 ### Configuration editing
 

@@ -4,6 +4,7 @@ import type { PlatformInfoReply } from "../contracts/api";
 import { getStatus, reloadConfig } from "../contracts/api";
 import { platformOnu, platformOnuLabel } from "../contracts/platform";
 import type { FttrStatus, SubGateway } from "../contracts/status";
+import { fttrUrl } from "./navigation";
 
 type DeviceSection = { ".type": string; optical_sn?: string; onu_id?: string };
 const readConfig = L.rpc.declare<{ values: Record<string, DeviceSection> }, [string, string]>({
@@ -78,7 +79,7 @@ export async function confirmOnuPin(
 							<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
 								{_("Cancel")}
 							</button>{" "}
-							<a class="cbi-button cbi-button-action" href={L.url("admin", "network", "fttr", "config")}>
+							<a class="cbi-button cbi-button-action" href={fttrUrl("config")}>
 								{_("Configuration")}
 							</a>
 						</div>,

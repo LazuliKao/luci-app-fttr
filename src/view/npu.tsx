@@ -4,6 +4,7 @@ import { uciDefaults } from "../api/generated/uci-defaults";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
+import { fttrUrl } from "./components/navigation";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
 import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
@@ -544,10 +545,7 @@ const main = L.view.extend({
 						</p>
 						{platformId === "tianyi-tyfza1" ? (
 							<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-								<a
-									class="cbi-button cbi-button-action"
-									href={L.url("admin", "network", "fttr", "hardware")}
-								>
+								<a class="cbi-button cbi-button-action" href={fttrUrl("hardware")}>
 									{_("Open FTTR hardware status")}
 								</a>
 								<a class="cbi-button" href={L.url("admin", "network", "rtl9617c_pe")}>

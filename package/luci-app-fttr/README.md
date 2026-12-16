@@ -12,6 +12,11 @@ git clone --single-branch --branch package https://github.com/LazuliKao/luci-app
 make package/luci-app-fttr/compile V=s
 ```
 
+The generated package supports the `LUCI_APP_FTTR_TOP_LEVEL_MENU` package
+option: leave it disabled for **Network → FTTR**, or enable it in
+`make menuconfig` to install the same pages as a top-level **FTTR** menu.
+Both layouts use the same prebuilt JavaScript.
+
 CI publishes the complete package to that branch after validating and building
 the frontend on `main`. The `package` branch includes the compiled JavaScript,
 Makefile, menu, ACL, and translations.

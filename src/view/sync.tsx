@@ -5,6 +5,7 @@ import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
+import { fttrUrl } from "./components/navigation";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
 import { capturePanelState } from "./components/panel-state";
@@ -118,9 +119,7 @@ function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
 				? ` (HTTP ${status.http_status})`
 				: null}
 			{showSettings ? " " : null}
-			{showSettings ? (
-				<a href={L.url("admin", "network", "fttr", "config")}>{_("Open FTTR configuration")}</a>
-			) : null}
+			{showSettings ? <a href={fttrUrl("config")}>{_("Open FTTR configuration")}</a> : null}
 		</p>
 	);
 }
