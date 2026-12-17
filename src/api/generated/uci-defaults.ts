@@ -86,6 +86,11 @@ export const uciDefaults = {
 		enabled: "0",
 		management_gateway: "0",
 	},
+	smartlink: {
+		enabled: "0",
+		interface: "br-lan",
+		allow_expired_certs: "0",
+	},
 	acs_redirect: {
 		enabled: "1",
 		scope: "lan",

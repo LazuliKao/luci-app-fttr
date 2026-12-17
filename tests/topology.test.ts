@@ -16,7 +16,7 @@ function gateway(id = ONU, onuId: number | null = 0): TopologyNode {
 		kind: "onu", serial_number: "TEST0000000A", onu_id: onuId, vendor: "TEST", model: "Test-ONU", hardware_version: null, firmware_version: null,
 		registration: onuId === null ? null : "o5_operation", business: null, management: null, provisioning: null, services: [], ssids: [], wifi_sync: null,
 		identity: null, identity_current: false, identity_age_seconds: null, uptime_seconds: 0, fec: null,
-		binding: { active_onu_id: 0, desired_onu_id: 0, state: "effective", pending_restart: false }, extensions: { hl202: null }, measurements: {},
+		binding: { active_onu_id: 0, desired_onu_id: 0, state: "effective", pending_restart: false }, extensions: { hl202: null, k155: null }, measurements: {},
 	} };
 }
 function snapshot(id = "snapshot-1"): TopologyReply {

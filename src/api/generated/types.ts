@@ -26,8 +26,8 @@ export type CalibrationSource = "factory" | "firmware" | "builtin";
 export type CalibrationState = { selected: CalibrationMode, candidate: CalibrationVersion | null, candidate_error: string | null, active: CalibrationVersion | null, hardware_applied: boolean, pending: boolean, temperature_compensation: TemperatureCompensationStatus, };
 export type CalibrationVersion = { source: CalibrationSource, raw_sha256: string, effective_sha256: string, size: number, supplemented: boolean, temperature_compensation_enabled: boolean, };
 export type Capabilities = { schema_version: 1, version: string, features: CapabilityFeatures, functions: CapabilityFunctions, pages: CapabilityPages, adapters: AdapterCapabilities, };
-export type CapabilityFeatures = { acs: boolean, "acs-bridge": boolean, mqtt: boolean, "mqtt-bridge": boolean, npu: boolean, "device-hl202": boolean, "device-hwtc": boolean, "device-star": boolean, "device-zte": boolean, "device-scty": boolean, };
-export type CapabilityFunctions = { optical: boolean, bridge_offload: boolean, omci_mib: boolean, mqtt_telemetry: boolean, hl202_management: boolean, cwmp: boolean, command_provisioning: boolean, };
+export type CapabilityFeatures = { acs: boolean, "acs-bridge": boolean, mqtt: boolean, "mqtt-bridge": boolean, smartlink: boolean, npu: boolean, "device-hl202": boolean, "device-hwtc": boolean, "device-star": boolean, "device-zte": boolean, "device-scty": boolean, };
+export type CapabilityFunctions = { optical: boolean, bridge_offload: boolean, omci_mib: boolean, mqtt_telemetry: boolean, hl202_management: boolean, smartlink_provisioning: boolean, cwmp: boolean, command_provisioning: boolean, };
 export type CapabilityPages = { status: boolean, config: boolean, sync: boolean, hardware: boolean, npu: boolean, calibration: boolean, hl202: boolean, about: boolean, };
 export type CommandError = { error: string, };
 export type ConfigCandidateRequest = {
@@ -65,7 +65,8 @@ export type DeviceMacHintsRequest = {
 optical_sn?: string, };
 export type DeviceMqttBridgeStatus = { state: string, address_origin: string, mode: string, rule_installed: boolean, telemetry_verified: boolean, interface?: string | null, client_mac?: string | null, client_ip?: string | null, target_broker?: string | null, binding_source?: string | null, evidence_source?: string | null, evidence_updated_at?: number | null, mqtt_last_seen?: number | null, reason?: string | null, };
 export type DeviceOmciManagement = { state: string, enabled: boolean, reason?: string | null, revision?: string, vlan?: number, updated_at?: number, };
-export type DeviceSync = { device: string, name: string | null, group: string | null, group_name: string | null, template: string | null, template_name: string | null, optical_sn: string, omci_adapter: string, omci_auth?: OmciAuthStatus, bootstrap_adapter: string, provisioning_adapter: string, omci_management: DeviceOmciManagement, management: ManagementStatus | null, mqtt: MqttStatus | null, mqtt_bridge?: DeviceMqttBridgeStatus, acs_bootstrap: AcsBootstrap, provisioning: ProvisioningStatus, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync,
+export type DeviceSmartLinkStatus = { state: string, optical_online: boolean, generation?: number | null, heartbeat_age_seconds?: number | null, peer_device_id?: string | null, reason?: string | null, };
+export type DeviceSync = { device: string, name: string | null, group: string | null, group_name: string | null, template: string | null, template_name: string | null, optical_sn: string, omci_adapter: string, omci_auth?: OmciAuthStatus, bootstrap_adapter: string, provisioning_adapter: string, omci_management: DeviceOmciManagement, management: ManagementStatus | null, mqtt: MqttStatus | null, mqtt_bridge?: DeviceMqttBridgeStatus, smartlink?: DeviceSmartLinkStatus | null, acs_bootstrap: AcsBootstrap, provisioning: ProvisioningStatus, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync,
 /**
  * Encryption modes the device's resolved contract supports, even when the
  * backend is a command transport and no CWMP session exists.
@@ -74,6 +75,7 @@ wlan_modes: Array<string>, };
 export type DownstreamPort = { number: number, interface: string, selected: boolean, master: string | null, managed: boolean, error: string | null, };
 export type DownstreamStatus = { bridge: string, bridge_ports: number | null, bridge_available: boolean, pending_restart: boolean, config_error: string | null, apply_error: string | null, ports: Array<DownstreamPort>, };
 export type EmptyRequest = Record<symbol, never>;
+export type ExtendedInfoSample = { raw_hex: string, age_seconds: number, };
 export type FactoryCalibration = { detected: boolean, device: string, has_data: boolean, sha256: string, data: string, };
 export type FecPmCounters = { entity_id: number, interval_end_time: number, corrected_bytes: number, corrected_code_words: number, uncorrectable_code_words: number, total_code_words: number, fec_seconds: number, };
 export type FecStatus = { ani_entity_id: number | null, control_supported: boolean, downstream_enabled: boolean | null, upstream_enabled: boolean | null, downstream_pm: FecPmCounters | null, measurement: MeasurementEvidence, };
@@ -134,6 +136,11 @@ export type JobReleaseRequest = { job: string, };
 export type JobRequest = { job: string, chunk: number, };
 export type JobStartReply = JobPending | CommandError;
 export type JobStats = { accepting: boolean, running: number, stored: number, bytes: number, running_limit: number, stored_limit: number, bytes_limit: number, result_bytes_limit: number, };
+export type K155ExtendedInfo = { capability_bits: number | null, rx_power: ExtendedInfoSample | null,
+/**
+ * V152-derived conversion; unavailable for invalid or non-positive samples.
+ */
+rx_power_dbm: number | null, equipment_id: ExtendedInfoSample | null, equipment_id_text: string | null, optical_thresholds: ExtendedInfoSample | null, };
 export type Lifecycle = { state: string, reason?: string, task_id?: number | null, instance?: number, cwmp_id?: string, };
 export type ManagementDesired = { vlan: number, vlans: Array<number>, priority: number, acs_url: string, };
 export type ManagementDnsRedirect = { enabled: boolean, advertise_dns: boolean, rule_count: number, };
@@ -223,6 +230,7 @@ export type ReadyStatus = "ready";
 export type RegistrationState = "o1_initial" | "o2_standby" | "o3_serial_number" | "o4_ranging" | "o5_operation" | "o6_intermittent_lods" | "o7_emergency_stop";
 export type ReplyStatus = "success" | "error";
 export type RestartReply = { restarting: true, };
+export type SmartLinkStatus = { enabled: boolean, state: string, port: number, capability: string, active_sessions: number, error?: string | null, };
 export type StatusReply = { ubus?: { [key in string]: UbusMethodStats }, jobs?: JobStats, onu_pinning?: OnuPinning, fpga_status: string, olt_hardware_type?: string, olt_hardware_label?: string, pon_mac?: PonMacStatus, provisioning: SyncStatusReply | null, optical_transceiver: OpticalTransceiverStatus, switch_ports: Array<SwitchPortStatus>, downstream?: DownstreamStatus, sub_gateways: Array<SubGatewayStatus>, telemetry_gateways: Array<TelemetryGatewayInfo>, npu?: NpuStatus, ipc?: IpcStats, };
 export type SubGatewayStatus = { onu_id: number, vendor: string, model: string, serial_number: string, state: RegistrationState, pon_mode?: string, upstream_phy_rate_gbps?: number, business_status: BusinessStatus, omci_auth?: OmciAuthStatus, management: ManagementStatus | null, provisioning: ProvisioningStatus | null, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync, identity: OnuIdentity | null, identity_age_seconds: number | null, identity_current: boolean, fiber_distance_m: number | null, ranging_delay_rtd_ns: number | null, equalization_delay_bits: number | null, optical_rx_power_dbm: number | null, optical_tx_power_dbm: number | null, firmware_version: string, hardware_version: string, uptime_seconds: number | null, fec?: FecStatus, data_path: DataPathStatus, wifi_mesh: WifiMeshStatus, connected_clients: Array<MeshClientStatus> | null, measurements: { [key in string]: MeasurementEvidence }, };
 export type SwitchPortStatus = { port: number, interface: string, carrier: boolean, status: string, onu_id?: number, onu_sn?: string, link_state: string, reserved_sn?: string, };
@@ -235,7 +243,7 @@ export type SyncMethod = "diff";
 export type SyncMode = "auto" | "manual";
 export type SyncReply = { operation_ids: Array<number>, revision: string, } | { started: true, mode: OperationMode, } | { reset: true, device: string, } | { operation_ids: Array<number>, mode: OperationMode, reconcile?: boolean, retry?: boolean, } | CommandError;
 export type SyncRequest = { action: SyncAction, target: string, management?: boolean, item?: string, };
-export type SyncStatusReply = { enabled: boolean, mode: SyncMode, method: SyncMethod, revision: string, triggers: Array<string>, interval_minutes: number, error: string | null, devices: Array<DeviceSync>, management_network: ManagementNetwork, omci_management: OmciManagement, groups: Array<SyncGroup>, pending_devices: Array<string>, onu_pins?: { [key in string]: number }, config_error?: string | null, config_load?: ConfigLoadStatus, mqtt_bridge?: MqttBridgeStatus, acs_bridge?: AcsBridgeStatus, };
+export type SyncStatusReply = { enabled: boolean, mode: SyncMode, method: SyncMethod, revision: string, triggers: Array<string>, interval_minutes: number, error: string | null, devices: Array<DeviceSync>, management_network: ManagementNetwork, omci_management: OmciManagement, groups: Array<SyncGroup>, pending_devices: Array<string>, onu_pins?: { [key in string]: number }, config_error?: string | null, config_load?: ConfigLoadStatus, mqtt_bridge?: MqttBridgeStatus, acs_bridge?: AcsBridgeStatus, smartlink?: SmartLinkStatus | null, };
 export type TelemetryGatewayInfo = { id: string, last_seen_sec_ago: number, last_payload_bytes: number, };
 export type TemperatureCompensationStatus = { enabled: boolean, reason: string, calibration_sha256: string | null, raw_temperature: number | null, table_index: number | null, target_code: number | null, last_check_unix: number | null, last_write_unix: number | null, error: string | null, };
 export type TopologyBinding = { active_onu_id: number | null, desired_onu_id: number | null, state: TopologyBindingState, pending_restart: boolean, };
@@ -271,7 +279,7 @@ export type TopologyDataPath = {
  * RX is ONU -> controller; TX is controller -> ONU.
  */
 observer_node_id: string, rx_bytes: number | null, tx_bytes: number | null, current_rx_kbps: number | null, current_tx_kbps: number | null, onu_inventory: OnuOmciInventory | null, offload: DataPathOffloadStatus, measurements: { [key in string]: MeasurementEvidence }, };
-export type TopologyExtensions = { hl202: TopologyHl202 | null, };
+export type TopologyExtensions = { hl202: TopologyHl202 | null, k155: K155ExtendedInfo | null, };
 export type TopologyHl202 = { report_revision: number, binding_generation: string, age_seconds: number, ip: string | null, bridge_ip: string | null, mac: string | null, connection_type_raw: string | null, uptime_seconds: number | null,
 /**
  * Unit/percentage semantics are not verified; preserve device integers.

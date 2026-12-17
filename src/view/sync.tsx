@@ -326,6 +326,72 @@ function mqttBridgeDeviceCard(bridge: DeviceSync["mqtt_bridge"]): HTMLElement | 
 	);
 }
 
+function smartlinkDeviceCard(sl: DeviceSync["smartlink"]): HTMLElement | null {
+	if (!sl) return null;
+	return (
+		<div style="margin-top:1em">
+			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.5em">
+				<h4 style="margin:0">{_("SmartLink transport")}</h4>
+				<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+					{renderStateBadge(sl.state)}
+					<span class={`fttr-badge ${sl.optical_online ? "fttr-badge-success" : "fttr-badge-warning"}`}>
+						{sl.optical_online ? _("Optical O5") : _("Optical offline")}
+					</span>
+				</div>
+			</div>
+			<div class="fttr-card">
+				<div class="fttr-grid-3">
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Session generation")}</span>
+						<code>{sl.generation != null ? String(sl.generation) : "—"}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Heartbeat age")}</span>
+						<code>{sl.heartbeat_age_seconds != null ? `${sl.heartbeat_age_seconds}s` : "—"}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Peer device ID")}</span>
+						<code>{text(sl.peer_device_id)}</code>
+					</div>
+				</div>
+				{sl.reason ? (
+					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px;overflow-wrap:anywhere">
+						{sl.reason}
+					</div>
+				) : null}
+			</div>
+		</div>
+	);
+}
+
+function smartlinkGlobalCard(sl: NonNullable<SyncStatus["smartlink"]>): HTMLElement {
+	return (
+		<div>
+			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px">
+				<span>
+					<span class="fttr-pill-label">{_("Switch")}:</span>{" "}
+					<span class={`fttr-badge ${sl.enabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
+						{sl.enabled ? _("Enabled") : _("Disabled")}
+					</span>
+				</span>
+				<span>
+					<span class="fttr-pill-label">{_("State")}:</span> {renderStateBadge(sl.state)}
+				</span>
+				<span>
+					<span class="fttr-pill-label">{_("Port")}:</span> <code>{sl.port}</code>
+				</span>
+				<span>
+					<span class="fttr-pill-label">{_("Capability")}:</span> <code>{sl.capability}</code>
+				</span>
+				<span>
+					<span class="fttr-pill-label">{_("Active sessions")}:</span> <strong>{sl.active_sessions}</strong>
+				</span>
+			</div>
+			{sl.error ? <p class="alert-message warning">{sl.error}</p> : null}
+		</div>
+	);
+}
+
 function mqttBridgeGlobalCard(
 	mb: NonNullable<SyncStatus["mqtt_bridge"]>,
 	devices: DeviceSync[],
@@ -1174,6 +1240,10 @@ function deviceCard(
 			{device.mqtt_bridge ? (
 				<section aria-label={_("Bridge-mode MQTT access")}>{mqttBridgeDeviceCard(device.mqtt_bridge)}</section>
 			) : null}
+
+			{device.smartlink ? (
+				<section aria-label={_("SmartLink transport")}>{smartlinkDeviceCard(device.smartlink)}</section>
+			) : null}
 		</div>
 	);
 }
@@ -1205,6 +1275,7 @@ const main = L.view.extend({
 		const managementContent = <div />;
 		const mqttBridgeContent = <div />;
 		const acsBridgeContent = <div />;
+		const smartlinkContent = <div />;
 		let current = initial;
 		let committed = initialCheck;
 		let busy = false;
@@ -1356,6 +1427,13 @@ const main = L.view.extend({
 			</div>
 		);
 
+		const smartlinkPanel = (
+			<div class="cbi-section">
+				<h3>{_("SmartLink (HWTC K155)")}</h3>
+				{smartlinkContent}
+			</div>
+		);
+
 		const manual = (
 			<div class="cbi-section">
 				<h3>{_("Manual synchronization")}</h3>
@@ -1383,6 +1461,7 @@ const main = L.view.extend({
 				{error}
 				{mqttBridgePanel}
 				{acsBridgePanel}
+				{smartlinkPanel}
 				{managementPanel}
 				{manual}
 				{result}
@@ -1523,6 +1602,12 @@ const main = L.view.extend({
 			if (ab) {
 				const rawRulesOpen = Boolean(acsBridgeContent.querySelector("details[open]"));
 				acsBridgeContent.replaceChildren(acsBridgeGlobalCard(ab, status.devices ?? [], rawRulesOpen));
+			}
+
+			const sl = status.smartlink;
+			smartlinkPanel.hidden = !sl;
+			if (sl) {
+				smartlinkContent.replaceChildren(smartlinkGlobalCard(sl));
 			}
 
 			const host = status.management_network;

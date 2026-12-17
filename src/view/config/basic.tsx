@@ -468,4 +468,83 @@ export function addBasic(
 			]);
 		});
 	}
+
+	if (capabilities?.features.smartlink ?? true) {
+		const { section: smartlink } = settingsSection(section, "basic", "smartlink", _("SmartLink (HWTC K155)"));
+		const slEnabled = field(smartlink, L.form.Flag, "enabled", _("Enable SmartLink listener"));
+		omitRuntimeDefault(slEnabled, uciDefaults.smartlink.enabled);
+		slEnabled.rmempty = false;
+		slEnabled.description = _(
+			"Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS provisioning for HWTC K155 sub-gateways.",
+		);
+
+		const slInterface = field(smartlink, L.form.Value, "interface", _("Discovery interface"));
+		omitRuntimeDefault(slInterface, uciDefaults.smartlink.interface);
+		slInterface.placeholder = uciDefaults.smartlink.interface;
+		slInterface.depends("enabled", "1");
+		slInterface.validate = (_id, value) =>
+			!value ||
+			(typeof value === "string" && /^[a-zA-Z0-9_.-]{1,15}$/.test(value) && ![".", ".."].includes(value))
+				? true
+				: _("Enter a valid Linux interface name (up to 15 characters).");
+
+		const slLocalIp = field(smartlink, L.form.Value, "local_ip", _("Controller IPv4 (optional)"));
+		slLocalIp.optional = true;
+		slLocalIp.rmempty = true;
+		slLocalIp.datatype = "ip4addr";
+		slLocalIp.depends("enabled", "1");
+		slLocalIp.description = _(
+			"Optional unicast IPv4 advertised in SmartLink discovery responses; auto-detected from the interface if omitted.",
+		);
+
+		const slLocalMac = field(smartlink, L.form.Value, "local_mac", _("Controller MAC (optional)"));
+		slLocalMac.optional = true;
+		slLocalMac.rmempty = true;
+		slLocalMac.datatype = "macaddr";
+		slLocalMac.depends("enabled", "1");
+
+		const validateDerPath = (id: string, value: unknown): true | string => {
+			const isOn = String(smartlink.getOption("enabled")?.formvalue(id) ?? "0") === "1";
+			const text = typeof value === "string" ? value.trim() : "";
+			if (!text) return isOn ? _("Required when SmartLink is enabled.") : true;
+			if (!text.startsWith("/") || text.split("/").includes("..") || /\s/.test(text)) {
+				return _("Enter an absolute file path without '..' or whitespace.");
+			}
+			return true;
+		};
+
+		const slCertDer = field(smartlink, L.form.Value, "cert_der", _("Server leaf certificate (DER)"));
+		slCertDer.optional = true;
+		slCertDer.rmempty = true;
+		slCertDer.placeholder = "/etc/fttr/smartlink/leaf.der";
+		slCertDer.depends("enabled", "1");
+		slCertDer.validate = validateDerPath;
+
+		const slCaDer = field(smartlink, L.form.Value, "ca_der", _("Client trust CA certificate (DER)"));
+		slCaDer.optional = true;
+		slCaDer.rmempty = true;
+		slCaDer.placeholder = "/etc/fttr/smartlink/ca.der";
+		slCaDer.depends("enabled", "1");
+		slCaDer.validate = validateDerPath;
+
+		const slKeyDer = field(smartlink, L.form.Value, "key_der", _("Server private key (DER)"));
+		slKeyDer.optional = true;
+		slKeyDer.rmempty = true;
+		slKeyDer.placeholder = "/etc/fttr/smartlink/key.der";
+		slKeyDer.depends("enabled", "1");
+		slKeyDer.validate = validateDerPath;
+
+		const slAllowExpired = field(
+			smartlink,
+			L.form.Flag,
+			"allow_expired_certs",
+			_("Allow expired client certificates (diagnostic)"),
+		);
+		omitRuntimeDefault(slAllowExpired, uciDefaults.smartlink.allow_expired_certs);
+		slAllowExpired.rmempty = false;
+		slAllowExpired.depends("enabled", "1");
+		slAllowExpired.description = _(
+			"Diagnostic compatibility option for legacy factory HiLink certificates whose validity window has expired; chain and signature checks remain enforced.",
+		);
+	}
 }

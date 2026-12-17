@@ -292,3 +292,19 @@ test("non-openwrt-omci provisioning rejects tagged_port", () => {
 	data.network[0].tagged_port = ["lan2"];
 	assert.ok(validateConfig(data).some((issue) => issue.sectionId === "n1" && issue.field === "tagged_port"));
 });
+
+test("k155-smartlink rejects WAN networks, hidden SSIDs, and non-wpa2-psk security", () => {
+	data.device[0].provisioning_adapter = "k155-smartlink";
+	data.wifi[0].security = "wpa3-sae";
+	data.wifi[0].broadcast = "0";
+	const issues = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
+	assert.ok(issues.includes("n1.template"));
+	assert.ok(issues.includes("w1.security"));
+	assert.ok(issues.includes("w1.broadcast"));
+
+	data.network = [];
+	data.wifi[0].security = "wpa2-psk";
+	data.wifi[0].key = "12345678";
+	data.wifi[0].broadcast = "1";
+	assert.deepEqual(validateConfig(data), []);
+});

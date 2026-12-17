@@ -58,6 +58,8 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			if (!templates.has(String(row.template || "")))
 				add(kind, row, "template", _("Select an existing template."));
 	for (const row of data.wifi) {
+		const template = String(row.template || "");
+		const adapters = templateAdapters(data, template);
 		const bytes = new TextEncoder().encode(String(row.ssid || "")).length;
 		if (bytes < 1 || bytes > 32) add("wifi", row, "ssid", _("SSID must be 1–32 bytes."));
 		if (row.radio !== "2g" && row.radio !== "5g") add("wifi", row, "radio", _("Select a wireless band."));
@@ -68,6 +70,15 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		if (["wpa2-psk", "wpa3-sae", "wpa2-psk/wpa3-sae", "wpa-psk/wpa2-psk"].includes(String(row.security))) {
 			const length = new TextEncoder().encode(String(row.key || "")).length;
 			if (length < 8 || length > 63) add("wifi", row, "key", _("Password must be 8–63 bytes."));
+		}
+		if (adapters.has("k155-smartlink")) {
+			if (String(row.broadcast ?? "1") === "0") {
+				add("wifi", row, "broadcast", _("K155 SmartLink requires broadcast=1; hidden SSIDs are unsupported."));
+			}
+			const security = String(row.security || "");
+			if (security !== "wpa2-psk") {
+				add("wifi", row, "security", _("K155 SmartLink currently supports wpa2-psk only."));
+			}
 		}
 	}
 	const adaptersByTemplate = new Map<string, Set<string>>();
@@ -86,6 +97,14 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		const adapters = getAdapters(template);
 		const usesOpenwrtOmci = adapters.has("openwrt-omci");
 		const usesLegacyAdapter = [...adapters].some((adapter) => adapter !== "openwrt-omci");
+		if (adapters.has("k155-smartlink")) {
+			add(
+				"network",
+				row,
+				"template",
+				_("K155 SmartLink supports WLAN provisioning only; WAN networks are unsupported."),
+			);
+		}
 		if (!String(row.name || "").trim()) add("network", row, "name", _("Name is required."));
 		const services = validateServiceList(row.service_list);
 		if (services !== true) add("network", row, "service_list", services);

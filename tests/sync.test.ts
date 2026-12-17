@@ -389,3 +389,30 @@ test("openwrt-omci bearer status and operation errors render inside deviceCard",
 	assert.match(root.textContent, /OpenWrt OMCI bearers/);
 	assert.match(root.textContent, /br-lan.*fttr1/);
 });
+
+test("deviceCard renders SmartLink transport status when present", async () => {
+	const { deviceCard } = await import("../src/view/sync");
+	const noop = async () => {};
+	const device = {
+		device: "onu_k155",
+		optical_sn: "HWTC0000CAFE",
+		omci_adapter: "hwtc",
+		bootstrap_adapter: "none",
+		provisioning_adapter: "k155-smartlink",
+		management: { state: "disabled" },
+		acs_bootstrap: { state: "disabled" },
+		smartlink: {
+			state: "online",
+			optical_online: true,
+			generation: 1,
+			heartbeat_age_seconds: 5,
+			peer_device_id: "00000102",
+		},
+		provisioning: { state: "verified", items: [] },
+		wifi_sync: "verified",
+	} as unknown as DeviceSync;
+	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+	assert.match(root.textContent, /SmartLink transport/);
+	assert.match(root.textContent, /Optical O5/);
+	assert.match(root.textContent, /00000102/);
+});
