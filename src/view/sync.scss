@@ -103,6 +103,117 @@
 		}
 	}
 
+	.fttr-services-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 12px;
+		margin-bottom: 16px;
+	}
+
+	.fttr-service-tile {
+		background: var(--fttr-surface);
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+		padding: 12px 14px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 8px;
+		transition:
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
+
+		&:hover {
+			border-color: var(--fttr-border-2);
+		}
+
+		.fttr-service-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+
+			h4 {
+				margin: 0;
+				font-size: 14px;
+				font-weight: 600;
+				color: var(--fttr-text);
+			}
+		}
+
+		.fttr-service-meta {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+			font-size: 12px;
+			color: var(--fttr-muted);
+
+			code {
+				font-size: 11px;
+			}
+		}
+	}
+
+	.fttr-summary-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 10px 14px;
+		background: var(--fttr-inset);
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+		cursor: pointer;
+		user-select: none;
+		transition: background-color 0.15s ease;
+
+		&:hover {
+			background: var(--fttr-row-hover);
+		}
+
+		.fttr-summary-text {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 13px;
+			font-weight: 500;
+		}
+
+		.fttr-toggle-indicator {
+			font-size: 12px;
+			color: var(--fttr-muted);
+			display: flex;
+			align-items: center;
+			gap: 4px;
+		}
+	}
+
+	.fttr-collapsible-details {
+		margin-top: 10px;
+		border-top: 1px dashed var(--fttr-border);
+		padding-top: 10px;
+	}
+
+	.fttr-toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-bottom: 14px;
+
+		.fttr-page-title {
+			margin: 0;
+		}
+	}
+
+	.fttr-overview-table {
+		tr.fttr-selected-row {
+			background-color: var(--fttr-accent-soft);
+		}
+	}
+
 	.table th {
 		white-space: nowrap;
 		user-select: none;

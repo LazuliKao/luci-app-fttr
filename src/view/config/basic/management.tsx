@@ -49,9 +49,9 @@ export function addManagement(section: LuCI.form.AbstractSection): void {
 		const address = String(data.get("fttr", managementId, "address") ?? "")
 			.trim()
 			.split("/")[0];
-		const acsSec = data.sections("fttr", "acs")[0];
-		const port = (acsSec ? String(acsSec.port ?? "") : "") || uciDefaults.acs.port;
-		const path = (acsSec ? String(acsSec.path ?? "") : "") || uciDefaults.acs.path;
+		const acsId = data.sections("fttr", "acs")[0]?.[".name"] ?? "acs";
+		const port = data.get("fttr", acsId, "port") || uciDefaults.acs.port;
+		const path = data.get("fttr", acsId, "path") || uciDefaults.acs.path;
 		return address ? `http://${address}:${port}${path}` : "—";
 	};
 	option = field(management, L.form.DynamicList, "vlan", _("TR069 VLANs"), "range(1,4094)");

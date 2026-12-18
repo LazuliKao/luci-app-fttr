@@ -10,12 +10,12 @@ import { addRedirect } from "./redirect";
 
 export function addBasic(
 	section: LuCI.form.AbstractSection,
-	_tab: string,
+	tab: string,
 	platform: PlatformInfoReply,
 	capabilities?: Capabilities,
 	status?: Pick<FttrStatus, "downstream" | "npu">,
 ): void {
-	section.tab("basic", _("Basic"));
+	section.tab("basic", tab);
 	section.tab("management", _("Management network"));
 	section.tab("services", _("ACS & Protocols"));
 	section.tab("redirect", _("Redirect & Hijack"));

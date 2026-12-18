@@ -7,7 +7,7 @@ import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from 
 import { fttrUrl } from "./components/navigation";
 import { PageHeader } from "./components/page-header";
 import { ViewStyle } from "./components/view-style";
-import { getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
+import { getNetworkDevices, getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
 import type { NpuStatus } from "./contracts/status";
 import npuCss from "./npu.scss?inline";
 import {
@@ -235,6 +235,11 @@ function renderPage(): HTMLElement {
 	let revision = 0;
 	let lastReceived = 0;
 	let inFlight: Promise<void> | undefined;
+	let uiModule: typeof LuCI.ui | undefined;
+	let dropdownWidget: LuCI.ui.Dropdown | undefined;
+	const bridgeChoices: Record<string, string> = {
+		[uciDefaults.offload.bridge || "br-lan"]: uciDefaults.offload.bridge || "br-lan",
+	};
 	const enabled = (
 		<input
 			id="fttr-npu-enabled"
@@ -258,6 +263,78 @@ function renderPage(): HTMLElement {
 			}}
 		/>
 	) as HTMLInputElement;
+	const bridgeWrap = <div class="fttr-npu-input-wrap">{bridge}</div>;
+
+	const updateBridgeChoices = (newDevices?: Record<string, unknown>, currentBridge?: string) => {
+		const defaultBridge = uciDefaults.offload.bridge || "br-lan";
+		bridgeChoices[defaultBridge] = defaultBridge;
+		if (currentBridge) {
+			bridgeChoices[currentBridge] = currentBridge;
+		}
+		if (newDevices) {
+			for (const devName of Object.keys(newDevices)) {
+				if (devName.startsWith("br-") || devName.includes("br")) {
+					bridgeChoices[devName] = devName;
+				}
+			}
+		}
+	};
+
+	const setupDropdown = async (currentBridge: string) => {
+		if (typeof L.require !== "function") return;
+		try {
+			uiModule ??= await L.require("ui");
+			const [netDevs, networkMod, widgetsMod] = await Promise.all([
+				getNetworkDevices().catch(() => undefined),
+				L.require("network").catch(() => undefined),
+				L.require("tools.widgets").catch(() => undefined),
+			]);
+			if (networkMod && typeof networkMod.getDevices === "function") {
+				const devs = await networkMod.getDevices().catch(() => []);
+				for (const dev of devs || []) {
+					const devName = typeof dev.getName === "function" ? dev.getName() : (dev as { name?: string }).name;
+					if (devName && (devName.startsWith("br-") || devName.includes("br"))) {
+						bridgeChoices[devName] = devName;
+					}
+				}
+			}
+			const widgetsHelper = widgetsMod as unknown as { getDevices?: (net: unknown) => string[] } | undefined;
+			if (widgetsHelper && typeof widgetsHelper.getDevices === "function") {
+				const devNames = widgetsHelper.getDevices(networkMod);
+				for (const devName of devNames || []) {
+					if (devName && (devName.startsWith("br-") || devName.includes("br"))) {
+						bridgeChoices[devName] = devName;
+					}
+				}
+			}
+			updateBridgeChoices(netDevs, currentBridge);
+
+			if (uiModule?.Dropdown && !dropdownWidget) {
+				dropdownWidget = new uiModule.Dropdown(currentBridge || uciDefaults.offload.bridge, bridgeChoices, {
+					id: "fttr-npu-bridge",
+					create: true,
+					optional: false,
+					custom_placeholder: _("Custom bridge interface…"),
+					select_placeholder: uciDefaults.offload.bridge,
+				});
+				const renderedNode = dropdownWidget.render() as HTMLElement;
+				renderedNode.addEventListener("widget-change", () => {
+					dirty = true;
+				});
+				renderedNode.addEventListener("change", () => {
+					dirty = true;
+				});
+				bridgeWrap.replaceChildren(renderedNode);
+			} else if (dropdownWidget) {
+				dropdownWidget.clearChoices();
+				dropdownWidget.addChoices(Object.keys(bridgeChoices), bridgeChoices);
+				dropdownWidget.setValue(currentBridge || uciDefaults.offload.bridge);
+			}
+		} catch (error) {
+			console.warn("Failed to initialize LuCI ui.Dropdown for bridge selection", error);
+		}
+	};
+
 	const feedback = <p aria-live="polite" class="fttr-npu-feedback" />;
 	const direction = (id: string) =>
 		(
@@ -323,6 +400,12 @@ function renderPage(): HTMLElement {
 		enabled.disabled = bridge.disabled = save.disabled = unavailable;
 		wanUpstream.disabled = wanDownstream.disabled = onuBridge.disabled = unavailable;
 		refresh.disabled = busy || !!inFlight;
+
+		if (typeof bridgeWrap?.querySelectorAll === "function") {
+			bridgeWrap.querySelectorAll<HTMLInputElement>("input, select, button").forEach((el) => {
+				el.disabled = unavailable;
+			});
+		}
 	};
 	const fetchStatus = async (): Promise<void> => {
 		if (inFlight || busy) return inFlight;
@@ -344,10 +427,14 @@ function renderPage(): HTMLElement {
 				if (!dirty && npu.config_valid) {
 					enabled.checked = npu.bridge_offload_enabled;
 					bridge.value = npu.bridge;
+					if (dropdownWidget) {
+						dropdownWidget.setValue(npu.bridge);
+					}
 					wanUpstream.checked = npu.wan_upstream;
 					wanDownstream.checked = npu.wan_downstream;
 					onuBridge.checked = npu.onu_bridge;
 				}
+				void setupDropdown(npu.bridge);
 				content.replaceChildren(renderStatus(npu));
 				freshness.textContent = `${_("Last successful sample")}: ${npu.sampled_at_ms ? new Date(npu.sampled_at_ms).toLocaleString() : _("Unknown")} · ${_("Refresh interval: 3 seconds")}`;
 			} catch (error) {
@@ -373,7 +460,12 @@ function renderPage(): HTMLElement {
 	};
 	save.onclick = async () => {
 		if (save.disabled || busy) return;
-		const name = bridge.value.trim();
+		let name = bridge.value.trim();
+		if (dropdownWidget) {
+			const val = dropdownWidget.getValue();
+			const raw = Array.isArray(val) ? val[0] : val;
+			name = String(raw || "").trim();
+		}
 		const requestedEnabled = enabled.checked;
 		const requestedUpstream = wanUpstream.checked;
 		const requestedDownstream = wanDownstream.checked;
@@ -455,7 +547,7 @@ function renderPage(): HTMLElement {
 								)}
 							</div>
 						</label>
-						<div class="fttr-npu-input-wrap">{bridge}</div>
+						{bridgeWrap}
 					</div>
 				</div>
 

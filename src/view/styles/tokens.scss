@@ -1,57 +1,129 @@
-/* RTL9617C FTTR Dashboard — Vantage, Argon & Bootstrap (light/dark & mobile adaptive) */
+/* RTL9617C FTTR Dashboard — Vantage, Argon, Fluent & Bootstrap (light/dark & mobile adaptive) */
 
 @use "shared" as *;
 
 $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.cbi-button-positive):not(.cbi-button-add):not(.cbi-button-save):not(.cbi-button-remove):not(.cbi-button-negative):not(.cbi-button-reset):not(.cbi-button-success):not(.cbi-button-download):not(.cbi-button-edit):not(.cbi-button-reload):not(.cbi-button-link):not(.primary):not(.danger):not(.btn-danger)";
 
 @mixin fttr-dark-palette {
-	--fttr-border: var(--v-line, var(--border-color, #3c3c3c));
-	--fttr-border-2: var(--v-line-2, var(--control-border, #515151));
-	--fttr-muted: var(--v-text-3, var(--muted-text, #adb5bd));
-	--fttr-surface: var(--v-surface, var(--surface-color, #252526));
-	--fttr-surface-2: var(--v-surface-2, var(--surface-color, #252526));
-	--fttr-inset: var(--v-surface-3, var(--surface-muted, #2d2d2d));
-	--fttr-text: var(--v-text, var(--text-strong, #e6e6e6));
+	--fttr-border: var(
+		--v-line,
+		var(--border-color, var(--fluent-border, color-mix(in srgb, currentColor 20%, transparent)))
+	);
+	--fttr-border-2: var(
+		--v-line-2,
+		var(--control-border, var(--fluent-border-hover, color-mix(in srgb, currentColor 30%, transparent)))
+	);
+	--fttr-muted: var(
+		--v-text-3,
+		var(--muted-text, var(--fluent-text-secondary, color-mix(in srgb, currentColor 65%, transparent)))
+	);
+	--fttr-surface: var(
+		--v-surface,
+		var(--surface-color, var(--fluent-card-bg, var(--fluent-modal-bg, var(--cbi-section-background, transparent))))
+	);
+	--fttr-surface-2: var(
+		--v-surface-2,
+		var(--surface-color, var(--fluent-card-bg, var(--cbi-section-background, transparent)))
+	);
+	--fttr-inset: var(
+		--v-surface-3,
+		var(--surface-muted, var(--fluent-inset-bg, var(--fluent-bg, color-mix(in srgb, currentColor 8%, transparent))))
+	);
+	--fttr-text: var(--v-text, var(--text-strong, var(--fluent-text, inherit)));
 	--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(0, 0, 0, 0.35)));
 	--fttr-thead-bg: var(--fttr-inset);
-	--fttr-row-hover: rgba(255, 255, 255, 0.035);
+	--fttr-row-hover: color-mix(in srgb, currentColor 5%, transparent);
 }
 
 @mixin fttr-argon-dark {
 	--fttr-border-soft: rgba(255, 255, 255, 0.08);
 	--fttr-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-	--fttr-btn-bg: #2f3136;
-	--fttr-btn-hover: #3a3d45;
-	--fttr-btn-text: var(--text-strong, #e6e6e6);
-	--fttr-btn-border: #4a4d55;
-	--fttr-thead-bg: #2b2d30;
-	--fttr-row-hover: rgba(255, 255, 255, 0.035);
+	--fttr-btn-bg: var(--fluent-btn-secondary-bg, var(--fttr-inset));
+	--fttr-btn-hover: var(--fluent-btn-secondary-bg-hover, color-mix(in srgb, currentColor 12%, transparent));
+	--fttr-btn-text: var(--text-strong, var(--fluent-text, inherit));
+	--fttr-btn-border: var(--fluent-border, var(--fttr-border));
+	--fttr-thead-bg: var(--fttr-inset);
+	--fttr-row-hover: color-mix(in srgb, currentColor 5%, transparent);
 }
 
-:where(.fttr-view, .cbi-map, .onu-details-dialog) {
-	--fttr-accent: var(--v-accent-text, var(--primary, var(--primary-color-high, #5e72e4)));
-	--fttr-accent-fill: var(--v-accent-fill, var(--primary, var(--primary-color-high, #5e72e4)));
-	--fttr-accent-ink: var(--v-accent-fill-ink, var(--text-on-accent, var(--on-primary-color, #ffffff)));
-	--fttr-accent-line: var(--v-accent-line, var(--primary, var(--primary-color-high, #5e72e4)));
-	--fttr-accent-soft: var(--v-accent-soft, rgba(94, 114, 228, 0.12));
-	--fttr-good: var(--v-ok, var(--success, var(--success-color-high, #2dce89)));
-	--fttr-warn: var(--v-warn, var(--warning, var(--warn-color-high, #fb6340)));
-	--fttr-danger: var(--v-err, var(--danger, var(--error-color-high, #f5365c)));
-	--fttr-info: var(--v-info, var(--info, var(--v-accent-text, #11cdef)));
-	--fttr-border: var(--v-line, var(--border-color, var(--border-color-medium, #dee2e6)));
-	--fttr-border-2: var(--v-line-2, var(--control-border, var(--border-color-high, #dee2e6)));
+:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+	--fttr-accent: var(--v-accent-text, var(--primary, var(--primary-color-high, var(--fluent-primary, #5e72e4))));
+	--fttr-accent-fill: var(--v-accent-fill, var(--primary, var(--primary-color-high, var(--fluent-primary, #5e72e4))));
+	--fttr-accent-ink: var(
+		--v-accent-fill-ink,
+		var(--text-on-accent, var(--on-primary-color, var(--fluent-text-on-primary, #ffffff)))
+	);
+	--fttr-accent-line: var(--v-accent-line, var(--primary, var(--primary-color-high, var(--fluent-primary, #5e72e4))));
+	--fttr-accent-soft: var(
+		--v-accent-soft,
+		var(--fluent-accent-soft, color-mix(in srgb, var(--fttr-accent) 15%, transparent))
+	);
+	--fttr-good: var(--v-ok, var(--success, var(--success-color-high, var(--fluent-success, #2dce89))));
+	--fttr-warn: var(--v-warn, var(--warning, var(--warn-color-high, var(--fluent-warning, #fb6340))));
+	--fttr-danger: var(--v-err, var(--danger, var(--error-color-high, var(--fluent-danger, #f5365c))));
+	--fttr-info: var(--v-info, var(--info, var(--v-accent-text, var(--fluent-info, #11cdef))));
+	--fttr-border: var(
+		--v-line,
+		var(
+				--border-color,
+				var(--border-color-medium, var(--fluent-border, color-mix(in srgb, currentColor 15%, transparent)))
+			)
+	);
+	--fttr-border-2: var(
+		--v-line-2,
+		var(
+				--control-border,
+				var(
+						--border-color-high,
+						var(--fluent-border-secondary, color-mix(in srgb, currentColor 25%, transparent))
+					)
+			)
+	);
 	--fttr-border-soft: transparent;
-	--fttr-muted: var(--v-text-3, var(--muted-text, var(--text-color-medium, #626f80)));
-	--fttr-surface: var(--v-surface, var(--surface-color, var(--background-color-high, #ffffff)));
-	--fttr-surface-2: var(--v-surface-2, var(--surface-color, var(--background-color-high, #ffffff)));
-	--fttr-inset: var(--v-surface-3, var(--surface-muted, var(--background-color-low, #f6f9fc)));
-	--fttr-text: var(--v-text, var(--text-strong, var(--text-color-highest, #32325d)));
-	--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(20, 32, 60, 0.035)));
-	--fttr-radius: var(--v-r-lg, var(--radius-card, 12px));
-	--fttr-radius-ctl: var(--v-r, var(--radius-control, 6px));
+	--fttr-muted: var(
+		--v-text-3,
+		var(
+				--muted-text,
+				var(
+						--text-color-medium,
+						var(--fluent-text-secondary, color-mix(in srgb, currentColor 65%, transparent))
+					)
+			)
+	);
+	--fttr-surface: var(
+		--v-surface,
+		var(
+				--surface-color,
+				var(
+						--background-color-high,
+						var(--fluent-card-bg, var(--fluent-modal-bg, var(--cbi-section-background, transparent)))
+					)
+			)
+	);
+	--fttr-surface-2: var(
+		--v-surface-2,
+		var(
+				--surface-color,
+				var(--background-color-high, var(--fluent-card-bg, var(--cbi-section-background, transparent)))
+			)
+	);
+	--fttr-inset: var(
+		--v-surface-3,
+		var(
+				--surface-muted,
+				var(
+						--background-color-low,
+						var(--fluent-inset-bg, var(--fluent-bg, color-mix(in srgb, currentColor 6%, transparent)))
+					)
+			)
+	);
+	--fttr-text: var(--v-text, var(--text-strong, var(--text-color-highest, var(--fluent-text, inherit))));
+	--fttr-shadow: var(--v-shadow, var(--section-shadow, 0 3px 12px rgba(0, 0, 0, 0.08)));
+	--fttr-radius: var(--v-r-lg, var(--radius-card, 8px));
+	--fttr-radius-ctl: var(--v-r, var(--radius-control, 4px));
 	--fttr-mono: var(--v-mono, var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
 	--fttr-thead-bg: var(--fttr-inset);
-	--fttr-row-hover: color-mix(in srgb, var(--fttr-inset) 65%, transparent);
+	--fttr-row-hover: color-mix(in srgb, currentColor 5%, transparent);
 
 	/* Semantic status tokens (consumed by badges, notices, hashes, chips) */
 	--fttr-success-bg: color-mix(in srgb, var(--fttr-good) 14%, transparent);
@@ -88,51 +160,56 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 }
 
 /* Theme adapters: Vantage */
-html[data-vt-look-theme] :where(.fttr-view, .onu-details-dialog) {
+html[data-vt-look-theme] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
 	--fttr-border-soft: var(--v-line);
 	--fttr-row-hover: var(--v-hover, color-mix(in srgb, var(--v-surface-3) 55%, transparent));
 }
 
 /* Theme adapters: Argon light */
-html[data-argon-mode] :where(.fttr-view, .onu-details-dialog) {
-	--fttr-border: var(--border-color, #e2e8f0);
-	--fttr-border-2: var(--control-border, #d5dce6);
+html[data-argon-mode] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+	--fttr-border: var(--border-color);
+	--fttr-border-2: var(--control-border);
 	--fttr-border-soft: rgba(50, 50, 93, 0.08);
 	--fttr-shadow: 0 2px 10px rgba(20, 32, 60, 0.05), 0 1px 2px rgba(20, 32, 60, 0.03);
-	--fttr-btn-bg: #ffffff;
-	--fttr-btn-hover: #f6f9fc;
-	--fttr-btn-text: var(--text-strong, #32325d);
-	--fttr-btn-border: #d5dce6;
-	--fttr-thead-bg: #f8fafc;
-	--fttr-row-hover: #f6f9fc;
+	--fttr-btn-bg: var(--fttr-surface);
+	--fttr-btn-hover: var(--fttr-inset);
+	--fttr-btn-text: var(--text-strong, inherit);
+	--fttr-btn-border: var(--border-color);
+	--fttr-thead-bg: var(--fttr-inset);
+	--fttr-row-hover: color-mix(in srgb, currentColor 5%, transparent);
 }
 
 /* Guarded OS dark mode (never overrides explicit Argon light or Vantage Light) */
 @media (prefers-color-scheme: dark) {
 	:root:not([data-argon-mode="light"]):not([data-darkmode="false"])
-		:where(.fttr-view, .cbi-map, .onu-details-dialog) {
+		:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
 		@include fttr-dark-palette;
 	}
 
-	html[data-argon-mode="normal"] :where(.fttr-view, .onu-details-dialog) {
+	html[data-argon-mode="normal"] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
 		@include fttr-argon-dark;
 	}
 }
 
-/* Explicit dark attributes across Argon, Bootstrap, and custom themes */
-:root[data-darkmode="true"] :where(.fttr-view, .cbi-map, .onu-details-dialog),
-:root[data-argon-mode="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog),
-:root[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog) {
+/* Explicit dark attributes across Argon, Bootstrap, Fluent, and custom themes */
+:root[data-darkmode="true"]
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+:root[data-argon-mode="dark"]
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+:root[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+html[data-darkmode="true"]
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+html[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+body.dark-mode :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
 	@include fttr-dark-palette;
 }
 
-html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
+html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
 	@include fttr-argon-dark;
 }
 
 .fttr-view {
 	.fttr-page-header {
-		/* Shared Page Hero Header (never uses <header> so Argon's global header::after bar never overlays titles) */
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
@@ -150,8 +227,7 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		min-width: 0;
 		flex: 1 1 260px;
 	}
-	/* Vantage and Bootstrap draw no hero banner, so the eyebrow only reads as
-		 * an accent label once Argon's card chrome is present. */
+
 	> .fttr-page-title,
 	> .fttr-page-sub {
 		display: block;
@@ -196,22 +272,21 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.fttr-page-header h2.vt-repeat {
-		/* Keep hero title visible even when Vantage markRepeats() flags it with .vt-repeat */
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		position: static !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		width: auto !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		height: auto !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		min-height: 0 !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		margin: 0 0 6px !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		overflow: visible !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		clip-path: none !important;
-		/* biome-ignore lint/complexity/noImportantStyles: Override Vantage sr-only .vt-repeat hiding on custom hero titles. */
+		/* biome-ignore lint/complexity/noImportantStyles: Vantage hero title overrides */
 		white-space: normal !important;
 	}
 
@@ -239,7 +314,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	@include is-theme-argon("#view >") {
-		/* Argon paints a 2rem header::after primary banner behind #maincontent; elevate hero into a native card. */
 		gap: 0;
 	}
 
@@ -255,7 +329,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 
 		label > input[type="checkbox"],
 		label > input[type="radio"] {
-			/* Argon checkbox/radio alignment */
 			position: static;
 			top: auto;
 			right: auto;
@@ -265,7 +338,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 		}
 
 		:is(.cbi-button, .btn)#{$argon-button-exclusions} {
-			/* Argon neutral button contrast */
 			background-color: var(--fttr-btn-bg);
 			color: var(--fttr-btn-text);
 			border: 1px solid var(--fttr-btn-border);
@@ -279,14 +351,20 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.cbi-section {
-		/* Unified RTL9617C section cards */
 		min-width: 0;
 		padding: var(--v-card-py, 18px) var(--v-card-px, 20px);
-		/* border: 1px solid var(--fttr-border); */
-		/* border-radius: var(--fttr-radius); */
 		background: var(--fttr-surface);
 		box-shadow: var(--fttr-shadow);
 		margin: 0 0 18px;
+	}
+
+	.cbi-section .cbi-section,
+	.cbi-value > .cbi-section {
+		background: transparent;
+		box-shadow: none;
+		border: none;
+		padding: 0;
+		margin: 16px 0 18px;
 	}
 
 	.cbi-section > h3,
@@ -313,7 +391,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.table-wrapper {
-		/* Unified table styling inside FTTR views */
 		width: 100%;
 		overflow-x: auto;
 		-webkit-overflow-scrolling: touch;
@@ -365,7 +442,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	select {
-		/* Keep native Vantage / Argon select chevron background-image intact */
 		background-color: var(--fttr-surface-2);
 		color: var(--fttr-text);
 		border-color: var(--fttr-border-2);
@@ -378,7 +454,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.fttr-optical-grid {
-		/* Shared optical control cards */
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 		gap: 12px;
@@ -440,7 +515,6 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 	}
 
 	.fttr-code-block {
-		/* Shared pre / diagnostic block */
 		margin: 8px 0 0;
 		padding: 10px 12px;
 		border-radius: var(--fttr-radius-ctl);
@@ -459,17 +533,20 @@ html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog) {
 
 /* Utility typography & semantic helpers */
 .fttr-view .fttr-muted,
-.onu-details-dialog .fttr-muted {
+.onu-details-dialog .fttr-muted,
+.sync-detail-modal .fttr-muted {
 	color: var(--fttr-muted);
 }
 
 .fttr-view .fttr-danger-text,
-.onu-details-dialog .fttr-danger-text {
+.onu-details-dialog .fttr-danger-text,
+.sync-detail-modal .fttr-danger-text {
 	color: var(--fttr-danger);
 }
 
 .fttr-view .fttr-mono,
-.onu-details-dialog .fttr-mono {
+.onu-details-dialog .fttr-mono,
+.sync-detail-modal .fttr-mono {
 	font-family: var(--fttr-mono);
 	font-variant-numeric: tabular-nums;
 }

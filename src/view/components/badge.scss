@@ -5,22 +5,18 @@
 $badge-variants: (
 	"success": (
 		"--fttr-good",
-		"#2dce89",
 		"28%",
 	),
 	"warning": (
 		"--fttr-warn",
-		"#fb6340",
 		"32%",
 	),
 	"danger": (
 		"--fttr-danger",
-		"#f5365c",
 		"32%",
 	),
 	"info": (
 		"--fttr-accent",
-		"#5e72e4",
 		"30%",
 	),
 );
@@ -31,9 +27,9 @@ $badge-variants: (
 	gap: 6px;
 	padding: 3px 9px;
 	border-radius: var(--fttr-radius-ctl, 6px);
-	background: var(--fttr-inset, #f6f9fc);
-	border: 1px solid var(--fttr-border-soft, var(--fttr-border, #dee2e6));
-	color: var(--fttr-text, inherit);
+	background: var(--fttr-inset);
+	border: 1px solid var(--fttr-border);
+	color: var(--fttr-text);
 	font-size: 12px;
 	font-weight: 500;
 	line-height: 1.4;
@@ -47,23 +43,30 @@ $badge-variants: (
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background: var(--fttr-muted, #626f80);
+		background: var(--fttr-muted);
 		flex-shrink: 0;
 	}
 }
 
 @each $name, $variant in $badge-variants {
-	$color: "var(#{list.nth($variant, 1)}, #{list.nth($variant, 2)})";
+	$var-name: list.nth($variant, 1);
+	$mix: list.nth($variant, 2);
 
 	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name}) {
-		border-color: color-mix(in srgb, #{$color} #{list.nth($variant, 3)}, var(--fttr-border, #dee2e6));
+		border-color: color-mix(in srgb, var(#{$var-name}) #{$mix}, var(--fttr-border));
 	}
 
 	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name})::before {
-		background: #{$color};
+		background: var(#{$var-name});
 	}
 }
 
-:is(.fttr-badge-neutral, .hl202-badge-neutral)::before {
-	background: var(--fttr-muted, #626f80);
+:is(.fttr-badge-neutral, .hl202-badge-neutral) {
+	background: var(--fttr-inset);
+	border-color: var(--fttr-border);
+	color: var(--fttr-muted);
+
+	&::before {
+		background: var(--fttr-muted);
+	}
 }

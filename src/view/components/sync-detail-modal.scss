@@ -1,0 +1,66 @@
+@use "../styles/shared" as *;
+
+/* biome-ignore lint/correctness/noUnknownPseudoClass: SCSS global selector */
+:global(.modal:has(.sync-detail-modal)) {
+	max-width: 1150px;
+	width: 90%;
+}
+
+.sync-detail-modal {
+	padding: 4px;
+	width: 100%;
+	max-height: 80vh;
+	overflow-y: auto;
+
+	.modal-header-strip {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 12px 16px;
+		background: var(--fttr-inset);
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+		margin-bottom: 12px;
+	}
+
+	.modal-meta-tags {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 4px;
+	}
+
+	.modal-tab-content {
+		padding: 12px 0;
+	}
+
+	.fttr-card {
+		@include fttr-card(12px 16px);
+		margin-bottom: 12px;
+	}
+
+	.fttr-grid-3 {
+		@include fttr-grid(220px, 12px);
+	}
+
+	.fttr-kv-row {
+		@include fttr-kv-row(4px 0);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.fttr-kv-label {
+		color: var(--fttr-muted);
+	}
+
+	.fttr-pill-label {
+		color: var(--fttr-muted);
+		margin-right: 4px;
+		font-size: 12px;
+	}
+}
