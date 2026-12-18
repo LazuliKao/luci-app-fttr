@@ -58,6 +58,8 @@ export const selectCalibration = async (source: CalibrationMode): Promise<Calibr
 	hmCalibration(await getFttrClient().selectCalibration({ source }));
 export const saveCalibration = async (data: string): Promise<SaveCalibrationResult> =>
 	getFttrClient().saveCalibration({ data });
+export const uploadSmartlinkCert = async (kind: "leaf" | "ca" | "key", dataBase64: string) =>
+	getFttrClient().uploadSmartlinkCert({ kind, data_base64: dataBase64 });
 export const applyCalibration = async (): Promise<ApplyCalibrationResult> =>
 	applyCalibrationResult.parse(
 		await waitForJob(await getFttrClient().applyCalibration(), (value) => {

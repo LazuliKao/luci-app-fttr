@@ -23,6 +23,7 @@ import {
 	saveCalibrationResult,
 	status,
 	syncStatus,
+	uploadSmartlinkCertResult,
 } from "./validators";
 
 export const fttrValidators = {
@@ -58,6 +59,7 @@ export const fttrValidators = {
 	selectCalibration: { parse: (value: unknown) => calibrationDetails.parse(checked(value)) },
 	saveCalibration: { parse: (value: unknown) => saveCalibrationResult.parse(checked(value)) },
 	applyCalibration: { parse: (value: unknown) => jobStart.parse(checked(value)) },
+	uploadSmartlinkCert: { parse: (value: unknown) => uploadSmartlinkCertResult.parse(checked(value)) },
 };
 
 function createClient() {

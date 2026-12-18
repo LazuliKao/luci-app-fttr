@@ -29,6 +29,7 @@ export {
 	OpticalReplySchema as opticalReply,
 	PlatformInfoReplySchema as platformInfo,
 	RestartReplySchema as restartReply,
+	SmartLinkCertUploadReplySchema as uploadSmartlinkCertResult,
 	StatusReplySchema as status,
 	SyncStatusReplySchema as syncStatus,
 } from "./generated/schemas";

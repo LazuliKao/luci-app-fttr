@@ -89,6 +89,9 @@ export const uciDefaults = {
 	smartlink: {
 		enabled: "0",
 		interface: "br-lan",
+		cert_der: "/etc/fttr/smartlink/leaf.der",
+		ca_der: "/etc/fttr/smartlink/ca.der",
+		key_der: "/etc/fttr/smartlink/key.der",
 		allow_expired_certs: "0",
 	},
 	acs_redirect: {

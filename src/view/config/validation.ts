@@ -71,15 +71,6 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 			const length = new TextEncoder().encode(String(row.key || "")).length;
 			if (length < 8 || length > 63) add("wifi", row, "key", _("Password must be 8–63 bytes."));
 		}
-		if (adapters.has("k155-smartlink")) {
-			if (String(row.broadcast ?? "1") === "0") {
-				add("wifi", row, "broadcast", _("K155 SmartLink requires broadcast=1; hidden SSIDs are unsupported."));
-			}
-			const security = String(row.security || "");
-			if (security !== "wpa2-psk") {
-				add("wifi", row, "security", _("K155 SmartLink currently supports wpa2-psk only."));
-			}
-		}
 	}
 	const adaptersByTemplate = new Map<string, Set<string>>();
 	const getAdapters = (template: string): Set<string> => {

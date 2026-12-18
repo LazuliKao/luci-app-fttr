@@ -56,7 +56,8 @@
 					"hl202_exec_start",
 					"select_calibration",
 					"save_calibration",
-					"apply_calibration"
+					"apply_calibration",
+					"upload_smartlink_cert"
 				]
 			},
 			"uci": [

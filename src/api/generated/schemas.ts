@@ -200,6 +200,9 @@ export const PlatformOperationsSchema = z.object({ "optical_control": z.boolean(
 export const PlatformInfoReplySchema = z.object({ "schema_version": z.literal(1), "selection": PlatformSelectionSchema, "platform_id": z.string(), "vendor": z.string(), "model": z.string(), "onus": z.array(PlatformOnuResourceSchema), "operations": PlatformOperationsSchema, "board_name": z.optional(z.string()), "olt_hardware_type": z.optional(z.string()), "olt_hardware_label": z.optional(z.string()), "is_asic": z.optional(z.boolean()) }) satisfies z.ZodMiniType<wire.PlatformInfoReply>;
 export const RegistrationStateSchema = z.union([z.literal("o1_initial"), z.literal("o2_standby"), z.literal("o3_serial_number"), z.literal("o4_ranging"), z.literal("o5_operation"), z.literal("o6_intermittent_lods"), z.literal("o7_emergency_stop")]) satisfies z.ZodMiniType<wire.RegistrationState>;
 export const RestartReplySchema = z.object({ "restarting": z.literal(true) }) satisfies z.ZodMiniType<wire.RestartReply>;
+export const SmartLinkCertKindSchema = z.union([z.literal("leaf"), z.literal("ca"), z.literal("key")]) satisfies z.ZodMiniType<wire.SmartLinkCertKind>;
+export const SmartLinkCertUploadReplySchema = z.union([z.object({ "kind": SmartLinkCertKindSchema, "path": z.string(), "bytes": z.number() }), CommandErrorSchema]) satisfies z.ZodMiniType<wire.SmartLinkCertUploadReply>;
+export const SmartLinkCertUploadRequestSchema = z.object({ "kind": SmartLinkCertKindSchema, "data_base64": z.string() }) satisfies z.ZodMiniType<wire.SmartLinkCertUploadRequest>;
 export const UbusMethodStatsSchema = z.object({ "calls": z.number(), "failures": z.number(), "last_us": z.number(), "max_us": z.number(), "total_us": z.number() }) satisfies z.ZodMiniType<wire.UbusMethodStats>;
 export const SwitchPortStatusSchema = z.object({ "port": z.number(), "interface": z.string(), "carrier": z.boolean(), "status": z.string(), "onu_id": z.optional(z.number()), "onu_sn": z.optional(z.string()), "link_state": z.string(), "reserved_sn": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.SwitchPortStatus>;
 export const WifiMeshStatusSchema = z.object({ "channel_2g": z.union([z.number(), z.null()]), "channel_5g": z.union([z.number(), z.null()]), "bandwidth_5g": z.union([z.string(), z.null()]), "tx_power_pct": z.union([z.number(), z.null()]), "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.WifiMeshStatus>;
@@ -634,6 +637,12 @@ export type SchemaContracts = [
 	Assert<[wire.RegistrationState] extends [z.infer<typeof RegistrationStateSchema>] ? true : false>,
 	Assert<[z.infer<typeof RestartReplySchema>] extends [wire.RestartReply] ? true : false>,
 	Assert<[wire.RestartReply] extends [z.infer<typeof RestartReplySchema>] ? true : false>,
+	Assert<[z.infer<typeof SmartLinkCertKindSchema>] extends [wire.SmartLinkCertKind] ? true : false>,
+	Assert<[wire.SmartLinkCertKind] extends [z.infer<typeof SmartLinkCertKindSchema>] ? true : false>,
+	Assert<[z.infer<typeof SmartLinkCertUploadReplySchema>] extends [wire.SmartLinkCertUploadReply] ? true : false>,
+	Assert<[wire.SmartLinkCertUploadReply] extends [z.infer<typeof SmartLinkCertUploadReplySchema>] ? true : false>,
+	Assert<[z.infer<typeof SmartLinkCertUploadRequestSchema>] extends [wire.SmartLinkCertUploadRequest] ? true : false>,
+	Assert<[wire.SmartLinkCertUploadRequest] extends [z.infer<typeof SmartLinkCertUploadRequestSchema>] ? true : false>,
 	Assert<[z.infer<typeof UbusMethodStatsSchema>] extends [wire.UbusMethodStats] ? true : false>,
 	Assert<[wire.UbusMethodStats] extends [z.infer<typeof UbusMethodStatsSchema>] ? true : false>,
 	Assert<[z.infer<typeof SwitchPortStatusSchema>] extends [wire.SwitchPortStatus] ? true : false>,
