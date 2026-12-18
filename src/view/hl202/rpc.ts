@@ -1,10 +1,16 @@
 import { getFttrClient } from "../../api/client";
 import { waitForJob } from "../../api/jobs";
+import { smartlinkSnapshot } from "../../api/validators";
 import { accountReply, execReply, reportReply, type SourceTarget, type Target } from "../contracts/hl202";
 
 export type { SourceTarget, Target } from "../contracts/hl202";
 
 export const list = async () => getFttrClient().hl202List();
+export const listSubGateways = async () => getFttrClient().subgatewayList();
+export const querySmartlink = async (opticalSn: string) =>
+	smartlinkSnapshot.parse(
+		await waitForJob(await getFttrClient().subgatewaySmartlinkQuery({ optical_sn: opticalSn })),
+	);
 export const readReport = async (target: Target | SourceTarget) =>
 	reportReply.parse(await waitForJob(await getFttrClient().hl202Report({ target })));
 export const readAccounts = async (target: Target) =>

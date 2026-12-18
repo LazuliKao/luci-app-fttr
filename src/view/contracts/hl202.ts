@@ -1,9 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { HlTarget } from "../../api/generated/types";
+import type { HlTarget, SubGatewayDevice as SubGatewayDeviceWire } from "../../api/generated/types";
 
 export { HlCommandResultSchema as commandResult } from "../../api/generated/schemas";
 export { accountReply, deviceList, execReply, reportReply } from "../../api/validators";
 export type Target = Extract<HlTarget, { optical_sn: string }>;
 export type SourceTarget = Extract<HlTarget, { mqtt_mac: string }>;
-export type { HlDevice as DeviceMeta } from "../../api/generated/types";
+export type {
+	HlDevice as DeviceMeta,
+	SubGatewayAdapter,
+	SubGatewayCapabilityField,
+	SubGatewayDeviceInfo,
+	SubGatewayEthernetPort,
+	SubGatewayProtocolCapability,
+	SubGatewaySmartLinkSnapshot,
+	SubGatewayWlanSlot,
+} from "../../api/generated/types";
+export type SubGatewayDevice = SubGatewayDeviceWire;

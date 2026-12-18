@@ -22,6 +22,7 @@ import {
 	restartReply,
 	saveCalibrationResult,
 	status,
+	subGatewayList,
 	syncStatus,
 	uploadSmartlinkCertResult,
 } from "./validators";
@@ -54,6 +55,8 @@ export const fttrValidators = {
 	hl202AccountsStart: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	hl202AccountUpdate: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	hl202ExecStart: { parse: (value: unknown) => jobStart.parse(checked(value)) },
+	subgatewayList: { parse: (value: unknown) => subGatewayList.parse(checked(value)) },
+	subgatewaySmartlinkQuery: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	jobResult: { parse: (value: unknown) => jobChunk.parse(checked(value)) },
 	getCalibration: { parse: (value: unknown) => calibrationDetails.parse(checked(value)) },
 	selectCalibration: { parse: (value: unknown) => calibrationDetails.parse(checked(value)) },

@@ -10,6 +10,8 @@ import {
 	HlExecReplySchema,
 	HlListReplySchema,
 	HlReportReplySchema,
+	SubGatewayListReplySchema,
+	SubGatewaySmartLinkSnapshotSchema,
 	SyncReplySchema,
 } from "./generated/schemas";
 
@@ -74,6 +76,8 @@ function success<T>(schema: { parse(value: unknown): T }) {
 }
 
 export const deviceList = success(HlListReplySchema);
+export const subGatewayList = success(SubGatewayListReplySchema);
+export const smartlinkSnapshot = success(SubGatewaySmartLinkSnapshotSchema);
 export const reportReply = success(HlReportReplySchema);
 export const accountReply = success(HlAccountReplySchema);
 export const execReply = success(HlExecReplySchema);

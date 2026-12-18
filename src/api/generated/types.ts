@@ -235,7 +235,21 @@ export type SmartLinkCertUploadReply = { kind: SmartLinkCertKind, path: string, 
 export type SmartLinkCertUploadRequest = { kind: SmartLinkCertKind, data_base64: string, };
 export type SmartLinkStatus = { enabled: boolean, state: string, port: number, capability: string, active_sessions: number, error?: string | null, };
 export type StatusReply = { ubus?: { [key in string]: UbusMethodStats }, jobs?: JobStats, onu_pinning?: OnuPinning, fpga_status: string, olt_hardware_type?: string, olt_hardware_label?: string, pon_mac?: PonMacStatus, provisioning: SyncStatusReply | null, optical_transceiver: OpticalTransceiverStatus, switch_ports: Array<SwitchPortStatus>, downstream?: DownstreamStatus, sub_gateways: Array<SubGatewayStatus>, telemetry_gateways: Array<TelemetryGatewayInfo>, npu?: NpuStatus, ipc?: IpcStats, };
+export type SubGatewayAdapter = "hl202-mqtt" | "k155-smartlink";
+export type SubGatewayCapabilityField = { name: string, value: string, };
+export type SubGatewayDevice = { optical_sn: string, onu_id: number, model: string, name: string | null, adapter: SubGatewayAdapter, optical_online: boolean, can_execute: boolean, mqtt: MqttSource | null, report_revision: number | null,
+/**
+ * Persistent SmartLink reachability summary (omits MAC/IP/SN secrets).
+ */
+smartlink: DeviceSmartLinkStatus | null, };
+export type SubGatewayDeviceInfo = { sync_code: number | null, non_wifi_sync_code: number | null, protocol_version: number | null, uptime_seconds: number | null, update_cert_cap: number | null, wifi_bands: string | null, standard_capability: string | null, leaf_tags: Array<string>, };
+export type SubGatewayEthernetPort = { port_id: number, enabled: boolean | null, status: string | null, mac: string | null, if_name: string | null, max_bit_rate: number | null, bit_rate: number | null, duplex_mode: string | null, bytes_sent: string | null, bytes_received: string | null, packets_sent: string | null, packets_received: string | null, };
+export type SubGatewayListReply = { schema_version: 1, devices: Array<SubGatewayDevice>, sources: Array<MqttSource>, } | { schema_version: number, error: OpticalError, };
+export type SubGatewayProtocolCapability = { supported_actions: Array<string>, supported_events: Array<string>, };
+export type SubGatewaySmartLinkRequest = { optical_sn: string, };
+export type SubGatewaySmartLinkSnapshot = { sampled_at: number, optical_sn: string, generation: number | null, device_info: SubGatewayDeviceInfo | null, protocol_capability: SubGatewayProtocolCapability | null, device_capability: Array<SubGatewayCapabilityField>, ethernet_ports: Array<SubGatewayEthernetPort>, wlan_slots: Array<SubGatewayWlanSlot>, errors: Array<string>, };
 export type SubGatewayStatus = { onu_id: number, vendor: string, model: string, serial_number: string, state: RegistrationState, pon_mode?: string, upstream_phy_rate_gbps?: number, business_status: BusinessStatus, omci_auth?: OmciAuthStatus, management: ManagementStatus | null, provisioning: ProvisioningStatus | null, services: Array<SyncItem>, ssids: Array<SyncItem>, wifi_sync: WifiSync, identity: OnuIdentity | null, identity_age_seconds: number | null, identity_current: boolean, fiber_distance_m: number | null, ranging_delay_rtd_ns: number | null, equalization_delay_bits: number | null, optical_rx_power_dbm: number | null, optical_tx_power_dbm: number | null, firmware_version: string, hardware_version: string, uptime_seconds: number | null, fec?: FecStatus, data_path: DataPathStatus, wifi_mesh: WifiMeshStatus, connected_clients: Array<MeshClientStatus> | null, measurements: { [key in string]: MeasurementEvidence }, };
+export type SubGatewayWlanSlot = { wl_inst: number | null, status: string | null, ssid_length: number | null, has_bssid: boolean, };
 export type SwitchPortStatus = { port: number, interface: string, carrier: boolean, status: string, onu_id?: number, onu_sn?: string, link_state: string, reserved_sn?: string, };
 export type SyncAction = "plan" | "apply" | "management_plan" | "management_apply" | "reset_state" | "reconcile" | "retry";
 export type SyncChange = { name: string, desired: string, };

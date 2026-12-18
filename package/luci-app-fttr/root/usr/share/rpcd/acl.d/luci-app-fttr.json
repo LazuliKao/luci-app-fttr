@@ -18,6 +18,7 @@
 					"npu_status",
 					"mib_result",
 					"hl202_list",
+					"subgateway_list",
 					"job_result",
 					"get_calibration"
 				],
@@ -54,6 +55,7 @@
 					"hl202_accounts_start",
 					"hl202_account_update",
 					"hl202_exec_start",
+					"subgateway_smartlink_query",
 					"select_calibration",
 					"save_calibration",
 					"apply_calibration",

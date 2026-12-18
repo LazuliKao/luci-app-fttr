@@ -42,7 +42,7 @@
 	},
 	"admin/network/fttr/hl202": {
 		"depends": { "fs": { "/var/run/fttr-capabilities/hl202": "file" } },
-		"title": "HL202 management",
+		"title": "Sub-gateway management",
 		"order": 35,
 		"action": { "type": "view", "path": "fttr/hl202" }
 	},

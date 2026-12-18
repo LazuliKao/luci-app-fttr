@@ -13,5 +13,6 @@ _("Configuration");
 _("Synchronization");
 _("Hardware status");
 _("Optical calibration");
-_("HL202 management");
+_("Sub-gateway management");
+_("Sub-gateway extended capability management");
 _("About");

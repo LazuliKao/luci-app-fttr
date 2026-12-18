@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { fttrValidators } from "../src/api/client";
 import { fttrMethods } from "../src/api/generated/luci-client";
+import { smartlinkSnapshot } from "../src/api/validators";
 
 const target = process.env.FTTR_SSH_TARGET;
 if (!target || target.startsWith("-")) throw new Error("Set FTTR_SSH_TARGET to the router SSH destination");
@@ -26,6 +27,7 @@ for (const [method, validator] of [
 	["config_check", fttrValidators.configCheck],
 	["npu_status", fttrValidators.npuStatus],
 	["hl202_list", fttrValidators.hl202List],
+	["subgateway_list", fttrValidators.subgatewayList],
 	["get_calibration", fttrValidators.getCalibration],
 ] as const) {
 	test(`live ${method} satisfies the frontend contract`, () => {
@@ -42,6 +44,35 @@ for (const [method, validator] of [
 		}
 	});
 }
+
+test("live SmartLink on-demand snapshot satisfies the frontend contract", async () => {
+	const list = fttrValidators.subgatewayList.parse(JSON.parse(remote("ubus call fttr subgateway_list")));
+	const device = list.devices.find((item) => item.adapter === "k155-smartlink");
+	if (!device) return;
+	const start = JSON.parse(
+		remote(`ubus call fttr subgateway_smartlink_query '${JSON.stringify({ optical_sn: device.optical_sn })}'`),
+	) as { job?: string };
+	if (!start.job) return;
+	try {
+		for (let attempt = 0; attempt < 30; attempt++) {
+			const reply = JSON.parse(
+				remote(`ubus call fttr job_result '${JSON.stringify({ job: start.job, chunk: 0 })}'`),
+			) as { status?: string; data?: string; chunks?: number };
+			if (reply.status === "pending") {
+				await new Promise((resolve) => setTimeout(resolve, 200));
+				continue;
+			}
+			assert.equal(reply.status, "ready");
+			assert.equal(reply.chunks, 1);
+			const snapshot = JSON.parse(Buffer.from(reply.data ?? "", "base64").toString("utf8"));
+			smartlinkSnapshot.parse(snapshot);
+			return;
+		}
+		assert.fail("SmartLink snapshot job did not become ready");
+	} finally {
+		remote(`ubus call fttr job_release '${JSON.stringify({ job: start.job })}'`);
+	}
+});
 
 test("live native methods match the generated SDK for enabled features", () => {
 	const capabilities = fttrValidators.getCapabilities.parse(JSON.parse(remote("ubus call fttr get_capabilities")));
