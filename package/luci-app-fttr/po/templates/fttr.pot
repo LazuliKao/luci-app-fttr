@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-18 10:27+0800\n"
+"POT-Creation-Date: 2026-12-19 22:02+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -179,6 +179,9 @@ msgstr ""
 msgid "Account data is unavailable."
 msgstr ""
 
+msgid "ACS & Protocols"
+msgstr ""
+
 msgid "ACS bootstrap"
 msgstr ""
 
@@ -188,13 +191,22 @@ msgstr ""
 msgid "ACS listener"
 msgstr ""
 
+msgid "ACS Listener"
+msgstr ""
+
 msgid "ACS redirect"
+msgstr ""
+
+msgid "ACS Redirect"
 msgstr ""
 
 msgid "ACS redirect rules (FTTR ONUs)"
 msgstr ""
 
 msgid "ACS URL"
+msgstr ""
+
+msgid "Actions"
 msgstr ""
 
 msgid "Active"
@@ -218,13 +230,22 @@ msgstr ""
 msgid "Active rules"
 msgstr ""
 
+msgid "Active Rules"
+msgstr ""
+
 msgid "Active sessions"
+msgstr ""
+
+msgid "Active Sessions"
 msgstr ""
 
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr ""
 
 msgid "Adapter recommendation"
+msgstr ""
+
+msgid "Adapters"
 msgstr ""
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
@@ -266,6 +287,9 @@ msgstr ""
 msgid "Advanced Settings"
 msgstr ""
 
+msgid "Advanced Telemetry & Rules"
+msgstr ""
+
 msgid "Advertise isolated management gateway (DHCP Option 3)"
 msgstr ""
 
@@ -277,9 +301,6 @@ msgid ""
 "br-tr069 while keeping firewall forwarding rejected, so FTTR ONUs pointing "
 "to arbitrary external ACS IPs (e.g. 10.x.x.x) send packets to prerouting "
 "DNAT without modifying ONU settings."
-msgstr ""
-
-msgid "Affected items"
 msgstr ""
 
 msgid "ago"
@@ -601,6 +622,9 @@ msgstr ""
 msgid "Bridge members"
 msgstr ""
 
+msgid "Bridge MQTT Access"
+msgstr ""
+
 msgid "Bridge offload mask"
 msgstr ""
 
@@ -639,6 +663,9 @@ msgstr ""
 msgid "Business provisioning"
 msgstr ""
 
+msgid "Business Provisioning & Items"
+msgstr ""
+
 msgid ""
 "Business service will be interrupted during reboot. The request is sent once "
 "only; do not blindly retry if its result is unknown."
@@ -650,9 +677,6 @@ msgid ""
 msgstr ""
 
 msgid "Bytes"
-msgstr ""
-
-msgid "Cache"
 msgstr ""
 
 msgid "Cached identity"
@@ -847,6 +871,9 @@ msgstr ""
 msgid "Configuration item"
 msgstr ""
 
+msgid "Configuration Items"
+msgstr ""
+
 msgid "Configuration loaded; device synchronization is tracked below"
 msgstr ""
 
@@ -858,6 +885,9 @@ msgstr ""
 msgid ""
 "Configuration status only; clients may need to renew DHCP leases. Verify DNS "
 "and CWMP separately."
+msgstr ""
+
+msgid "Configure"
 msgstr ""
 
 msgid "Configure %s"
@@ -1073,10 +1103,16 @@ msgstr ""
 msgid "Current registration"
 msgstr ""
 
+msgid "Custom bridge interface…"
+msgstr ""
+
 msgid "Custom calibration data"
 msgstr ""
 
 msgid "CWMP"
+msgstr ""
+
+msgid "CWMP / MQTT"
 msgstr ""
 
 msgid "CWMP boot"
@@ -1164,6 +1200,9 @@ msgid "Details"
 msgstr ""
 
 msgid "Device"
+msgstr ""
+
+msgid "Device / SN"
 msgstr ""
 
 msgid "Device already configured."
@@ -1375,10 +1414,10 @@ msgstr ""
 msgid "Each SSID can only be bound to one network per template."
 msgstr ""
 
-msgid "Edit to repair"
+msgid "Edit"
 msgstr ""
 
-msgid "Effect uncertain"
+msgid "Edit to repair"
 msgstr ""
 
 msgid "Effective data size: %s bytes"
@@ -1786,9 +1825,6 @@ msgstr ""
 msgid "FPGA version SHA-256"
 msgstr ""
 
-msgid "Fresh discovery"
-msgstr ""
-
 msgid "From ONU (controller RX)"
 msgstr ""
 
@@ -1850,6 +1886,9 @@ msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
 msgstr ""
 
 msgid "FTTR overview"
+msgstr ""
+
+msgid "FTTR Sub-gateways Overview"
 msgstr ""
 
 msgid "FTTR synchronization"
@@ -1924,6 +1963,9 @@ msgid "Group"
 msgstr ""
 
 msgid "Group / template"
+msgstr ""
+
+msgid "Group / Template"
 msgstr ""
 
 msgid "Group is used by devices. Reassign those devices before deleting it."
@@ -2240,9 +2282,6 @@ msgstr ""
 msgid "Last updated"
 msgstr ""
 
-msgid "Last verified"
-msgstr ""
-
 msgid "Last write: %s"
 msgstr ""
 
@@ -2283,6 +2322,9 @@ msgid "Link up"
 msgstr ""
 
 msgid "Listen port"
+msgstr ""
+
+msgid "Listening"
 msgstr ""
 
 msgid ""
@@ -2420,6 +2462,9 @@ msgstr ""
 msgid "Managed bridge interface for FTTR logical devices (default: %s)"
 msgstr ""
 
+msgid "Managed Objects & Intent"
+msgstr ""
+
 msgid "Managed objects and lifecycle intent"
 msgstr ""
 
@@ -2457,6 +2502,9 @@ msgid "Management IPv4 address/prefix"
 msgstr ""
 
 msgid "management network"
+msgstr ""
+
+msgid "Management network"
 msgstr ""
 
 msgid "Management operation started; status is refreshed below."
@@ -2502,9 +2550,6 @@ msgid "Master LAN DHCP (NAT)"
 msgstr ""
 
 msgid "Master switch for FTTR port NPU hardware acceleration admission"
-msgstr ""
-
-msgid "Matched"
 msgstr ""
 
 msgid "Matching loaded objects: %d of %d"
@@ -2676,6 +2721,11 @@ msgid "nftables redirect rules"
 msgstr ""
 
 msgid "No"
+msgstr ""
+
+msgid ""
+"No additional ACS or MQTT transport redirect rules configured for this "
+"sub-gateway."
 msgstr ""
 
 msgid "No bound hardware flows in this snapshot."
@@ -3200,6 +3250,9 @@ msgstr ""
 msgid "Overview & Control"
 msgstr ""
 
+msgid "Overview & Sub-gateways"
+msgstr ""
+
 msgid "Owner temperature compensation"
 msgstr ""
 
@@ -3257,9 +3310,6 @@ msgid "Pending / not applied"
 msgstr ""
 
 msgid "Pending apply"
-msgstr ""
-
-msgid "Pending cleanup"
 msgstr ""
 
 msgid "Pending configuration changes"
@@ -3394,9 +3444,6 @@ msgstr ""
 msgid "Provisioning details"
 msgstr ""
 
-msgid "Provisioning is disabled"
-msgstr ""
-
 msgid "provisioning policy"
 msgstr ""
 
@@ -3480,9 +3527,6 @@ msgstr ""
 msgid ""
 "Read-only observed register diagnostics. Sampling is limited to 120 samples "
 "and 60 seconds; it stops when this panel becomes inactive."
-msgstr ""
-
-msgid "Readback verified"
 msgstr ""
 
 msgid "Reading"
@@ -3574,6 +3618,9 @@ msgid "Recovering"
 msgstr ""
 
 msgid "Recovery"
+msgstr ""
+
+msgid "Redirect & Hijack"
 msgstr ""
 
 msgid "Redirect ACS target"
@@ -3882,9 +3929,6 @@ msgstr ""
 msgid "Scan multi-list support"
 msgstr ""
 
-msgid "Schema"
-msgstr ""
-
 msgid "SCN capability"
 msgstr ""
 
@@ -3995,6 +4039,9 @@ msgstr ""
 msgid "Service"
 msgstr ""
 
+msgid "Service IP"
+msgstr ""
+
 msgid "Service IP / Netmask"
 msgstr ""
 
@@ -4011,6 +4058,9 @@ msgid "Settings verified"
 msgstr ""
 
 msgid "Settling"
+msgstr ""
+
+msgid "Setup"
 msgstr ""
 
 msgid "SHA-256 checksum"
@@ -4057,6 +4107,9 @@ msgid ""
 msgstr ""
 
 msgid "SmartLink transport"
+msgstr ""
+
+msgid "SmartLink Transport"
 msgstr ""
 
 msgid "SmartLink unavailable"
@@ -4149,9 +4202,6 @@ msgstr ""
 msgid "Standard capability"
 msgstr ""
 
-msgid "Start configuration delivery for this device"
-msgstr ""
-
 msgid "Start sampling"
 msgstr ""
 
@@ -4168,9 +4218,6 @@ msgid "State"
 msgstr ""
 
 msgid "Status"
-msgstr ""
-
-msgid "Status refresh failed: %s"
 msgstr ""
 
 msgid "Status unavailable"
@@ -4192,6 +4239,9 @@ msgid "Stored file (selection and application are separate)"
 msgstr ""
 
 msgid "Sub-gateway %s — %s"
+msgstr ""
+
+msgid "Sub-gateway details: %s"
 msgstr ""
 
 msgid "Sub-gateway device"
@@ -4264,6 +4314,9 @@ msgstr ""
 msgid "Switch"
 msgstr ""
 
+msgid "Sync"
+msgstr ""
+
 msgid "Sync now"
 msgstr ""
 
@@ -4271,6 +4324,9 @@ msgid "Synchronization"
 msgstr ""
 
 msgid "Synchronization mode"
+msgstr ""
+
+msgid "Synchronization State"
 msgstr ""
 
 msgid ""
@@ -4351,9 +4407,6 @@ msgid "Template workspace"
 msgstr ""
 
 msgid "Templates"
-msgstr ""
-
-msgid "Terminal reply"
 msgstr ""
 
 msgid "Terminal search results"
@@ -4475,9 +4528,6 @@ msgstr ""
 msgid "This calibration profile requires the factory-table page."
 msgstr ""
 
-msgid "This device already has an active synchronization operation"
-msgstr ""
-
 msgid "This disconnects all ONUs on this PON. Apply these settings?"
 msgstr ""
 
@@ -4580,6 +4630,9 @@ msgstr ""
 msgid "Total code words"
 msgstr ""
 
+msgid "TR069 Management"
+msgstr ""
+
 msgid "TR069 management (br-tr069)"
 msgstr ""
 
@@ -4614,6 +4667,9 @@ msgid "Transmitted packets"
 msgstr ""
 
 msgid "Transmitter"
+msgstr ""
+
+msgid "Transport & Bootstrap"
 msgstr ""
 
 msgid "Transport observations"
@@ -4843,9 +4899,6 @@ msgstr ""
 msgid "Verified"
 msgstr ""
 
-msgid "Verified revision"
-msgstr ""
-
 msgid "Verifying"
 msgstr ""
 
@@ -4859,6 +4912,9 @@ msgid "View all observed objects"
 msgstr ""
 
 msgid "View Factory parameters"
+msgstr ""
+
+msgid "View MIB"
 msgstr ""
 
 msgid "View OMCI / MIB details"
@@ -5046,16 +5102,10 @@ msgstr ""
 msgid "WLAN slots (SmartLink)"
 msgstr ""
 
-msgid "Write attempted"
-msgstr ""
-
 msgid "Write permission is required to reboot an ONU."
 msgstr ""
 
 msgid "Write settings and execution"
-msgstr ""
-
-msgid "Write verified"
 msgstr ""
 
 msgid "Writing"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-18 10:27+0800\n"
+"POT-Creation-Date: 2026-12-19 22:02+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -104,13 +104,13 @@ msgid "%s bytes"
 msgstr "%s 字节"
 
 msgid "%s installed to %s"
-msgstr ""
+msgstr "%s 已安装到 %s"
 
 msgid "%s or *"
 msgstr "%s 或 *"
 
 msgid "%s: file exceeds 48 KiB limit."
-msgstr ""
+msgstr "%s：文件超过 48 KiB 限制。"
 
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
@@ -179,6 +179,9 @@ msgstr "接入模式"
 msgid "Account data is unavailable."
 msgstr "账户数据不可用。"
 
+msgid "ACS & Protocols"
+msgstr "ACS 与协议"
+
 msgid "ACS bootstrap"
 msgstr "ACS 引导配置"
 
@@ -188,7 +191,13 @@ msgstr "ACS 主动连接请求"
 msgid "ACS listener"
 msgstr "ACS 监听器"
 
+msgid "ACS Listener"
+msgstr "ACS 监听"
+
 msgid "ACS redirect"
+msgstr "ACS 重定向"
+
+msgid "ACS Redirect"
 msgstr "ACS 重定向"
 
 msgid "ACS redirect rules (FTTR ONUs)"
@@ -196,6 +205,9 @@ msgstr "ACS 重定向规则（FTTR ONU）"
 
 msgid "ACS URL"
 msgstr "ACS URL"
+
+msgid "Actions"
+msgstr "操作"
 
 msgid "Active"
 msgstr "已启用"
@@ -218,14 +230,23 @@ msgstr "当前模式"
 msgid "Active rules"
 msgstr "生效规则"
 
+msgid "Active Rules"
+msgstr "活动规则"
+
 msgid "Active sessions"
-msgstr ""
+msgstr "活动会话"
+
+msgid "Active Sessions"
+msgstr "活动会话"
 
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr "实际 OMCI GEM / VLAN 清单"
 
 msgid "Adapter recommendation"
 msgstr "适配器推荐"
+
+msgid "Adapters"
+msgstr "适配器"
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
 msgstr "ADC 诊断多项式转换系数（偏移 %s）"
@@ -266,6 +287,9 @@ msgstr "高级诊断 / 原始配置（JSON）"
 msgid "Advanced Settings"
 msgstr "高级设置"
 
+msgid "Advanced Telemetry & Rules"
+msgstr "高级遥测与规则"
+
 msgid "Advertise isolated management gateway (DHCP Option 3)"
 msgstr "下发隔离管理网关（DHCP Option 3）"
 
@@ -280,9 +304,6 @@ msgid ""
 msgstr ""
 "在 br-tr069 管理桥下发控制器管理 IP 作为默认网关（DHCP Option 3），同时保持防火墙 forward 为 "
 "REJECT，使指向外部任意 ACS IP（如 10.x.x.x）的 FTTR ONU 无需改配即可进入 prerouting DNAT 劫持。"
-
-msgid "Affected items"
-msgstr "受影响条目"
 
 msgid "ago"
 msgstr "之前"
@@ -323,7 +344,7 @@ msgid "All slots"
 msgstr "全部槽位"
 
 msgid "Allow expired client certificates (diagnostic)"
-msgstr ""
+msgstr "允许过期的客户端证书（诊断）"
 
 msgid "Allow OpenWrt OMCI writes"
 msgstr "允许 OpenWrt OMCI 写入"
@@ -350,13 +371,13 @@ msgid "Another operation is in progress."
 msgstr "另一个操作正在进行中。"
 
 msgid "Antenna mode"
-msgstr ""
+msgstr "天线模式"
 
 msgid "AP config backup support"
-msgstr ""
+msgstr "AP 配置备份支持"
 
 msgid "AP lock support"
-msgstr ""
+msgstr "AP 锁定支持"
 
 msgid "AP receive link rate"
 msgstr "AP 接收链路速率"
@@ -365,7 +386,7 @@ msgid "AP transmit link rate"
 msgstr "AP 发送链路速率"
 
 msgid "AP Wi-Fi modify support"
-msgstr ""
+msgstr "AP Wi-Fi 修改支持"
 
 msgid ""
 "Application confirms the checked I2C sequence, not full register readback, "
@@ -462,7 +483,7 @@ msgid "Auto detection order"
 msgstr "自动检测顺序"
 
 msgid "Auto down support"
-msgstr ""
+msgstr "自动关闭支持"
 
 msgid "Automatic"
 msgstr "自动"
@@ -511,7 +532,7 @@ msgid "Backend topology issues"
 msgstr "后端拓扑问题"
 
 msgid "Background scan capability"
-msgstr ""
+msgstr "后台扫描能力"
 
 msgid "Band"
 msgstr "频段"
@@ -556,7 +577,7 @@ msgid "bit 28"
 msgstr "第 28 位"
 
 msgid "Bit rate"
-msgstr ""
+msgstr "比特率"
 
 msgid "Blocked"
 msgstr "已阻塞"
@@ -607,6 +628,9 @@ msgstr "网桥 MAC"
 msgid "Bridge members"
 msgstr "桥接成员"
 
+msgid "Bridge MQTT Access"
+msgstr "桥接 MQTT 访问"
+
 msgid "Bridge offload mask"
 msgstr "桥接卸载掩码"
 
@@ -623,7 +647,7 @@ msgid "Broker"
 msgstr "Broker"
 
 msgid "BSSID reported"
-msgstr ""
+msgstr "BSSID 已报告"
 
 msgid ""
 "Built-in data may be explicitly selected or chosen by automatic fallback. A "
@@ -645,6 +669,9 @@ msgstr "业务授权"
 msgid "Business provisioning"
 msgstr "业务配置"
 
+msgid "Business Provisioning & Items"
+msgstr "业务配置与项目"
+
 msgid ""
 "Business service will be interrupted during reboot. The request is sent once "
 "only; do not blindly retry if its result is unknown."
@@ -657,9 +684,6 @@ msgstr "默认情况下，多余的 WLAN 仅被禁用并保留。删除对象属
 
 msgid "Bytes"
 msgstr "字节数"
-
-msgid "Cache"
-msgstr "缓存"
 
 msgid "Cached identity"
 msgstr "已缓存的设备标识"
@@ -725,7 +749,7 @@ msgid "Candidate uses a built-in historical calibration sample"
 msgstr "候选使用内置的历史校准样本"
 
 msgid "Capability"
-msgstr ""
+msgstr "能力"
 
 msgid "Carrier"
 msgstr "载波"
@@ -745,7 +769,7 @@ msgid "Center selected device"
 msgstr "居中选中设备"
 
 msgid "Certificate update capability"
-msgstr ""
+msgstr "证书更新能力"
 
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
@@ -783,7 +807,7 @@ msgid "Clear output"
 msgstr "清空输出"
 
 msgid "Click or drag file here"
-msgstr ""
+msgstr "点击或拖拽文件至此"
 
 msgid "Click to copy full SHA-256"
 msgstr "点击复制完整 SHA-256"
@@ -801,10 +825,10 @@ msgid "Client MAC"
 msgstr "客户端 MAC"
 
 msgid "Client trust CA"
-msgstr ""
+msgstr "客户端信任 CA"
 
 msgid "Client trust CA certificate (DER)"
-msgstr ""
+msgstr "客户端信任 CA 证书 (DER)"
 
 msgid "Close"
 msgstr "关闭"
@@ -853,6 +877,9 @@ msgstr "无法打开此配置的编辑器。"
 msgid "Configuration item"
 msgstr "配置项"
 
+msgid "Configuration Items"
+msgstr "配置项"
+
 msgid "Configuration loaded; device synchronization is tracked below"
 msgstr "配置已加载，设备同步进度见下方"
 
@@ -865,6 +892,9 @@ msgid ""
 "Configuration status only; clients may need to renew DHCP leases. Verify DNS "
 "and CWMP separately."
 msgstr "这里只显示配置状态；客户端可能需要更新 DHCP 租约。请分别验证 DNS 和 CWMP。"
+
+msgid "Configure"
+msgstr "配置"
 
 msgid "Configure %s"
 msgstr "配置 %s"
@@ -920,10 +950,10 @@ msgid "Controller hardware"
 msgstr "控制器硬件"
 
 msgid "Controller IPv4 (optional)"
-msgstr ""
+msgstr "控制器 IPv4（可选）"
 
 msgid "Controller MAC (optional)"
-msgstr ""
+msgstr "控制器 MAC（可选）"
 
 msgid "Controller status"
 msgstr "控制器状态"
@@ -1007,7 +1037,7 @@ msgstr "未能完成连接请求。请检查管理网络和端口。"
 msgid ""
 "Could not resolve an IP address for the configured Connection Request MAC "
 "from DHCP leases or ARP."
-msgstr ""
+msgstr "无法从 DHCP 租约或 ARP 解析为配置的 Connection Request MAC 分配的 IP 地址。"
 
 msgid ""
 "Could not validate this draft. Check that the FTTR service supports "
@@ -1029,7 +1059,7 @@ msgid ""
 msgstr "计数来自最近完成的15分钟PM区间，并非实时或累计流量。"
 
 msgid "CPE Connection Request MAC"
-msgstr ""
+msgstr "CPE 连接请求 MAC"
 
 msgid "CPE Connection Request password"
 msgstr "CPE 连接请求密码"
@@ -1081,11 +1111,17 @@ msgstr "当前非空 FOE 表项数"
 msgid "Current registration"
 msgstr "当前注册状态"
 
+msgid "Custom bridge interface…"
+msgstr "自定义网桥接口…"
+
 msgid "Custom calibration data"
 msgstr "自定义校准数据"
 
 msgid "CWMP"
 msgstr "CWMP"
+
+msgid "CWMP / MQTT"
+msgstr "CWMP / MQTT"
 
 msgid "CWMP boot"
 msgstr "CWMP 启动状态"
@@ -1174,6 +1210,9 @@ msgstr "详情"
 msgid "Device"
 msgstr "设备"
 
+msgid "Device / SN"
+msgstr "设备 / 序列号"
+
 msgid "Device already configured."
 msgstr "设备已配置。"
 
@@ -1184,7 +1223,7 @@ msgid "Device binding changed; this result is stale."
 msgstr "设备绑定已变更，此结果已过期。"
 
 msgid "Device capability (GetDeviceCapability)"
-msgstr ""
+msgstr "设备能力 (GetDeviceCapability)"
 
 msgid "Device identification"
 msgstr "设备标识"
@@ -1193,10 +1232,10 @@ msgid "Device identity"
 msgstr "设备身份"
 
 msgid "Device info (GetDeviceInfo)"
-msgstr ""
+msgstr "设备信息 (GetDeviceInfo)"
 
 msgid "Device info is unavailable."
-msgstr ""
+msgstr "设备信息不可用。"
 
 msgid "Device is offline or no longer registered; refresh status and retry."
 msgstr "设备离线或已不再注册；刷新状态并重试。"
@@ -1234,7 +1273,7 @@ msgstr "DHCP 起始偏移"
 msgid ""
 "Diagnostic compatibility option for legacy factory HiLink certificates whose "
 "validity window has expired; chain and signature checks remain enforced."
-msgstr ""
+msgstr "用于已过期的旧版工厂 HiLink 证书的兼容性选项；链和签名检查仍然强制执行。"
 
 msgid "Diagnostic measurement channel"
 msgstr "诊断测量通道"
@@ -1291,7 +1330,7 @@ msgid "Discovering management WAN"
 msgstr "发现管理 WAN"
 
 msgid "Discovery interface"
-msgstr ""
+msgstr "发现接口"
 
 msgid "Dispatching to %s (timeout: %s s)..."
 msgstr "正在下发至 %s（超时：%s 秒）..."
@@ -1332,7 +1371,7 @@ msgid "Draft passed validation"
 msgstr "草稿已通过验证"
 
 msgid "Drag & drop certificates"
-msgstr ""
+msgstr "拖放证书"
 
 msgid "Drag mode"
 msgstr "拖动模式"
@@ -1355,6 +1394,8 @@ msgid ""
 "Drop or select .der or .pem files (PEM chains and PKCS#1/PKCS#8 keys are "
 "converted to DER automatically, with 0600 permissions applied to key.der)."
 msgstr ""
+"拖放或选择 .der 或 .pem 文件（PEM 链和 PKCS#1/PKCS#8 密钥会自动转换为 DER，并对 key.der 应用 0600 "
+"权限）。"
 
 msgid "Duplex"
 msgstr "双工"
@@ -1385,11 +1426,11 @@ msgstr ""
 msgid "Each SSID can only be bound to one network per template."
 msgstr "每个模板中，同一个 SSID 只能绑定到一个网络。"
 
+msgid "Edit"
+msgstr "编辑"
+
 msgid "Edit to repair"
 msgstr "编辑修复"
-
-msgid "Effect uncertain"
-msgstr "生效结果不确定"
 
 msgid "Effective data size: %s bytes"
 msgstr "有效数据大小：%s 字节"
@@ -1445,7 +1486,7 @@ msgid "Enable rule"
 msgstr "启用规则"
 
 msgid "Enable SmartLink listener"
-msgstr ""
+msgstr "启用 SmartLink 监听器"
 
 msgid ""
 "Enable staged configuration writes over the OpenWrt private OMCI channel. "
@@ -1497,7 +1538,7 @@ msgid "Enter a VLAN ID in 1–4094."
 msgstr "请输入 1–4094 之间的 VLAN ID。"
 
 msgid "Enter an absolute file path without '..' or whitespace."
-msgstr ""
+msgstr "输入不带 '..' 或空白的绝对文件路径。"
 
 msgid "Enter an exact ASCII DNS name with valid labels (no wildcard)."
 msgstr "请输入标签有效的精确 ASCII 域名（不支持通配符）。"
@@ -1555,13 +1596,13 @@ msgid "Ethernet / MAC"
 msgstr "以太网 / MAC"
 
 msgid "Ethernet LAN ports"
-msgstr ""
+msgstr "以太网 LAN 端口"
 
 msgid "Ethernet ports (SmartLink)"
-msgstr ""
+msgstr "以太网端口 (SmartLink)"
 
 msgid "Ethernet traffic"
-msgstr ""
+msgstr "以太网流量"
 
 msgid "EtherType code"
 msgstr "以太网类型码 (EtherType)"
@@ -1695,7 +1736,7 @@ msgstr "FEC 秒数"
 msgid ""
 "Fetched on demand over the active SmartLink session; values are not cached "
 "by the backend."
-msgstr ""
+msgstr "通过活动 SmartLink 会话按需获取；后端不缓存这些值。"
 
 msgid "FiberHome interfaces"
 msgstr "FiberHome 接口"
@@ -1801,9 +1842,6 @@ msgstr "FPGA总开关"
 msgid "FPGA version SHA-256"
 msgstr "FPGA 版本 SHA-256"
 
-msgid "Fresh discovery"
-msgstr "重新发现"
-
 msgid "From ONU (controller RX)"
 msgstr "来自 ONU（控制器接收）"
 
@@ -1853,7 +1891,7 @@ msgid "FTTR downstream bridge port limit"
 msgstr "FTTR 下行桥接端口限制"
 
 msgid "FTTR edge ONT"
-msgstr ""
+msgstr "FTTR 边缘 ONT"
 
 msgid "FTTR hardware status"
 msgstr "FTTR 硬件状态"
@@ -1866,6 +1904,9 @@ msgstr "FTTR ONU 到非 FTTR 端口，包括同一桥接上的以太网"
 
 msgid "FTTR overview"
 msgstr "FTTR 概览"
+
+msgid "FTTR Sub-gateways Overview"
+msgstr "FTTR 子网关概览"
 
 msgid "FTTR synchronization"
 msgstr "FTTR 配置同步"
@@ -1892,7 +1933,7 @@ msgid "Generated ACS URL"
 msgstr "生成的 ACS URL"
 
 msgid "generation"
-msgstr ""
+msgstr "代"
 
 msgid "Generic G.988 Bridge"
 msgstr "通用 G.988 桥接"
@@ -1941,6 +1982,9 @@ msgstr "分组"
 msgid "Group / template"
 msgstr "组 / 模板"
 
+msgid "Group / Template"
+msgstr "组 / 模板"
+
 msgid "Group is used by devices. Reassign those devices before deleting it."
 msgstr "该组仍被设备使用。请先将这些设备分配到其他组，再删除此组。"
 
@@ -1984,7 +2028,7 @@ msgid "Heartbeat"
 msgstr "心跳计数"
 
 msgid "Heartbeat age"
-msgstr ""
+msgstr "心跳年龄"
 
 msgid "High (> -3 dBm; normal -8 to -27 dBm)"
 msgstr "过高（> -3 dBm；正常 -8 至 -27 dBm）"
@@ -2042,7 +2086,7 @@ msgid "Idle"
 msgstr "空闲"
 
 msgid "iFit statistics capability"
-msgstr ""
+msgstr "iFit 统计能力"
 
 msgid ""
 "ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms "
@@ -2117,7 +2161,7 @@ msgid "Installs / Deletes / Rejected"
 msgstr "安装 / 删除 / 拒绝"
 
 msgid "Interface"
-msgstr ""
+msgstr "接口"
 
 msgid "Interface / Source MAC / MTU pools"
 msgstr "接口 / 源 MAC / MTU 资源池"
@@ -2185,7 +2229,7 @@ msgstr "JSON 下载已开始"
 msgid ""
 "K155 SmartLink supports WLAN provisioning only; WAN networks are "
 "unsupported."
-msgstr ""
+msgstr "K155 SmartLink 仅支持 WLAN 配置；不支持 WAN 网络。"
 
 msgid "Keep current key"
 msgstr "保持当前密钥"
@@ -2236,7 +2280,7 @@ msgid "Last Inform: %s"
 msgstr "最后通知：%s"
 
 msgid "Last live query"
-msgstr ""
+msgstr "最后一次实时查询"
 
 msgid "Last observed"
 msgstr "上次观测"
@@ -2259,9 +2303,6 @@ msgstr "最后更新 / 任务"
 msgid "Last updated"
 msgstr "最后更新"
 
-msgid "Last verified"
-msgstr "最近校验"
-
 msgid "Last write: %s"
 msgstr "上次写入：%s"
 
@@ -2272,7 +2313,7 @@ msgid "Layer 2 hardware bridging between FTTR ONUs on the same bridge"
 msgstr "同一网桥下从网关之间的二层硬件桥接"
 
 msgid "Leaf cert"
-msgstr ""
+msgstr "叶证书"
 
 msgid "Learned"
 msgstr "已学习"
@@ -2293,7 +2334,7 @@ msgid "Leave unchanged"
 msgstr "保持不变"
 
 msgid "Link"
-msgstr ""
+msgstr "链接"
 
 msgid "Link down"
 msgstr "链路断开"
@@ -2303,6 +2344,9 @@ msgstr "链路已连接"
 
 msgid "Listen port"
 msgstr "监听端口"
+
+msgid "Listening"
+msgstr "监听"
 
 msgid ""
 "Lists supported devices registered on the optical link, including devices "
@@ -2320,7 +2364,7 @@ msgid "Live NPU data is unavailable. Previous readings are stale."
 msgstr "无法获取 NPU 实时数据，先前读数已失效。"
 
 msgid "Live SmartLink query"
-msgstr ""
+msgstr "实时 SmartLink 查询"
 
 msgid "Live status is unavailable. The displayed data may be stale."
 msgstr "实时状态不可用。显示的数据可能已过时。"
@@ -2439,6 +2483,9 @@ msgstr "管理桥接接口"
 msgid "Managed bridge interface for FTTR logical devices (default: %s)"
 msgstr "FTTR 逻辑接口挂载的目标网桥（默认：%s）"
 
+msgid "Managed Objects & Intent"
+msgstr "托管对象与意图"
+
 msgid "Managed objects and lifecycle intent"
 msgstr "受管对象与生命周期意图"
 
@@ -2476,6 +2523,9 @@ msgid "Management IPv4 address/prefix"
 msgstr "管理 IPv4 地址/掩码前缀"
 
 msgid "management network"
+msgstr "管理网络"
+
+msgid "Management network"
 msgstr "管理网络"
 
 msgid "Management operation started; status is refreshed below."
@@ -2523,9 +2573,6 @@ msgstr "主路由 LAN DHCP（NAT）"
 msgid "Master switch for FTTR port NPU hardware acceleration admission"
 msgstr "FTTR 端口 NPU 硬件加速与流表绑定的总准入开关"
 
-msgid "Matched"
-msgstr "已匹配"
-
 msgid "Matching loaded objects: %d of %d"
 msgstr "已加载的终端：匹配 %d / %d 个"
 
@@ -2533,7 +2580,7 @@ msgid "Matching terminals: %d"
 msgstr "匹配终端：%d 个"
 
 msgid "Max bit rate"
-msgstr ""
+msgstr "最大比特率"
 
 msgid "Memory"
 msgstr "内存"
@@ -2557,16 +2604,16 @@ msgid "MIB snapshot cannot be serialized"
 msgstr "MIB 快照无法序列化"
 
 msgid "MIMO capability (2.4G)"
-msgstr ""
+msgstr "MIMO 能力 (2.4G)"
 
 msgid "MIMO capability (5G)"
-msgstr ""
+msgstr "MIMO 能力 (5G)"
 
 msgid "MIMO parameters (2.4G)"
-msgstr ""
+msgstr "MIMO 参数 (2.4G)"
 
 msgid "MIMO parameters (5G)"
-msgstr ""
+msgstr "MIMO 参数 (5G)"
 
 msgid "Missing group: %s"
 msgstr "缺少组：%s"
@@ -2657,7 +2704,7 @@ msgid "Network overview"
 msgstr "网络总览"
 
 msgid "Network sync code"
-msgstr ""
+msgstr "网络同步码"
 
 msgid "Networks"
 msgstr "网络配置"
@@ -2697,6 +2744,11 @@ msgstr "nftables 重定向规则"
 msgid "No"
 msgstr "否"
 
+msgid ""
+"No additional ACS or MQTT transport redirect rules configured for this "
+"sub-gateway."
+msgstr "此子网关未配置额外的 ACS 或 MQTT 传输重定向规则。"
+
 msgid "No bound hardware flows in this snapshot."
 msgstr "本次快照中没有硬件绑定流。"
 
@@ -2718,7 +2770,7 @@ msgid "No desired items configured."
 msgstr "尚未配置目标项目。"
 
 msgid "No device capability fields were reported."
-msgstr ""
+msgstr "未报告任何设备能力字段。"
 
 msgid "No device detected"
 msgstr "未检测到设备"
@@ -2730,7 +2782,7 @@ msgid "No entities recorded for this ME class."
 msgstr "该 ME 类无实体记录。"
 
 msgid "No ethernet port data was reported."
-msgstr ""
+msgstr "未报告任何以太网端口数据。"
 
 msgid "No GEM ports reported."
 msgstr "未上报 GEM 端口。"
@@ -2742,7 +2794,7 @@ msgid "No known sub-gateways in this snapshot."
 msgstr "此快照中无已知子网关。"
 
 msgid "No live SmartLink data has been loaded. Use “Query live SmartLink data”."
-msgstr ""
+msgstr "未加载实时 SmartLink 数据。请使用“查询实时 SmartLink 数据”。"
 
 msgid "No matching ME classes"
 msgstr "无匹配的 ME 类"
@@ -2774,7 +2826,7 @@ msgid "No SSIDs selected"
 msgstr "未选择 SSID"
 
 msgid "No sub-gateway devices were found."
-msgstr ""
+msgstr "未找到子网关设备。"
 
 msgid "No sub-gateways are currently registered."
 msgstr "当前没有已注册的从网关。"
@@ -2792,7 +2844,7 @@ msgid "No VLAN operations reported."
 msgstr "未上报 VLAN 操作规则。"
 
 msgid "No WLAN slot data was reported."
-msgstr ""
+msgstr "未报告任何 WLAN 插槽数据。"
 
 msgid "Node and link details"
 msgstr "节点与链路详情"
@@ -2804,7 +2856,7 @@ msgid "Nominal PON capacity"
 msgstr "标称 PON 容量"
 
 msgid "Non-Wi-Fi sync code"
-msgstr ""
+msgstr "非 Wi-Fi 同步码"
 
 msgid "None"
 msgstr "无"
@@ -2816,7 +2868,7 @@ msgid "Not admitted"
 msgstr "未准入"
 
 msgid "not applicable"
-msgstr ""
+msgstr "不适用"
 
 msgid "Not applicable"
 msgstr "不适用"
@@ -2952,7 +3004,7 @@ msgstr "通过 SPI 直接读取的 TYFZA1 FPGA MAC / SerDes 与各槽位 GEM 观
 msgid ""
 "Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS "
 "provisioning for HWTC K155 sub-gateways."
-msgstr ""
+msgstr "默认关闭。为 HWTC K155 子网关启用 UDP 38000 发现和 TCP 38445 相互 TLS 配置。"
 
 msgid ""
 "Off by default. In pure bridge mode where the upstream router assigns LAN "
@@ -3146,7 +3198,7 @@ msgid "Optical module diagnostics"
 msgstr "光模块诊断"
 
 msgid "Optical O5"
-msgstr ""
+msgstr "光猫 O5"
 
 msgid "Optical offline"
 msgstr "光路离线"
@@ -3192,6 +3244,8 @@ msgid ""
 "topology. When set, the backend resolves the CPE's IP from local DHCP leases "
 "or ARP and can initiate Connection Requests before the first Inform arrives."
 msgstr ""
+"可选的管理接口 MAC 地址（例如 00:11:22:33:44:55）。候选项是在拓扑中实际观测到所选 ONU 后面的 MAC "
+"地址。设置后，后端从本地 DHCP 租约或 ARP 解析 CPE 的 IP，并可以在第一个 Inform 到达之前发起连接请求。"
 
 msgid ""
 "Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty "
@@ -3200,6 +3254,8 @@ msgid ""
 "resolved MAC below before Inform) and the configured port overrides its "
 "port."
 msgstr ""
+"连接请求 URL 的可选路径后缀，例如 /cwmp/cr。空（默认）时，从设备在 Inform 中报告的 ConnectionRequestURL "
+"推断路径；主机始终来自报告的 URL（或在 Inform 之前解析的下方 MAC），配置的端口覆盖其端口。"
 
 msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
 msgstr "可选：携带此网络 VLAN 标签的 Trunk LAN 口（用于 openwrt-omci）。"
@@ -3207,7 +3263,7 @@ msgstr "可选：携带此网络 VLAN 标签的 Trunk LAN 口（用于 openwrt-o
 msgid ""
 "Optional unicast IPv4 advertised in SmartLink discovery responses; "
 "auto-detected from the interface if omitted."
-msgstr ""
+msgstr "SmartLink 发现响应中通告的可选单播 IPv4；如果省略，则从接口自动检测。"
 
 msgid "Original ACS target"
 msgstr "原始 ACS 目标"
@@ -3229,6 +3285,9 @@ msgstr "输出已因达到字节上限而截断。"
 
 msgid "Overview & Control"
 msgstr "概览与控制"
+
+msgid "Overview & Sub-gateways"
+msgstr "概览 & 子网关"
 
 msgid "Owner temperature compensation"
 msgstr "所有者温度补偿"
@@ -3275,7 +3334,7 @@ msgid "PE Coprocessor Dashboard"
 msgstr "PE 协处理器面板"
 
 msgid "Peer device ID"
-msgstr ""
+msgstr "对等设备 ID"
 
 msgid "Peers / faults"
 msgstr "对端 / 故障"
@@ -3288,9 +3347,6 @@ msgstr "待处理 / 未应用"
 
 msgid "Pending apply"
 msgstr "等待应用"
-
-msgid "Pending cleanup"
-msgstr "等待清理"
 
 msgid "Pending configuration changes"
 msgstr "待应用的配置变更"
@@ -3344,7 +3400,7 @@ msgid "PONWrt Firmware"
 msgstr "PONWrt 固件"
 
 msgid "Port"
-msgstr ""
+msgstr "端口"
 
 msgid "Port admission"
 msgstr "端口准入"
@@ -3398,7 +3454,7 @@ msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
 msgstr "用于 OpenWrt OMCI 设备的模板，其优先级必须为 0。"
 
 msgid "Private key"
-msgstr ""
+msgstr "私钥"
 
 msgid "Processes"
 msgstr "进程"
@@ -3407,13 +3463,13 @@ msgid "Program start"
 msgstr "程序启动"
 
 msgid "Protocol capability (GetProtocolCapability)"
-msgstr ""
+msgstr "协议能力 (GetProtocolCapability)"
 
 msgid "Protocol capability is unavailable."
-msgstr ""
+msgstr "协议能力不可用。"
 
 msgid "Protocol version"
-msgstr ""
+msgstr "协议版本"
 
 msgid "Provisioning"
 msgstr "配置下发"
@@ -3424,9 +3480,6 @@ msgstr "配置与同步"
 msgid "Provisioning details"
 msgstr "配置详情"
 
-msgid "Provisioning is disabled"
-msgstr "配置下发已禁用"
-
 msgid "provisioning policy"
 msgstr "配置策略"
 
@@ -3434,10 +3487,10 @@ msgid "Publication"
 msgstr "发布状态"
 
 msgid "Query live SmartLink data"
-msgstr ""
+msgstr "查询实时 SmartLink 数据"
 
 msgid "Querying live SmartLink data…"
-msgstr ""
+msgstr "查询实时 SmartLink 数据中…"
 
 msgid "Quick diagnostic commands"
 msgstr "快捷诊断命令"
@@ -3511,9 +3564,6 @@ msgid ""
 "Read-only observed register diagnostics. Sampling is limited to 120 samples "
 "and 60 seconds; it stops when this panel becomes inactive."
 msgstr "只读寄存器诊断。最多采集 120 个样本、持续 60 秒；离开此面板时停止采样。"
-
-msgid "Readback verified"
-msgstr "回读已验证"
 
 msgid "Reading"
 msgstr "读取中"
@@ -3608,6 +3658,9 @@ msgstr "恢复中"
 msgid "Recovery"
 msgstr "恢复状态"
 
+msgid "Redirect & Hijack"
+msgstr "重定向 & 劫持"
+
 msgid "Redirect ACS target"
 msgstr "重定向 ACS 目标"
 
@@ -3691,7 +3744,7 @@ msgid "Report revision"
 msgstr "报告修订版"
 
 msgid "Reported fields"
-msgstr ""
+msgstr "报告字段"
 
 msgid "Reported IP"
 msgstr "报告的 IP"
@@ -3781,7 +3834,7 @@ msgid "Revision"
 msgstr "版本"
 
 msgid "RJ11 ports"
-msgstr ""
+msgstr "RJ11 端口"
 
 msgid "Role / owner"
 msgstr "角色 / 归属"
@@ -3829,16 +3882,16 @@ msgid "Running downstream bridge"
 msgstr "运行中的下行桥接"
 
 msgid "RX antennas (2.4G)"
-msgstr ""
+msgstr "接收天线 (2.4G)"
 
 msgid "RX antennas (5G)"
-msgstr ""
+msgstr "接收天线 (5G)"
 
 msgid "RX bytes"
-msgstr ""
+msgstr "接收字节"
 
 msgid "RX packets"
-msgstr ""
+msgstr "接收数据包"
 
 msgid "RX wavelength"
 msgstr "接收波长"
@@ -3916,13 +3969,10 @@ msgid "Saving…"
 msgstr "保存中…"
 
 msgid "Scan multi-list support"
-msgstr ""
-
-msgid "Schema"
-msgstr "数据模式"
+msgstr "扫描多列表支持"
 
 msgid "SCN capability"
-msgstr ""
+msgstr "能力"
 
 msgid "Scope"
 msgstr "生效作用域"
@@ -3946,7 +3996,7 @@ msgid "Select 0 or 1."
 msgstr "请选择 0 或 1。"
 
 msgid "Select a device to inspect reports, capabilities and operations."
-msgstr ""
+msgstr "选择设备以检查报告、能力和操作。"
 
 msgid "Select a registered O5 device first."
 msgstr "请先选择已进入 O5 状态的设备。"
@@ -4023,13 +4073,16 @@ msgid "Sending Connection Request…"
 msgstr "正在发送连接请求…"
 
 msgid "Server leaf certificate (DER)"
-msgstr ""
+msgstr "服务器叶证书 (DER)"
 
 msgid "Server private key (DER)"
-msgstr ""
+msgstr "服务器私钥 (DER)"
 
 msgid "Service"
 msgstr "业务"
+
+msgid "Service IP"
+msgstr "服务 IP"
 
 msgid "Service IP / Netmask"
 msgstr "服务 IP / 子网掩码"
@@ -4038,7 +4091,7 @@ msgid "Services"
 msgstr "服务"
 
 msgid "Session generation"
-msgstr ""
+msgstr "会话生成"
 
 msgid "Set password"
 msgstr "设置密码"
@@ -4048,6 +4101,9 @@ msgstr "设置已校验"
 
 msgid "Settling"
 msgstr "稳定中"
+
+msgid "Setup"
+msgstr "设置"
 
 msgid "SHA-256 checksum"
 msgstr "SHA-256 校验和"
@@ -4076,27 +4132,30 @@ msgid "Slot status"
 msgstr "槽位状态"
 
 msgid "SmartLink (HWTC K155)"
-msgstr ""
+msgstr "SmartLink (HWTC K155)"
 
 msgid "SmartLink capabilities"
-msgstr ""
+msgstr "SmartLink 能力"
 
 msgid "SmartLink identity ambiguous"
-msgstr ""
+msgstr "SmartLink 身份模糊"
 
 msgid "SmartLink online"
-msgstr ""
+msgstr "SmartLink 在线"
 
 msgid ""
 "SmartLink session is not online. Live capability queries are unavailable "
 "until the link is established."
-msgstr ""
+msgstr "SmartLink 会话未在线。链路建立之前，实时能力查询不可用。"
 
 msgid "SmartLink transport"
-msgstr ""
+msgstr "SmartLink 传输"
+
+msgid "SmartLink Transport"
+msgstr "SmartLink 传输"
 
 msgid "SmartLink unavailable"
-msgstr ""
+msgstr "SmartLink 不可用"
 
 msgid ""
 "SN modes use the optical serial numbers of configured devices as an "
@@ -4161,7 +4220,7 @@ msgid "SSID"
 msgstr "SSID"
 
 msgid "SSID length"
-msgstr ""
+msgstr "SSID 长度"
 
 msgid "SSID must be 1–32 bytes."
 msgstr "SSID 长度必须为 1–32 字节。"
@@ -4185,10 +4244,7 @@ msgid "Standard %s bytes"
 msgstr "标准 %s 字节"
 
 msgid "Standard capability"
-msgstr ""
-
-msgid "Start configuration delivery for this device"
-msgstr "为此设备启动配置下发"
+msgstr "标准能力"
 
 msgid "Start sampling"
 msgstr "开始采样"
@@ -4207,9 +4263,6 @@ msgstr "状态"
 
 msgid "Status"
 msgstr "状态"
-
-msgid "Status refresh failed: %s"
-msgstr "状态刷新失败：%s"
 
 msgid "Status unavailable"
 msgstr "状态不可用"
@@ -4232,14 +4285,17 @@ msgstr "存储的文件（选择和应用是分开的）"
 msgid "Sub-gateway %s — %s"
 msgstr "从网关 %s — %s"
 
+msgid "Sub-gateway details: %s"
+msgstr "子网关详情：%s"
+
 msgid "Sub-gateway device"
-msgstr ""
+msgstr "子网关设备"
 
 msgid "Sub-gateway extended capability management"
-msgstr ""
+msgstr "子网关扩展能力管理"
 
 msgid "Sub-gateway management"
-msgstr ""
+msgstr "子网关管理"
 
 msgid ""
 "Sub-gateway optical RX power exceeds -3 dBm (%s). Excessively strong optical "
@@ -4266,43 +4322,46 @@ msgid "Supply voltage (Vcc)"
 msgstr "供电电压（Vcc）"
 
 msgid "Supported actions"
-msgstr ""
+msgstr "支持的操作"
 
 msgid "Supported events"
-msgstr ""
+msgstr "支持的事件"
 
 msgid "Supported features"
-msgstr ""
+msgstr "支持的功能"
 
 msgid "Supported file:"
 msgstr "支持的文件："
 
 msgid "Supported protocols"
-msgstr ""
+msgstr "支持的协议"
 
 msgid "Supported RF bands"
-msgstr ""
+msgstr "支持的射频频段"
 
 msgid "Supported SSID number"
-msgstr ""
+msgstr "支持的 SSID 数量"
 
 msgid "Supported transmit power"
-msgstr ""
+msgstr "支持的发射功率"
 
 msgid "Supported UNI ports"
-msgstr ""
+msgstr "支持的 UNI 端口"
 
 msgid "Supported uplink types"
-msgstr ""
+msgstr "支持的上行类型"
 
 msgid "Supported working modes"
-msgstr ""
+msgstr "支持的工作模式"
 
 msgid "Supports Connection Request"
 msgstr "支持连接请求"
 
 msgid "Switch"
 msgstr "开关"
+
+msgid "Sync"
+msgstr "同步"
 
 msgid "Sync now"
 msgstr "立即同步"
@@ -4312,6 +4371,9 @@ msgstr "配置同步"
 
 msgid "Synchronization mode"
 msgstr "同步模式"
+
+msgid "Synchronization State"
+msgstr "同步状态"
 
 msgid ""
 "Synchronization state reset for %s. Preview differences to read the current "
@@ -4392,9 +4454,6 @@ msgstr "模板工作区"
 
 msgid "Templates"
 msgstr "模板配置"
-
-msgid "Terminal reply"
-msgstr "终态回复"
 
 msgid "Terminal search results"
 msgstr "终端搜索结果"
@@ -4515,9 +4574,6 @@ msgstr "此后端未提供版本化的校准状态。在选择或应用源之前
 msgid "This calibration profile requires the factory-table page."
 msgstr "此校准类型需要使用原厂校准表页面。"
 
-msgid "This device already has an active synchronization operation"
-msgstr "此设备已有正在进行的同步操作"
-
 msgid "This disconnects all ONUs on this PON. Apply these settings?"
 msgstr "此操作会断开本PON的所有ONU，是否应用？"
 
@@ -4573,7 +4629,7 @@ msgid "This will reboot the ONU and interrupt all services using it."
 msgstr "这将重启 ONU，并中断所有使用该 ONU 的业务。"
 
 msgid "Three-mode antenna support"
-msgstr ""
+msgstr "三模天线支持"
 
 msgid "Threshold ≤ %s °C"
 msgstr "阈值 ≤ %s °C"
@@ -4620,6 +4676,9 @@ msgstr "拓扑图尚未可用。"
 msgid "Total code words"
 msgstr "总码字"
 
+msgid "TR069 Management"
+msgstr "TR069 管理"
+
 msgid "TR069 management (br-tr069)"
 msgstr "TR069 管理网（br-tr069）"
 
@@ -4656,6 +4715,9 @@ msgstr "发送数据包数"
 msgid "Transmitter"
 msgstr "发射器"
 
+msgid "Transport & Bootstrap"
+msgstr "传输与引导"
+
 msgid "Transport observations"
 msgstr "传输观测"
 
@@ -4672,16 +4734,16 @@ msgid "Tx / Rx wavelength"
 msgstr "发射/接收波长"
 
 msgid "TX antennas (2.4G)"
-msgstr ""
+msgstr "发射天线 (2.4G)"
 
 msgid "TX antennas (5G)"
-msgstr ""
+msgstr "发射天线 (5G)"
 
 msgid "TX bytes"
-msgstr ""
+msgstr "发送字节"
 
 msgid "TX packets"
-msgstr ""
+msgstr "发送数据包"
 
 msgid "TX power"
 msgstr "发送功率"
@@ -4802,7 +4864,7 @@ msgid "Uploading to %s..."
 msgstr "正在上传至 %s..."
 
 msgid "Uploading…"
-msgstr ""
+msgstr "上传中…"
 
 msgid "Upstream"
 msgstr "上行"
@@ -4831,7 +4893,7 @@ msgid "Usage status"
 msgstr "使用状态"
 
 msgid "USB ports"
-msgstr ""
+msgstr "USB 端口"
 
 msgid "Use 0 to disable, or 1–1440 minutes."
 msgstr "设为 0 表示禁用，或输入 1–1440 分钟。"
@@ -4885,9 +4947,6 @@ msgstr "供应商"
 msgid "Verified"
 msgstr "已校验"
 
-msgid "Verified revision"
-msgstr "已验证版本"
-
 msgid "Verifying"
 msgstr "校验中"
 
@@ -4902,6 +4961,9 @@ msgstr "查看全部观测对象"
 
 msgid "View Factory parameters"
 msgstr "查看出厂参数"
+
+msgid "View MIB"
+msgstr "查看 MIB"
 
 msgid "View OMCI / MIB details"
 msgstr "查看 OMCI / MIB 详情"
@@ -4955,13 +5017,13 @@ msgid "Waiting for device result…"
 msgstr "正在等待设备结果…"
 
 msgid "Waiting for optical"
-msgstr ""
+msgstr "等待光信号"
 
 msgid "Waiting for pending read"
 msgstr "等待已发出的读取完成"
 
 msgid "Waiting for SmartLink transport"
-msgstr ""
+msgstr "等待 SmartLink 传输"
 
 msgid "Waiting identity"
 msgstr "等待身份"
@@ -5023,7 +5085,7 @@ msgid "WAN verifying"
 msgstr "WAN 校验中"
 
 msgid "warning(s)"
-msgstr ""
+msgstr "警告"
 
 msgid "Weight"
 msgstr "权重"
@@ -5038,13 +5100,13 @@ msgid "Wi-Fi associated"
 msgstr "Wi-Fi 已关联"
 
 msgid "Wi-Fi bands"
-msgstr ""
+msgstr "Wi-Fi 频段"
 
 msgid "Wi-Fi cleanup policy"
 msgstr "Wi-Fi 清理策略"
 
 msgid "Wi-Fi debug capability"
-msgstr ""
+msgstr "Wi-Fi 调试能力"
 
 msgid "Wi-Fi frequency"
 msgstr "Wi-Fi 频率"
@@ -5077,28 +5139,22 @@ msgid "Wireless association"
 msgstr "无线关联"
 
 msgid "Wireless distribution support"
-msgstr ""
+msgstr "无线分发支持"
 
 msgid "WLAN instance"
-msgstr ""
+msgstr "WLAN 实例"
 
 msgid "WLAN slots"
-msgstr ""
+msgstr "WLAN 插槽"
 
 msgid "WLAN slots (SmartLink)"
-msgstr ""
-
-msgid "Write attempted"
-msgstr "已尝试写入"
+msgstr "WLAN 插槽 (SmartLink)"
 
 msgid "Write permission is required to reboot an ONU."
 msgstr "重启 ONU 需要写入权限。"
 
 msgid "Write settings and execution"
 msgstr "写入设置与执行"
-
-msgid "Write verified"
-msgstr "写入已验证"
 
 msgid "Writing"
 msgstr "写入中"

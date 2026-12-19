@@ -16,3 +16,5 @@ _("Optical calibration");
 _("Sub-gateway management");
 _("Sub-gateway extended capability management");
 _("About");
+_("Setup");
+_("Edit");

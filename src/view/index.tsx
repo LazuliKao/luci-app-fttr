@@ -363,7 +363,14 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 						? _("Fixed interface")
 						: _("Pin interface");
 			element.setAttribute("data-fttr-onu-id", String(value.onu_id));
+			const isConfigured = Boolean(
+				value.provisioning &&
+					value.provisioning.state !== "not_started" &&
+					value.provisioning.state !== "disabled",
+			);
 			configureLink.href = `${fttrUrl("config")}#device=${encodeURIComponent(value.serial_number)}`;
+			configureLink.textContent = isConfigured ? _("Edit") : _("Setup");
+			configureLink.className = isConfigured ? "cbi-button cbi-button-neutral" : "cbi-button cbi-button-action";
 			onuIdNode.textContent = String(value.onu_id);
 			vendorNode.textContent = text(value.vendor);
 			modelNode.textContent = text(value.identity?.equipment_id ?? value.model);
