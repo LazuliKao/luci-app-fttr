@@ -302,15 +302,86 @@ const main = view.extend({
 			</div>
 		);
 		const renderedMap = await map.render();
-		return (
+		const root = (
 			<div class="cbi-map fttr-view fttr-config">
 				<ViewStyle styles={[tokensCss, badgeCss]} />
 				<PageHeader title={_("FTTR configuration")} />
 				{actions}
 				{renderedMap}
 			</div>
-		);
+		) as HTMLElement;
+
+		requestAnimationFrame(() => {
+			setTimeout(() => autoOpenDeviceConfig(root), 50);
+		});
+
+		return root;
 	},
 });
+
+function autoOpenDeviceConfig(container: HTMLElement): void {
+	const hash = location.hash || "";
+	const search = location.search || "";
+	const match = hash.match(/(?:#|&)device=([^&]+)/i) || search.match(/(?:\?|&)device=([^&]+)/i);
+	if (!match) return;
+
+	const targetSn = match[1];
+	if (!targetSn) return;
+	const serial = decodeURIComponent(targetSn).trim().toUpperCase();
+	if (!serial) return;
+
+	const tabMenu = container.querySelector(".cbi-tabmenu");
+	if (tabMenu) {
+		const tabs = tabMenu.querySelectorAll<HTMLElement>("li");
+		for (const li of Array.from(tabs)) {
+			const tabAttr = li.getAttribute("data-tab");
+			const textContent = li.textContent || "";
+			if (tabAttr === "devices" || textContent.includes("Devices") || textContent.includes("设备")) {
+				const link = li.querySelector<HTMLElement>("a") || li;
+				link.click();
+				break;
+			}
+		}
+	}
+
+	setTimeout(() => {
+		const rows = container.querySelectorAll<HTMLElement>("tr, .cbi-section-table-row");
+		let targetRow: HTMLElement | null = null;
+		for (const row of Array.from(rows)) {
+			if ((row.textContent || "").toUpperCase().includes(serial)) {
+				targetRow = row;
+				break;
+			}
+		}
+
+		if (targetRow) {
+			const editBtn = targetRow.querySelector<HTMLElement>(".cbi-button-edit, button.cbi-button-edit, button");
+			if (editBtn) {
+				editBtn.click();
+				editBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+				return;
+			}
+		}
+
+		const sections = container.querySelectorAll<HTMLElement>(".cbi-section");
+		for (const sectionEl of Array.from(sections)) {
+			const titleText = sectionEl.querySelector("h3")?.textContent || sectionEl.textContent || "";
+			if (titleText.includes("Devices") || titleText.includes("设备")) {
+				const addBtn = sectionEl.querySelector<HTMLElement>(".cbi-button-add, button.cbi-button-action");
+				if (addBtn) {
+					addBtn.click();
+					setTimeout(() => {
+						const selectEl = document.querySelector<HTMLSelectElement>("select[name$='optical_sn']");
+						if (selectEl) {
+							selectEl.value = serial;
+							selectEl.dispatchEvent(new Event("change", { bubbles: true }));
+						}
+					}, 200);
+					break;
+				}
+			}
+		}
+	}, 150);
+}
 
 export { main };

@@ -49,6 +49,7 @@ const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | 
 	error: { label: _("Error"), type: "danger" },
 	deleted: { label: _("Deleted"), type: "neutral" },
 	active: { label: _("Active"), type: "success" },
+	listening: { label: _("Listening"), type: "info" },
 	waiting: { label: _("Waiting"), type: "warning" },
 	waiting_optical: { label: _("Waiting optical"), type: "warning" },
 	waiting_evidence: { label: _("Waiting evidence"), type: "warning" },
@@ -1090,46 +1091,47 @@ export function showSyncDetailModal(
 	);
 
 	const modalBody = (
-		<div class="sync-detail-modal">
-			<ViewStyle styles={[tokensCss, badgeCss, onuDetailsCss, modalCss]} />
-			<div class="modal-header-strip">
-				<div>
-					<h3 style="margin:0;font-size:16px">{device.name || device.optical_sn}</h3>
-					<div class="modal-meta-tags">
-						{device.group_name ? (
-							<span class="fttr-badge fttr-badge-neutral">{device.group_name}</span>
+		<>
+			<div class="sync-detail-modal">
+				<ViewStyle styles={[tokensCss, badgeCss, onuDetailsCss, modalCss]} />
+				<div class="modal-header-strip">
+					<div>
+						<h3 style="margin:0;font-size:16px">{device.name || device.optical_sn}</h3>
+						<div class="modal-meta-tags">
+							{device.group_name ? (
+								<span class="fttr-badge fttr-badge-neutral">{device.group_name}</span>
+							) : null}
+							{device.template_name ? (
+								<span class="fttr-badge fttr-badge-neutral">{device.template_name}</span>
+							) : null}
+							<span class="fttr-badge fttr-badge-neutral">OMCI: {device.omci_adapter}</span>
+							<span class="fttr-badge fttr-badge-neutral">
+								Provisioning: {device.provisioning_adapter}
+							</span>
+						</div>
+					</div>
+					<div style="display:flex;gap:6px">
+						{L.hasViewPermission() ? (
+							<button
+								type="button"
+								class="cbi-button cbi-button-positive"
+								disabled={busy || operationActive || !provisioningEnabled || !businessEnabled}
+								onclick={() => {
+									L.ui.hideModal();
+									return applyDevice(device);
+								}}
+							>
+								{_("Sync now")}
+							</button>
 						) : null}
-						{device.template_name ? (
-							<span class="fttr-badge fttr-badge-neutral">{device.template_name}</span>
-						) : null}
-						<span class="fttr-badge fttr-badge-neutral">OMCI: {device.omci_adapter}</span>
-						<span class="fttr-badge fttr-badge-neutral">Provisioning: {device.provisioning_adapter}</span>
 					</div>
 				</div>
-				<div style="display:flex;gap:6px">
-					<button type="button" class="cbi-button cbi-button-action" onclick={() => showMib(device)}>
-						{_("View MIB")}
-					</button>
-					{L.hasViewPermission() ? (
-						<button
-							type="button"
-							class="cbi-button cbi-button-positive"
-							disabled={busy || operationActive || !provisioningEnabled || !businessEnabled}
-							onclick={() => {
-								L.ui.hideModal();
-								return applyDevice(device);
-							}}
-						>
-							{_("Sync now")}
-						</button>
-					) : null}
-				</div>
-			</div>
 
-			{tabBar}
-			{panelProvisioning}
-			{panelTransport}
-			{panelObjects}
+				{tabBar}
+				{panelProvisioning}
+				{panelTransport}
+				{panelObjects}
+			</div>
 
 			<div class="right" style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
 				{L.hasViewPermission() ? (
@@ -1141,7 +1143,7 @@ export function showSyncDetailModal(
 					{_("Close")}
 				</button>
 			</div>
-		</div>
+		</>
 	);
 
 	L.ui.showModal(_("Sub-gateway details: %s").format(device.name || device.optical_sn), modalBody);

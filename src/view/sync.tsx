@@ -6,6 +6,7 @@ import { formatDate as date, formatAge, text } from "./components/formatters";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
 import { deviceCard, renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
+import { createTabMenu, type TabItem } from "./components/tabs";
 
 export { deviceCard };
 
@@ -477,6 +478,7 @@ function OverviewDevicesTable(
 	devices: DeviceSync[],
 	onOpenModal: (device: DeviceSync) => void,
 	applyDevice: (device: DeviceSync) => Promise<void>,
+	showMib: (device: DeviceSync) => Promise<void>,
 	busy: boolean,
 	provisioningEnabled: boolean,
 ): HTMLElement {
@@ -484,9 +486,6 @@ function OverviewDevicesTable(
 		<div class="cbi-section">
 			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
 				<h3 style="margin:0">{_("FTTR Sub-gateways Overview")}</h3>
-				<span style="font-size:85%;color:var(--fttr-muted)">
-					{_("Click any sub-gateway to open single-device synchronization details in native modal")}
-				</span>
 			</div>
 			<div class="table-wrapper">
 				<table class="table fttr-overview-table">
@@ -573,7 +572,15 @@ function OverviewDevicesTable(
 												style="padding:2px 8px;font-size:85%"
 												onclick={() => onOpenModal(device)}
 											>
-												{_("Focus Details")}
+												{_("Details")}
+											</button>
+											<button
+												type="button"
+												class="cbi-button cbi-button-action"
+												style="padding:2px 8px;font-size:85%"
+												onclick={() => showMib(device)}
+											>
+												{_("View MIB")}
 											</button>
 											{L.hasViewPermission() ? (
 												<button
@@ -833,34 +840,38 @@ export const main = L.view.extend({
 
 		const globalServicesContainer = <div style="margin-bottom:16px" />;
 
-		const advancedTelemetryDetails = (
-			<details style="margin:16px 0">
-				<summary style="cursor:pointer;user-select:none;font-weight:600;font-size:95%;padding:10px 14px;background:var(--fttr-inset);border-radius:var(--fttr-radius-ctl);border:1px solid var(--fttr-border);display:flex;align-items:center;justify-content:space-between">
-					<span>⚙️ {_("Advanced Technical Telemetry & Redirect Rules")}</span>
-					<span style="font-size:85%;color:var(--fttr-muted);font-weight:normal">
-						{_("Click to expand/collapse")} ▾
-					</span>
-				</summary>
-				<div style="margin-top:12px">
-					{mqttBridgePanel}
-					{acsBridgePanel}
-					{smartlinkPanel}
-					{managementPanel}
-				</div>
-			</details>
-		);
+		type TabId = "overview" | "telemetry";
+		let activeTab: TabId = "overview";
+		const tabItems = new Map<TabId, HTMLElement>();
+		const tabs: readonly TabItem<TabId>[] = [
+			{ id: "overview", label: _("Overview & Sub-gateways") },
+			{ id: "telemetry", label: _("Advanced Telemetry & Rules") },
+		];
+
+		const overviewPane = <div id="tab-overview" />;
+		const telemetryPane = <div id="tab-telemetry" hidden />;
+
+		const switchTab = (id: TabId): void => {
+			activeTab = id;
+			for (const [tId, li] of tabItems) {
+				li.className = tId === id ? "cbi-tab" : "cbi-tab-disabled";
+			}
+			overviewPane.hidden = id !== "overview";
+			telemetryPane.hidden = id !== "telemetry";
+		};
+
+		const tabMenu = createTabMenu(tabs, activeTab, switchTab, tabItems, "margin-top:10px;margin-bottom:14px");
+
+		overviewPane.replaceChildren(heading, globalServicesContainer, error, manual, result, content);
+		telemetryPane.replaceChildren(mqttBridgePanel, acsBridgePanel, smartlinkPanel, managementPanel);
 
 		const root = (
 			<div class="cbi-map fttr-view fttr-sync">
 				<ViewStyle styles={[tokensCss, badgeCss, syncCss]} />
 				<PageHeader title={_("FTTR synchronization")} />
-				{heading}
-				{globalServicesContainer}
-				{error}
-				{advancedTelemetryDetails}
-				{manual}
-				{result}
-				{content}
+				{tabMenu}
+				{overviewPane}
+				{telemetryPane}
 			</div>
 		);
 
@@ -1178,7 +1189,14 @@ export const main = L.view.extend({
 			);
 
 			content.replaceChildren(
-				OverviewDevicesTable(status.devices ?? [], openModalForDevice, applyDevice, busy, status.enabled),
+				OverviewDevicesTable(
+					status.devices ?? [],
+					openModalForDevice,
+					applyDevice,
+					showMib,
+					busy,
+					status.enabled,
+				),
 			);
 		}
 

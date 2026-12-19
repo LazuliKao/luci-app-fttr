@@ -283,6 +283,15 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 	) as HTMLButtonElement;
 	const onuIdNode = <span />;
 	const rebootAction = createOnuRebootAction(() => current, platform);
+	const configureLink = (
+		<a
+			class="cbi-button cbi-button-action"
+			style="margin-right:.4em"
+			href={`${fttrUrl("config")}#device=${encodeURIComponent(onu.serial_number)}`}
+		>
+			{_("Configure")}
+		</a>
+	) as HTMLAnchorElement;
 	const vendorNode = <span />;
 	const modelNode = <span />;
 	const serialNode = <code style="font-size:90%" />;
@@ -315,7 +324,8 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			<td>{provisioningNode}</td>
 			<td>{wifiSyncNode}</td>
 			<td>{rebootAction.button}</td>
-			<td style="text-align:right">
+			<td style="text-align:right;white-space:nowrap">
+				{configureLink}
 				<button type="button" class="cbi-button cbi-button-neutral" onclick={() => showOnuDetails(current)}>
 					{_("Details")}
 				</button>
@@ -353,6 +363,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 						? _("Fixed interface")
 						: _("Pin interface");
 			element.setAttribute("data-fttr-onu-id", String(value.onu_id));
+			configureLink.href = `${fttrUrl("config")}#device=${encodeURIComponent(value.serial_number)}`;
 			onuIdNode.textContent = String(value.onu_id);
 			vendorNode.textContent = text(value.vendor);
 			modelNode.textContent = text(value.identity?.equipment_id ?? value.model);
