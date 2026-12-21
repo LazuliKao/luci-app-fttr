@@ -5,6 +5,7 @@ import type {
 	SubGatewayCapabilityField,
 	SubGatewayEthernetPort,
 	SubGatewaySmartLinkSnapshot,
+	SubGatewayUdmTelemetry,
 	SubGatewayWlanSlot,
 } from "../contracts/hl202";
 import { date, formatUptime, renderBadge, text } from "./dom";
@@ -171,6 +172,40 @@ function renderAdvancedStatus(status: SubGatewayAdvancedStatus): HTMLElement {
 	);
 }
 
+function renderUdmTelemetry(telemetry: SubGatewayUdmTelemetry): HTMLElement {
+	const temperature = (value: number | null) => (value == null ? "—" : `${value} (raw)`);
+	const stat = (value: number | null) => (value == null ? "—" : String(value));
+	return (
+		<div class="hl202-card">
+			<h4 style="margin:0 0 8px">{_("UDM telemetry")}</h4>
+			<div class="hl202-grid-2">
+				<div>
+					{kvRow(_("SoC temperature"), temperature(telemetry.soc_temperature))}
+					{kvRow(_("Optic temperature"), temperature(telemetry.optic_temperature))}
+					{kvRow(_("Wi-Fi 2.4G temperature"), temperature(telemetry.wifi_2g_temperature))}
+					{kvRow(_("Wi-Fi 5G temperature"), temperature(telemetry.wifi_5g_temperature))}
+				</div>
+				<div>
+					{kvRow(
+						_("UNI port status"),
+						[telemetry.eth1_stat, telemetry.eth2_stat, telemetry.eth3_stat, telemetry.eth4_stat]
+							.map(stat)
+							.join(" / "),
+					)}
+					{kvRow(_("PON upstream speed"), text(telemetry.pon_up_speed))}
+					{kvRow(_("PON downstream speed"), text(telemetry.pon_down_speed))}
+					{kvRow(_("PON bytes sent"), formatBytes(telemetry.pon_bytes_sent))}
+				</div>
+			</div>
+			<div>
+				{kvRow(_("PON bytes received"), formatBytes(telemetry.pon_bytes_received))}
+				{kvRow(_("PON packets sent"), formatCount(telemetry.pon_packets_sent))}
+				{kvRow(_("PON packets received"), formatCount(telemetry.pon_packets_received))}
+			</div>
+		</div>
+	);
+}
+
 function renderDeviceCapability(fields: readonly SubGatewayCapabilityField[]): HTMLElement {
 	if (fields.length === 0) {
 		return (
@@ -232,6 +267,7 @@ function renderCapabilities(container: HTMLElement, snapshot: SubGatewaySmartLin
 		);
 	}
 	if (snapshot.advanced_status) nodes.push(renderAdvancedStatus(snapshot.advanced_status));
+	if (snapshot.udm_telemetry) nodes.push(renderUdmTelemetry(snapshot.udm_telemetry));
 	nodes.push(renderDeviceCapability(snapshot.device_capability));
 	container.replaceChildren(...nodes);
 }

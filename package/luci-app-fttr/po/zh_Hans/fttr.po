@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-21 16:06+0800\n"
+"POT-Creation-Date: 2026-12-21 19:10+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -3197,6 +3197,9 @@ msgstr "集成 RTL9617C 平台 FTTR、PON、PE 协处理器、QoS 与系统管�
 msgid "Operation"
 msgstr "操作"
 
+msgid "Optic temperature"
+msgstr ""
+
 msgid "Optical & link status"
 msgstr "光路与链路状态"
 
@@ -3411,8 +3414,26 @@ msgstr "平台"
 msgid "PON / NI binding"
 msgstr "PON / NI 引擎绑定"
 
+msgid "PON bytes received"
+msgstr ""
+
+msgid "PON bytes sent"
+msgstr ""
+
+msgid "PON downstream speed"
+msgstr ""
+
 msgid "PON mode"
 msgstr "PON 模式"
+
+msgid "PON packets received"
+msgstr ""
+
+msgid "PON packets sent"
+msgstr ""
+
+msgid "PON upstream speed"
+msgstr ""
 
 msgid "PONWrt Firmware"
 msgstr "PONWrt 固件"
@@ -4186,6 +4207,9 @@ msgstr "数据快照"
 msgid "Snapshot expired. Refresh the topology to continue."
 msgstr "快照已过期。刷新拓扑以继续。"
 
+msgid "SoC temperature"
+msgstr ""
+
 msgid "Software images"
 msgstr "固件镜像列表"
 
@@ -4789,6 +4813,9 @@ msgstr "典型原始值模拟结果"
 msgid "UCI cannot save a new explicit empty value."
 msgstr "UCI 无法保存新的显式空值。"
 
+msgid "UDM telemetry"
+msgstr ""
+
 msgid "Unable to load topology"
 msgstr "无法加载拓扑图"
 
@@ -4811,6 +4838,9 @@ msgstr "不可纠正码字"
 
 msgid "Unexpected MIB response"
 msgstr "异常的 MIB 响应"
+
+msgid "UNI port status"
+msgstr ""
 
 msgid "Unknown"
 msgstr "未知"
@@ -5119,6 +5149,12 @@ msgstr "WFO 固件"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
+
+msgid "Wi-Fi 2.4G temperature"
+msgstr ""
+
+msgid "Wi-Fi 5G temperature"
+msgstr ""
 
 msgid "Wi-Fi associated"
 msgstr "Wi-Fi 已关联"

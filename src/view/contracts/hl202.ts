@@ -15,6 +15,7 @@ export type {
 	SubGatewayEthernetPort,
 	SubGatewayProtocolCapability,
 	SubGatewaySmartLinkSnapshot,
+	SubGatewayUdmTelemetry,
 	SubGatewayWlanSlot,
 } from "../../api/generated/types";
 export type SubGatewayDevice = SubGatewayDeviceWire;
