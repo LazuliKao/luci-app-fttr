@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type {
+	SubGatewayAdvancedStatus,
 	SubGatewayCapabilityField,
 	SubGatewayEthernetPort,
 	SubGatewaySmartLinkSnapshot,
@@ -144,6 +145,32 @@ function renderProtocolCapability(
 	);
 }
 
+function renderAdvancedStatus(status: SubGatewayAdvancedStatus): HTMLElement {
+	return (
+		<div class="hl202-card">
+			<h4 style="margin:0 0 8px">{_("Advanced status (UDM)")}</h4>
+			<div class="hl202-grid-2">
+				<div>
+					{kvRow(_("Equipment ID"), text(status.equipment_id))}
+					{kvRow(_("Main version"), text(status.main_ver))}
+					{kvRow(_("AP mode"), text(status.ap_mode))}
+					{kvRow(_("Alias name"), text(status.alias_name))}
+				</div>
+				<div>
+					{kvRow(_("CPU usage"), status.cpu_occupy == null ? "—" : `${status.cpu_occupy}%`)}
+					{kvRow(_("Memory usage"), status.mem_occupy == null ? "—" : `${status.mem_occupy}%`)}
+					{kvRow(_("Temperature (raw)"), status.temperature == null ? "—" : String(status.temperature))}
+					{kvRow(
+						_("Uptime (raw ticks)"),
+						status.uptime_ticks == null ? "—" : formatCount(String(status.uptime_ticks)),
+					)}
+				</div>
+			</div>
+			<div>{kvRow(_("Listen port"), text(status.listen_port))}</div>
+		</div>
+	);
+}
+
 function renderDeviceCapability(fields: readonly SubGatewayCapabilityField[]): HTMLElement {
 	if (fields.length === 0) {
 		return (
@@ -204,6 +231,7 @@ function renderCapabilities(container: HTMLElement, snapshot: SubGatewaySmartLin
 			</p>,
 		);
 	}
+	if (snapshot.advanced_status) nodes.push(renderAdvancedStatus(snapshot.advanced_status));
 	nodes.push(renderDeviceCapability(snapshot.device_capability));
 	container.replaceChildren(...nodes);
 }

@@ -9,6 +9,7 @@ export type SourceTarget = Extract<HlTarget, { mqtt_mac: string }>;
 export type {
 	HlDevice as DeviceMeta,
 	SubGatewayAdapter,
+	SubGatewayAdvancedStatus,
 	SubGatewayCapabilityField,
 	SubGatewayDeviceInfo,
 	SubGatewayEthernetPort,

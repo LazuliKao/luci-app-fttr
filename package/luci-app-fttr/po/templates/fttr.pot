@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-19 22:02+0800\n"
+"POT-Creation-Date: 2026-12-21 16:06+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -287,6 +287,9 @@ msgstr ""
 msgid "Advanced Settings"
 msgstr ""
 
+msgid "Advanced status (UDM)"
+msgstr ""
+
 msgid "Advanced Telemetry & Rules"
 msgstr ""
 
@@ -309,6 +312,9 @@ msgstr ""
 msgid ""
 "Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C "
 "L3FE flow offload and Taroko PE coprocessor status under Hardware status."
+msgstr ""
+
+msgid "Alias name"
 msgstr ""
 
 msgid "All"
@@ -373,6 +379,9 @@ msgid "AP config backup support"
 msgstr ""
 
 msgid "AP lock support"
+msgstr ""
+
+msgid "AP mode"
 msgstr ""
 
 msgid "AP receive link rate"
@@ -1072,6 +1081,9 @@ msgid ""
 "CPU direct (PPE) mode is active: hardware flow binding and packet forwarding "
 "operate directly through the PPE, while per-flow packet and byte counters "
 "are disabled in this kernel mode."
+msgstr ""
+
+msgid "CPU usage"
 msgstr ""
 
 msgid "CPU usage (raw)"
@@ -2048,6 +2060,11 @@ msgstr ""
 msgid "HTTP request accepted; waiting for Event 6 Inform."
 msgstr ""
 
+msgid ""
+"HWTC SmartLink supports WLAN provisioning only; WAN networks are "
+"unsupported."
+msgstr ""
+
 msgid "Identity age"
 msgstr ""
 
@@ -2203,11 +2220,6 @@ msgid "Isolated TR069 management network"
 msgstr ""
 
 msgid "JSON download started"
-msgstr ""
-
-msgid ""
-"K155 SmartLink supports WLAN provisioning only; WAN networks are "
-"unsupported."
 msgstr ""
 
 msgid "Keep current key"
@@ -2451,6 +2463,9 @@ msgstr ""
 msgid "Main gateway"
 msgstr ""
 
+msgid "Main version"
+msgstr ""
+
 msgid ""
 "Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid "
 "source in this order:"
@@ -2562,6 +2577,9 @@ msgid "Max bit rate"
 msgstr ""
 
 msgid "Memory"
+msgstr ""
+
+msgid "Memory usage"
 msgstr ""
 
 msgid "Memory usage (raw)"
@@ -2982,7 +3000,7 @@ msgstr ""
 
 msgid ""
 "Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS "
-"provisioning for HWTC K155 sub-gateways."
+"provisioning for compatible HWTC sub-gateways."
 msgstr ""
 
 msgid ""
@@ -4089,7 +4107,7 @@ msgstr ""
 msgid "Slot status"
 msgstr ""
 
-msgid "SmartLink (HWTC K155)"
+msgid "SmartLink (HWTC)"
 msgstr ""
 
 msgid "SmartLink capabilities"
@@ -4392,6 +4410,9 @@ msgid "Telemetry verified"
 msgstr ""
 
 msgid "Temperature"
+msgstr ""
+
+msgid "Temperature (raw)"
 msgstr ""
 
 msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
@@ -4839,6 +4860,9 @@ msgid "Upstream SoC"
 msgstr ""
 
 msgid "Uptime"
+msgstr ""
+
+msgid "Uptime (raw ticks)"
 msgstr ""
 
 msgid "Usage status"
