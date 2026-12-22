@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-21 19:10+0800\n"
+"POT-Creation-Date: 2026-12-22 16:15+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -14,24 +14,16 @@ msgstr ""
 msgid "—"
 msgstr "—"
 
-msgid "(different from historical sample)"
-msgstr "(与历史样本不同)"
-
 msgid "(Entry %s)"
 msgstr "（条目 %s）"
 
-msgid ""
-"(exactly 288 bytes, or 56 register bytes with supplemented telemetry and no "
-"temperature compensation)"
-msgstr "(恰好 288 字节，或 56 寄存器字节附带补充遥测且无温度补偿)"
+msgid "(exactly 288 bytes)"
+msgstr "（恰好 288 字节）"
 
 msgid ""
 "(highlighted in yellow) is the hardware latch register. It is skipped during "
 "sequential writes, then written with"
 msgstr "（黄色高亮）为硬件锁存寄存器。顺序写入时会跳过此寄存器，最后写入"
-
-msgid "(historical sample match, not device-specific validation)"
-msgstr "(历史样本匹配，非设备特定验证)"
 
 msgid "(Shortcut: %s)"
 msgstr "（快捷键：%s）"
@@ -130,21 +122,11 @@ msgstr "1MB Factory UBI 分区（偏移 %s）"
 msgid "2. Firmware file (second in Auto mode)"
 msgstr "2. 固件文件（Auto 模式下第二个）"
 
-msgid ""
-"56-byte register image supplemented with built-in telemetry coefficients; "
-"temperature compensation disabled."
-msgstr "56 字节寄存器图像附带内置遥测系数；温度补偿已禁用。"
-
 msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
 msgstr "802.1p 优先级（0–7）。用于 OpenWrt OMCI 设备的模板必须设为 0。"
 
 msgid "802.1p priority (PCP)"
 msgstr "802.1p 优先级 (PCP)"
-
-msgid ""
-"A 56-byte register-only file is also accepted with supplemented telemetry "
-"and temperature compensation disabled."
-msgstr "附带补充遥测且温度补偿禁用的 56 字节仅寄存器文件也被接受。"
 
 msgid "A default route does not prove Internet reachability."
 msgstr "默认路由并不能证明互联网可达性。"
@@ -552,9 +534,6 @@ msgstr "带宽（原始单位）"
 msgid "Basic"
 msgstr "基础"
 
-msgid "Basic %s bytes (ADC coefficients missing)"
-msgstr "基础 %s 字节（缺少 ADC 系数）"
-
 msgid "Basic display only; raw records are preserved."
 msgstr "仅进行基础展示；原始记录已完整保留。"
 
@@ -658,17 +637,6 @@ msgstr "Broker"
 msgid "BSSID reported"
 msgstr "BSSID 已报告"
 
-msgid ""
-"Built-in data may be explicitly selected or chosen by automatic fallback. A "
-"sample hash does not establish calibration accuracy for this device."
-msgstr "内置数据可被显式选择或由自动回退选择。样本哈希不为此设备建立校准精度。"
-
-msgid "Built-in defaults only"
-msgstr "仅内置默认值"
-
-msgid "Built-in static defaults (fallback)"
-msgstr "内置静态默认值（回退）"
-
 msgid "Business"
 msgstr "业务状态"
 
@@ -708,9 +676,6 @@ msgstr "校准数据保存成功！"
 
 msgid "Calibration data source detection overview"
 msgstr "校准数据来源检测概览"
-
-msgid "calibration file extracted from the factory backup to"
-msgstr "校准文件（从原厂备份中提取）至"
 
 msgid ""
 "Calibration is pending. Disabled optics remain disabled; the selected "
@@ -753,9 +718,6 @@ msgstr "候选与工厂分区数据匹配"
 
 msgid "Candidate path"
 msgstr "候选路径"
-
-msgid "Candidate uses a built-in historical calibration sample"
-msgstr "候选使用内置的历史校准样本"
 
 msgid "Capability"
 msgstr "能力"
@@ -1126,9 +1088,6 @@ msgstr "当前注册状态"
 msgid "Custom bridge interface…"
 msgstr "自定义网桥接口…"
 
-msgid "Custom calibration data"
-msgstr "自定义校准数据"
-
 msgid "CWMP"
 msgstr "CWMP"
 
@@ -1319,9 +1278,6 @@ msgstr "已禁用"
 
 msgid "Disabled"
 msgstr "已禁用"
-
-msgid "Disabled (56-byte register-only file)"
-msgstr "已禁用（56 字节仅寄存器文件）"
 
 msgid "Disabled (skip authentication)"
 msgstr "禁用（跳过认证）"
@@ -1691,6 +1647,11 @@ msgstr "期望 LOID"
 msgid "Expected OMCI password"
 msgstr "预期 OMCI 逻辑密码"
 
+msgid ""
+"Explicit sources never silently fall back. Upload, source selection and "
+"application are separate operations."
+msgstr "显式指定来源时不会静默回退。上传、来源选择和应用是独立的操作。"
+
 msgid "Explicit wildcard (* — any valid path)"
 msgstr "显式通配（* — 任意合法路径）"
 
@@ -2047,9 +2008,6 @@ msgstr "过高（> -3 dBm；正常 -8 至 -27 dBm）"
 
 msgid "High RX power"
 msgstr "收光过高"
-
-msgid "Historical stock sample match"
-msgstr "历史库存样本匹配"
 
 msgid "HL202 report extension"
 msgstr "HL202 报告扩展"
@@ -3739,11 +3697,6 @@ msgstr "寄存器 %s：%s（%s）"
 msgid "Register offset"
 msgstr "寄存器偏移"
 
-msgid ""
-"Register-only file: telemetry coefficients are supplemented from built-in "
-"data; temperature compensation is disabled."
-msgstr "仅注册文件：遥测系数由内置数据补充；温度补偿已禁用。"
-
 msgid "Registration"
 msgstr "注册状态"
 
@@ -4546,10 +4499,8 @@ msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连
 msgid "The device tree does not contain the corresponding node."
 msgstr "设备树未包含对应节点"
 
-msgid ""
-"The file must contain 288 bytes, or 56 register bytes with supplemented "
-"telemetry and no temperature compensation."
-msgstr "文件必须包含 288 字节，或 56 个寄存器字节，带有补充遥测且无温度补偿。"
+msgid "The file must contain exactly 288 bytes."
+msgstr "文件必须恰好包含 288 字节。"
 
 msgid "The FTTR backend accepted the current draft. No configuration was saved."
 msgstr "FTTR 后端已接受当前草稿。未保存任何配置。"
@@ -4597,14 +4548,6 @@ msgstr "选定的平台未将此 ONU-ID 暴露为可用接口。"
 
 msgid "The selected version was applied by the optical owner."
 msgstr "选定的版本由光网络运营商应用。"
-
-msgid ""
-"then built-in historical data. Explicit sources never silently fall back. "
-"Upload, source selection and application are separate operations."
-msgstr "然后是内置的历史数据。显式源永远不会静默回退。上传、源选择和应用是单独的操作。"
-
-msgid "then select Firmware and apply it separately."
-msgstr "然后选择固件并单独应用它。"
 
 msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
@@ -4968,9 +4911,6 @@ msgstr "使用当前接口"
 
 msgid "Use recommended adapters"
 msgstr "使用推荐适配器"
-
-msgid "Use the Upload tab to upload the %s-byte"
-msgstr "使用“上传”标签页上传 %s 字节的"
 
 msgid "User management"
 msgstr "用户管理"

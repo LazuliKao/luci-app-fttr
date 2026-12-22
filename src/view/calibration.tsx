@@ -28,12 +28,9 @@ import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
 
-const STOCK_SHA256 = "a9447a85073b61016d8ef1e736e944c9942e1b138ba9a35663b48abcf47c1bd4";
-
 interface ParsedCalibration {
 	size: number;
 	sha256: string;
-	isStockHash: boolean;
 	registers: number[];
 	tempPrimary: { n: number; d: number; o: number };
 	tempAlt: { n: number; d: number; o: number };
@@ -82,41 +79,25 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
 function parseCalibrationBuffer(buffer: ArrayBuffer, sha256Hex: string): ParsedCalibration | null {
 	const bytes = new Uint8Array(buffer);
 	const size = bytes.byteLength;
-	if (size !== 288 && size !== 56) {
+	if (size !== 288) {
 		return null;
 	}
 
 	const view = new DataView(buffer);
 	const registers = Array.from(bytes.subarray(0, 56));
 
-	const tempPrimary =
-		size >= 0x46
-			? { n: view.getUint16(0x40, false), d: view.getUint16(0x42, false), o: view.getInt16(0x44, false) }
-			: { n: 7142, d: 4096, o: -24780 };
-
-	const voltage =
-		size >= 0x4c
-			? { n: view.getUint16(0x46, false), d: view.getUint16(0x48, false), o: view.getInt16(0x4a, false) }
-			: { n: 950, d: 1024, o: 0 };
-
-	const bias =
-		size >= 0x52
-			? { n: view.getUint16(0x4c, false), d: view.getUint16(0x4e, false), o: view.getInt16(0x50, false) }
-			: { n: 1403, d: 1024, o: 337 };
-
-	const txPower =
-		size >= 0x58
-			? { n: view.getUint16(0x52, false), d: view.getUint16(0x54, false), o: view.getInt16(0x56, false) }
-			: { n: 227, d: 256, o: 1 };
-
-	const tempAlt =
-		size >= 0x5e
-			? { n: view.getUint16(0x58, false), d: view.getUint16(0x5a, false), o: view.getInt16(0x5c, false) }
-			: { n: 7372, d: 4096, o: -26735 };
-
-	const tempThreshold = size >= 0x60 ? view.getUint16(0x5e, false) : 35;
-	const table = size === 288 ? Array.from({ length: 84 }, (_, i) => view.getUint16(0x70 + i * 2, false)) : [];
-	const tableEnabled = size === 288 && bytes[0x60] === 1;
+	const tempPrimary = {
+		n: view.getUint16(0x40, false),
+		d: view.getUint16(0x42, false),
+		o: view.getInt16(0x44, false),
+	};
+	const voltage = { n: view.getUint16(0x46, false), d: view.getUint16(0x48, false), o: view.getInt16(0x4a, false) };
+	const bias = { n: view.getUint16(0x4c, false), d: view.getUint16(0x4e, false), o: view.getInt16(0x50, false) };
+	const txPower = { n: view.getUint16(0x52, false), d: view.getUint16(0x54, false), o: view.getInt16(0x56, false) };
+	const tempAlt = { n: view.getUint16(0x58, false), d: view.getUint16(0x5a, false), o: view.getInt16(0x5c, false) };
+	const tempThreshold = view.getUint16(0x5e, false);
+	const table = Array.from({ length: 84 }, (_, i) => view.getUint16(0x70 + i * 2, false));
+	const tableEnabled = bytes[0x60] === 1;
 	if (
 		bytes.every((v) => v === 0) ||
 		bytes.every((v) => v === 255) ||
@@ -128,7 +109,6 @@ function parseCalibrationBuffer(buffer: ArrayBuffer, sha256Hex: string): ParsedC
 	const partial: ParsedCalibration = {
 		size,
 		sha256: sha256Hex,
-		isStockHash: sha256Hex.toLowerCase() === STOCK_SHA256.toLowerCase(),
 		registers,
 		tempPrimary,
 		tempAlt,
@@ -245,20 +225,7 @@ function renderRegisterGrid(registers: number[]): HTMLElement {
 }
 
 function renderParametersCard(cal: ParsedCalibration, title: string, subtitle?: string): HTMLElement {
-	const hashBadge = cal.isStockHash ? (
-		<span class="fttr-badge fttr-badge-info">{_("Historical stock sample match")}</span>
-	) : (
-		<span class="fttr-badge fttr-badge-info">{_("Custom calibration data")}</span>
-	);
-
-	const sizeBadge =
-		cal.size === 288 ? (
-			<span class="fttr-badge fttr-badge-success">{_("Standard %s bytes").format("288")}</span>
-		) : (
-			<span class="fttr-badge fttr-badge-warning">
-				{_("Basic %s bytes (ADC coefficients missing)").format("56")}
-			</span>
-		);
+	const sizeBadge = <span class="fttr-badge fttr-badge-success">{_("Standard %s bytes").format("288")}</span>;
 
 	const sampleTarget = cal.tableEnabled ? temperatureTarget(0x5980, cal.tempPrimary, cal.table) : null;
 
@@ -269,10 +236,7 @@ function renderParametersCard(cal: ParsedCalibration, title: string, subtitle?: 
 					<h4 style="margin:0;font-size:102%">{title}</h4>
 					{subtitle && <p style="margin:2px 0 0;font-size:85%;opacity:0.75">{subtitle}</p>}
 				</div>
-				<div style="display:flex;gap:6px">
-					{sizeBadge}
-					{hashBadge}
-				</div>
+				<div style="display:flex;gap:6px">{sizeBadge}</div>
 			</div>
 
 			<div class="fttr-grid-3" style="margin-bottom:10px">
@@ -418,23 +382,13 @@ function renderParametersCard(cal: ParsedCalibration, title: string, subtitle?: 
 						{_("Temperature compensation table (84 entries, 10-bit hardware codes)")}
 					</h5>
 					<span class={`fttr-badge ${cal.tableEnabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
-						{cal.size === 56
-							? _("Disabled (56-byte register-only file)")
-							: cal.tableEnabled
-								? _("Mod_Lut_EN Enabled")
-								: _("Mod_Lut_EN Disabled")}
+						{cal.tableEnabled ? _("Mod_Lut_EN Enabled") : _("Mod_Lut_EN Disabled")}
 					</span>
 				</div>
 				<p style="font-size:85%;opacity:0.8;margin:6px 0 0">
-					{cal.size === 56
-						? _(
-								"Register-only file: telemetry coefficients are supplemented from built-in data; temperature compensation is disabled.",
-							)
-						: cal.tableEnabled
-							? _(
-									"Mod_Lut_EN is enabled. This table controls registers 0x06/0x07; it is not a dBm target.",
-								)
-							: _("Mod_Lut_EN is disabled.")}
+					{cal.tableEnabled
+						? _("Mod_Lut_EN is enabled. This table controls registers 0x06/0x07; it is not a dBm target.")
+						: _("Mod_Lut_EN is disabled.")}
 					{sampleTarget && (
 						<span>
 							{" "}
@@ -450,7 +404,7 @@ function renderParametersCard(cal: ParsedCalibration, title: string, subtitle?: 
 	);
 }
 
-function renderActiveSourceBadge(source: "factory" | "firmware" | "builtin"): HTMLElement {
+function renderActiveSourceBadge(source: "factory" | "firmware"): HTMLElement {
 	switch (source) {
 		case "factory":
 			return (
@@ -460,8 +414,6 @@ function renderActiveSourceBadge(source: "factory" | "firmware" | "builtin"): HT
 			);
 		case "firmware":
 			return <span class="fttr-badge fttr-badge-info">/lib/firmware/modified_UX3326.bin</span>;
-		case "builtin":
-			return <span class="fttr-badge fttr-badge-danger">{_("Built-in static defaults (fallback)")}</span>;
 	}
 }
 
@@ -492,7 +444,6 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 			<option value="auto">auto ({_("Auto detection order")})</option>
 			<option value="factory">factory ({_("1MB Factory partition only")})</option>
 			<option value="firmware">firmware ({_("/lib/firmware file only")})</option>
-			<option value="builtin">builtin ({_("Built-in defaults only")})</option>
 		</select>
 	) as HTMLSelectElement;
 	sourceSelect.value = currentInfo.state?.selected ?? "auto";
@@ -689,13 +640,6 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 							<span class="fttr-kv-label">{_("Effective SHA-256")}</span>
 							{renderHash(version.effective_sha256)}
 						</div>
-						{version.supplemented && (
-							<p style="font-size:80%;opacity:0.75;margin:4px 0 0">
-								{_(
-									"56-byte register image supplemented with built-in telemetry coefficients; temperature compensation disabled.",
-								)}
-							</p>
-						)}
 					</div>
 				) : (
 					<div style="opacity:0.6;font-size:90%;padding:12px 0">{_("Unavailable")}</div>
@@ -745,7 +689,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 
 		// Active source badge
 		const activeSourceBadge = state.active ? (
-			renderActiveSourceBadge(state.active.source as "factory" | "firmware" | "builtin")
+			renderActiveSourceBadge(state.active.source)
 		) : (
 			<span class="fttr-badge fttr-badge-neutral">—</span>
 		);
@@ -950,26 +894,6 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 	function refreshCurrentStatus(info: CalibrationInfo) {
 		warningMount.replaceChildren();
 
-		// 1. Fallback Warning Banner
-		if (info.source === "builtin" && !info.state?.candidate_error) {
-			warningMount.appendChild(
-				<div class="alert-message warning" style="margin-bottom:12px">
-					<h4 style="margin:0 0 4px">{_("Candidate uses a built-in historical calibration sample")}</h4>
-					<p style="margin:0 0 4px;font-size:90%">
-						{_(
-							"Built-in data may be explicitly selected or chosen by automatic fallback. A sample hash does not establish calibration accuracy for this device.",
-						)}
-					</p>
-					<p style="margin:0;font-size:85%;opacity:0.85">
-						{_("Use the Upload tab to upload the %s-byte").format("288")} <code>modified_UX3326.bin</code>{" "}
-						{_("calibration file extracted from the factory backup to")}{" "}
-						<code>/lib/firmware/modified_UX3326.bin</code>{" "}
-						{_("then select Firmware and apply it separately.")}
-					</p>
-				</div>,
-			);
-		}
-
 		// 2. Parse active data if available
 		activeParsedGlobal = null;
 		if (info.data) {
@@ -1011,10 +935,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 				{_("Click to select or drag a %s file here").format("UX3326.bin")}
 			</div>
 			<div style="font-size:85%;opacity:0.75">
-				{_("Supported file:")} <code>modified_UX3326.bin</code>{" "}
-				{_(
-					"(exactly 288 bytes, or 56 register bytes with supplemented telemetry and no temperature compensation)",
-				)}
+				{_("Supported file:")} <code>modified_UX3326.bin</code> {_("(exactly 288 bytes)")}
 			</div>
 		</div>
 	) as HTMLElement;
@@ -1050,7 +971,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 		const size = file.size;
 
 		// 1. Strict File Size Validation
-		if (size !== 288 && size !== 56) {
+		if (size !== 288) {
 			uploadAlertMount.appendChild(
 				<div class="alert-message danger">
 					<h4 style="margin:0 0 4px">{_("File size validation failed")}</h4>
@@ -1060,9 +981,6 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 						{_(
 							"(the first %s bytes configure registers, followed by ADC diagnostic conversion coefficients from %s).",
 						).format("56", "0x40")}
-						{_(
-							"A 56-byte register-only file is also accepted with supplemented telemetry and temperature compensation disabled.",
-						)}
 						<br />
 						{_("Selected file:")} <strong>{file.name}</strong> {_("Size:")}{" "}
 						<strong>{_("%s bytes").format(String(size))}</strong> {_("Upload blocked.")}
@@ -1100,10 +1018,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 						{_("File validation succeeded: %s (%s bytes)").format(file.name, String(size))}
 					</h4>
 					<p style="margin:0;font-size:90%">
-						SHA-256: <code>{hash}</code>{" "}
-						{parsed.isStockHash
-							? _("(historical sample match, not device-specific validation)")
-							: _("(different from historical sample)")}
+						SHA-256: <code>{hash}</code>
 						<br />
 						{_(
 							"All parameters were parsed successfully and are previewed below. Verify them, then click the button below to upload to",
@@ -1259,9 +1174,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 			<h3 style="margin-top:0">{_("Upload a new UX3326 calibration file")}</h3>
 			<p style="font-size:90%;opacity:0.75;margin-top:0;margin-bottom:12px">
 				{_("New calibration tables are always saved to")} <code>/lib/firmware/modified_UX3326.bin</code>.{" "}
-				{_(
-					"The file must contain 288 bytes, or 56 register bytes with supplemented telemetry and no temperature compensation.",
-				)}
+				{_("The file must contain exactly 288 bytes.")}
 			</p>
 			{dropZone}
 			{fileInput}
@@ -1297,9 +1210,9 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 							"Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid source in this order:",
 						)}{" "}
 						<strong>{_("1MB Factory UBI partition (offset %s)").format("0x2200")}</strong>,{" "}
-						<strong>/lib/firmware/modified_UX3326.bin</strong>{" "}
+						<strong>/lib/firmware/modified_UX3326.bin</strong>.{" "}
 						{_(
-							"then built-in historical data. Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
+							"Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
 						)}
 					</>
 				}

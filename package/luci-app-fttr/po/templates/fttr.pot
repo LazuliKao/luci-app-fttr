@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-21 19:10+0800\n"
+"POT-Creation-Date: 2026-12-22 16:15+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -14,23 +14,15 @@ msgstr ""
 msgid "—"
 msgstr ""
 
-msgid "(different from historical sample)"
-msgstr ""
-
 msgid "(Entry %s)"
 msgstr ""
 
-msgid ""
-"(exactly 288 bytes, or 56 register bytes with supplemented telemetry and no "
-"temperature compensation)"
+msgid "(exactly 288 bytes)"
 msgstr ""
 
 msgid ""
 "(highlighted in yellow) is the hardware latch register. It is skipped during "
 "sequential writes, then written with"
-msgstr ""
-
-msgid "(historical sample match, not device-specific validation)"
 msgstr ""
 
 msgid "(Shortcut: %s)"
@@ -130,20 +122,10 @@ msgstr ""
 msgid "2. Firmware file (second in Auto mode)"
 msgstr ""
 
-msgid ""
-"56-byte register image supplemented with built-in telemetry coefficients; "
-"temperature compensation disabled."
-msgstr ""
-
 msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
 msgstr ""
 
 msgid "802.1p priority (PCP)"
-msgstr ""
-
-msgid ""
-"A 56-byte register-only file is also accepted with supplemented telemetry "
-"and temperature compensation disabled."
 msgstr ""
 
 msgid "A default route does not prove Internet reachability."
@@ -546,9 +528,6 @@ msgstr ""
 msgid "Basic"
 msgstr ""
 
-msgid "Basic %s bytes (ADC coefficients missing)"
-msgstr ""
-
 msgid "Basic display only; raw records are preserved."
 msgstr ""
 
@@ -652,17 +631,6 @@ msgstr ""
 msgid "BSSID reported"
 msgstr ""
 
-msgid ""
-"Built-in data may be explicitly selected or chosen by automatic fallback. A "
-"sample hash does not establish calibration accuracy for this device."
-msgstr ""
-
-msgid "Built-in defaults only"
-msgstr ""
-
-msgid "Built-in static defaults (fallback)"
-msgstr ""
-
 msgid "Business"
 msgstr ""
 
@@ -701,9 +669,6 @@ msgid "Calibration data saved successfully!"
 msgstr ""
 
 msgid "Calibration data source detection overview"
-msgstr ""
-
-msgid "calibration file extracted from the factory backup to"
 msgstr ""
 
 msgid ""
@@ -746,9 +711,6 @@ msgid "Candidate matches Factory partition data"
 msgstr ""
 
 msgid "Candidate path"
-msgstr ""
-
-msgid "Candidate uses a built-in historical calibration sample"
 msgstr ""
 
 msgid "Capability"
@@ -1118,9 +1080,6 @@ msgstr ""
 msgid "Custom bridge interface…"
 msgstr ""
 
-msgid "Custom calibration data"
-msgstr ""
-
 msgid "CWMP"
 msgstr ""
 
@@ -1310,9 +1269,6 @@ msgid "disabled"
 msgstr ""
 
 msgid "Disabled"
-msgstr ""
-
-msgid "Disabled (56-byte register-only file)"
 msgstr ""
 
 msgid "Disabled (skip authentication)"
@@ -1677,6 +1633,11 @@ msgstr ""
 msgid "Expected OMCI password"
 msgstr ""
 
+msgid ""
+"Explicit sources never silently fall back. Upload, source selection and "
+"application are separate operations."
+msgstr ""
+
 msgid "Explicit wildcard (* — any valid path)"
 msgstr ""
 
@@ -2029,9 +1990,6 @@ msgid "High (> -3 dBm; normal -8 to -27 dBm)"
 msgstr ""
 
 msgid "High RX power"
-msgstr ""
-
-msgid "Historical stock sample match"
 msgstr ""
 
 msgid "HL202 report extension"
@@ -3701,11 +3659,6 @@ msgstr ""
 msgid "Register offset"
 msgstr ""
 
-msgid ""
-"Register-only file: telemetry coefficients are supplemented from built-in "
-"data; temperature compensation is disabled."
-msgstr ""
-
 msgid "Registration"
 msgstr ""
 
@@ -4500,9 +4453,7 @@ msgstr ""
 msgid "The device tree does not contain the corresponding node."
 msgstr ""
 
-msgid ""
-"The file must contain 288 bytes, or 56 register bytes with supplemented "
-"telemetry and no temperature compensation."
+msgid "The file must contain exactly 288 bytes."
 msgstr ""
 
 msgid "The FTTR backend accepted the current draft. No configuration was saved."
@@ -4550,14 +4501,6 @@ msgid "The selected platform does not expose this ONU-ID as an available interfa
 msgstr ""
 
 msgid "The selected version was applied by the optical owner."
-msgstr ""
-
-msgid ""
-"then built-in historical data. Explicit sources never silently fall back. "
-"Upload, source selection and application are separate operations."
-msgstr ""
-
-msgid "then select Firmware and apply it separately."
 msgstr ""
 
 msgid ""
@@ -4919,9 +4862,6 @@ msgid "Use current interface"
 msgstr ""
 
 msgid "Use recommended adapters"
-msgstr ""
-
-msgid "Use the Upload tab to upload the %s-byte"
 msgstr ""
 
 msgid "User management"

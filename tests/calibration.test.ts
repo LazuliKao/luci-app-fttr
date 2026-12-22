@@ -11,8 +11,8 @@ import { CalibrationAppliedSchema, CalibrationStateSchema } from "../src/api/gen
 import { createFttrClient, fttrMethods } from "../src/api/generated/luci-client";
 import { fttrValidators } from "../src/api/client";
 
-const primary = { n: 7142, d: 4096, o: -24780 };
-const alternate = { n: 7372, d: 4096, o: -26735 };
+const primary = { n: 1, d: 1, o: -7680 };
+const alternate = { n: 2, d: 1, o: -7680 };
 const state = {
 	selected: "firmware",
 	candidate: null,
@@ -33,10 +33,11 @@ const state = {
 	},
 };
 
-test("calibration preview preserves stock fractional quotients and reports invalid channels as unavailable", () => {
-	assert.equal(calibratedTemperature(0x5980, primary, alternate, 35), 59.260009765625);
-	assert.equal(calibratedTemperature(0x3000, primary, alternate, 35), -18.04296875);
-	assert.ok(Math.abs(calibratedTx(0x2441, { n: 227, d: 256, o: 1 })! - -0.845665693283081) < 1e-7);
+test("calibration preview preserves fractional quotients and reports invalid channels as unavailable", () => {
+	assert.equal(calibratedTemperature(0x5980, primary, alternate, 35), 59.5);
+	assert.equal(calibratedTemperature(0x3000, primary, alternate, 35), 66);
+	assert.equal(calibratedAdc(1, { n: 1, d: 2, o: 0 }), 0.5);
+	assert.equal(calibratedTx(10000, { n: 1, d: 1, o: 0 }), 0);
 	assert.equal(calibratedAdc(1, { n: 1, d: 0, o: 0 }), null);
 	assert.equal(calibratedAdc(65535, { n: 65535, d: 1, o: 0 }), null);
 	assert.equal(calibratedTx(1, { n: 0, d: 1, o: -1 }), null);
@@ -46,7 +47,7 @@ test("temperature targets use integer primary calibration, signed offset and bou
 	const table = Array(84).fill(231);
 	table[49] = 266;
 	assert.deepEqual(temperatureTarget(0x5980, primary, table), { index: 49, code: 266 });
-	assert.equal(temperatureTarget(0, primary, table), null);
+	assert.equal(temperatureTarget(65535, primary, table), null);
 	assert.deepEqual(temperatureTarget(0, { n: 1, d: 1, o: 100 }, table), { index: 20, code: 231 });
 	assert.equal(temperatureTarget(0x5980, primary, table.slice(1)), null);
 	table[49] = 1024;
