@@ -88,12 +88,12 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		const adapters = getAdapters(template);
 		const usesOpenwrtOmci = adapters.has("openwrt-omci");
 		const usesLegacyAdapter = [...adapters].some((adapter) => adapter !== "openwrt-omci");
-		if (adapters.has("k155-smartlink")) {
+		if (adapters.has("hwtc-smartlink")) {
 			add(
 				"network",
 				row,
 				"template",
-				_("K155 SmartLink supports WLAN provisioning only; WAN networks are unsupported."),
+				_("HWTC SmartLink supports WLAN provisioning only; WAN networks are unsupported."),
 			);
 		}
 		if (!String(row.name || "").trim()) add("network", row, "name", _("Name is required."));

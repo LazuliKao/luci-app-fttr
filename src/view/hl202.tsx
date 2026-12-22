@@ -247,7 +247,7 @@ function renderPage(): HTMLElement {
 
 		rebuildTabs(device.adapter);
 		summaryNameNode.textContent = `${device.optical_sn} (ONU ${device.onu_id})`;
-		summaryModelNode.textContent = device.model || (device.adapter === "hl202-mqtt" ? "HL202" : "K155");
+		summaryModelNode.textContent = device.model || _("Unknown");
 
 		if (device.optical_online) {
 			setHl202Badge(summaryOpticalNode, "success", _("Optical online"));
@@ -288,7 +288,7 @@ function renderPage(): HTMLElement {
 			return;
 		}
 
-		// SmartLink-backed sub-gateway (e.g. K155-11)
+		// SmartLink-backed sub-gateway
 		reportCtrl.setTarget(null);
 		accountsCtrl.setTarget(null);
 		consoleCtrl.setTarget(null);

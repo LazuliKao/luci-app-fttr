@@ -266,7 +266,12 @@ function createPortCard(number: number): PortCard {
 
 interface OnuRow {
 	element: HTMLElement;
-	update(onu: SubGateway, pinning: FttrStatus["onu_pinning"], switchPorts: SwitchPortStatus[]): void;
+	update(
+		onu: SubGateway,
+		pinning: FttrStatus["onu_pinning"],
+		switchPorts: SwitchPortStatus[],
+		configured: boolean,
+	): void;
 }
 
 function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (status: FttrStatus) => void): OnuRow {
@@ -347,7 +352,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 
 	const row: OnuRow = {
 		element,
-		update(value, pinning, switchPorts) {
+		update(value, pinning, _switchPorts, isConfigured) {
 			current = value;
 			currentPinning = pinning;
 			rebootAction.update(value);
@@ -363,11 +368,6 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 						? _("Fixed interface")
 						: _("Pin interface");
 			element.setAttribute("data-fttr-onu-id", String(value.onu_id));
-			const isConfigured = Boolean(
-				value.provisioning &&
-					value.provisioning.state !== "not_started" &&
-					value.provisioning.state !== "disabled",
-			);
 			configureLink.href = `${fttrUrl("config")}#device=${encodeURIComponent(value.serial_number)}`;
 			configureLink.textContent = isConfigured ? _("Edit") : _("Setup");
 			configureLink.className = isConfigured ? "cbi-button cbi-button-neutral" : "cbi-button cbi-button-action";
@@ -408,13 +408,18 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			updateBadge(wifiSyncNode, wifiSpec.tone, wifiSpec.label, wifiSpec.title);
 		},
 	};
-	row.update(onu, undefined, []);
+	row.update(onu, undefined, [], false);
 	return row;
 }
 
 interface OnuTable {
 	element: HTMLElement;
-	update(onus: SubGateway[], pinning: FttrStatus["onu_pinning"], switchPorts: SwitchPortStatus[]): void;
+	update(
+		onus: SubGateway[],
+		pinning: FttrStatus["onu_pinning"],
+		switchPorts: SwitchPortStatus[],
+		configuredSerials: Set<string>,
+	): void;
 }
 
 function createOnuTable(
@@ -458,7 +463,7 @@ function createOnuTable(
 
 	return {
 		element,
-		update(nextOnus, pinning, switchPorts) {
+		update(nextOnus, pinning, switchPorts, configuredSerials) {
 			const nextIds = new Set(nextOnus.map((onu) => onu.onu_id));
 			for (const [onuId, row] of rows) {
 				if (!nextIds.has(onuId)) {
@@ -484,7 +489,7 @@ function createOnuTable(
 					row = createOnuRow(onu, platform, onSaved);
 					rows.set(onu.onu_id, row);
 				}
-				row.update(onu, pinning, switchPorts);
+				row.update(onu, pinning, switchPorts, configuredSerials.has(onu.serial_number.toUpperCase()));
 				const current = body.children.item(index);
 				if (current !== row.element) body.insertBefore(row.element, current);
 			}
@@ -622,7 +627,10 @@ function createStatusView(
 		rxWarningNotice.textContent = rxWarning ?? "";
 		rxWarningNotice.hidden = !rxWarning;
 
-		onuTable.update(status.sub_gateways ?? [], status.onu_pinning, status.switch_ports ?? []);
+		const configuredSerials = new Set(
+			(status.provisioning?.devices ?? []).map((device) => device.optical_sn.toUpperCase()),
+		);
+		onuTable.update(status.sub_gateways ?? [], status.onu_pinning, status.switch_ports ?? [], configuredSerials);
 		const lookups: PortLookups = {
 			// Map keeps the last duplicate key; switch_ports.port and
 			// sub_gateways.onu_id are unique per backend contract, so this

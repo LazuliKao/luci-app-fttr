@@ -398,7 +398,7 @@ test("deviceCard renders SmartLink transport status when present", async () => {
 		optical_sn: "HWTC0000CAFE",
 		omci_adapter: "hwtc",
 		bootstrap_adapter: "none",
-		provisioning_adapter: "k155-smartlink",
+		provisioning_adapter: "hwtc-smartlink",
 		management: { state: "disabled" },
 		acs_bootstrap: { state: "disabled" },
 		smartlink: {

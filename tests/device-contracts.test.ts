@@ -47,7 +47,7 @@ for (const [method, validator] of [
 
 test("live SmartLink on-demand snapshot satisfies the frontend contract", async () => {
 	const list = fttrValidators.subgatewayList.parse(JSON.parse(remote("ubus call fttr subgateway_list")));
-	const device = list.devices.find((item) => item.adapter === "k155-smartlink");
+	const device = list.devices.find((item) => item.adapter === "hwtc-smartlink");
 	if (!device) return;
 	const start = JSON.parse(
 		remote(`ubus call fttr subgateway_smartlink_query '${JSON.stringify({ optical_sn: device.optical_sn })}'`),

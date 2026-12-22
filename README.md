@@ -125,8 +125,9 @@ FTTR / ACS service restart, which interrupts PON. A CWMP `verified` result does
 not by itself confirm radio association or working service traffic.
 
 Wi-Fi cleanup can include unconfigured factory or mesh WLANs. Review the
-preserved instance lists before deleting WLANs. Available WLAN slots and K155
-port bindings are constrained by the verified device contract.
+preserved instance lists before deleting WLANs. Available WLAN slots and port
+bindings are constrained by the verified device contract; the HWTC SmartLink
+mapping is based on K155 observations and must be verified for other models.
 
 ### Optical calibration
 

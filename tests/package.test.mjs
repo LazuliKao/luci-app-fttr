@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { generatePackage } from "../scripts/generate-package.mjs";
 import { checkPackage, promoteMenu } from "../scripts/check-package.mjs";
+import { transformMenuContent } from "../scripts/dev-remote.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
@@ -115,6 +116,14 @@ test("promotes the packaged FTTR menu without losing entries", () => {
 		"fttr/sync",
 		"fttr/topology",
 	]);
+});
+
+test("dev-remote menu transform supports toggling top-level menu mode", () => {
+	const original = '{"admin/network/fttr":{"title":"FTTR"},"admin/network/fttr/status":{"title":"Status"}}';
+	const promoted = transformMenuContent(original, true);
+	assert.equal(promoted, '{"admin/fttr":{"title":"FTTR"},"admin/fttr/status":{"title":"Status"}}');
+	const reverted = transformMenuContent(promoted, false);
+	assert.equal(reverted, original);
 });
 
 test("invalid versions and legacy build placeholders are rejected", (t) => {

@@ -2,20 +2,8 @@
 
 import { uciDefaults, uciPresets } from "../../../api/generated/uci-defaults";
 import { configData } from "../draft";
-import { choice, field, grid, omitRuntimeDefault, preview } from "../form";
+import { choice, field, omitRuntimeDefault } from "../form";
 import { settingsSection } from "../settings";
-
-function validDnsDomain(value: unknown): true | string {
-	const raw = typeof value === "string" ? value : "";
-	const domain = raw.endsWith(".") ? raw.slice(0, -1) : raw;
-	if (
-		domain.length > 0 &&
-		domain.length <= 253 &&
-		domain.split(".").every((label) => label.length <= 63 && /^[a-z0-9]+(?:[a-z0-9-]*[a-z0-9])?$/i.test(label))
-	)
-		return true;
-	return _("Enter an exact ASCII DNS name with valid labels (no wildcard).");
-}
 
 export function addManagement(section: LuCI.form.AbstractSection): void {
 	const data = configData(section.map);
@@ -89,48 +77,4 @@ export function addManagement(section: LuCI.form.AbstractSection): void {
 		option.rmempty = false;
 		option.depends("dhcp_enabled", "1");
 	}
-
-	const { section: dns } = settingsSection(
-		section,
-		"management",
-		"dns_redirect",
-		_("Management DNS redirect"),
-		"management_dns",
-	);
-	const dnsMode = choice(dns, "enabled", _("DNS redirect mode"), [
-		["auto", _("Automatic (follow ACS)")],
-		["1", _("Enabled")],
-		["0", _("Disabled")],
-	]);
-	omitRuntimeDefault(dnsMode, uciDefaults.dns_redirect.enabled);
-	dnsMode.description = _(
-		"Automatic requires an enabled management network, ACS and at least one enabled DNS rule. Explicit enable requires an enabled management network and rule, even when ACS is disabled.",
-	);
-	const advertiseDns = field(dns, L.form.Flag, "advertise_dns", _("Advertise management DNS (DHCP Option 6)"));
-	omitRuntimeDefault(advertiseDns, uciDefaults.dns_redirect.advertise_dns);
-	advertiseDns.rmempty = false;
-	advertiseDns.description = _(
-		"Existing DHCP clients may need to renew their leases. When disabled, configure the DNS server on clients separately.",
-	);
-	grid(section, "management", "_dns_redirect_rule", "dns_redirect_rule", _("Management DNS rules"), (s) => {
-		s.description = _(
-			"Exact names resolve to the management address only on br-tr069. Other names are refused; LAN DNS is unchanged. ACS port and CWMP path require separate redirect rules.",
-		);
-		preview(s, "_domain_preview", _("Domain"), (id) => String(data.get("fttr", id, "domain") || "—"));
-		preview(s, "_enabled_preview", _("State"), (id) =>
-			(data.get("fttr", id, "enabled") ?? uciDefaults.dns_redirect_rule.enabled) === "0"
-				? _("Disabled")
-				: _("Enabled"),
-		);
-		const enabled = field(s, L.form.Flag, "enabled", _("Enable rule"));
-		omitRuntimeDefault(enabled, uciDefaults.dns_redirect_rule.enabled);
-		enabled.rmempty = false;
-		enabled.modalonly = true;
-		const domain = field(s, L.form.Value, "domain", _("Exact domain"));
-		domain.rmempty = false;
-		domain.modalonly = true;
-		domain.placeholder = "rms.example.invalid";
-		domain.description = _("Case-insensitive; an optional trailing dot is allowed. Wildcards are not supported.");
-		domain.validate = (_id, value) => validDnsDomain(value);
-	});
 }

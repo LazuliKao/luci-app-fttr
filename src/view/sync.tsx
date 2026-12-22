@@ -814,7 +814,7 @@ export const main = L.view.extend({
 
 		const smartlinkPanel = (
 			<div class="cbi-section">
-				<h3>{_("SmartLink (HWTC K155)")}</h3>
+				<h3>{_("SmartLink (HWTC)")}</h3>
 				{smartlinkContent}
 			</div>
 		);

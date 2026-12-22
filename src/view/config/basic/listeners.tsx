@@ -31,12 +31,12 @@ export function addListeners(section: LuCI.form.AbstractSection, capabilities?: 
 	option.rmempty = true;
 
 	if (capabilities?.features.smartlink ?? true) {
-		const { section: smartlink } = settingsSection(section, "services", "smartlink", _("SmartLink (HWTC K155)"));
+		const { section: smartlink } = settingsSection(section, "services", "smartlink", _("SmartLink (HWTC)"));
 		const slEnabled = field(smartlink, L.form.Flag, "enabled", _("Enable SmartLink listener"));
 		omitRuntimeDefault(slEnabled, uciDefaults.smartlink.enabled);
 		slEnabled.rmempty = false;
 		slEnabled.description = _(
-			"Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS provisioning for HWTC K155 sub-gateways.",
+			"Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS provisioning for compatible HWTC sub-gateways.",
 		);
 
 		const slInterface = field(smartlink, L.form.Value, "interface", _("Discovery interface"));
