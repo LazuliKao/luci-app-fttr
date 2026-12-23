@@ -95,11 +95,13 @@ test("missing ACL or translations prevents publication", (t) => {
 
 test("promotes the packaged FTTR menu without losing entries", () => {
 	const menuPath = path.join(repo, "package/luci-app-fttr/root/usr/share/luci/menu.d/luci-app-fttr.json");
-	const menu = JSON.parse(fs.readFileSync(menuPath, "utf8"));
+	const menu = JSON.parse(transformMenuContent(fs.readFileSync(menuPath, "utf8"), false));
+	assert.equal(menu["admin/network/fttr/hl202"].action.path, "admin/network/fttr/subgateway");
 	const promoted = promoteMenu(menu);
 	assert.equal(Object.keys(promoted).length, Object.keys(menu).length);
 	assert.equal(promoted["admin/fttr"]?.title, "FTTR");
 	assert.equal(promoted["admin/fttr"]?.action?.type, "firstchild");
+	assert.deepEqual(promoted["admin/fttr/hl202"].action, { type: "alias", path: "admin/fttr/subgateway" });
 	assert.ok(Object.keys(promoted).every((key) => key === "admin/fttr" || key.startsWith("admin/fttr/")));
 	const views = Object.values(promoted)
 		.filter((entry) => entry.action?.type === "view")
@@ -110,9 +112,9 @@ test("promotes the packaged FTTR menu without losing entries", () => {
 		"fttr/calibration",
 		"fttr/config",
 		"fttr/hardware",
-		"fttr/hl202",
 		"fttr/index",
 		"fttr/npu",
+		"fttr/subgateway",
 		"fttr/sync",
 		"fttr/topology",
 	]);

@@ -1,10 +1,21 @@
 import { isPageHidden, onPageLeave } from "../visibility";
 import { getFttrClient } from "./client";
 import { checked, jobStart, RpcError } from "./common";
+import type { JobChunk } from "./generated/types";
+
+export type PendingJobChunk = Extract<JobChunk, { status: "pending" }>;
 
 // Polling never replays the operation. Leaving a page only releases its result.
-export async function waitForJob(start: unknown, parseResult: (value: unknown) => unknown = checked): Promise<unknown> {
+export async function waitForJob(
+	start: unknown,
+	parseResult: (value: unknown) => unknown = checked,
+	options?: {
+		onPending?: (pending: PendingJobChunk) => void;
+		pollIntervalMs?: number;
+	},
+): Promise<unknown> {
 	const initial = jobStart.parse(checked(start));
+	const pollIntervalMs = options?.pollIntervalMs ?? 1000;
 	let deadline = Date.now() + 330000;
 	const path = window.location.pathname;
 	let left = false;
@@ -35,7 +46,8 @@ export async function waitForJob(start: unknown, parseResult: (value: unknown) =
 				);
 			const response = await getFttrClient().jobResult({ job: initial.job, chunk });
 			if (response.status === "pending") {
-				await new Promise<void>((resolve) => window.setTimeout(resolve, 1000));
+				options?.onPending?.(response);
+				await new Promise<void>((resolve) => window.setTimeout(resolve, pollIntervalMs));
 				continue;
 			}
 			if (

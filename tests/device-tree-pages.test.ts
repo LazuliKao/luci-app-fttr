@@ -55,7 +55,7 @@ test("disabled device pages skip business calls and polling", async () => {
 		import("../src/view/sync"),
 		import("../src/view/npu"),
 		import("../src/view/calibration"),
-		import("../src/view/hl202"),
+		import("../src/view/subgateway"),
 	]);
 	for (const module of pages) {
 		const page = module.main as { load(): Promise<unknown>; render(data: unknown): TestNode | Promise<TestNode> };

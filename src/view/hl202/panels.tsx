@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { date, formatUptime, renderBadge, setHl202Badge, text } from "./dom";
+import { date, formatUptime, renderBadge, setBadge as setHl202Badge, text } from "../subgateway/dom";
 import { execute, readAccounts, readReport, type SourceTarget, setAccount, type Target } from "./rpc";
 
 let busy = false;
@@ -115,7 +115,7 @@ export function createReportPanel(): ReportController {
 											<strong>{displayVal}</strong>
 										</td>
 										<td>
-											<span class="hl202-badge hl202-badge-neutral">{text(field.member)}</span>
+											<span class="fttr-badge fttr-badge-neutral">{text(field.member)}</span>
 										</td>
 									</tr>
 								);
@@ -276,7 +276,7 @@ export function createAccountsPanel(): AccountsController {
 
 					const activeBadge = (
 						<span
-							class={`hl202-badge ${active ? "hl202-badge-success" : "hl202-badge-neutral"}`}
+							class={`fttr-badge ${active ? "fttr-badge-success" : "fttr-badge-neutral"}`}
 							style="font-size:80%"
 						>
 							{active ? _("Enabled") : _("Disabled")}

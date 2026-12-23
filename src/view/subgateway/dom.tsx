@@ -4,7 +4,7 @@ import { formatDate, text } from "../components/formatters";
 
 export { formatDate as date, text };
 
-export type Hl202BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
+export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
 
 export function formatUptime(seconds?: number): string {
 	if (seconds === undefined || !Number.isFinite(seconds) || seconds < 0) return "—";
@@ -20,16 +20,16 @@ export function formatUptime(seconds?: number): string {
 	return `${parts.join(" ")} (${seconds} s)`;
 }
 
-export function renderBadge(type: Hl202BadgeTone, label: string, title?: string): HTMLElement {
+export function renderBadge(type: BadgeTone, label: string, title?: string): HTMLElement {
 	return (
-		<span class={`hl202-badge hl202-badge-${type}`} title={title}>
+		<span class={`fttr-badge fttr-badge-${type}`} title={title}>
 			{label}
 		</span>
 	);
 }
 
 /** Update an existing badge node without replacing it (keeps focus/listeners). */
-export function setHl202Badge(node: HTMLElement, type: Hl202BadgeTone, label: string): void {
-	node.className = `hl202-badge hl202-badge-${type}`;
+export function setBadge(node: HTMLElement, type: BadgeTone, label: string): void {
+	node.className = `fttr-badge fttr-badge-${type}`;
 	node.textContent = label;
 }

@@ -1,0 +1,120 @@
+@use "../styles/shared" as *;
+
+.subgateway-management {
+	.smartlink-live-actions {
+		@include fttr-card(10px 16px);
+		margin-top: 12px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.smartlink-card {
+		@include fttr-card(12px 14px);
+		margin-top: 10px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.smartlink-grid-2 {
+		@include fttr-grid(240px, 14px, 8px 0);
+	}
+
+	.smartlink-remote-fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: 12px;
+		max-width: 44rem;
+
+		label {
+			display: grid;
+			gap: 4px;
+			align-content: end;
+			min-width: 0;
+
+			&[hidden] {
+				display: none;
+			}
+		}
+
+		:is(input, select) {
+			width: 100%;
+			min-width: 0;
+			box-sizing: border-box;
+		}
+
+		.control-group {
+			display: flex;
+			align-items: stretch;
+			width: 100%;
+			min-width: 0;
+
+			input {
+				flex: 1 1 auto;
+				width: auto;
+			}
+
+			button {
+				flex: 0 0 auto;
+			}
+		}
+	}
+
+	.smartlink-remote-note {
+		margin: 8px 0;
+		color: var(--fttr-muted);
+		font-size: 88%;
+
+		&:empty,
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.smartlink-kv-row {
+		@include fttr-kv-row(5px 0);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	.smartlink-kv-label {
+		color: var(--fttr-muted);
+	}
+
+	.smartlink-chip-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		justify-content: flex-end;
+	}
+
+	.smartlink-chip {
+		font-family: var(--fttr-mono);
+		font-size: 12px;
+		padding: 2px 7px;
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+		background: var(--fttr-surface);
+		color: var(--fttr-text);
+		white-space: nowrap;
+	}
+
+	.smartlink-table-wrap {
+		overflow-x: auto;
+		margin-top: 6px;
+
+		.table th {
+			white-space: nowrap;
+			user-select: none;
+		}
+
+		.table td {
+			vertical-align: middle;
+		}
+	}
+}

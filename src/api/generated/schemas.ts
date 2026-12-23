@@ -152,10 +152,18 @@ export const HlReportRequestSchema = z.object({ "target": HlTargetSchema }) sati
 export const HlUpdateRequestSchema = z.object({ "target": HlTargetSchema, "kind": AccountChangeSchema, "entry": z.number(), "password": z.string(), "active": z.boolean() }) satisfies z.ZodMiniType<wire.HlUpdateRequest>;
 export const IpcStatsSchema = z.object({ "accepted": z.number(), "rejected": z.number(), "read_errors": z.number(), "handled": z.number(), "max_intake_us": z.number(), "max_handler_us": z.number() }) satisfies z.ZodMiniType<wire.IpcStats>;
 export const PendingStatusSchema = z.literal("pending") satisfies z.ZodMiniType<wire.PendingStatus>;
-export const JobPhaseSchema = z.union([z.literal("starting"), z.literal("upload"), z.literal("tables")]) satisfies z.ZodMiniType<wire.JobPhase>;
+export const JobPhaseSchema = z.union([z.literal("starting"), z.literal("upload"), z.literal("tables"), z.literal("smartlink")]) satisfies z.ZodMiniType<wire.JobPhase>;
 export const JobProgressSchema = z.object({ "phase": JobPhaseSchema, "received": z.number(), "expected": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.JobProgress>;
+export const SubGatewayDeviceInfoSchema = z.object({ "sync_code": z.union([z.number(), z.null()]), "non_wifi_sync_code": z.union([z.number(), z.null()]), "protocol_version": z.union([z.number(), z.null()]), "uptime_seconds": z.union([z.number(), z.null()]), "update_cert_cap": z.union([z.number(), z.null()]), "wifi_bands": z.union([z.string(), z.null()]), "standard_capability": z.union([z.string(), z.null()]), "leaf_tags": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewayDeviceInfo>;
+export const SubGatewayProtocolCapabilitySchema = z.object({ "supported_actions": z.array(z.string()), "supported_events": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewayProtocolCapability>;
+export const SubGatewayAdvancedStatusSchema = z.object({ "equipment_id": z.union([z.string(), z.null()]), "main_ver": z.union([z.string(), z.null()]), "ap_mode": z.union([z.string(), z.null()]), "alias_name": z.union([z.string(), z.null()]), "listen_port": z.union([z.string(), z.null()]), "cpu_occupy": z.union([z.number(), z.null()]), "mem_occupy": z.union([z.number(), z.null()]), "temperature": z.union([z.number(), z.null()]), "uptime_ticks": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.SubGatewayAdvancedStatus>;
+export const SubGatewayUdmTelemetrySchema = z.object({ "soc_temperature": z.union([z.number(), z.null()]), "optic_temperature": z.union([z.number(), z.null()]), "wifi_2g_temperature": z.union([z.number(), z.null()]), "wifi_5g_temperature": z.union([z.number(), z.null()]), "eth1_stat": z.union([z.number(), z.null()]), "eth2_stat": z.union([z.number(), z.null()]), "eth3_stat": z.union([z.number(), z.null()]), "eth4_stat": z.union([z.number(), z.null()]), "pon_bytes_sent": z.union([z.string(), z.null()]), "pon_bytes_received": z.union([z.string(), z.null()]), "pon_packets_sent": z.union([z.string(), z.null()]), "pon_packets_received": z.union([z.string(), z.null()]), "pon_up_speed": z.union([z.string(), z.null()]), "pon_down_speed": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.SubGatewayUdmTelemetry>;
+export const SubGatewayCapabilityFieldSchema = z.object({ "name": z.string(), "value": z.string() }) satisfies z.ZodMiniType<wire.SubGatewayCapabilityField>;
+export const SubGatewayEthernetPortSchema = z.object({ "port_id": z.number(), "enabled": z.union([z.boolean(), z.null()]), "status": z.union([z.string(), z.null()]), "mac": z.union([z.string(), z.null()]), "if_name": z.union([z.string(), z.null()]), "max_bit_rate": z.union([z.number(), z.null()]), "bit_rate": z.union([z.number(), z.null()]), "duplex_mode": z.union([z.string(), z.null()]), "bytes_sent": z.union([z.string(), z.null()]), "bytes_received": z.union([z.string(), z.null()]), "packets_sent": z.union([z.string(), z.null()]), "packets_received": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.SubGatewayEthernetPort>;
+export const SubGatewayWlanSlotSchema = z.object({ "wl_inst": z.union([z.number(), z.null()]), "status": z.union([z.string(), z.null()]), "ssid_length": z.union([z.number(), z.null()]), "has_bssid": z.boolean() }) satisfies z.ZodMiniType<wire.SubGatewayWlanSlot>;
+export const SubGatewaySmartLinkSnapshotSchema = z.object({ "sampled_at": z.number(), "optical_sn": z.string(), "generation": z.union([z.number(), z.null()]), "device_info": z.union([SubGatewayDeviceInfoSchema, z.null()]), "protocol_capability": z.union([SubGatewayProtocolCapabilitySchema, z.null()]), "advanced_status": z.union([SubGatewayAdvancedStatusSchema, z.null()]), "udm_telemetry": z.union([SubGatewayUdmTelemetrySchema, z.null()]), "device_capability": z.array(SubGatewayCapabilityFieldSchema), "ethernet_ports": z.array(SubGatewayEthernetPortSchema), "wlan_slots": z.array(SubGatewayWlanSlotSchema), "errors": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewaySmartLinkSnapshot>;
 export const ReadyStatusSchema = z.literal("ready") satisfies z.ZodMiniType<wire.ReadyStatus>;
-export const JobChunkSchema = z.union([z.object({ "status": PendingStatusSchema, "progress": z.optional(JobProgressSchema) }), z.object({ "status": ReadyStatusSchema, "chunk": z.number(), "chunks": z.number(), "bytes": z.number(), "data": z.string() })]) satisfies z.ZodMiniType<wire.JobChunk>;
+export const JobChunkSchema = z.union([z.object({ "status": PendingStatusSchema, "progress": z.optional(JobProgressSchema), "snapshot": z.optional(SubGatewaySmartLinkSnapshotSchema) }), z.object({ "status": ReadyStatusSchema, "chunk": z.number(), "chunks": z.number(), "bytes": z.number(), "data": z.string() })]) satisfies z.ZodMiniType<wire.JobChunk>;
 export const JobChunkReplySchema = z.union([JobChunkSchema, CommandErrorSchema]) satisfies z.ZodMiniType<wire.JobChunkReply>;
 export const JobPendingSchema = z.object({ "status": PendingStatusSchema, "job": z.string() }) satisfies z.ZodMiniType<wire.JobPending>;
 export const JobReleaseReplySchema = z.object({ "released": z.boolean() }) satisfies z.ZodMiniType<wire.JobReleaseReply>;
@@ -215,15 +223,14 @@ export const SubGatewayStatusSchema = z.object({ "onu_id": z.number(), "vendor":
 export const TelemetryGatewayInfoSchema = z.object({ "id": z.string(), "last_seen_sec_ago": z.number(), "last_payload_bytes": z.number() }) satisfies z.ZodMiniType<wire.TelemetryGatewayInfo>;
 export const StatusReplySchema = z.object({ "ubus": z.optional(z.record(z.string(), UbusMethodStatsSchema)), "jobs": z.optional(JobStatsSchema), "onu_pinning": z.optional(OnuPinningSchema), "fpga_status": z.string(), "olt_hardware_type": z.optional(z.string()), "olt_hardware_label": z.optional(z.string()), "pon_mac": z.optional(PonMacStatusSchema), "provisioning": z.union([SyncStatusReplySchema, z.null()]), "optical_transceiver": OpticalTransceiverStatusSchema, "switch_ports": z.array(SwitchPortStatusSchema), "downstream": z.optional(DownstreamStatusSchema), "sub_gateways": z.array(SubGatewayStatusSchema), "telemetry_gateways": z.array(TelemetryGatewayInfoSchema), "npu": z.optional(NpuStatusSchema), "ipc": z.optional(IpcStatsSchema) }) satisfies z.ZodMiniType<wire.StatusReply>;
 export const SubGatewayAdapterSchema = z.union([z.literal("hl202-mqtt"), z.literal("hwtc-smartlink")]) satisfies z.ZodMiniType<wire.SubGatewayAdapter>;
-export const SubGatewayCapabilityFieldSchema = z.object({ "name": z.string(), "value": z.string() }) satisfies z.ZodMiniType<wire.SubGatewayCapabilityField>;
 export const SubGatewayDeviceSchema = z.object({ "optical_sn": z.string(), "onu_id": z.number(), "model": z.string(), "name": z.union([z.string(), z.null()]), "adapter": SubGatewayAdapterSchema, "optical_online": z.boolean(), "can_execute": z.boolean(), "mqtt": z.union([MqttSourceSchema, z.null()]), "report_revision": z.union([z.number(), z.null()]), "smartlink": z.union([DeviceSmartLinkStatusSchema, z.null()]) }) satisfies z.ZodMiniType<wire.SubGatewayDevice>;
-export const SubGatewayDeviceInfoSchema = z.object({ "sync_code": z.union([z.number(), z.null()]), "non_wifi_sync_code": z.union([z.number(), z.null()]), "protocol_version": z.union([z.number(), z.null()]), "uptime_seconds": z.union([z.number(), z.null()]), "update_cert_cap": z.union([z.number(), z.null()]), "wifi_bands": z.union([z.string(), z.null()]), "standard_capability": z.union([z.string(), z.null()]), "leaf_tags": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewayDeviceInfo>;
-export const SubGatewayEthernetPortSchema = z.object({ "port_id": z.number(), "enabled": z.union([z.boolean(), z.null()]), "status": z.union([z.string(), z.null()]), "mac": z.union([z.string(), z.null()]), "if_name": z.union([z.string(), z.null()]), "max_bit_rate": z.union([z.number(), z.null()]), "bit_rate": z.union([z.number(), z.null()]), "duplex_mode": z.union([z.string(), z.null()]), "bytes_sent": z.union([z.string(), z.null()]), "bytes_received": z.union([z.string(), z.null()]), "packets_sent": z.union([z.string(), z.null()]), "packets_received": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.SubGatewayEthernetPort>;
 export const SubGatewayListReplySchema = z.union([z.object({ "schema_version": z.literal(1), "devices": z.array(SubGatewayDeviceSchema), "sources": z.array(MqttSourceSchema) }), z.object({ "schema_version": z.number(), "error": OpticalErrorSchema })]) satisfies z.ZodMiniType<wire.SubGatewayListReply>;
-export const SubGatewayProtocolCapabilitySchema = z.object({ "supported_actions": z.array(z.string()), "supported_events": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewayProtocolCapability>;
+export const SubGatewayRemoteAccessServiceSchema = z.union([z.literal("telnet"), z.literal("ssh")]) satisfies z.ZodMiniType<wire.SubGatewayRemoteAccessService>;
+export const SubGatewayRemoteAccessRequestSchema = z.object({ "optical_sn": z.string(), "generation": z.number(), "service": SubGatewayRemoteAccessServiceSchema, "enable": z.boolean(), "source_ipv4": z.string() }) satisfies z.ZodMiniType<wire.SubGatewayRemoteAccessRequest>;
+export const SubGatewayRemoteAccessResultSchema = z.union([z.object({ "status": z.literal("not_sent") }), z.object({ "status": z.literal("rejected"), "return_code": z.number(), "error_code": z.union([z.number(), z.null()]) }), z.object({ "status": z.literal("accepted_unverified") }), z.object({ "status": z.literal("unknown") })]) satisfies z.ZodMiniType<wire.SubGatewayRemoteAccessResult>;
 export const SubGatewaySmartLinkRequestSchema = z.object({ "optical_sn": z.string() }) satisfies z.ZodMiniType<wire.SubGatewaySmartLinkRequest>;
-export const SubGatewayWlanSlotSchema = z.object({ "wl_inst": z.union([z.number(), z.null()]), "status": z.union([z.string(), z.null()]), "ssid_length": z.union([z.number(), z.null()]), "has_bssid": z.boolean() }) satisfies z.ZodMiniType<wire.SubGatewayWlanSlot>;
-export const SubGatewaySmartLinkSnapshotSchema = z.object({ "sampled_at": z.number(), "optical_sn": z.string(), "generation": z.union([z.number(), z.null()]), "device_info": z.union([SubGatewayDeviceInfoSchema, z.null()]), "protocol_capability": z.union([SubGatewayProtocolCapabilitySchema, z.null()]), "device_capability": z.array(SubGatewayCapabilityFieldSchema), "ethernet_ports": z.array(SubGatewayEthernetPortSchema), "wlan_slots": z.array(SubGatewayWlanSlotSchema), "errors": z.array(z.string()) }) satisfies z.ZodMiniType<wire.SubGatewaySmartLinkSnapshot>;
+export const SubGatewayWebPasswordRequestSchema = z.object({ "optical_sn": z.string(), "generation": z.number(), "password": z.string() }) satisfies z.ZodMiniType<wire.SubGatewayWebPasswordRequest>;
+export const SubGatewayWebPasswordResultSchema = z.object({ "iterate_code": SubGatewayRemoteAccessResultSchema, "web_code": SubGatewayRemoteAccessResultSchema }) satisfies z.ZodMiniType<wire.SubGatewayWebPasswordResult>;
 export const SyncActionSchema = z.union([z.literal("plan"), z.literal("apply"), z.literal("management_plan"), z.literal("management_apply"), z.literal("reset_state"), z.literal("reconcile"), z.literal("retry")]) satisfies z.ZodMiniType<wire.SyncAction>;
 export const SyncReplySchema = z.union([z.object({ "operation_ids": z.array(z.number()), "revision": z.string() }), z.object({ "started": z.literal(true), "mode": OperationModeSchema }), z.object({ "reset": z.literal(true), "device": z.string() }), z.object({ "operation_ids": z.array(z.number()), "mode": OperationModeSchema, "reconcile": z.optional(z.boolean()), "retry": z.optional(z.boolean()) }), CommandErrorSchema]) satisfies z.ZodMiniType<wire.SyncReply>;
 export const SyncRequestSchema = z.object({ "action": SyncActionSchema, "target": z.string(), "management": z.optional(z.boolean()), "item": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.SyncRequest>;
@@ -560,6 +567,22 @@ export type SchemaContracts = [
 	Assert<[wire.JobPhase] extends [z.infer<typeof JobPhaseSchema>] ? true : false>,
 	Assert<[z.infer<typeof JobProgressSchema>] extends [wire.JobProgress] ? true : false>,
 	Assert<[wire.JobProgress] extends [z.infer<typeof JobProgressSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayDeviceInfoSchema>] extends [wire.SubGatewayDeviceInfo] ? true : false>,
+	Assert<[wire.SubGatewayDeviceInfo] extends [z.infer<typeof SubGatewayDeviceInfoSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayProtocolCapabilitySchema>] extends [wire.SubGatewayProtocolCapability] ? true : false>,
+	Assert<[wire.SubGatewayProtocolCapability] extends [z.infer<typeof SubGatewayProtocolCapabilitySchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayAdvancedStatusSchema>] extends [wire.SubGatewayAdvancedStatus] ? true : false>,
+	Assert<[wire.SubGatewayAdvancedStatus] extends [z.infer<typeof SubGatewayAdvancedStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayUdmTelemetrySchema>] extends [wire.SubGatewayUdmTelemetry] ? true : false>,
+	Assert<[wire.SubGatewayUdmTelemetry] extends [z.infer<typeof SubGatewayUdmTelemetrySchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayCapabilityFieldSchema>] extends [wire.SubGatewayCapabilityField] ? true : false>,
+	Assert<[wire.SubGatewayCapabilityField] extends [z.infer<typeof SubGatewayCapabilityFieldSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayEthernetPortSchema>] extends [wire.SubGatewayEthernetPort] ? true : false>,
+	Assert<[wire.SubGatewayEthernetPort] extends [z.infer<typeof SubGatewayEthernetPortSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayWlanSlotSchema>] extends [wire.SubGatewayWlanSlot] ? true : false>,
+	Assert<[wire.SubGatewayWlanSlot] extends [z.infer<typeof SubGatewayWlanSlotSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewaySmartLinkSnapshotSchema>] extends [wire.SubGatewaySmartLinkSnapshot] ? true : false>,
+	Assert<[wire.SubGatewaySmartLinkSnapshot] extends [z.infer<typeof SubGatewaySmartLinkSnapshotSchema>] ? true : false>,
 	Assert<[z.infer<typeof ReadyStatusSchema>] extends [wire.ReadyStatus] ? true : false>,
 	Assert<[wire.ReadyStatus] extends [z.infer<typeof ReadyStatusSchema>] ? true : false>,
 	Assert<[z.infer<typeof JobChunkSchema>] extends [wire.JobChunk] ? true : false>,
@@ -682,24 +705,22 @@ export type SchemaContracts = [
 	Assert<[wire.StatusReply] extends [z.infer<typeof StatusReplySchema>] ? true : false>,
 	Assert<[z.infer<typeof SubGatewayAdapterSchema>] extends [wire.SubGatewayAdapter] ? true : false>,
 	Assert<[wire.SubGatewayAdapter] extends [z.infer<typeof SubGatewayAdapterSchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewayCapabilityFieldSchema>] extends [wire.SubGatewayCapabilityField] ? true : false>,
-	Assert<[wire.SubGatewayCapabilityField] extends [z.infer<typeof SubGatewayCapabilityFieldSchema>] ? true : false>,
 	Assert<[z.infer<typeof SubGatewayDeviceSchema>] extends [wire.SubGatewayDevice] ? true : false>,
 	Assert<[wire.SubGatewayDevice] extends [z.infer<typeof SubGatewayDeviceSchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewayDeviceInfoSchema>] extends [wire.SubGatewayDeviceInfo] ? true : false>,
-	Assert<[wire.SubGatewayDeviceInfo] extends [z.infer<typeof SubGatewayDeviceInfoSchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewayEthernetPortSchema>] extends [wire.SubGatewayEthernetPort] ? true : false>,
-	Assert<[wire.SubGatewayEthernetPort] extends [z.infer<typeof SubGatewayEthernetPortSchema>] ? true : false>,
 	Assert<[z.infer<typeof SubGatewayListReplySchema>] extends [wire.SubGatewayListReply] ? true : false>,
 	Assert<[wire.SubGatewayListReply] extends [z.infer<typeof SubGatewayListReplySchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewayProtocolCapabilitySchema>] extends [wire.SubGatewayProtocolCapability] ? true : false>,
-	Assert<[wire.SubGatewayProtocolCapability] extends [z.infer<typeof SubGatewayProtocolCapabilitySchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayRemoteAccessServiceSchema>] extends [wire.SubGatewayRemoteAccessService] ? true : false>,
+	Assert<[wire.SubGatewayRemoteAccessService] extends [z.infer<typeof SubGatewayRemoteAccessServiceSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayRemoteAccessRequestSchema>] extends [wire.SubGatewayRemoteAccessRequest] ? true : false>,
+	Assert<[wire.SubGatewayRemoteAccessRequest] extends [z.infer<typeof SubGatewayRemoteAccessRequestSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayRemoteAccessResultSchema>] extends [wire.SubGatewayRemoteAccessResult] ? true : false>,
+	Assert<[wire.SubGatewayRemoteAccessResult] extends [z.infer<typeof SubGatewayRemoteAccessResultSchema>] ? true : false>,
 	Assert<[z.infer<typeof SubGatewaySmartLinkRequestSchema>] extends [wire.SubGatewaySmartLinkRequest] ? true : false>,
 	Assert<[wire.SubGatewaySmartLinkRequest] extends [z.infer<typeof SubGatewaySmartLinkRequestSchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewayWlanSlotSchema>] extends [wire.SubGatewayWlanSlot] ? true : false>,
-	Assert<[wire.SubGatewayWlanSlot] extends [z.infer<typeof SubGatewayWlanSlotSchema>] ? true : false>,
-	Assert<[z.infer<typeof SubGatewaySmartLinkSnapshotSchema>] extends [wire.SubGatewaySmartLinkSnapshot] ? true : false>,
-	Assert<[wire.SubGatewaySmartLinkSnapshot] extends [z.infer<typeof SubGatewaySmartLinkSnapshotSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayWebPasswordRequestSchema>] extends [wire.SubGatewayWebPasswordRequest] ? true : false>,
+	Assert<[wire.SubGatewayWebPasswordRequest] extends [z.infer<typeof SubGatewayWebPasswordRequestSchema>] ? true : false>,
+	Assert<[z.infer<typeof SubGatewayWebPasswordResultSchema>] extends [wire.SubGatewayWebPasswordResult] ? true : false>,
+	Assert<[wire.SubGatewayWebPasswordResult] extends [z.infer<typeof SubGatewayWebPasswordResultSchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncActionSchema>] extends [wire.SyncAction] ? true : false>,
 	Assert<[wire.SyncAction] extends [z.infer<typeof SyncActionSchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncReplySchema>] extends [wire.SyncReply] ? true : false>,

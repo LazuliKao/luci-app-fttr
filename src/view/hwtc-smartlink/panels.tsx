@@ -7,8 +7,9 @@ import type {
 	SubGatewaySmartLinkSnapshot,
 	SubGatewayUdmTelemetry,
 	SubGatewayWlanSlot,
-} from "../contracts/hl202";
-import { date, formatUptime, renderBadge, text } from "./dom";
+} from "../../api/generated/types";
+import { date, formatUptime, renderBadge, text } from "../subgateway/dom";
+import { createRemoteAccessPanel, type SmartLinkTarget } from "./remote-access";
 import { querySmartlink } from "./rpc";
 
 const CAPABILITY_LABELS: Record<string, string> = {
@@ -74,8 +75,8 @@ function capabilityLabel(field: SubGatewayCapabilityField): string {
 
 function kvRow(label: string, value: string): HTMLElement {
 	return (
-		<div class="hl202-kv-row">
-			<span class="hl202-kv-label">{label}</span>
+		<div class="smartlink-kv-row">
+			<span class="smartlink-kv-label">{label}</span>
 			<span>{value}</span>
 		</div>
 	);
@@ -84,9 +85,9 @@ function kvRow(label: string, value: string): HTMLElement {
 function chipList(items: readonly string[]): HTMLElement {
 	if (items.length === 0) return <span style="color:var(--fttr-muted)">—</span>;
 	return (
-		<div class="hl202-chip-list">
+		<div class="smartlink-chip-list">
 			{items.map((item) => (
-				<code class="hl202-chip">{text(item)}</code>
+				<code class="smartlink-chip">{text(item)}</code>
 			))}
 		</div>
 	);
@@ -102,9 +103,9 @@ function renderDeviceInfo(info: NonNullable<SubGatewaySmartLinkSnapshot["device_
 	const nonWifiSync = info.non_wifi_sync_code != null ? String(info.non_wifi_sync_code) : "—";
 	const updateCert = info.update_cert_cap != null ? String(info.update_cert_cap) : "—";
 	return (
-		<div class="hl202-card">
+		<div class="smartlink-card">
 			<h4 style="margin:0 0 8px">{_("Device info (GetDeviceInfo)")}</h4>
-			<div class="hl202-grid-2">
+			<div class="smartlink-grid-2">
 				<div>
 					{kvRow(_("Protocol version"), version)}
 					{kvRow(_("Uptime"), info.uptime_seconds != null ? formatUptime(info.uptime_seconds) : "—")}
@@ -128,16 +129,16 @@ function renderProtocolCapability(
 	capability: NonNullable<SubGatewaySmartLinkSnapshot["protocol_capability"]>,
 ): HTMLElement {
 	return (
-		<div class="hl202-card">
+		<div class="smartlink-card">
 			<h4 style="margin:0 0 8px">{_("Protocol capability (GetProtocolCapability)")}</h4>
-			<div class="hl202-kv-row" style="align-items:flex-start">
-				<span class="hl202-kv-label">
+			<div class="smartlink-kv-row" style="align-items:flex-start">
+				<span class="smartlink-kv-label">
 					{_("Supported actions")} ({capability.supported_actions.length})
 				</span>
 				{chipList(capability.supported_actions)}
 			</div>
-			<div class="hl202-kv-row" style="align-items:flex-start;border-bottom:none">
-				<span class="hl202-kv-label">
+			<div class="smartlink-kv-row" style="align-items:flex-start;border-bottom:none">
+				<span class="smartlink-kv-label">
 					{_("Supported events")} ({capability.supported_events.length})
 				</span>
 				{chipList(capability.supported_events)}
@@ -148,9 +149,9 @@ function renderProtocolCapability(
 
 function renderAdvancedStatus(status: SubGatewayAdvancedStatus): HTMLElement {
 	return (
-		<div class="hl202-card">
+		<div class="smartlink-card">
 			<h4 style="margin:0 0 8px">{_("Advanced status (UDM)")}</h4>
-			<div class="hl202-grid-2">
+			<div class="smartlink-grid-2">
 				<div>
 					{kvRow(_("Equipment ID"), text(status.equipment_id))}
 					{kvRow(_("Main version"), text(status.main_ver))}
@@ -176,9 +177,9 @@ function renderUdmTelemetry(telemetry: SubGatewayUdmTelemetry): HTMLElement {
 	const temperature = (value: number | null) => (value == null ? "—" : `${value} (raw)`);
 	const stat = (value: number | null) => (value == null ? "—" : String(value));
 	return (
-		<div class="hl202-card">
+		<div class="smartlink-card">
 			<h4 style="margin:0 0 8px">{_("UDM telemetry")}</h4>
-			<div class="hl202-grid-2">
+			<div class="smartlink-grid-2">
 				<div>
 					{kvRow(_("SoC temperature"), temperature(telemetry.soc_temperature))}
 					{kvRow(_("Optic temperature"), temperature(telemetry.optic_temperature))}
@@ -192,8 +193,8 @@ function renderUdmTelemetry(telemetry: SubGatewayUdmTelemetry): HTMLElement {
 							.map(stat)
 							.join(" / "),
 					)}
-					{kvRow(_("PON upstream speed"), text(telemetry.pon_up_speed))}
-					{kvRow(_("PON downstream speed"), text(telemetry.pon_down_speed))}
+					{kvRow(_("PON upstream speed (raw)"), text(telemetry.pon_up_speed))}
+					{kvRow(_("PON downstream speed (raw)"), text(telemetry.pon_down_speed))}
 					{kvRow(_("PON bytes sent"), formatBytes(telemetry.pon_bytes_sent))}
 				</div>
 			</div>
@@ -215,9 +216,9 @@ function renderDeviceCapability(fields: readonly SubGatewayCapabilityField[]): H
 		);
 	}
 	return (
-		<div class="hl202-card">
+		<div class="smartlink-card">
 			<h4 style="margin:0 0 8px">{_("Device capability (GetDeviceCapability)")}</h4>
-			<div class="hl202-table-wrap">
+			<div class="smartlink-table-wrap">
 				<table class="table" style="font-size:90%">
 					<thead>
 						<tr>
@@ -332,7 +333,7 @@ function renderEthernet(container: HTMLElement, snapshot: SubGatewaySmartLinkSna
 		);
 	} else {
 		nodes.push(
-			<div class="hl202-table-wrap">
+			<div class="smartlink-table-wrap">
 				<table class="table" style="font-size:88%">
 					<thead>
 						<tr>
@@ -391,7 +392,7 @@ function renderWlanSlots(container: HTMLElement, snapshot: SubGatewaySmartLinkSn
 		);
 	} else {
 		nodes.push(
-			<div class="hl202-table-wrap">
+			<div class="smartlink-table-wrap">
 				<table class="table" style="font-size:90%">
 					<thead>
 						<tr>
@@ -409,19 +410,10 @@ function renderWlanSlots(container: HTMLElement, snapshot: SubGatewaySmartLinkSn
 	container.replaceChildren(...nodes);
 }
 
-export interface SmartLinkPanelController {
-	readonly actionBar: HTMLElement;
-	readonly capabilitiesPanel: HTMLElement;
-	readonly ethernetPanel: HTMLElement;
-	readonly wlanPanel: HTMLElement;
-	setTarget(opticalSn: string | null, linkReady?: boolean): void;
-	refresh(): Promise<void>;
-}
-
-export function createSmartLinkPanels(): SmartLinkPanelController {
-	let currentSn: string | null = null;
-	let currentReady = false;
+export function createSmartLinkPanels(onOperationsChange: () => void) {
+	let target: SmartLinkTarget | null = null;
 	let requestToken = 0;
+	let querying = false;
 
 	const refreshBtn = (
 		<button type="button" class="cbi-button cbi-button-action">
@@ -430,7 +422,7 @@ export function createSmartLinkPanels(): SmartLinkPanelController {
 	) as HTMLButtonElement;
 	const liveStatus = <div style="font-size:88%;color:var(--fttr-muted)" aria-live="polite" />;
 	const actionBar = (
-		<div class="hl202-live-actions" hidden>
+		<div class="smartlink-live-actions" hidden>
 			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
 				<strong>{_("Live SmartLink query")}:</strong>
 				{refreshBtn}
@@ -447,19 +439,19 @@ export function createSmartLinkPanels(): SmartLinkPanelController {
 	const wlanBody = <div />;
 
 	const capabilitiesPanel = (
-		<div class="cbi-section hl202-panel-report">
+		<div class="cbi-section" hidden>
 			<h3 style="margin:0 0 8px">{_("SmartLink capabilities")}</h3>
 			{capabilitiesBody}
 		</div>
 	);
 	const ethernetPanel = (
-		<div class="cbi-section hl202-panel-report">
+		<div class="cbi-section" hidden>
 			<h3 style="margin:0 0 8px">{_("Ethernet ports (SmartLink)")}</h3>
 			{ethernetBody}
 		</div>
 	);
 	const wlanPanel = (
-		<div class="cbi-section hl202-panel-report">
+		<div class="cbi-section" hidden>
 			<h3 style="margin:0 0 8px">{_("WLAN slots (SmartLink)")}</h3>
 			{wlanBody}
 		</div>
@@ -470,18 +462,34 @@ export function createSmartLinkPanels(): SmartLinkPanelController {
 		renderEthernet(ethernetBody, snapshot);
 		renderWlanSlots(wlanBody, snapshot);
 	};
+	const remoteAccess = createRemoteAccessPanel(onOperationsChange, () => syncRefresh());
+	const syncRefresh = (): void => {
+		refreshBtn.disabled = !target?.online || querying || remoteAccess.busy;
+	};
 
 	const refresh = async (): Promise<void> => {
-		const sn = currentSn;
-		if (!sn) return;
+		if (!target?.online || querying || remoteAccess.busy) return;
+		const sn = target.opticalSn;
 		const token = ++requestToken;
-		refreshBtn.disabled = true;
+		querying = true;
+		remoteAccess.setSnapshot(null);
+		syncRefresh();
 		liveStatus.textContent = _("Querying live SmartLink data…");
 		renderAll(null);
 		try {
-			const snapshot = await querySmartlink(sn);
-			if (token !== requestToken || sn !== currentSn) return;
+			const snapshot = await querySmartlink(sn, (partial, progress) => {
+				if (token !== requestToken) return;
+				renderAll(partial);
+				remoteAccess.setSnapshot(partial);
+				if (progress?.expected != null) {
+					liveStatus.textContent = `${_("Querying live SmartLink data…")} (${progress.received} / ${progress.expected})`;
+				} else if (progress) {
+					liveStatus.textContent = `${_("Querying live SmartLink data…")} (${progress.received})`;
+				}
+			});
+			if (token !== requestToken) return;
 			renderAll(snapshot);
+			remoteAccess.setSnapshot(snapshot);
 			const parts = [`${_("Last live query")}: ${date(snapshot.sampled_at)}`];
 			if (snapshot.generation != null) {
 				parts.push(`${_("generation")}: ${snapshot.generation}`);
@@ -491,12 +499,13 @@ export function createSmartLinkPanels(): SmartLinkPanelController {
 			}
 			liveStatus.textContent = parts.join(" · ");
 		} catch (cause: unknown) {
-			if (token !== requestToken || sn !== currentSn) return;
+			if (token !== requestToken) return;
 			renderAll(null);
 			liveStatus.textContent = cause instanceof Error ? cause.message : _("Request failed");
 		} finally {
 			if (token === requestToken) {
-				refreshBtn.disabled = !currentSn;
+				querying = false;
+				syncRefresh();
 			}
 		}
 	};
@@ -510,22 +519,23 @@ export function createSmartLinkPanels(): SmartLinkPanelController {
 		capabilitiesPanel,
 		ethernetPanel,
 		wlanPanel,
-		setTarget(opticalSn: string | null, linkReady = true) {
-			const sameTarget = opticalSn === currentSn;
-			const becameReady = sameTarget && !currentReady && linkReady && opticalSn !== null;
-			if (sameTarget && !becameReady) {
-				currentReady = linkReady;
-				return;
-			}
-			currentSn = opticalSn;
-			currentReady = linkReady;
+		remoteAccess,
+		setTarget(next: SmartLinkTarget | null) {
+			const changed =
+				target?.opticalSn !== next?.opticalSn ||
+				target?.model !== next?.model ||
+				target?.online !== next?.online ||
+				target?.listedGeneration !== next?.listedGeneration;
+			if (!changed) return;
+			target = next;
+			remoteAccess.setTarget(next);
 			requestToken++;
-			actionBar.hidden = !opticalSn;
-			refreshBtn.disabled = !opticalSn;
+			querying = false;
+			actionBar.hidden = next === null;
+			syncRefresh();
 			liveStatus.textContent = "";
 			renderAll(null);
-			if (opticalSn) void refresh();
+			if (next?.online) void refresh();
 		},
-		refresh,
 	};
 }

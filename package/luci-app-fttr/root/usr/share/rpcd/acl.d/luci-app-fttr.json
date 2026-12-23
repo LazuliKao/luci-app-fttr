@@ -59,6 +59,8 @@
 					"hl202_account_update",
 					"hl202_exec_start",
 					"subgateway_smartlink_query",
+					"subgateway_remote_access",
+					"subgateway_web_password",
 					"select_calibration",
 					"save_calibration",
 					"apply_calibration",

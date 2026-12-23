@@ -40,11 +40,15 @@
 		"order": 25,
 		"action": { "type": "view", "path": "fttr/sync" }
 	},
-	"admin/network/fttr/hl202": {
+	"admin/network/fttr/subgateway": {
 		"depends": { "fs": { "/var/run/fttr-capabilities/hl202": "file" } },
 		"title": "Sub-gateway management",
 		"order": 35,
-		"action": { "type": "view", "path": "fttr/hl202" }
+		"action": { "type": "view", "path": "fttr/subgateway" }
+	},
+	"admin/network/fttr/hl202": {
+		"depends": { "fs": { "/var/run/fttr-capabilities/hl202": "file" } },
+		"action": { "type": "alias", "path": "admin/network/fttr/subgateway" }
 	},
 	"admin/network/fttr/hardware": {
 		"depends": { "fs": { "/var/run/fttr-capabilities/hardware": "file" } },

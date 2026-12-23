@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { getFttrClient } from "../api/client";
+import type { SubGatewayDevice } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
@@ -8,15 +10,15 @@ import { PageHeader } from "./components/page-header";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import { requirePage } from "./contracts/capabilities";
-import type { SubGatewayDevice } from "./contracts/hl202";
-import { type Hl202BadgeTone, setHl202Badge, text } from "./hl202/dom";
 import { createAccountsPanel, createConsolePanel, createReportPanel, isBusy } from "./hl202/panels";
-import { listSubGateways, type Target } from "./hl202/rpc";
-import { createSmartLinkPanels } from "./hl202/smartlink";
-import hl202Css from "./hl202.scss?inline";
+import type { Target } from "./hl202/rpc";
+import { createMqttSourcesPanel } from "./hl202/sources";
+import { createSmartLinkPanels } from "./hwtc-smartlink/panels";
 import tokensCss from "./styles/tokens.scss?inline";
+import { type BadgeTone, setBadge, text } from "./subgateway/dom";
+import subgatewayCss from "./subgateway.scss?inline";
 
-function smartlinkStateDisplay(smartlink: SubGatewayDevice["smartlink"]): { label: string; tone: Hl202BadgeTone } {
+function smartlinkStateDisplay(smartlink: SubGatewayDevice["smartlink"]): { label: string; tone: BadgeTone } {
 	if (!smartlink) return { label: _("SmartLink unavailable"), tone: "warning" };
 	switch (smartlink.state) {
 		case "online":
@@ -48,7 +50,7 @@ function deviceSummary(device: SubGatewayDevice): string {
 function renderPage(): HTMLElement {
 	const select = (
 		<select
-			id="hl202-device"
+			id="subgateway-device"
 			class="cbi-input-select"
 			aria-label={_("Sub-gateway device")}
 			style="min-width:320px"
@@ -66,14 +68,14 @@ function renderPage(): HTMLElement {
 	// Top Device Status Card elements
 	const summaryNameNode = <strong>—</strong>;
 	const summaryModelNode = (
-		<span class="hl202-badge hl202-badge-neutral" style="font-size:80%">
+		<span class="fttr-badge fttr-badge-neutral" style="font-size:80%">
 			—
 		</span>
 	);
-	const summaryOpticalNode = <span class="hl202-badge hl202-badge-neutral">—</span>;
-	const summaryMqttNode = <span class="hl202-badge hl202-badge-neutral">—</span>;
+	const summaryOpticalNode = <span class="fttr-badge fttr-badge-neutral">—</span>;
+	const summaryTransportNode = <span class="fttr-badge fttr-badge-neutral">—</span>;
 	const summaryGenNode = (
-		<span class="hl202-badge hl202-badge-info" style="font-size:80%">
+		<span class="fttr-badge fttr-badge-info" style="font-size:80%">
 			—
 		</span>
 	);
@@ -84,18 +86,18 @@ function renderPage(): HTMLElement {
 	);
 
 	const deviceOverviewCard = (
-		<div class="cbi-section hl202-device-card" style="margin-bottom:0">
-			<div class="hl202-card-header">
-				<div class="hl202-device-title">
+		<div class="cbi-section subgateway-device-card" style="margin-bottom:0">
+			<div class="subgateway-card-header">
+				<div class="subgateway-device-title">
 					{summaryNameNode}
 					{summaryModelNode}
 				</div>
-				<div class="hl202-device-badges">
+				<div class="subgateway-device-badges">
 					{summaryOpticalNode}
-					{summaryMqttNode}
+					{summaryTransportNode}
 					{summaryGenNode}
 				</div>
-				<div class="hl202-device-links">
+				<div>
 					<a href={fttrUrl("hardware")} class="fttr-btn-subtle">
 						{_("Open optical status and ONU/MIB details")} →
 					</a>
@@ -105,57 +107,17 @@ function renderPage(): HTMLElement {
 		</div>
 	);
 
-	// HL202 panels (unchanged legacy view)
+	// HL202 MQTT operations and HWTC SmartLink use separate controllers.
 	const reportCtrl = createReportPanel();
 	const accountsCtrl = createAccountsPanel();
 	const consoleCtrl = createConsolePanel();
-	// SmartLink live capability / traffic panels (on-demand query)
-	const smartlinkCtrl = createSmartLinkPanels();
-
-	// Diagnostic Panel: Sources
-	const sourceSelect = (
-		<select
-			id="hl202-source"
-			class="cbi-input-select"
-			aria-label={_("Read-only MQTT source")}
-			style="min-width:240px"
-		/>
-	) as HTMLSelectElement;
-	const sourceRead = (
-		<button type="button" class="cbi-button cbi-button-action" style="margin-left:8px">
-			{_("Inspect source report (read-only)")}
-		</button>
-	) as HTMLButtonElement;
-	const sourceDetails = <div style="margin-top:10px" />;
-	let sourceTargets: readonly { readonly mqtt_mac: string; readonly binding_generation: string }[] = [];
-	const sourcesPre = (
-		<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:80%;max-height:200px;overflow-y:auto" />
-	);
-
-	const sourcesPanel = (
-		<div class="cbi-section hl202-panel-sources">
-			<h3 style="margin-bottom:4px">{_("MQTT source identity")}</h3>
-			<p style="font-size:85%;color:var(--fttr-muted);margin-top:0;margin-bottom:8px">
-				{_("Inspect read-only MQTT source reports and diagnostics for unbound or unselected devices.")}
-			</p>
-			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-				<label htmlFor="hl202-source">
-					{_("Read-only MQTT source")}: {sourceSelect}
-				</label>
-				{sourceRead}
-			</div>
-			{sourceDetails}
-			<details style="margin-top:10px">
-				<summary style="cursor:pointer;font-size:85%;color:var(--fttr-muted);font-weight:600">
-					{_("Raw source observations (JSON)")}
-				</summary>
-				<div style="margin-top:6px">{sourcesPre}</div>
-			</details>
-		</div>
-	);
+	const sourcesCtrl = createMqttSourcesPanel();
+	const smartlinkCtrl = createSmartLinkPanels(() => {
+		if (tabKind === "hwtc-smartlink") rebuildTabs(tabKind);
+	});
 
 	type Hl202TabId = "report" | "accounts" | "console" | "sources";
-	type SmartLinkTabId = "capabilities" | "ethernet" | "wlan";
+	type SmartLinkTabId = "capabilities" | "ethernet" | "wlan" | "remote-access";
 	type TabId = Hl202TabId | SmartLinkTabId;
 
 	const hl202Tabs = (): readonly { id: TabId; label: string }[] => [
@@ -164,26 +126,28 @@ function renderPage(): HTMLElement {
 		{ id: "console", label: _("Raw command console") },
 		{ id: "sources", label: _("MQTT source identity") },
 	];
-	const smartlinkTabs = (): readonly { id: TabId; label: string }[] => [
+	const smartlinkTabs = (includeRemoteAccess: boolean): readonly { id: TabId; label: string }[] => [
 		{ id: "capabilities", label: _("SmartLink capabilities") },
 		{ id: "ethernet", label: _("Ethernet traffic") },
 		{ id: "wlan", label: _("WLAN slots") },
+		...(includeRemoteAccess ? [{ id: "remote-access" as const, label: _("Remote access") }] : []),
 	];
 
 	let activeTab: TabId = "report";
 	let tabKind: SubGatewayDevice["adapter"] | null = null;
 	const tabItems = new Map<TabId, HTMLElement>();
-	const tabHost = <div id="hl202-tab-host" />;
+	const tabHost = <div />;
 
 	const panelsContainer = (
-		<div id="hl202-panels-container">
+		<div class="subgateway-panels">
 			{reportCtrl.element}
 			{accountsCtrl.element}
 			{consoleCtrl.element}
-			{sourcesPanel}
+			{sourcesCtrl.element}
 			{smartlinkCtrl.capabilitiesPanel}
 			{smartlinkCtrl.ethernetPanel}
 			{smartlinkCtrl.wlanPanel}
+			{smartlinkCtrl.remoteAccess.panel}
 		</div>
 	);
 
@@ -192,11 +156,12 @@ function renderPage(): HTMLElement {
 		reportCtrl.element.hidden = !(isHl202 && activeTab === "report");
 		accountsCtrl.element.hidden = !(isHl202 && activeTab === "accounts");
 		consoleCtrl.element.hidden = !(isHl202 && activeTab === "console");
-		sourcesPanel.hidden = !(isHl202 && activeTab === "sources");
+		sourcesCtrl.element.hidden = !(isHl202 && activeTab === "sources");
 		smartlinkCtrl.capabilitiesPanel.hidden =
 			tabKind === "hl202-mqtt" || tabKind === null || activeTab !== "capabilities";
 		smartlinkCtrl.ethernetPanel.hidden = tabKind === "hl202-mqtt" || tabKind === null || activeTab !== "ethernet";
 		smartlinkCtrl.wlanPanel.hidden = tabKind === "hl202-mqtt" || tabKind === null || activeTab !== "wlan";
+		smartlinkCtrl.remoteAccess.panel.hidden = !tabItems.has("remote-access") || activeTab !== "remote-access";
 	};
 
 	const switchTab = (id: TabId): void => {
@@ -209,14 +174,16 @@ function renderPage(): HTMLElement {
 	};
 
 	const rebuildTabs = (kind: SubGatewayDevice["adapter"]): void => {
-		if (tabKind === kind) {
+		const includeRemoteAccess = kind === "hwtc-smartlink" && smartlinkCtrl.remoteAccess.available();
+		const sameKind = tabKind === kind;
+		if (sameKind && tabItems.has("remote-access") === includeRemoteAccess) {
 			applyTabVisibility();
 			return;
 		}
 		tabKind = kind;
 		tabItems.clear();
-		const tabs = kind === "hl202-mqtt" ? hl202Tabs() : smartlinkTabs();
-		activeTab = tabs[0]?.id ?? "report";
+		const tabs = kind === "hl202-mqtt" ? hl202Tabs() : smartlinkTabs(includeRemoteAccess);
+		if (!sameKind || !tabs.some((tab) => tab.id === activeTab)) activeTab = tabs[0]?.id ?? "report";
 		tabHost.replaceChildren(createTabMenu(tabs, activeTab, switchTab, tabItems));
 		applyTabVisibility();
 	};
@@ -233,7 +200,7 @@ function renderPage(): HTMLElement {
 			summaryNameNode.textContent = _("No sub-gateway devices were found.");
 			summaryModelNode.textContent = "—";
 			summaryOpticalNode.textContent = "—";
-			setHl202Badge(summaryMqttNode, "neutral", "—");
+			setBadge(summaryTransportNode, "neutral", "—");
 			summaryGenNode.textContent = "—";
 			summaryGenNode.hidden = true;
 			deviceWarning.hidden = true;
@@ -245,20 +212,20 @@ function renderPage(): HTMLElement {
 			return;
 		}
 
-		rebuildTabs(device.adapter);
 		summaryNameNode.textContent = `${device.optical_sn} (ONU ${device.onu_id})`;
 		summaryModelNode.textContent = device.model || _("Unknown");
 
 		if (device.optical_online) {
-			setHl202Badge(summaryOpticalNode, "success", _("Optical online"));
+			setBadge(summaryOpticalNode, "success", _("Optical online"));
 		} else {
-			setHl202Badge(summaryOpticalNode, "danger", _("Optical offline"));
+			setBadge(summaryOpticalNode, "danger", _("Optical offline"));
 		}
 
 		if (device.adapter === "hl202-mqtt") {
 			smartlinkCtrl.setTarget(null);
+			rebuildTabs(device.adapter);
 			if (device.can_execute && device.mqtt) {
-				setHl202Badge(summaryMqttNode, "success", _("MQTT ready"));
+				setBadge(summaryTransportNode, "success", _("MQTT ready"));
 				summaryGenNode.textContent = `gen: ${device.mqtt.binding_generation}`;
 				summaryGenNode.hidden = false;
 				deviceWarning.hidden = true;
@@ -273,7 +240,7 @@ function renderPage(): HTMLElement {
 				accountsCtrl.setTarget(target);
 				consoleCtrl.setTarget(target);
 			} else {
-				setHl202Badge(summaryMqttNode, "warning", _("MQTT unavailable"));
+				setBadge(summaryTransportNode, "warning", _("MQTT unavailable"));
 				summaryGenNode.hidden = true;
 				deviceWarning.textContent = _(
 					"This optical device has no fresh, unambiguous MQTT binding. Commands are unavailable.",
@@ -292,10 +259,16 @@ function renderPage(): HTMLElement {
 		reportCtrl.setTarget(null);
 		accountsCtrl.setTarget(null);
 		consoleCtrl.setTarget(null);
-		smartlinkCtrl.setTarget(device.optical_sn, device.smartlink?.state === "online");
+		smartlinkCtrl.setTarget({
+			opticalSn: device.optical_sn,
+			model: device.model,
+			online: device.optical_online && device.smartlink?.state === "online",
+			listedGeneration: device.smartlink?.generation ?? null,
+		});
+		rebuildTabs(device.adapter);
 
 		const link = smartlinkStateDisplay(device.smartlink);
-		setHl202Badge(summaryMqttNode, link.tone, link.label);
+		setBadge(summaryTransportNode, link.tone, link.label);
 		if (device.smartlink?.generation != null) {
 			summaryGenNode.textContent = `gen: ${device.smartlink.generation}`;
 			summaryGenNode.hidden = false;
@@ -316,7 +289,7 @@ function renderPage(): HTMLElement {
 		refresh.disabled = true;
 		if (showLoading) status.textContent = _("Loading devices…");
 		try {
-			const response = await listSubGateways();
+			const response = await getFttrClient().subgatewayList();
 			const parsedDevices = response.devices;
 
 			currentDevices = parsedDevices;
@@ -351,22 +324,7 @@ function renderPage(): HTMLElement {
 				? _("Select a device to inspect reports, capabilities and operations.")
 				: _("No sub-gateway devices were found.");
 
-			// Update diagnostics sources
-			sourcesPre.textContent = JSON.stringify(response.sources, null, 2);
-			const previousSource = sourceSelect.value;
-			const observations: { mqtt_mac: string; binding_generation: string }[] = [];
-			sourceSelect.replaceChildren();
-			for (const src of response.sources) {
-				observations.push({ mqtt_mac: src.mqtt_mac, binding_generation: src.binding_generation });
-				sourceSelect.append(
-					<option value={src.mqtt_mac}>{text(`${src.mqtt_mac} — ${String(src.reason)}`)}</option>,
-				);
-			}
-			sourceTargets = observations;
-			if (observations.some((s) => s.mqtt_mac === previousSource)) {
-				sourceSelect.value = previousSource;
-			}
-			sourceRead.disabled = observations.length === 0;
+			sourcesCtrl.setSources(response.sources);
 
 			show();
 
@@ -395,17 +353,6 @@ function renderPage(): HTMLElement {
 
 	select.addEventListener("change", show);
 
-	sourceRead.addEventListener("click", () => {
-		const target = sourceTargets.find((s) => s.mqtt_mac === sourceSelect.value);
-		sourceDetails.replaceChildren();
-		if (target) {
-			const panel = createReportPanel();
-			panel.setTarget(target);
-			sourceDetails.append(panel.element);
-			void panel.refresh(target);
-		}
-	});
-
 	refresh.addEventListener("click", () => {
 		void reload();
 	});
@@ -413,12 +360,12 @@ function renderPage(): HTMLElement {
 	void reload();
 
 	const root = (
-		<div class="cbi-map fttr-view hl202-management">
-			<ViewStyle styles={[tokensCss, badgeCss, hl202Css]} />
+		<div class="cbi-map fttr-view subgateway-management">
+			<ViewStyle styles={[tokensCss, badgeCss, subgatewayCss]} />
 			<PageHeader title={_("Sub-gateway extended capability management")} />
 			<div class="cbi-section">
 				<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px">
-					<label htmlFor="hl202-device" style="display:flex;align-items:center;gap:8px">
+					<label htmlFor="subgateway-device" style="display:flex;align-items:center;gap:8px">
 						<strong>{_("Sub-gateway device")}:</strong>
 						{select}
 					</label>
@@ -449,6 +396,7 @@ const view = L.view;
 if (!("extend" in view) || typeof view.extend !== "function") throw new Error("LuCI view extension is unavailable");
 const main: unknown = Reflect.apply(view.extend, view, [
 	{
+		// Compatibility key used by released backends for the entire sub-gateway page.
 		load: () => loadWithDeviceTree(() => requirePage("hl202")),
 		render: (data: Guarded<void>) =>
 			data === MISSING_NODE ? missingNodePage(_("Sub-gateway extended capability management")) : renderPage(),

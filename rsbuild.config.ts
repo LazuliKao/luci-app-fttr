@@ -12,7 +12,7 @@ export default defineConfig({
 			npu: "./src/view/npu.tsx",
 			calibration: "./src/view/calibration.tsx",
 			sync: "./src/view/sync.tsx",
-			hl202: "./src/view/hl202.tsx",
+			subgateway: "./src/view/subgateway.tsx",
 			about: "./src/view/about.tsx",
 		},
 		tsconfigPath: "./tsconfig.json",

@@ -1,0 +1,67 @@
+.subgateway-management {
+	.hl202-terminal {
+		background: var(--fttr-inset);
+		color: var(--fttr-text);
+		font-family: var(--fttr-mono);
+		border: 1px solid var(--fttr-border-2);
+		border-radius: var(--fttr-radius-ctl);
+		box-sizing: border-box;
+	}
+
+	.hl202-terminal-textarea {
+		width: 100%;
+		padding: 10px 12px;
+		background: transparent;
+		color: inherit;
+		font-family: inherit;
+		font-size: 12.5px;
+		border: none;
+		resize: vertical;
+		outline: none;
+		line-height: 1.5;
+	}
+
+	.hl202-terminal-output {
+		background: var(--fttr-inset);
+		color: var(--fttr-text);
+		font-family: var(--fttr-mono);
+		font-size: 12px;
+		padding: 12px 14px;
+		border-radius: var(--fttr-radius-ctl);
+		border: 1px solid var(--fttr-border);
+		max-height: 28rem;
+		overflow: auto;
+		white-space: pre-wrap;
+		word-break: break-all;
+		line-height: 1.45;
+		margin-top: 8px;
+	}
+
+	.hl202-snippets {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 8px;
+	}
+
+	.hl202-snippet-tag {
+		font-size: 12px;
+		padding: 3px 9px;
+		border-radius: var(--fttr-radius-ctl);
+		border: 1px solid var(--fttr-border-2);
+		background: var(--fttr-inset);
+		color: var(--fttr-text);
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease,
+			color 0.15s ease;
+
+		&:hover {
+			background: var(--fttr-accent-soft);
+			border-color: var(--fttr-accent-line);
+			color: var(--fttr-accent);
+		}
+	}
+}

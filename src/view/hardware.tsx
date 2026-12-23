@@ -400,9 +400,6 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 			{staleNotice}
 			{tabMenu}
 			{panelsContainer}
-			<p class="cbi-footer fttr-muted" style="margin-top:1.5em;font-size:85%">
-				{_("Identity information is read-only and limited to fields provided by fttrctl status.")}
-			</p>
 		</div>
 	);
 

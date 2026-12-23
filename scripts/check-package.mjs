@@ -9,13 +9,16 @@ function requireFile(file) {
 }
 
 export function promoteMenu(menu) {
+	const networkRoot = "admin/network/fttr";
+	const promotePath = (key) =>
+		key === networkRoot || key.startsWith(`${networkRoot}/`) ? `admin/fttr${key.slice(networkRoot.length)}` : key;
 	const promoted = {};
 	for (const [key, entry] of Object.entries(menu)) {
-		let next = key;
-		if (key === "admin/network/fttr") next = "admin/fttr";
-		else if (key.startsWith("admin/network/fttr/")) next = `admin/fttr/${key.slice("admin/network/fttr/".length)}`;
+		const next = promotePath(key);
 		if (next in promoted) throw new Error(`Duplicate FTTR menu path after promotion: ${next}`);
-		promoted[next] = entry;
+		promoted[next] = entry.action?.type === "alias"
+			? { ...entry, action: { ...entry.action, path: promotePath(entry.action.path) } }
+			: entry;
 	}
 	return promoted;
 }

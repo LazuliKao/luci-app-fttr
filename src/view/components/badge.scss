@@ -21,7 +21,7 @@ $badge-variants: (
 	),
 );
 
-:is(.fttr-badge, .hl202-badge) {
+.fttr-badge {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -52,16 +52,16 @@ $badge-variants: (
 	$var-name: list.nth($variant, 1);
 	$mix: list.nth($variant, 2);
 
-	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name}) {
+	.fttr-badge-#{$name} {
 		border-color: color-mix(in srgb, var(#{$var-name}) #{$mix}, var(--fttr-border));
 	}
 
-	:is(.fttr-badge-#{$name}, .hl202-badge-#{$name})::before {
+	.fttr-badge-#{$name}::before {
 		background: var(#{$var-name});
 	}
 }
 
-:is(.fttr-badge-neutral, .hl202-badge-neutral) {
+.fttr-badge-neutral {
 	background: var(--fttr-inset);
 	border-color: var(--fttr-border);
 	color: var(--fttr-muted);

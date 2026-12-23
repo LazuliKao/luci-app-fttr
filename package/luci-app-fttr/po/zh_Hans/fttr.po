@@ -5167,3 +5167,51 @@ msgstr "放大"
 
 msgid "Zoom out"
 msgstr "缩小"
+
+msgid "Remote access"
+msgstr "远程访问"
+
+msgid "Remote access service"
+msgstr "远程访问服务"
+
+msgid "Requested remote access state"
+msgstr "启停操作"
+
+msgid "Select service"
+msgstr "请选择服务"
+
+msgid "Select action"
+msgstr "请选择操作"
+
+msgid "Source IPv4 address"
+msgstr "来源 IPv4 地址"
+
+msgid "Send remote access request"
+msgstr "发送启停请求"
+
+msgid "The source IPv4 parameter does not confirm that access is restricted to that address."
+msgstr "填写来源 IPv4 地址并不能证明设备只允许该地址访问。"
+
+msgid "Remote access is unavailable while the SmartLink session is offline."
+msgstr "SmartLink 会话离线，暂时无法控制远程访问。"
+
+msgid "Use ‘Query live SmartLink data’ above to obtain a current session before sending a request."
+msgstr "请先点击上方的「查询 SmartLink 实时数据」，再发送启停请求。"
+
+msgid "Enter a valid source IPv4 address."
+msgstr "请输入有效的来源 IPv4 地址。"
+
+msgid "Sending remote access request…"
+msgstr "正在发送启停请求…"
+
+msgid "Result unknown. Check the device independently before sending another request."
+msgstr "执行结果未知。请先核实设备状态，再发送请求。"
+
+msgid "Not sent. Query live SmartLink data before trying again."
+msgstr "请求未发送。请先查询 SmartLink 实时数据，再试一次。"
+
+msgid "Device rejected the request"
+msgstr "设备拒绝了请求"
+
+msgid "Device accepted the request. Listener, source restriction and login remain unverified."
+msgstr "设备已接受请求。监听状态、来源限制和登录仍未验证。"
