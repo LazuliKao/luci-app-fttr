@@ -7,6 +7,7 @@
 					"get_capabilities",
 					"get_platform_info",
 					"fpga_diagnostic",
+					"get_fpga_firmware",
 					"optical_status",
 					"get_status",
 					"get_topology",
@@ -42,6 +43,8 @@
 		"write": {
 			"ubus": {
 				"fttr": [
+					"select_fpga_firmware",
+					"apply_fpga_firmware",
 					"optical_set",
 					"config_check_candidate",
 					"config_reload",

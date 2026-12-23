@@ -5,6 +5,8 @@ import type {
 	CalibrationMode,
 	CalibrationSaved,
 	FpgaDiagnosticRequest,
+	FpgaFirmwareReply,
+	FpgaFirmwareSource,
 	NpuSetReply,
 	NpuSetRequest,
 	OpticalReply,
@@ -13,7 +15,7 @@ import type {
 	SyncAction,
 } from "../../api/generated/types";
 import { waitForJob } from "../../api/jobs";
-import { applyCalibrationResult } from "../../api/validators";
+import { applyCalibrationResult, applyFpgaFirmwareResult } from "../../api/validators";
 import { checked } from "./common";
 import { type NpuStatus, networkDevices } from "./status";
 
@@ -22,11 +24,23 @@ export { applyCalibrationResult, calibrationInfo, npuReply, saveCalibrationResul
 export type NpuReply = NpuSetReply;
 export type SaveCalibrationResult = CalibrationSaved;
 export type ApplyCalibrationResult = CalibrationApplied;
+export type ApplyFpgaFirmwareResult = Awaited<ReturnType<typeof applyFpgaFirmware>>;
 
 export const getStatus = async () => getFttrClient().getStatus();
 export const getPlatformInfo = async (): Promise<PlatformInfoReply> => getFttrClient().getPlatformInfo();
 export const getFpgaDiagnostic = async (request: FpgaDiagnosticRequest) =>
 	(await getFttrClient().fpgaDiagnostic(request)).snapshot;
+export const getFpgaFirmware = async (): Promise<FpgaFirmwareReply> => getFttrClient().getFpgaFirmware();
+export const selectFpgaFirmware = async (source: FpgaFirmwareSource): Promise<FpgaFirmwareReply> =>
+	getFttrClient().selectFpgaFirmware({ source });
+export const applyFpgaFirmware = async () =>
+	applyFpgaFirmwareResult.parse(
+		await waitForJob(await getFttrClient().applyFpgaFirmware(), (value) => {
+			// A valid business failure payload still needs to reach the UI cleanly.
+			const result = applyFpgaFirmwareResult.safeParse(value);
+			return result.success ? result.data : checked(value);
+		}),
+	);
 export const getSync = async () => getFttrClient().getSync();
 export const checkConfig = async () => getFttrClient().configCheck();
 export const reloadConfig = async () => getFttrClient().configReload();

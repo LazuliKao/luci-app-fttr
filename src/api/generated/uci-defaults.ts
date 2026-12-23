@@ -9,6 +9,7 @@ export const uciDefaults = {
 		source: "auto",
 	},
 	optical: {
+		fpga_firmware_source: "auto",
 		enabled: "1",
 		downstream_tx_enabled: "1",
 		fec_enabled: "0",
@@ -133,6 +134,7 @@ export const uciPresets = {
 		source: "auto",
 	},
 	optical: {
+		fpga_firmware_source: "auto",
 		enabled: "1",
 		downstream_tx_enabled: "1",
 		fec_enabled: "0",

@@ -3,6 +3,7 @@ import { fpgaDiagnostic } from "./fpga";
 import { createFttrClient } from "./generated/luci-client";
 import {
 	DeviceMacHintsReplySchema,
+	FpgaFirmwareReplySchema,
 	TopologyClientsReplySchema,
 	TopologyNodeReplySchema,
 	TopologyReplySchema,
@@ -29,6 +30,9 @@ import {
 
 export const fttrValidators = {
 	fpgaDiagnostic,
+	getFpgaFirmware: { parse: (value: unknown) => FpgaFirmwareReplySchema.parse(checked(value)) },
+	selectFpgaFirmware: { parse: (value: unknown) => FpgaFirmwareReplySchema.parse(checked(value)) },
+	applyFpgaFirmware: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	getCapabilities: { parse: (value: unknown) => capabilities.parse(checked(value)) },
 	getPlatformInfo: { parse: (value: unknown) => platformInfo.parse(checked(value)) },
 	opticalStatus: opticalReply,

@@ -22,6 +22,7 @@ export {
 	CalibrationInfoReplySchema as calibrationInfo,
 	CalibrationSavedSchema as saveCalibrationResult,
 	CapabilitiesSchema as capabilities,
+	FpgaFirmwareAppliedSchema as applyFpgaFirmwareResult,
 	JobChunkSchema as jobChunk,
 	JobChunkSchema as mibResult,
 	JobPendingSchema as jobStart,

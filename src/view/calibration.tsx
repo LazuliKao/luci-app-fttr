@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { CalibrationMode, CalibrationVersion, PlatformInfoReply } from "../api/generated/types";
+import type {
+	CalibrationInfoReply,
+	CalibrationMode,
+	CalibrationVersion,
+	FpgaFirmwareReply,
+	PlatformInfoReply,
+} from "../api/generated/types";
 import calibrationCss from "./calibration.scss?inline";
 import badgeCss from "./components/badge.scss?inline";
 import {
@@ -12,21 +18,31 @@ import {
 } from "./components/calibration-model";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { renderFactoryCalibration } from "./components/factory-calibration";
+import { createFpgaFirmwarePanel } from "./components/fpga-firmware";
 import { PageHeader } from "./components/page-header";
 import { createTabMenu, type TabItem } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import {
 	applyCalibration,
+	applyFpgaFirmware,
 	type CalibrationInfo,
 	getCalibration,
 	getCalibrationDetails,
+	getFpgaFirmware,
 	getPlatformInfo,
 	saveCalibration,
 	selectCalibration,
+	selectFpgaFirmware,
 } from "./contracts/api";
 import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
+
+type LoadedCalibrationPage = {
+	platform: PlatformInfoReply;
+	info: CalibrationInfoReply | null;
+	firmwareInfo: FpgaFirmwareReply | null;
+};
 
 interface ParsedCalibration {
 	size: number;
@@ -417,8 +433,15 @@ function renderActiveSourceBadge(source: "factory" | "firmware"): HTMLElement {
 	}
 }
 
-function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
+function renderCalibrationPage(currentInfo: CalibrationInfo, firmwareInfo: FpgaFirmwareReply | null): HTMLElement {
 	const root = <div class="cbi-map fttr-view fttr-calibration" />;
+	const firmwarePanel = firmwareInfo
+		? createFpgaFirmwarePanel(firmwareInfo, {
+				get: getFpgaFirmware,
+				select: selectFpgaFirmware,
+				apply: applyFpgaFirmware,
+			})
+		: null;
 
 	type TabId = "overview" | "parameters" | "upload";
 	let activeTab: TabId = "overview";
@@ -1218,6 +1241,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 				}
 			/>
 
+			{firmwarePanel}
 			{tabMenu}
 			{globalAlertMount}
 
@@ -1232,7 +1256,7 @@ function renderCalibrationPage(currentInfo: CalibrationInfo): HTMLElement {
 	return root;
 }
 
-async function loadCalibrationForPlatform(platform: PlatformInfoReply) {
+async function loadCalibrationForPlatform(platform: PlatformInfoReply): Promise<CalibrationInfoReply | null> {
 	const profile = platform.operations.calibration_profile;
 	if (profile !== "ux3326" && profile !== "ux3326s_factory") return null;
 	const info = await getCalibrationDetails();
@@ -1250,26 +1274,33 @@ export async function loadCalibrationPage() {
 }
 
 const main = view.extend({
-	async load(): Promise<
-		Guarded<{
-			platform: PlatformInfoReply;
-			info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
-		}>
-	> {
+	async load(): Promise<Guarded<LoadedCalibrationPage>> {
 		return loadWithDeviceTree(async () => {
 			const platform = await getPlatformInfo();
 			const info = await loadCalibrationForPlatform(platform);
-			return { platform, info };
+			const firmwareInfo =
+				platform.operations.calibration_profile === "ux3326"
+					? await getFpgaFirmware().catch(
+							(error): FpgaFirmwareReply => ({
+								status: "error",
+								error: { error: String(error) },
+							}),
+						)
+					: null;
+			return { platform, info, firmwareInfo };
 		});
 	},
-	render(
-		data: Guarded<{
-			platform: PlatformInfoReply;
-			info: Awaited<ReturnType<typeof loadCalibrationForPlatform>>;
-		}>,
-	): HTMLElement {
+	render(data: Guarded<LoadedCalibrationPage>): HTMLElement {
 		if (data === MISSING_NODE) return missingNodePage(_("Optical calibration"));
-		const { platform, info } = data;
+		const { platform, info, firmwareInfo } = data;
+		if (info && "error" in info)
+			return (
+				<div class="cbi-map fttr-view fttr-calibration">
+					<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
+					<PageHeader title={_("Optical calibration")} />
+					<p class="alert-message danger">{info.error}</p>
+				</div>
+			);
 		if (!info)
 			return (
 				<div class="cbi-map fttr-view fttr-calibration">
@@ -1281,7 +1312,11 @@ const main = view.extend({
 				</div>
 			);
 		if ("factory_table" in info) return renderFactoryCalibration(info, platform);
-		return renderCalibrationPage(info);
+		if (firmwareInfo) return renderCalibrationPage(info, firmwareInfo);
+		return renderCalibrationPage(info, {
+			status: "error",
+			error: { error: _("HM2004 FPGA firmware status was not loaded.") },
+		});
 	},
 	handleSaveApply: null,
 	handleSave: null,
