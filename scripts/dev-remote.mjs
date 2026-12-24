@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -7,12 +7,6 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const menuPath = path.join(root, "package/luci-app-fttr/root/usr/share/luci/menu.d/luci-app-fttr.json");
-
-const originalMenuContent = fs.readFileSync(menuPath, "utf8");
-
-const isTopLevel = ["true", "1", "yes", "y"].includes(
-	String(process.env.LUCI_APP_FTTR_TOP_LEVEL_MENU || "").toLowerCase().trim(),
-);
 
 export function transformMenuContent(content, topLevel) {
 	if (topLevel) {
@@ -25,24 +19,45 @@ export function transformMenuContent(content, topLevel) {
 		.replace(/"admin\/fttr\//g, '"admin/network/fttr/');
 }
 
-function applyMenuLayout(topLevel) {
-	const current = fs.readFileSync(menuPath, "utf8");
-	const updated = transformMenuContent(current, topLevel);
-	if (current !== updated) {
-		fs.writeFileSync(menuPath, updated, "utf8");
+export function menuUploadTarget(localDistPaths, remotePaths, menuFile) {
+	const localMenuDir = path.resolve(path.dirname(menuFile));
+	const index = localDistPaths.findIndex((localPath) => path.resolve(localPath) === localMenuDir);
+	if (index === -1 || !remotePaths[index]) {
+		throw new Error(
+			"LOCAL_DIST_PATH and SSH_REMOTE_PATH must include package/luci-app-fttr/root/usr/share/luci/menu.d",
+		);
 	}
-	if (topLevel) {
-		console.log("[dev:remote] Promoted menu layout enabled (/admin/fttr).");
-	} else {
-		console.log("[dev:remote] Default network menu layout enabled (/admin/network/fttr).");
-	}
+	const remoteDir = remotePaths[index].replace(/\/+$/, "");
+	return {
+		remotePath: `${remoteDir}/${path.basename(menuFile)}`,
+		localDistPaths: localDistPaths.filter((_, current) => current !== index),
+		remotePaths: remotePaths.filter((_, current) => current !== index),
+	};
 }
 
-function restoreMenu() {
+function isTopLevelMenu() {
+	return ["true", "1", "yes", "y"].includes(
+		String(process.env.LUCI_APP_FTTR_TOP_LEVEL_MENU || "").toLowerCase().trim(),
+	);
+}
+
+async function uploadMenu(config, target) {
+	const { SshUploader } = await import("@lazulikao/luci-types/dev");
+	const content = transformMenuContent(fs.readFileSync(menuPath, "utf8"), isTopLevelMenu());
+	const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "fttr-menu-"));
+	const tempFile = path.join(tempDir, path.basename(menuPath));
+	const uploader = new SshUploader(config);
 	try {
-		fs.writeFileSync(menuPath, originalMenuContent, "utf8");
-	} catch {
-		// Ignore errors during process exit
+		fs.writeFileSync(tempFile, content, "utf8");
+		await uploader.uploadWithRetry(tempFile, target.remotePath);
+	} finally {
+		uploader.close();
+		fs.rmSync(tempDir, { recursive: true, force: true });
+	}
+	if (isTopLevelMenu()) {
+		console.log("[dev:remote] Uploaded promoted menu layout (/admin/fttr).");
+	} else {
+		console.log("[dev:remote] Uploaded default network menu layout (/admin/network/fttr).");
 	}
 }
 
@@ -77,31 +92,22 @@ function tryRefreshRemoteCache() {
 	}
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-	applyMenuLayout(isTopLevel);
-
-	let cleanedUp = false;
-	const cleanup = () => {
-		if (cleanedUp) return;
-		cleanedUp = true;
-		restoreMenu();
-		console.log("\n[dev:remote] Restored menu file to original state.");
-		process.exit(0);
-	};
-
-	process.on("SIGINT", cleanup);
-	process.on("SIGTERM", cleanup);
-
+async function main() {
+	const { loadDevRemoteConfig, devRemote } = await import("@lazulikao/luci-types/dev");
+	const config = loadDevRemoteConfig(root);
+	const target = menuUploadTarget(config.localDistPaths, config.remotePaths, menuPath);
+	await uploadMenu(config, target);
 	tryRefreshRemoteCache();
-
-	const child = spawn("pnpm", ["exec", "luci-types", "dev"], {
-		stdio: "inherit",
-		shell: true,
-		cwd: root,
+	await devRemote({
+		...config,
+		localDistPaths: target.localDistPaths,
+		remotePaths: target.remotePaths,
 	});
+}
 
-	child.on("exit", (code) => {
-		cleanup();
-		process.exit(code ?? 0);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	main().catch((error) => {
+		console.error("❌ Fatal error:", error);
+		process.exit(1);
 	});
 }

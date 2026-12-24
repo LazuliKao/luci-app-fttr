@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { generatePackage } from "../scripts/generate-package.mjs";
 import { checkPackage, promoteMenu } from "../scripts/check-package.mjs";
-import { transformMenuContent } from "../scripts/dev-remote.mjs";
+import { menuUploadTarget, transformMenuContent } from "../scripts/dev-remote.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
@@ -126,6 +126,17 @@ test("dev-remote menu transform supports toggling top-level menu mode", () => {
 	assert.equal(promoted, '{"admin/fttr":{"title":"FTTR"},"admin/fttr/status":{"title":"Status"}}');
 	const reverted = transformMenuContent(promoted, false);
 	assert.equal(reverted, original);
+});
+
+test("dev-remote uploads menu.d separately and excludes it from the watcher", () => {
+	const menuFile = path.join(repo, "package/luci-app-fttr/root/usr/share/luci/menu.d/luci-app-fttr.json");
+	const localPaths = [path.join(repo, "package/luci-app-fttr/htdocs"), path.dirname(menuFile)];
+	const remotePaths = ["/www/luci-static/resources/view/fttr", "/usr/share/luci/menu.d"];
+	const target = menuUploadTarget(localPaths, remotePaths, menuFile);
+	assert.equal(target.remotePath, "/usr/share/luci/menu.d/luci-app-fttr.json");
+	assert.deepEqual(target.localDistPaths, [localPaths[0]]);
+	assert.deepEqual(target.remotePaths, [remotePaths[0]]);
+	assert.throws(() => menuUploadTarget([localPaths[0]], ["/www/luci-static/resources/view/fttr"], menuFile), /menu\.d/);
 });
 
 test("invalid versions and legacy build placeholders are rejected", (t) => {
