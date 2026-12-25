@@ -81,6 +81,24 @@ export function addBasicSection(
 	) {
 		addDownstream(section, status?.downstream, status?.npu);
 	}
+	if (platform.operations?.gspon_symmetric_discovery) {
+		const id = "pon_discovery";
+		const key = "gspon_symmetric_discovery_enabled";
+		const fallback = uciDefaults.pon_discovery.gspon_symmetric_discovery_enabled;
+		const gspon = tabfield(section, "basic", L.form.Flag, key, _("Advertise GSPON symmetric mode"));
+		omitRuntimeDefault(gspon, fallback);
+		gspon.rmempty = false;
+		gspon.cfgvalue = () => String(data.get("fttr", id, key) ?? fallback);
+		gspon.write = (_, value) => {
+			if (!data.get("fttr", id)) data.add("fttr", id, id);
+			data.set("fttr", id, key, value);
+		};
+		gspon.remove = () => {
+			if (data.get("fttr", id)) data.unset("fttr", id, key);
+		};
+		gspon.description = _("Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes.");
+	}
+
 	if (platform.platform_id === "fiberhome-an4475-g2") {
 		const { section: fiberhome, id } = settingsSection(
 			section,

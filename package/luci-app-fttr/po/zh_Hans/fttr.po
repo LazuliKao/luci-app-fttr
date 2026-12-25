@@ -263,6 +263,9 @@ msgstr "已准入"
 msgid "Admitted ports"
 msgstr "已准入端口"
 
+msgid "Advertise GSPON symmetric mode"
+msgstr "宣告支持 GSPON 对称模式"
+
 msgid "Advanced diagnostics / Raw configuration (JSON)"
 msgstr "高级诊断 / 原始配置（JSON）"
 
@@ -336,6 +339,9 @@ msgstr "允许过期的客户端证书（诊断）"
 
 msgid "Allow OpenWrt OMCI writes"
 msgstr "允许 OpenWrt OMCI 写入"
+
+msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
+msgstr "允许以 2.5G 对称模式发现 ONU。保存并应用后，需重启 FTTR 服务才能生效。"
 
 msgid "Allow unsupported ONUs as bridge"
 msgstr "允许将不支持的 ONU 作为桥接"

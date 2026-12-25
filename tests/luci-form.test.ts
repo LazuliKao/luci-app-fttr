@@ -903,6 +903,31 @@ test("device adapter validation uses modal selections, not persisted UCI values"
 	assert.equal(provisioning.isValid("dev1"), false);
 });
 
+test("GSPON symmetric discovery is capability-gated and saves a startup UCI override", async () => {
+	const key = "gspon_symmetric_discovery_enabled";
+	const basic = (platform_id: string, gspon_symmetric_discovery?: boolean) => {
+		const map = new L.form.Map("fttr");
+		const root = map.section(L.form.NamedSection, "acs", "acs");
+		addBasic(root, "Basic", { platform_id, onus: [], operations: { gspon_symmetric_discovery } } as Parameters<typeof addBasic>[2]);
+		return root;
+	};
+	assert.ok(!basic("h3c-hm2004-du").getOption(key));
+	assert.ok(!basic("tianyi-tyfza1", false).getOption(key));
+	assert.ok(!basic("fiberhome-an4475-g2").getOption(key));
+	const flag = basic("fiberhome-an4475-g2", true).getOption(key);
+	assert.equal(flag.cfgvalue("acs"), "1");
+	flag.isActive = () => true;
+	flag.isValid = () => true;
+	flag.formvalue = () => "0";
+	await flag.parse("acs");
+	assert.equal(rows.get("pon_discovery")?.[key], "0");
+	assert.equal(flag.cfgvalue("acs"), "0");
+	flag.formvalue = () => "1";
+	await flag.parse("acs");
+	assert.equal(rows.get("pon_discovery")?.[key], undefined);
+	assert.equal(flag.cfgvalue("acs"), "1");
+});
+
 test("basic settings omit runtime defaults and retain overrides", async () => {
 	const map = new L.form.Map("fttr");
 	const root = map.section(L.form.NamedSection, "acs", "acs");

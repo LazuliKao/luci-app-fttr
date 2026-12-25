@@ -263,6 +263,9 @@ msgstr ""
 msgid "Admitted ports"
 msgstr ""
 
+msgid "Advertise GSPON symmetric mode"
+msgstr ""
+
 msgid "Advanced diagnostics / Raw configuration (JSON)"
 msgstr ""
 
@@ -331,6 +334,9 @@ msgid "Allow expired client certificates (diagnostic)"
 msgstr ""
 
 msgid "Allow OpenWrt OMCI writes"
+msgstr ""
+
+msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
 msgstr ""
 
 msgid "Allow unsupported ONUs as bridge"

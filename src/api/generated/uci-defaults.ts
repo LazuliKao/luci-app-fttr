@@ -80,6 +80,9 @@ export const uciDefaults = {
 		onu_count: "128",
 		rx_snapshot: "0",
 	},
+	pon_discovery: {
+		gspon_symmetric_discovery_enabled: "1",
+	},
 	mqtt_bridge: {
 		enabled: "0",
 	},
