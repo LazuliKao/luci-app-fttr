@@ -1,0 +1,5598 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-fttr\n"
+"POT-Creation-Date: 2026-12-25 23:56+0800\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "—"
+msgstr ""
+
+msgid "(Entry %s)"
+msgstr ""
+
+msgid "(exactly 288 bytes)"
+msgstr ""
+
+msgid ""
+"(highlighted in yellow) is the hardware latch register. It is skipped during "
+"sequential writes, then written with"
+msgstr ""
+
+msgid "(Shortcut: %s)"
+msgstr ""
+
+msgid ""
+"(the first %s bytes configure registers, followed by ADC diagnostic "
+"conversion coefficients from %s)."
+msgstr ""
+
+msgid "/lib/firmware file only"
+msgstr ""
+
+msgid "/lib/firmware/FTTR_TOP.sbit"
+msgstr ""
+
+msgid ""
+"# Enter shell commands to execute on the selected sub-gateway (Ctrl + Enter "
+"to execute)..."
+msgstr ""
+
+msgid "# Waiting for commands..."
+msgstr ""
+
+msgid "%d day ago"
+msgstr ""
+
+msgid "%d days"
+msgstr ""
+
+msgid "%d days ago"
+msgstr ""
+
+msgid "%d hour ago"
+msgstr ""
+
+msgid "%d hours"
+msgstr ""
+
+msgid "%d hours ago"
+msgstr ""
+
+msgid "%d logical ONU slots"
+msgstr ""
+
+msgid "%d minute ago"
+msgstr ""
+
+msgid "%d minutes"
+msgstr ""
+
+msgid "%d minutes ago"
+msgstr ""
+
+msgid "%d of %d available ports in this bridge"
+msgstr ""
+
+msgid "%d rules; DHCP DNS %s"
+msgstr ""
+
+msgid "%d second ago"
+msgstr ""
+
+msgid "%d seconds"
+msgstr ""
+
+msgid "%d seconds ago"
+msgstr ""
+
+msgid "%s (%s bytes, %s)"
+msgstr ""
+
+msgid "%s (%s)"
+msgstr ""
+
+msgid "%s bytes"
+msgstr ""
+
+msgid "%s installed to %s"
+msgstr ""
+
+msgid "%s or *"
+msgstr ""
+
+msgid "%s: file exceeds 48 KiB limit."
+msgstr ""
+
+msgid "1. Factory partition (first in Auto mode)"
+msgstr ""
+
+msgid "1MB Factory partition (offset %s)"
+msgstr ""
+
+msgid "1MB Factory partition only"
+msgstr ""
+
+msgid "1MB Factory partition parameters (0x2200)"
+msgstr ""
+
+msgid "1MB Factory UBI partition (offset %s)"
+msgstr ""
+
+msgid "2. Firmware file (second in Auto mode)"
+msgstr ""
+
+msgid "802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices."
+msgstr ""
+
+msgid "802.1p priority (PCP)"
+msgstr ""
+
+msgid "A configuration reload is pending. Wait for it to finish and retry."
+msgstr ""
+
+msgid "A default route does not prove Internet reachability."
+msgstr ""
+
+msgid "A device reset is pending. Retry the reset before synchronization."
+msgstr ""
+
+msgid "A full UX3326 BOSA calibration file must be exactly"
+msgstr ""
+
+msgid "A LAN port cannot be both untagged and tagged on the same network."
+msgstr ""
+
+msgid ""
+"A missing group means a device points to a deleted group. Edit the device "
+"and select an existing group. If no suitable group exists, close this dialog "
+"and create a group first."
+msgstr ""
+
+msgid "A non-FTTR port to an FTTR ONU, including Ethernet on the same bridge"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "About FTTR"
+msgstr ""
+
+msgid "accepted"
+msgstr ""
+
+msgid "Accepted (unverified)"
+msgstr ""
+
+msgid "Accepted CWMP POST paths"
+msgstr ""
+
+msgid "Access mode"
+msgstr ""
+
+msgid "Account data is unavailable."
+msgstr ""
+
+msgid "ACS & Protocols"
+msgstr ""
+
+msgid "ACS bootstrap"
+msgstr ""
+
+msgid "ACS Connection Request"
+msgstr ""
+
+msgid "ACS listener"
+msgstr ""
+
+msgid "ACS Listener"
+msgstr ""
+
+msgid "ACS redirect"
+msgstr ""
+
+msgid "ACS Redirect"
+msgstr ""
+
+msgid "ACS redirect rules (FTTR ONUs)"
+msgstr ""
+
+msgid "ACS URL"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Active allocation"
+msgstr ""
+
+msgid "Active firmware path"
+msgstr ""
+
+msgid ""
+"Active FPGA image differs from the selected candidate. Apply firmware to "
+"update."
+msgstr ""
+
+msgid "Active hardware flows"
+msgstr ""
+
+msgid "Active hardware offload flows (PPE FOE Bound)"
+msgstr ""
+
+msgid "Active Hardware Platform"
+msgstr ""
+
+msgid "Active mode"
+msgstr ""
+
+msgid "Active rules"
+msgstr ""
+
+msgid "Active Rules"
+msgstr ""
+
+msgid "Active sessions"
+msgstr ""
+
+msgid "Active Sessions"
+msgstr ""
+
+msgid "Active SHA-256"
+msgstr ""
+
+msgid "Active source"
+msgstr ""
+
+msgid "Actual OMCI GEM / VLAN inventory"
+msgstr ""
+
+msgid "Adapter recommendation"
+msgstr ""
+
+msgid "Adapters"
+msgstr ""
+
+msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
+msgstr ""
+
+msgid "Add this device on the configuration page before fixing its interface."
+msgstr ""
+
+msgid "Add this sub-gateway serial number in FTTR configuration and reload."
+msgstr ""
+
+msgid "Address"
+msgstr ""
+
+msgid "Address evidence"
+msgstr ""
+
+msgid "Address origin"
+msgstr ""
+
+msgid "Address unavailable"
+msgstr ""
+
+msgid "Addresses"
+msgstr ""
+
+msgid ""
+"Admission allows eligible traffic to bind; it does not prove that packets "
+"are currently hardware-forwarded. The switch controls FTTR bridge and WAN "
+"admission, not the entire NPU or firewall offloading for other interfaces."
+msgstr ""
+
+msgid "Admitted"
+msgstr ""
+
+msgid "Admitted ports"
+msgstr ""
+
+msgid "Advanced diagnostics / Raw configuration (JSON)"
+msgstr ""
+
+msgid "Advanced Settings"
+msgstr ""
+
+msgid "Advanced status (UDM)"
+msgstr ""
+
+msgid "Advanced Telemetry & Rules"
+msgstr ""
+
+msgid "Advertise GSPON symmetric mode"
+msgstr ""
+
+msgid "Advertise isolated management gateway (DHCP Option 3)"
+msgstr ""
+
+msgid "Advertise management DNS (DHCP Option 6)"
+msgstr ""
+
+msgid ""
+"Advertises the management bridge IP as default gateway (DHCP Option 3) on "
+"br-tr069 while keeping firewall forwarding rejected, so FTTR ONUs pointing "
+"to arbitrary external ACS IPs (e.g. 10.x.x.x) send packets to prerouting "
+"DNAT without modifying ONU settings."
+msgstr ""
+
+msgid "ago"
+msgstr ""
+
+msgid ""
+"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C "
+"L3FE flow offload and Taroko PE coprocessor status under Hardware status."
+msgstr ""
+
+msgid "Alias name"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All available"
+msgstr ""
+
+msgid "All devices"
+msgstr ""
+
+msgid ""
+"All listed VLANs share one management bridge and DHCP pool. Retain an "
+"existing listed management VLAN; the first VLAN is the fallback."
+msgstr ""
+
+msgid "All online FTTR ONUs (fttrN / br-tr069)"
+msgstr ""
+
+msgid "All online FTTR ONUs (scope-filtered)"
+msgstr ""
+
+msgid ""
+"All parameters were parsed successfully and are previewed below. Verify "
+"them, then click the button below to upload to"
+msgstr ""
+
+msgid "All slots"
+msgstr ""
+
+msgid "Allow expired client certificates (diagnostic)"
+msgstr ""
+
+msgid "Allow OpenWrt OMCI writes"
+msgstr ""
+
+msgid "Allow unsupported ONUs as bridge"
+msgstr ""
+
+msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
+msgstr ""
+
+msgid "Also clean up vendor-reserved WLANs"
+msgstr ""
+
+msgid "Alternate temperature parameters (Alt Temp)"
+msgstr ""
+
+msgid ""
+"An earlier write operation is unresolved. Complete recovery before starting "
+"a new plan or apply."
+msgstr ""
+
+msgid "An existing empty value is kept unless you change this setting."
+msgstr ""
+
+msgid "AN4475-G2 factory optical calibration"
+msgstr ""
+
+msgid "ANI entity"
+msgstr ""
+
+msgid "Another operation is in progress."
+msgstr ""
+
+msgid "Antenna mode"
+msgstr ""
+
+msgid "AP config backup support"
+msgstr ""
+
+msgid "AP lock support"
+msgstr ""
+
+msgid "AP mode"
+msgstr ""
+
+msgid "AP receive link rate"
+msgstr ""
+
+msgid "AP transmit link rate"
+msgstr ""
+
+msgid "AP Wi-Fi modify support"
+msgstr ""
+
+msgid ""
+"Application confirms the checked I2C sequence, not full register readback, "
+"measured optical power or HM2004 temperature compensation. Unverified live "
+"measurements remain unavailable."
+msgstr ""
+
+msgid ""
+"Application confirms the live BOSA chip signature and checked I2C write "
+"sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias "
+"current and TX power) is shown on the Status and Hardware pages."
+msgstr ""
+
+msgid "Application status"
+msgstr ""
+
+msgid "Applied"
+msgstr ""
+
+msgid "Applied at"
+msgstr ""
+
+msgid "Applied by hardware owner"
+msgstr ""
+
+msgid "Applied SHA-256"
+msgstr ""
+
+msgid "Applied source (see version above)"
+msgstr ""
+
+msgid "Applied version"
+msgstr ""
+
+msgid "Apply differences"
+msgstr ""
+
+msgid "Apply firmware now"
+msgstr ""
+
+msgid "Apply FPGA firmware"
+msgstr ""
+
+msgid "Apply management configuration"
+msgstr ""
+
+msgid "Apply or discard pending FTTR configuration changes first."
+msgstr ""
+
+msgid "Apply selected calibration"
+msgstr ""
+
+msgid ""
+"Apply the host management network before starting ACS business "
+"synchronization."
+msgstr ""
+
+msgid ""
+"Applying FPGA firmware may interrupt optical transmission and ONU service. "
+"Continue only during an approved maintenance window."
+msgstr ""
+
+msgid "Applying…"
+msgstr ""
+
+msgid "Arbitrary-IP ACS hijack & redirect"
+msgstr ""
+
+msgid "Are you sure you want to reset the synchronization state for %s?"
+msgstr ""
+
+msgid "Associated"
+msgstr ""
+
+msgid "Associated and learned objects"
+msgstr ""
+
+msgid "Attached"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+msgid "Attention"
+msgstr ""
+
+msgid "Attention required"
+msgstr ""
+
+msgid "Attribute"
+msgstr ""
+
+msgid "Authentication backend"
+msgstr ""
+
+msgid ""
+"Authentication check is disabled, but no authorization grant has been "
+"established for the current registration yet."
+msgstr ""
+
+msgid "Authentication failed and the specific cause has not been determined yet."
+msgstr ""
+
+msgid "Authentication has not started for the current registration yet."
+msgstr ""
+
+msgid "Authentication is currently in progress."
+msgstr ""
+
+msgid "Authentication mode"
+msgstr ""
+
+msgid ""
+"Authentication settings changed and the previous authorization was "
+"invalidated."
+msgstr ""
+
+msgid "Authorize and apply management settings"
+msgstr ""
+
+msgid ""
+"Authorizes recovery of the child ACS settings after management drift or "
+"service restart. Business synchronization uses its own transport readiness."
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "auto — factory first, then firmware file"
+msgstr ""
+
+msgid "Auto detection order"
+msgstr ""
+
+msgid "Auto down support"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Automatic (follow ACS)"
+msgstr ""
+
+msgid "Automatic allocation"
+msgstr ""
+
+msgid ""
+"Automatic requires an enabled management network, ACS and at least one "
+"enabled DNS rule. Explicit enable requires an enabled management network and "
+"rule, even when ACS is disabled."
+msgstr ""
+
+msgid "Automatic triggers"
+msgstr ""
+
+msgid "Automatic writes"
+msgstr ""
+
+msgid ""
+"Automatically provision standard G.988 transparent Layer 2 bridge for "
+"unrecognized or third-party GPON ONUs in O5 state."
+msgstr ""
+
+msgid "Available"
+msgstr ""
+
+msgid "Awaiting Apply"
+msgstr ""
+
+msgid "Awaiting OMCI preparation"
+msgstr ""
+
+msgid "Backend"
+msgstr ""
+
+msgid ""
+"Backend reliability metadata is unavailable. Update fttrctl before trusting "
+"these readings."
+msgstr ""
+
+msgid "Backend topology issues"
+msgstr ""
+
+msgid "Background scan capability"
+msgstr ""
+
+msgid "Band"
+msgstr ""
+
+msgid "Bandwidth (raw units)"
+msgstr ""
+
+msgid "Basic"
+msgstr ""
+
+msgid "Basic display only; raw records are preserved."
+msgstr ""
+
+msgid "Basic information"
+msgstr ""
+
+msgid "Bias current"
+msgstr ""
+
+msgid "Bias current (Bias Current)"
+msgstr ""
+
+msgid "Binary member; text is unavailable."
+msgstr ""
+
+msgid "Binding"
+msgstr ""
+
+msgid "Binding only"
+msgstr ""
+
+msgid "bindings"
+msgstr ""
+
+msgid "Bindings"
+msgstr ""
+
+msgid "bit 28"
+msgstr ""
+
+msgid "Bit rate"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "BOSA downstream optical calibration management (UX3326)"
+msgstr ""
+
+msgid "BOSA hardware register initialization table (first %s bytes, %s)"
+msgstr ""
+
+msgid "Both (fttrN + br-tr069)"
+msgstr ""
+
+msgid "Bound hardware flows"
+msgstr ""
+
+msgid "Bound network"
+msgstr ""
+
+msgid "Bridge"
+msgstr ""
+
+msgid "Bridge / LAN (fttrN port)"
+msgstr ""
+
+msgid ""
+"Bridge existing fttr1 through fttrN. This does not create ports or reserve "
+"ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
+msgstr ""
+
+msgid "Bridge flows"
+msgstr ""
+
+msgid "Bridge interface"
+msgstr ""
+
+msgid "Bridge IP"
+msgstr ""
+
+msgid ""
+"Bridge learning shows a device behind this gateway, not direct Ethernet or "
+"Wi-Fi attachment."
+msgstr ""
+
+msgid "Bridge MAC"
+msgstr ""
+
+msgid "Bridge members"
+msgstr ""
+
+msgid "Bridge MQTT Access"
+msgstr ""
+
+msgid "Bridge offload mask"
+msgstr ""
+
+msgid "Bridge pending"
+msgstr ""
+
+msgid "Bridge-mode MQTT access"
+msgstr ""
+
+msgid "Broadcast SSID"
+msgstr ""
+
+msgid "Broker"
+msgstr ""
+
+msgid "BSSID reported"
+msgstr ""
+
+msgid "Business"
+msgstr ""
+
+msgid ""
+"Business configuration delivery is blocked because OMCI authentication is "
+"not authorized."
+msgstr ""
+
+msgid "Business grant"
+msgstr ""
+
+msgid "Business provisioning"
+msgstr ""
+
+msgid "Business Provisioning & Items"
+msgstr ""
+
+msgid "Business provisioning is disabled for the selected device."
+msgstr ""
+
+msgid "Business provisioning is disabled in UCI configuration."
+msgstr ""
+
+msgid ""
+"Business service will be interrupted during reboot. The request is sent once "
+"only; do not blindly retry if its result is unknown."
+msgstr ""
+
+msgid ""
+"By default, extra WLANs are disabled and retained. Deleting objects is "
+"destructive and should only be selected deliberately."
+msgstr ""
+
+msgid "Bytes"
+msgstr ""
+
+msgid "Cached identity"
+msgstr ""
+
+msgid "Calibration"
+msgstr ""
+
+msgid "Calibration application failed"
+msgstr ""
+
+msgid "Calibration data saved successfully!"
+msgstr ""
+
+msgid "Calibration data source detection overview"
+msgstr ""
+
+msgid ""
+"Calibration is pending. Disabled optics remain disabled; the selected "
+"version will load on the next enable. Check candidate and active hashes "
+"above."
+msgstr ""
+
+msgid "Calibration parameters"
+msgstr ""
+
+msgid "Calibration SHA-256"
+msgstr ""
+
+msgid "Calibration source"
+msgstr ""
+
+msgid "Calibration status refreshed successfully."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancel the fixed interface for this device?"
+msgstr ""
+
+msgid "Candidate (next enable / apply)"
+msgstr ""
+
+msgid "Candidate / Active parameters (%s)"
+msgstr ""
+
+msgid "Candidate calibration parameters (%s)"
+msgstr ""
+
+msgid "Candidate matches active"
+msgstr ""
+
+msgid "Candidate matches Factory partition data"
+msgstr ""
+
+msgid "Candidate path"
+msgstr ""
+
+msgid "Candidate SHA-256"
+msgstr ""
+
+msgid "Cannot deliver business configuration: %s"
+msgstr ""
+
+msgid "Capability"
+msgstr ""
+
+msgid "Carrier"
+msgstr ""
+
+msgid "Carrier down"
+msgstr ""
+
+msgid "Carrier up"
+msgstr ""
+
+msgid ""
+"Case-insensitive; an optional trailing dot is allowed. Wildcards are not "
+"supported."
+msgstr ""
+
+msgid "Center selected device"
+msgstr ""
+
+msgid "Certificate update capability"
+msgstr ""
+
+msgid "Check management differences (read-only)"
+msgstr ""
+
+msgid "Check OMCI communication status and confirm the ONU accepts status writes."
+msgstr ""
+
+msgid ""
+"Check OMCI communication status in device details and confirm the ONU "
+"responds."
+msgstr ""
+
+msgid "Check OMCI communication status in device details and retry."
+msgstr ""
+
+msgid "Check OMCI communication status in device details and review service logs."
+msgstr ""
+
+msgid "Check service configuration"
+msgstr ""
+
+msgid ""
+"Check the authentication state and OMCI communication status in device "
+"details."
+msgstr ""
+
+msgid "Check the configured 10-byte GPON PLOAM password (ASCII or 20 hex digits)."
+msgstr ""
+
+msgid ""
+"Check the configured OMCI logical password and verify the sub-gateway "
+"credentials."
+msgstr ""
+
+msgid "Check the optical link and OMCI communication status in device details."
+msgstr ""
+
+msgid ""
+"Check the optical link and verify the ONU responds to PLOAM password "
+"requests."
+msgstr ""
+
+msgid ""
+"Check the optical link stability and service logs, then re-register or "
+"retry."
+msgstr ""
+
+msgid "Check the optical registration state and service logs, then retry."
+msgstr ""
+
+msgid ""
+"Check the platform service logs and retry after the forwarding path "
+"recovers."
+msgstr ""
+
+msgid "Checking"
+msgstr ""
+
+msgid "Chip discriminator"
+msgstr ""
+
+msgid "CIDR host bits must be zero (e.g. 10.20.30.0/24)."
+msgstr ""
+
+msgid "CIDR prefix must be between 1 and 32."
+msgstr ""
+
+msgid "Cleanup failed"
+msgstr ""
+
+msgid "Clear backoff delays and retry safe difference synchronization"
+msgstr ""
+
+msgid "Clear filter"
+msgstr ""
+
+msgid ""
+"Clear old tasks and managed-object records after a device factory reset. The "
+"next preview or apply reads the device again."
+msgstr ""
+
+msgid "Clear output"
+msgstr ""
+
+msgid "Click or drag file here"
+msgstr ""
+
+msgid "Click to copy full SHA-256"
+msgstr ""
+
+msgid "Click to select or drag a %s file here"
+msgstr ""
+
+msgid "Client"
+msgstr ""
+
+msgid "Client IPv4"
+msgstr ""
+
+msgid "Client MAC"
+msgstr ""
+
+msgid "Client trust CA"
+msgstr ""
+
+msgid "Client trust CA certificate (DER)"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Collecting identity"
+msgstr ""
+
+msgid "Collecting VLAN tables"
+msgstr ""
+
+msgid "Collecting VLAN tables queries extended filter tables and takes longer."
+msgstr ""
+
+msgid "Command in progress"
+msgstr ""
+
+msgid ""
+"Committed configuration has not been requested for loading. Apply the "
+"configuration to load it."
+msgstr ""
+
+msgid "Committed configuration is invalid: %s"
+msgstr ""
+
+msgid "Compare the configured LOID with the ONU-reported value in device details."
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Completed register writes"
+msgstr ""
+
+msgid "Configuration"
+msgstr ""
+
+msgid "Configuration cannot be saved. Reopen the page and review pending changes."
+msgstr ""
+
+msgid "Configuration changed"
+msgstr ""
+
+msgid "Configuration delivery started for %s. Operation IDs: %s"
+msgstr ""
+
+msgid "Configuration editor is unavailable."
+msgstr ""
+
+msgid "Configuration item"
+msgstr ""
+
+msgid "Configuration Items"
+msgstr ""
+
+msgid "Configuration loaded; device synchronization is tracked below"
+msgstr ""
+
+msgid ""
+"Configuration saved. Waiting for driver admission readback; enabling may "
+"take several seconds and requires eligible ports and firewall policy."
+msgstr ""
+
+msgid ""
+"Configuration status only; clients may need to renew DHCP leases. Verify DNS "
+"and CWMP separately."
+msgstr ""
+
+msgid "Configure"
+msgstr ""
+
+msgid "Configure %s"
+msgstr ""
+
+msgid ""
+"Configure the management IPv4 address and prefix before running management "
+"synchronization."
+msgstr ""
+
+msgid ""
+"Configure the source independently of optical calibration. The active source "
+"and path below show what is currently loaded; saving a source choice does "
+"not program the FPGA. Auto prefers the factory bundle, then the firmware "
+"file, and reports an invalid source without silently switching."
+msgstr ""
+
+msgid ""
+"Configured logical password exceeds the authentication backend limit "
+"(maximum %d bytes)."
+msgstr ""
+
+msgid "Configured logical password exceeds the authentication backend width limit."
+msgstr ""
+
+msgid "Configured LOID exceeds the authentication backend limit (maximum %d bytes)."
+msgstr ""
+
+msgid "Configured LOID exceeds the authentication backend width limit."
+msgstr ""
+
+msgid "Configured mode"
+msgstr ""
+
+msgid "Configured source"
+msgstr ""
+
+msgid "Configuring"
+msgstr ""
+
+msgid "Configuring management WAN"
+msgstr ""
+
+msgid "Configuring settings"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Confirm FPGA firmware apply"
+msgstr ""
+
+msgid "Confirm ONU reboot"
+msgstr ""
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and check its OMCI status in "
+"device details."
+msgstr ""
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and wait for the controller to "
+"finish registration, then retry."
+msgstr ""
+
+msgid "Conflicting values; inspect observations"
+msgstr ""
+
+msgid "Connect the optical sub-gateway"
+msgstr ""
+
+msgid ""
+"Connect the sub-gateway to the downstream optical splitter and wait for it "
+"to reach O5 operation on the Status or Topology page. Keep sub-gateway RX "
+"power within -8 dBm to -27 dBm."
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Connected device"
+msgstr ""
+
+msgid "Connection type (raw)"
+msgstr ""
+
+msgid "Controller"
+msgstr ""
+
+msgid "Controller & optical transceiver"
+msgstr ""
+
+msgid "Controller hardware"
+msgstr ""
+
+msgid "Controller IPv4 (optional)"
+msgstr ""
+
+msgid "Controller MAC (optional)"
+msgstr ""
+
+msgid "Controller status"
+msgstr ""
+
+msgid ""
+"Controls GPON downstream 1490 nm optical emission. Turning it off removes "
+"the downstream optical signal and disconnects ONUs."
+msgstr ""
+
+msgid ""
+"Controls GPON downstream FEC encoding. When downstream transmission is "
+"enabled, ONU-side OMCI FEC performance monitoring is also enabled."
+msgstr ""
+
+msgid ""
+"Controls GPON downstream frame transmission. Turning it off stops ONU "
+"communication without resetting the optical module."
+msgstr ""
+
+msgid ""
+"Controls optical module reset and ONU discovery. Turning it off resets the "
+"module and disconnects all ONUs."
+msgstr ""
+
+msgid ""
+"Controls the 1490 nm downstream optical transmitter gate. Turning it off "
+"disables downstream optical emission and disconnects ONUs."
+msgstr ""
+
+msgid ""
+"Controls the optical hardware owner and ONU discovery. Turning it off "
+"disables GPON transmission and disconnects all ONUs; it does not reset the "
+"optical module."
+msgstr ""
+
+msgid ""
+"Controls the TYFZA1 optical controller and ONU discovery. Turning it off "
+"disables GPON downstream transmission and disconnects all ONUs."
+msgstr ""
+
+msgid "Conversion formula"
+msgstr ""
+
+msgid "Copied to clipboard"
+msgstr ""
+
+msgid "Coprocessor architecture"
+msgstr ""
+
+msgid "Copy member text"
+msgstr ""
+
+msgid "Copy output"
+msgstr ""
+
+msgid "Core"
+msgstr ""
+
+msgid "Core components and open-source repositories powering the FTTR system."
+msgstr ""
+
+msgid ""
+"Core repositories powering RTL9617C / Tianyi TYFZA1 ImmortalWrt firmware and "
+"FTTR management."
+msgstr ""
+
+msgid "Correct the invalid fields before saving."
+msgstr ""
+
+msgid "Corrected bytes"
+msgstr ""
+
+msgid "Corrected code words"
+msgstr ""
+
+msgid ""
+"Could not complete the Connection Request. Check the management network and "
+"port."
+msgstr ""
+
+msgid ""
+"Could not resolve an IP address for the configured Connection Request MAC "
+"from DHCP leases or ARP."
+msgstr ""
+
+msgid ""
+"Could not validate this draft. Check that the FTTR service supports "
+"candidate validation and is running."
+msgstr ""
+
+msgid "Counter slots"
+msgstr ""
+
+msgid ""
+"Counters cover only currently bound flows and may decrease when flows "
+"expire. Driver-exported zeroes are not proof of no traffic. AN7581 native "
+"L2B counters are unavailable; — means unavailable, not zero."
+msgstr ""
+
+msgid ""
+"Counters describe the last completed 15-minute PM interval, not live or "
+"cumulative traffic."
+msgstr ""
+
+msgid "CPE Connection Request MAC"
+msgstr ""
+
+msgid "CPE Connection Request password"
+msgstr ""
+
+msgid "CPE Connection Request path"
+msgstr ""
+
+msgid "CPE Connection Request port"
+msgstr ""
+
+msgid "CPE Connection Request username"
+msgstr ""
+
+msgid "CPU direct (PPE)"
+msgstr ""
+
+msgid ""
+"CPU direct (PPE) mode is active: hardware flow binding and packet forwarding "
+"operate directly through the PPE, while per-flow packet and byte counters "
+"are disabled in this kernel mode."
+msgstr ""
+
+msgid "CPU usage"
+msgstr ""
+
+msgid "CPU usage (raw)"
+msgstr ""
+
+msgid "Create a template to configure its Wi-Fi and networks."
+msgstr ""
+
+msgid ""
+"Create or select a template, then configure its Wi-Fi, networks and bindings "
+"here. Confirm only updates the page draft."
+msgstr ""
+
+msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
+msgstr ""
+
+msgid "Current bound-flow bytes"
+msgstr ""
+
+msgid "Current bound-flow packets"
+msgstr ""
+
+msgid "Current configuration"
+msgstr ""
+
+msgid "Current non-empty FOE entries"
+msgstr ""
+
+msgid "Current registration"
+msgstr ""
+
+msgid "Custom bridge interface…"
+msgstr ""
+
+msgid "CWMP"
+msgstr ""
+
+msgid "CWMP / MQTT"
+msgstr ""
+
+msgid "CWMP boot"
+msgstr ""
+
+msgid "CWMP contract"
+msgstr ""
+
+msgid "CWMP freshness (seconds)"
+msgstr ""
+
+msgid "CWMP interface references"
+msgstr ""
+
+msgid "CWMP path"
+msgstr ""
+
+msgid "CWMP path matching"
+msgstr ""
+
+msgid "CWMP POST path"
+msgstr ""
+
+msgid "CWMP Settings"
+msgstr ""
+
+msgid "Daemon"
+msgstr ""
+
+msgid "Data interface"
+msgstr ""
+
+msgid "Data present (%s bytes)"
+msgstr ""
+
+msgid "Data size"
+msgstr ""
+
+msgid "Data sources"
+msgstr ""
+
+msgid "Data VLAN"
+msgstr ""
+
+msgid "Decoded"
+msgstr ""
+
+msgid "Default network"
+msgstr ""
+
+msgid "Default only"
+msgstr ""
+
+msgid "Definition"
+msgstr ""
+
+msgid "Delete entry"
+msgstr ""
+
+msgid "Delete the WLAN object"
+msgstr ""
+
+msgid "Delete this configuration"
+msgstr ""
+
+msgid "Delete this configuration?"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Deleting an unused template also deletes its SSIDs and networks."
+msgstr ""
+
+msgid "Denied"
+msgstr ""
+
+msgid "Desired version"
+msgstr ""
+
+msgid "Detached"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Device / SN"
+msgstr ""
+
+msgid "Device already configured."
+msgstr ""
+
+msgid "Device and offset"
+msgstr ""
+
+msgid "Device binding changed; this result is stale."
+msgstr ""
+
+msgid "Device capability (GetDeviceCapability)"
+msgstr ""
+
+msgid "Device identification"
+msgstr ""
+
+msgid "Device identity"
+msgstr ""
+
+msgid "Device info (GetDeviceInfo)"
+msgstr ""
+
+msgid "Device info is unavailable."
+msgstr ""
+
+msgid "Device is offline or no longer registered; refresh status and retry."
+msgstr ""
+
+msgid "Device is offline; reopen details after registration."
+msgstr ""
+
+msgid "Device online"
+msgstr ""
+
+msgid "Device type"
+msgstr ""
+
+msgid "Device: %s, length %s bytes"
+msgstr ""
+
+msgid "Devices"
+msgstr ""
+
+msgid "Devices & groups"
+msgstr ""
+
+msgid "DHCP address count"
+msgstr ""
+
+msgid "DHCP lease time"
+msgstr ""
+
+msgid "DHCP service"
+msgstr ""
+
+msgid "DHCP start offset"
+msgstr ""
+
+msgid ""
+"Diagnostic compatibility option for legacy factory HiLink certificates whose "
+"validity window has expired; chain and signature checks remain enforced."
+msgstr ""
+
+msgid "Diagnostic measurement channel"
+msgstr ""
+
+msgid "Direct"
+msgstr ""
+
+msgid "Direct (verified)"
+msgstr ""
+
+msgid "Direction"
+msgstr ""
+
+msgid "Direction admission"
+msgstr ""
+
+msgid "Direction admission mask"
+msgstr ""
+
+msgid "Directional offload modes"
+msgstr ""
+
+msgid "Disable"
+msgstr ""
+
+msgid "Disable (keep the WLAN object)"
+msgstr ""
+
+msgid "disabled"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Disabled (skip authentication)"
+msgstr ""
+
+msgid "Disabling"
+msgstr ""
+
+msgid "Disabling read"
+msgstr ""
+
+msgid "Disconnected"
+msgstr ""
+
+msgid "Discovering"
+msgstr ""
+
+msgid "Discovering management WAN"
+msgstr ""
+
+msgid "Discovery interface"
+msgstr ""
+
+msgid "Dispatching to %s (timeout: %s s)..."
+msgstr ""
+
+msgid "DNS redirect mode"
+msgstr ""
+
+msgid "Domain"
+msgstr ""
+
+msgid "Down"
+msgstr ""
+
+msgid "Downlink PHY rate"
+msgstr ""
+
+msgid "Download JSON"
+msgstr ""
+
+msgid "Downloading MIB snapshot"
+msgstr ""
+
+msgid "Downstream"
+msgstr ""
+
+msgid "Downstream FEC hardware state"
+msgstr ""
+
+msgid ""
+"Downstream optical calibration parameters extracted from the 1MB Factory "
+"partition (offset %s)"
+msgstr ""
+
+msgid "Downstream ports"
+msgstr ""
+
+msgid "Draft passed validation"
+msgstr ""
+
+msgid "Drag & drop certificates"
+msgstr ""
+
+msgid "Drag mode"
+msgstr ""
+
+msgid ""
+"Drag to pan · Wheel or pinch to zoom · Click to inspect · Double-click node "
+"to focus / canvas to fit"
+msgstr ""
+
+msgid "Driver"
+msgstr ""
+
+msgid "Driver debug logging"
+msgstr ""
+
+msgid "Driver status"
+msgstr ""
+
+msgid ""
+"Drop or select .der or .pem files (PEM chains and PKCS#1/PKCS#8 keys are "
+"converted to DER automatically, with 0600 permissions applied to key.der)."
+msgstr ""
+
+msgid "Duplex"
+msgstr ""
+
+msgid "Duplicate VLAN IDs are not allowed."
+msgstr ""
+
+msgid ""
+"Durable recovery state is unavailable. Repair snapshot storage before "
+"synchronizing."
+msgstr ""
+
+msgid "Duration"
+msgstr ""
+
+msgid ""
+"Each item below identifies a configuration problem. Choose Edit to keep the "
+"item and correct its fields, or delete it if it is no longer needed."
+msgstr ""
+
+msgid "Each LAN port can only be bound to one network per template."
+msgstr ""
+
+msgid ""
+"Each rule matches FTTR ONU traffic toward an arbitrary operator ACS "
+"IPv4/CIDR and TCP port. Exact path is default/recommended (e.g. '/tr069'); "
+"enter '*' explicitly to wildcard any valid CWMP POST path. Path policies "
+"apply per active listener (LAN vs br-tr069) once rules are installed."
+msgstr ""
+
+msgid "Each SSID can only be bound to one network per template."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit to repair"
+msgstr ""
+
+msgid "Effective data size: %s bytes"
+msgstr ""
+
+msgid "Effective SHA-256"
+msgstr ""
+
+msgid "Eligible ports"
+msgstr ""
+
+msgid ""
+"Eligible traffic requires hardware flowtable hooks for its path. Saving here "
+"does not change firewall settings."
+msgstr ""
+
+msgid "Enable"
+msgstr ""
+
+msgid "Enable ACS"
+msgstr ""
+
+msgid "Enable arbitrary-IP ACS hijack & redirect"
+msgstr ""
+
+msgid "Enable bridge-mode MQTT redirect"
+msgstr ""
+
+msgid "Enable external to ONU offload"
+msgstr ""
+
+msgid "Enable FTTR hardware offload"
+msgstr ""
+
+msgid "Enable management DHCP"
+msgstr ""
+
+msgid "Enable management network"
+msgstr ""
+
+msgid "Enable ONU bridge offload"
+msgstr ""
+
+msgid "Enable ONU to external offload"
+msgstr ""
+
+msgid "Enable optical transmission"
+msgstr ""
+
+msgid "Enable provisioning"
+msgstr ""
+
+msgid "Enable rule"
+msgstr ""
+
+msgid "Enable SmartLink listener"
+msgstr ""
+
+msgid ""
+"Enable staged configuration writes over the OpenWrt private OMCI channel. "
+"When disabled, openwrt-omci only reads and previews planned changes."
+msgstr ""
+
+msgid "Enable WAN downstream offload (experimental)"
+msgstr ""
+
+msgid "Enable WAN upstream offload (experimental)"
+msgstr ""
+
+msgid "enabled"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Engine and admission status"
+msgstr ""
+
+msgid "Engine attached"
+msgstr ""
+
+msgid "Engine path"
+msgstr ""
+
+msgid "Enroll device and select adapters"
+msgstr ""
+
+msgid ""
+"Enter a complete LANDevice.1 interface reference, without trailing dot or "
+"comma."
+msgstr ""
+
+msgid "Enter a non-empty password."
+msgstr ""
+
+msgid "Enter a non-empty UTF-8 script up to 64 KiB without NUL characters."
+msgstr ""
+
+msgid "Enter a valid IPv4 address."
+msgstr ""
+
+msgid "Enter a valid Linux interface name (up to 15 characters)."
+msgstr ""
+
+msgid "Enter a valid source IPv4 address."
+msgstr ""
+
+msgid "Enter a VLAN ID in 1–4094."
+msgstr ""
+
+msgid "Enter an absolute file path without '..' or whitespace."
+msgstr ""
+
+msgid "Enter an exact ASCII DNS name with valid labels (no wildcard)."
+msgstr ""
+
+msgid "Enter an IPv4 address or CIDR prefix (e.g. 10.0.0.1 or 10.20.30.0/24)."
+msgstr ""
+
+msgid "Enter at least one VLAN ID in 1–4094."
+msgstr ""
+
+msgid "Enter exactly 20 hexadecimal digits."
+msgstr ""
+
+msgid "Enter exactly one GPON PLOAM password: ASCII or hexadecimal."
+msgstr ""
+
+msgid "Enter printable ASCII credentials within the supported length."
+msgstr ""
+
+msgid ""
+"Enter this CPE's existing Connection Request credentials, not the ACS "
+"inbound HTTP Basic credentials. No custom credential defaults are assumed."
+msgstr ""
+
+msgid ""
+"Enter this device's Connection Request username and password in its CWMP "
+"settings."
+msgstr ""
+
+msgid "Entity"
+msgstr ""
+
+msgid "Entries"
+msgstr ""
+
+msgid "EqD (low 16-bit)"
+msgstr ""
+
+msgid "Equalization delay"
+msgstr ""
+
+msgid "Equalization delay (EQD)"
+msgstr ""
+
+msgid "Equipment ID"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Error reading file: %s"
+msgstr ""
+
+msgid "Ethernet / MAC"
+msgstr ""
+
+msgid "Ethernet LAN ports"
+msgstr ""
+
+msgid "Ethernet ports (SmartLink)"
+msgstr ""
+
+msgid "Ethernet traffic"
+msgstr ""
+
+msgid "EtherType code"
+msgstr ""
+
+msgid "Events / faults"
+msgstr ""
+
+msgid "Evidence / Telemetry"
+msgstr ""
+
+msgid "Evidence freshness"
+msgstr ""
+
+msgid "Exact"
+msgstr ""
+
+msgid "Exact domain"
+msgstr ""
+
+msgid ""
+"Exact names resolve to the management address only on br-tr069. Other names "
+"are refused; LAN DNS is unchanged. ACS port and CWMP path require separate "
+"redirect rules."
+msgstr ""
+
+msgid "Exact path must not contain whitespace, query, fragment, backslash, or '..'."
+msgstr ""
+
+msgid "Exact path must start with '/' (or enter '*' explicitly for wildcard)."
+msgstr ""
+
+msgid "Exact path only"
+msgstr ""
+
+msgid "Exact path: %s"
+msgstr ""
+
+msgid "Execute on selected HL202"
+msgstr ""
+
+msgid "Execution outcome is unknown. Do not automatically retry."
+msgstr ""
+
+msgid "Execution outcome is unknown. Refresh users before retrying."
+msgstr ""
+
+msgid ""
+"Execution outcome is unknown. Timeout does not cancel the remote command; do "
+"not automatically retry."
+msgstr ""
+
+msgid ""
+"Existing DHCP clients may need to renew their leases. When disabled, "
+"configure the DNS server on clients separately."
+msgstr ""
+
+msgid "Exists (%s bytes)"
+msgstr ""
+
+msgid "Exit code"
+msgstr ""
+
+msgid "Expected GPON PLOAM password (ASCII)"
+msgstr ""
+
+msgid "Expected GPON PLOAM password (hex)"
+msgstr ""
+
+msgid "Expected LOID"
+msgstr ""
+
+msgid "Expected OMCI password"
+msgstr ""
+
+msgid ""
+"Explicit sources never silently fall back. Upload, source selection and "
+"application are separate operations."
+msgstr ""
+
+msgid "Explicit wildcard (* — any valid path)"
+msgstr ""
+
+msgid "Export JSON"
+msgstr ""
+
+msgid "Export NDJSON"
+msgstr ""
+
+msgid ""
+"Extended RTL9617C PE/PON telemetry requires luci-app-rtl9617c-pe and "
+"luci-app-rtl9617c-pon. Core L3FE status from fttrd remains available above."
+msgstr ""
+
+msgid "External"
+msgstr ""
+
+msgid "factory — factory bundle only"
+msgstr ""
+
+msgid "Factory bundle"
+msgstr ""
+
+msgid "Factory calibration applied through checked I2C transactions."
+msgstr ""
+
+msgid "Factory calibration was not applied."
+msgstr ""
+
+msgid ""
+"Factory partition extraction and calibration data generation tool for H3C "
+"HM2004-DU."
+msgstr ""
+
+msgid "Factory Tool"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "Failed stage"
+msgstr ""
+
+msgid "Failed to parse calibration file"
+msgstr ""
+
+msgid "Failed to read back the authentication status after notification."
+msgstr ""
+
+msgid "Failed to read the LOID attribute over OMCI."
+msgstr ""
+
+msgid "Failed to read the OMCI logical password attribute."
+msgstr ""
+
+msgid "Failed to record explicit write admission."
+msgstr ""
+
+msgid ""
+"Failed to recover the OMCI allocation channel before reading authentication "
+"state."
+msgstr ""
+
+msgid "Failed to revoke prior business forwarding before updating authentication."
+msgstr ""
+
+msgid "Failed to save calibration file"
+msgstr ""
+
+msgid "Failed to save interface setting:"
+msgstr ""
+
+msgid "Failed to save NPU configuration"
+msgstr ""
+
+msgid "Failed to send the authentication result notification over OMCI."
+msgstr ""
+
+msgid "FEC seconds"
+msgstr ""
+
+msgid ""
+"Fetched on demand over the active SmartLink session; values are not cached "
+"by the backend."
+msgstr ""
+
+msgid "FiberHome interfaces"
+msgstr ""
+
+msgid "Field"
+msgstr ""
+
+msgid "file — /lib/firmware/FTTR_TOP.sbit only"
+msgstr ""
+
+msgid "File does not exist"
+msgstr ""
+
+msgid "File size validation failed"
+msgstr ""
+
+msgid "File validation succeeded: %s (%s bytes)"
+msgstr ""
+
+msgid "File written to"
+msgstr ""
+
+msgid ""
+"Fill only one PLOAM password field. ASCII is padded with zero bytes to 10 "
+"bytes."
+msgstr ""
+
+msgid "Filter by name, serial, MAC or IP…"
+msgstr ""
+
+msgid "Filter devices by name, serial, MAC or IP"
+msgstr ""
+
+msgid "Filter list"
+msgstr ""
+
+msgid "Filter loaded objects by name, MAC or IP"
+msgstr ""
+
+msgid "Firewall hooks"
+msgstr ""
+
+msgid "Firewall requirements"
+msgstr ""
+
+msgid "Firmware"
+msgstr ""
+
+msgid "Firmware path"
+msgstr ""
+
+msgid "Firmware version"
+msgstr ""
+
+msgid "Fit"
+msgstr ""
+
+msgid "Fit topology to view"
+msgstr ""
+
+msgid "Fix this device to its current interface?"
+msgstr ""
+
+msgid "Fixed binding"
+msgstr ""
+
+msgid "Fixed interface"
+msgstr ""
+
+msgid "Fixed interface changes pending FTTR restart."
+msgstr ""
+
+msgid "Flow offload"
+msgstr ""
+
+msgid ""
+"Flow table is unavailable. A failed read must not be interpreted as an empty "
+"table."
+msgstr ""
+
+msgid "Flows"
+msgstr ""
+
+msgid ""
+"For managed CWMP or Wi-Fi provisioning, apply the management network and "
+"synchronization plan on the Synchronization page, then verify forwarding and "
+"observed clients in Topology."
+msgstr ""
+
+msgid "Forward operation"
+msgstr ""
+
+msgid "Forwarding verified"
+msgstr ""
+
+msgid "FPGA counters (32-bit)"
+msgstr ""
+
+msgid "FPGA diagnostics"
+msgstr ""
+
+msgid "FPGA firmware apply completed."
+msgstr ""
+
+msgid "FPGA firmware apply failed."
+msgstr ""
+
+msgid "FPGA firmware source"
+msgstr ""
+
+msgid "FPGA firmware status is unavailable."
+msgstr ""
+
+msgid "FPGA master switch"
+msgstr ""
+
+msgid "FPGA status"
+msgstr ""
+
+msgid "FPGA version SHA-256"
+msgstr ""
+
+msgid "From ONU (controller RX)"
+msgstr ""
+
+msgid "Frontend"
+msgstr ""
+
+msgid "FSL RX register snapshots"
+msgstr ""
+
+msgid "FTTR"
+msgstr ""
+
+msgid "FTTR active hardware forwarding"
+msgstr ""
+
+msgid "FTTR backend service is currently unavailable."
+msgstr ""
+
+msgid "FTTR configuration"
+msgstr ""
+
+msgid ""
+"FTTR configuration changed since this page was opened. Reopen it before "
+"saving."
+msgstr ""
+
+msgid "FTTR configuration check failed"
+msgstr ""
+
+msgid "FTTR configuration check passed"
+msgstr ""
+
+msgid ""
+"FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
+"fttrctl CLI utility (with TYFZA1 support)."
+msgstr ""
+
+msgid ""
+"FTTR controller daemon, OMCI & CWMP TR-069 provisioning backend service, and "
+"fttrctl CLI utility."
+msgstr ""
+
+msgid "FTTR downstream bridge"
+msgstr ""
+
+msgid "FTTR downstream bridge port limit"
+msgstr ""
+
+msgid "FTTR edge ONT"
+msgstr ""
+
+msgid "FTTR hardware status"
+msgstr ""
+
+msgid "FTTR ONU → WAN NAT44 and routed hardware acceleration"
+msgstr ""
+
+msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
+msgstr ""
+
+msgid "FTTR overview"
+msgstr ""
+
+msgid "FTTR Sub-gateways Overview"
+msgstr ""
+
+msgid "FTTR synchronization"
+msgstr ""
+
+msgid "FTTR Topology"
+msgstr ""
+
+msgid "FTTR topology graph"
+msgstr ""
+
+msgid "G.988 encoded field values"
+msgstr ""
+
+msgid "GEM"
+msgstr ""
+
+msgid "GEM ports"
+msgstr ""
+
+msgid "General Settings"
+msgstr ""
+
+msgid "Generated ACS URL"
+msgstr ""
+
+msgid "generation"
+msgstr ""
+
+msgid "Generic G.988 Bridge"
+msgstr ""
+
+msgid "GitHub"
+msgstr ""
+
+msgid "GitHub Repositories"
+msgstr ""
+
+msgid "Global"
+msgstr ""
+
+msgid "Global counters (32-bit)"
+msgstr ""
+
+msgid ""
+"Global counters cannot be attributed to a selected ONU. FPGA BCH readings "
+"are separate from ONU FEC PM. Grant bandwidth units are unverified."
+msgstr ""
+
+msgid "Go to Overview & Control to apply"
+msgstr ""
+
+msgid "GPON downstream FEC encoding"
+msgstr ""
+
+msgid "GPON downstream optical emission"
+msgstr ""
+
+msgid "GPON downstream transmission"
+msgstr ""
+
+msgid "GPON optical SN allowlist"
+msgstr ""
+
+msgid "GPON PLOAM password"
+msgstr ""
+
+msgid "GPON TX / RX control enabled"
+msgstr ""
+
+msgid "GPON TX control register"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Group / template"
+msgstr ""
+
+msgid "Group / Template"
+msgstr ""
+
+msgid "Group is used by devices. Reassign those devices before deleting it."
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
+msgid "Hardware"
+msgstr ""
+
+msgid "Hardware applied"
+msgstr ""
+
+msgid "Hardware engine"
+msgstr ""
+
+msgid "Hardware epoch"
+msgstr ""
+
+msgid "Hardware not applied"
+msgstr ""
+
+msgid "Hardware specifications and firmware images"
+msgstr ""
+
+msgid "Hardware status"
+msgstr ""
+
+msgid "Hardware version"
+msgstr ""
+
+msgid "Hash entries"
+msgstr ""
+
+msgid "Header, payload CRC and chip discriminator"
+msgstr ""
+
+msgid "Header, XOR checksum and chip discriminator"
+msgstr ""
+
+msgid "Heartbeat"
+msgstr ""
+
+msgid "Heartbeat age"
+msgstr ""
+
+msgid "High (> -3 dBm; normal -8 to -27 dBm)"
+msgstr ""
+
+msgid "High RX power"
+msgstr ""
+
+msgid "HL202 private authentication (ME 65530)"
+msgstr ""
+
+msgid "HL202 report extension"
+msgstr ""
+
+msgid "HM2004 FPGA firmware"
+msgstr ""
+
+msgid "HM2004 FPGA firmware status was not loaded."
+msgstr ""
+
+msgid "HM2004-DU Factory Tool"
+msgstr ""
+
+msgid "How to Add Sub-Gateways"
+msgstr ""
+
+msgid "HTTP Basic password"
+msgstr ""
+
+msgid "HTTP Basic username"
+msgstr ""
+
+msgid "HTTP request accepted and Event 6 Inform observed."
+msgstr ""
+
+msgid ""
+"HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform "
+"may still be working."
+msgstr ""
+
+msgid "HTTP request accepted; waiting for Event 6 Inform."
+msgstr ""
+
+msgid ""
+"HWTC SmartLink supports WLAN provisioning only; WAN networks are "
+"unsupported."
+msgstr ""
+
+msgid "Identity age"
+msgstr ""
+
+msgid "Identity current"
+msgstr ""
+
+msgid "Identity read errors"
+msgstr ""
+
+msgid "Identity source"
+msgstr ""
+
+msgid "Idle"
+msgstr ""
+
+msgid "iFit statistics capability"
+msgstr ""
+
+msgid ""
+"ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms "
+"including Tianyi TYFZA1."
+msgstr ""
+
+msgid "In sync"
+msgstr ""
+
+msgid "In sync with applied version"
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Inactive or not reported"
+msgstr ""
+
+msgid "Incomplete MIB snapshot"
+msgstr ""
+
+msgid "Independent device states"
+msgstr ""
+
+msgid ""
+"Independent per device; enabled by default for all adapters. Enabled: "
+"on-demand sessions with periodic Inform enabled and an interval of at most "
+"12 hours (backend default: 43200 seconds). Disabled: manually set "
+"PeriodicInformEnable to true and PeriodicInformInterval to at most 180 "
+"seconds; no interval is written automatically. Requires reachable CWMP, "
+"verified standard parameters, HTTP Digest support, a prior Inform with a "
+"ConnectionRequestURL and valid CPE credentials. Firmware support is not "
+"guaranteed. Acceptance is not proof of a session or completed RPCs."
+msgstr ""
+
+msgid "Index"
+msgstr ""
+
+msgid "Index %s → Code %s"
+msgstr ""
+
+msgid "Inherit global policy"
+msgstr ""
+
+msgid ""
+"Inherit uses the entire global policy. A device override uses only the "
+"credentials entered here."
+msgstr ""
+
+msgid "Initialized"
+msgstr ""
+
+msgid "Inner filter (priority / VID / TPID-DEI)"
+msgstr ""
+
+msgid "Inner treatment (priority / VID / TPID-DEI)"
+msgstr ""
+
+msgid ""
+"Inspect read-only MQTT source reports and diagnostics for unbound or "
+"unselected devices."
+msgstr ""
+
+msgid "Inspect source report (read-only)"
+msgstr ""
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports logical password "
+"authentication."
+msgstr ""
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports the selected "
+"authentication backend."
+msgstr ""
+
+msgid "Installs / Deletes / Rejected"
+msgstr ""
+
+msgid "Interface"
+msgstr ""
+
+msgid "Interface / Source MAC / MTU pools"
+msgstr ""
+
+msgid "Interface already reserved by another device."
+msgstr ""
+
+msgid "Interface configuration changed. Refresh the page and try again."
+msgstr ""
+
+msgid "Interface down"
+msgstr ""
+
+msgid "Interface setting saved. Restart FTTR for it to take effect."
+msgstr ""
+
+msgid "Interface up"
+msgstr ""
+
+msgid "Interfaces and uplinks"
+msgstr ""
+
+msgid "Interrupted"
+msgstr ""
+
+msgid "Interval"
+msgstr ""
+
+msgid "Interval (minutes)"
+msgstr ""
+
+msgid "Interval (ms)"
+msgstr ""
+
+msgid "Invalid"
+msgstr ""
+
+msgid "Invalid CIDR prefix length."
+msgstr ""
+
+msgid "Invalid IPv4 or CIDR format."
+msgstr ""
+
+msgid "Invalid MIB snapshot"
+msgstr ""
+
+msgid "Invalid MIB snapshot chunk"
+msgstr ""
+
+msgid "Invalid MIB snapshot size"
+msgstr ""
+
+msgid "Inventory age"
+msgstr ""
+
+msgid "Inventory unavailable for this node."
+msgstr ""
+
+msgid "Isolated TR069 management network"
+msgstr ""
+
+msgid "JSON download started"
+msgstr ""
+
+msgid "Keep current key"
+msgstr ""
+
+msgid "Kernel log"
+msgstr ""
+
+msgid "Known ONUs"
+msgstr ""
+
+msgid "L2FE bridge offload"
+msgstr ""
+
+msgid "L3FE flow table & resources"
+msgstr ""
+
+msgid "L3FE hardware flow engine"
+msgstr ""
+
+msgid "L3FE path flow breakdown"
+msgstr ""
+
+msgid "LAN / WLAN port bindings"
+msgstr ""
+
+msgid "LAN ACS listener"
+msgstr ""
+
+msgid "LAN origin"
+msgstr ""
+
+msgid "Laser bias current"
+msgstr ""
+
+msgid "Last backend check result"
+msgstr ""
+
+msgid "Last check: %s"
+msgstr ""
+
+msgid "Last good report"
+msgstr ""
+
+msgid "Last Inform"
+msgstr ""
+
+msgid "Last Inform: %s"
+msgstr ""
+
+msgid "Last live query"
+msgstr ""
+
+msgid "Last observed"
+msgstr ""
+
+msgid "Last received"
+msgstr ""
+
+msgid "Last successful sample"
+msgstr ""
+
+msgid "Last successfully initialized version"
+msgstr ""
+
+msgid "Last telemetry"
+msgstr ""
+
+msgid "Last update / task"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Last write: %s"
+msgstr ""
+
+msgid "Latest report error"
+msgstr ""
+
+msgid "Layer 2 hardware bridging between FTTR ONUs on the same bridge"
+msgstr ""
+
+msgid "Leaf cert"
+msgstr ""
+
+msgid "Learned"
+msgstr ""
+
+msgid "Learned behind gateway"
+msgstr ""
+
+msgid "Learned from bridge table"
+msgstr ""
+
+msgid "Learning age at sample time"
+msgstr ""
+
+msgid "Learning bridge"
+msgstr ""
+
+msgid "Leave unchanged"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Link down"
+msgstr ""
+
+msgid "Link up"
+msgstr ""
+
+msgid "Listen port"
+msgstr ""
+
+msgid "Listening"
+msgstr ""
+
+msgid ""
+"Lists supported devices registered on the optical link, including devices "
+"that have not sent an ACS Inform. Devices already configured are omitted "
+"when adding a new device."
+msgstr ""
+
+msgid "Live chip signature verified"
+msgstr ""
+
+msgid "Live hardware status is unavailable. The displayed data may be stale."
+msgstr ""
+
+msgid "Live NPU data is unavailable. Previous readings are stale."
+msgstr ""
+
+msgid "Live SmartLink query"
+msgstr ""
+
+msgid "Live status is unavailable. The displayed data may be stale."
+msgstr ""
+
+msgid ""
+"Live transceiver measurements are not supported by this platform. Module "
+"identity and PHY rates remain available."
+msgstr ""
+
+msgid "Load"
+msgstr ""
+
+msgid "Load more"
+msgstr ""
+
+msgid "Loaded"
+msgstr ""
+
+msgid "Loading devices…"
+msgstr ""
+
+msgid "Loading object…"
+msgstr ""
+
+msgid "Loading objects for the current snapshot…"
+msgstr ""
+
+msgid "Loading objects…"
+msgstr ""
+
+msgid "Loading RTL9617C hardware offload status…"
+msgstr ""
+
+msgid "Loading topology…"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Local ACS listener"
+msgstr ""
+
+msgid "Local interfaces"
+msgstr ""
+
+msgid "Local NAT (direct)"
+msgstr ""
+
+msgid ""
+"Logical interface, not a physical splitter port. Counters do not prove "
+"current end-to-end connectivity."
+msgstr ""
+
+msgid "Logical link and traffic"
+msgstr ""
+
+msgid "Logical PON"
+msgstr ""
+
+msgid "Logical PON connections and observed devices"
+msgstr ""
+
+msgid "Logical PON link"
+msgstr ""
+
+msgid "LOID and password"
+msgstr ""
+
+msgid "LOID only"
+msgstr ""
+
+msgid ""
+"LuCI could not confirm the save. Review the pending changes before applying "
+"or retrying."
+msgstr ""
+
+msgid "LuCI FTTR App"
+msgstr ""
+
+msgid "LuCI FTTR App (RTL9617C)"
+msgstr ""
+
+msgid ""
+"LuCI modern web management application for FTTR network monitoring, device "
+"configuration, and optical calibration."
+msgstr ""
+
+msgid ""
+"LuCI web management interface adapted for RTL9617C / TYFZA1, based on "
+"upstream LazuliKao/luci-app-fttr."
+msgstr ""
+
+msgid "LUT table index"
+msgstr ""
+
+msgid "MAC"
+msgstr ""
+
+msgid "MAC address"
+msgstr ""
+
+msgid "Main bandwidth enabled"
+msgstr ""
+
+msgid "Main gateway"
+msgstr ""
+
+msgid "Main version"
+msgstr ""
+
+msgid ""
+"Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid "
+"source in this order:"
+msgstr ""
+
+msgid "Managed bridge"
+msgstr ""
+
+msgid "Managed bridge interface for FTTR logical devices (default: %s)"
+msgstr ""
+
+msgid "Managed Objects & Intent"
+msgstr ""
+
+msgid "Managed objects and lifecycle intent"
+msgstr ""
+
+msgid "Management & cache"
+msgstr ""
+
+msgid "Management ACS listener"
+msgstr ""
+
+msgid "Management application mode"
+msgstr ""
+
+msgid "Management DNS desired / applied"
+msgstr ""
+
+msgid "Management DNS redirect"
+msgstr ""
+
+msgid "Management DNS rules"
+msgstr ""
+
+msgid "Management fresh"
+msgstr ""
+
+msgid "Management gateway (Option 3)"
+msgstr ""
+
+msgid "Management grant"
+msgstr ""
+
+msgid "Management interface"
+msgstr ""
+
+msgid "Management IPv4 address/prefix"
+msgstr ""
+
+msgid "management network"
+msgstr ""
+
+msgid "Management network"
+msgstr ""
+
+msgid "Management operation started; status is refreshed below."
+msgstr ""
+
+msgid "Management setup / reachability guidance"
+msgstr ""
+
+msgid "Management stale"
+msgstr ""
+
+msgid "Management VLAN"
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Manual action"
+msgstr ""
+
+msgid ""
+"Manual mode only discovers and plans. Use Apply management configuration on "
+"the Synchronization page to create or update the isolated network, ACS "
+"listener and child TR069 settings."
+msgstr ""
+
+msgid ""
+"Manual mode only saves configuration; use Apply differences on the "
+"Synchronization page to send it to devices. Automatic mode synchronizes "
+"after Save & Apply when Configuration changed is selected."
+msgstr ""
+
+msgid "Manual setup required"
+msgstr ""
+
+msgid "Manual synchronization"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "Master LAN DHCP (NAT)"
+msgstr ""
+
+msgid "Master switch for FTTR port NPU hardware acceleration admission"
+msgstr ""
+
+msgid "Matching loaded objects: %d of %d"
+msgstr ""
+
+msgid "Matching terminals: %d"
+msgstr ""
+
+msgid "Max bit rate"
+msgstr ""
+
+msgid "Memory"
+msgstr ""
+
+msgid "Memory usage"
+msgstr ""
+
+msgid "Memory usage (raw)"
+msgstr ""
+
+msgid "Method"
+msgstr ""
+
+msgid "MIB query timed out; retry."
+msgstr ""
+
+msgid "MIB release timed out"
+msgstr ""
+
+msgid "MIB request timed out; check the FTTR service and retry."
+msgstr ""
+
+msgid "MIB snapshot cannot be serialized"
+msgstr ""
+
+msgid "MIMO capability (2.4G)"
+msgstr ""
+
+msgid "MIMO capability (5G)"
+msgstr ""
+
+msgid "MIMO parameters (2.4G)"
+msgstr ""
+
+msgid "MIMO parameters (5G)"
+msgstr ""
+
+msgid "Missing group: %s"
+msgstr ""
+
+msgid "Missing path (edit required)"
+msgstr ""
+
+msgid "Missing template"
+msgstr ""
+
+msgid "Mod_Lut_EN Disabled"
+msgstr ""
+
+msgid "Mod_Lut_EN Enabled"
+msgstr ""
+
+msgid "Mod_Lut_EN is disabled."
+msgstr ""
+
+msgid ""
+"Mod_Lut_EN is enabled. This table controls registers 0x06/0x07; it is not a "
+"dBm target."
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Module"
+msgstr ""
+
+msgid "Module model"
+msgstr ""
+
+msgid "Module Tx"
+msgstr ""
+
+msgid "Modulo delta"
+msgstr ""
+
+msgid "Modulo deltas over"
+msgstr ""
+
+msgid "More addresses"
+msgstr ""
+
+msgid "More identity information"
+msgstr ""
+
+msgid "More search results"
+msgstr ""
+
+msgid "MQTT ready"
+msgstr ""
+
+msgid "MQTT redirect"
+msgstr ""
+
+msgid "MQTT report"
+msgstr ""
+
+msgid "MQTT source identity"
+msgstr ""
+
+msgid "MQTT target"
+msgstr ""
+
+msgid "MQTT unavailable"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name is required."
+msgstr ""
+
+msgid ""
+"Name of an existing Linux bridge. Leave blank to use %s. Restart FTTR to "
+"apply."
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Network overview"
+msgstr ""
+
+msgid "Network sync code"
+msgstr ""
+
+msgid "Networks"
+msgstr ""
+
+msgid ""
+"Networks bind VLAN services to wired ports and optional SSIDs within one "
+"template."
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "New calibration tables are always saved to"
+msgstr ""
+
+msgid "New device"
+msgstr ""
+
+msgid "New network"
+msgstr ""
+
+msgid "New password"
+msgstr ""
+
+msgid "New template"
+msgstr ""
+
+msgid "Next retry"
+msgstr ""
+
+msgid "Next self-healing retry in %d seconds"
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "nftables redirect rules"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid ""
+"No additional ACS or MQTT transport redirect rules configured for this "
+"sub-gateway."
+msgstr ""
+
+msgid "No bound hardware flows in this snapshot."
+msgstr ""
+
+msgid "No calibration parameters are available to inspect."
+msgstr ""
+
+msgid "No complete OpenWrt OMCI template is assigned to the selected device."
+msgstr ""
+
+msgid "No configured device matches the selected target."
+msgstr ""
+
+msgid ""
+"No continuous baseline. Deltas are withheld until daemon and hardware "
+"context continuity can be verified."
+msgstr ""
+
+msgid "No controller diagnostics are reported by the selected platform."
+msgstr ""
+
+msgid "No default-route uplink reported."
+msgstr ""
+
+msgid "No desired items configured."
+msgstr ""
+
+msgid "No device capability fields were reported."
+msgstr ""
+
+msgid "No device detected"
+msgstr ""
+
+msgid "No downstream ports are reported by the selected platform."
+msgstr ""
+
+msgid "No entities recorded for this ME class."
+msgstr ""
+
+msgid "No ethernet port data was reported."
+msgstr ""
+
+msgid "No GEM ports reported."
+msgstr ""
+
+msgid "No group"
+msgstr ""
+
+msgid "No known sub-gateways in this snapshot."
+msgstr ""
+
+msgid "No live SmartLink data has been loaded. Use “Query live SmartLink data”."
+msgstr ""
+
+msgid "No matching ME classes"
+msgstr ""
+
+msgid "No MQTT report has been parsed yet."
+msgstr ""
+
+msgid "No nodes reported in this snapshot."
+msgstr ""
+
+msgid "No objects observed in this snapshot."
+msgstr ""
+
+msgid "No output returned."
+msgstr ""
+
+msgid "No redirect rule"
+msgstr ""
+
+msgid "No registered sub-gateways."
+msgstr ""
+
+msgid ""
+"No repair suggestions were found. Close this dialog and use Validate draft "
+"to check the current changes with the FTTR backend."
+msgstr ""
+
+msgid "No SSIDs selected"
+msgstr ""
+
+msgid "No sub-gateway devices were found."
+msgstr ""
+
+msgid "No sub-gateways are currently registered."
+msgstr ""
+
+msgid "No successful snapshot yet"
+msgstr ""
+
+msgid "No valid data"
+msgstr ""
+
+msgid "No VLAN filters reported."
+msgstr ""
+
+msgid "No VLAN operations reported."
+msgstr ""
+
+msgid "No WLAN slot data was reported."
+msgstr ""
+
+msgid "Node and link details"
+msgstr ""
+
+msgid "Nominal downstream / upstream"
+msgstr ""
+
+msgid "Nominal PON capacity"
+msgstr ""
+
+msgid "Non-Wi-Fi sync code"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "None (Open)"
+msgstr ""
+
+msgid "Not admitted"
+msgstr ""
+
+msgid "not applicable"
+msgstr ""
+
+msgid "Not applicable"
+msgstr ""
+
+msgid "Not applied"
+msgstr ""
+
+msgid "Not collected"
+msgstr ""
+
+msgid "Not configured"
+msgstr ""
+
+msgid "Not observed in this snapshot"
+msgstr ""
+
+msgid "Not pinned"
+msgstr ""
+
+msgid "Not prepared"
+msgstr ""
+
+msgid "Not read"
+msgstr ""
+
+msgid "Not ready"
+msgstr ""
+
+msgid "Not received"
+msgstr ""
+
+msgid "Not registered"
+msgstr ""
+
+msgid "Not required"
+msgstr ""
+
+msgid "Not selected for bridging"
+msgstr ""
+
+msgid "not sent"
+msgstr ""
+
+msgid "Not sent."
+msgstr ""
+
+msgid "Not started"
+msgstr ""
+
+msgid "Not Started"
+msgstr ""
+
+msgid "Not supported"
+msgstr ""
+
+msgid "not supported, disabled"
+msgstr ""
+
+msgid "Not verified"
+msgstr ""
+
+msgid "Note: Register"
+msgstr ""
+
+msgid "NPU"
+msgstr ""
+
+msgid "NPU attached"
+msgstr ""
+
+msgid "NPU configuration"
+msgstr ""
+
+msgid "NPU configuration failed"
+msgstr ""
+
+msgid "NPU engine"
+msgstr ""
+
+msgid "NPU hardware acceleration"
+msgstr ""
+
+msgid "NPU hardware acceleration is not compiled or unsupported on this target."
+msgstr ""
+
+msgid "NPU policy uses a different bridge: %s"
+msgstr ""
+
+msgid "NPU status request timed out"
+msgstr ""
+
+msgid "O1 Initial"
+msgstr ""
+
+msgid "O2 Standby"
+msgstr ""
+
+msgid "O3 Serial Number"
+msgstr ""
+
+msgid "O4 Ranging"
+msgstr ""
+
+msgid "O5 (Operation)"
+msgstr ""
+
+msgid "O5 registered"
+msgstr ""
+
+msgid "O6 Intermittent LODS"
+msgstr ""
+
+msgid "O7 Emergency Stop"
+msgstr ""
+
+msgid "Object"
+msgstr ""
+
+msgid "Objects unavailable"
+msgstr ""
+
+msgid "Observation interface"
+msgstr ""
+
+msgid "Observation status"
+msgstr ""
+
+msgid "Observed identity and relationship"
+msgstr ""
+
+msgid "Observed object"
+msgstr ""
+
+msgid ""
+"Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over "
+"SPI."
+msgstr ""
+
+msgid ""
+"Off by default. Enables UDP 38000 discovery and TCP 38445 mutual-TLS "
+"provisioning for compatible HWTC sub-gateways."
+msgstr ""
+
+msgid ""
+"Off by default. In pure bridge mode where the upstream router assigns LAN "
+"IPv4 via DHCP, selectively redirects verified HL202 sub-gateways' upstream "
+"MQTT (TCP 1883) connections to this controller's embedded broker without "
+"altering NAT-mode ONUs or downstream clients."
+msgstr ""
+
+msgid ""
+"Off by default. Intercepts configured target ACS IP/CIDR and port "
+"connections on FTTR ONU bridge ports (fttrN on br-lan, excluding router "
+"eth/wlan ports) or the isolated br-tr069 management VLAN, and redirects them "
+"to this controller's embedded ACS. Note: hosts bridged behind the same fttrN "
+"port share that L2 port; use br-tr069 management scope for per-device source "
+"IP isolation."
+msgstr ""
+
+msgid ""
+"Off by default. Logs up to three RX register snapshots at 30-second "
+"intervals after restart. Restart FTTR to apply changes."
+msgstr ""
+
+msgid "Offline"
+msgstr ""
+
+msgid "Offline or stale"
+msgstr ""
+
+msgid "Offline sample at raw 0x5980:"
+msgstr ""
+
+msgid "Offload"
+msgstr ""
+
+msgid "OLT channel GEM"
+msgstr ""
+
+msgid "OMCC version"
+msgstr ""
+
+msgid "OMCI ACS association"
+msgstr ""
+
+msgid "OMCI adapter"
+msgstr ""
+
+msgid "OMCI FEC monitoring paused"
+msgstr ""
+
+msgid "OMCI FEC monitoring ready"
+msgstr ""
+
+msgid "OMCI status"
+msgstr ""
+
+msgid ""
+"On the Status page, confirm the optical controller master switch and GPON "
+"downstream emission are enabled, and verify normal controller transceiver "
+"telemetry."
+msgstr ""
+
+msgid "Online"
+msgstr ""
+
+msgid "ONU"
+msgstr ""
+
+msgid "ONU allocation blocked by invalid startup configuration."
+msgstr ""
+
+msgid "ONU authentication"
+msgstr ""
+
+msgid "ONU bridge offload"
+msgstr ""
+
+msgid "ONU FEC (↓ / ↑)"
+msgstr ""
+
+msgid "ONU FEC monitoring"
+msgstr ""
+
+msgid "ONU FEC monitoring details"
+msgstr ""
+
+msgid "ONU ID"
+msgstr ""
+
+msgid "ONU interface count"
+msgstr ""
+
+msgid "ONU optical diagnostics"
+msgstr ""
+
+msgid "ONU Rx"
+msgstr ""
+
+msgid "ONU slot"
+msgstr ""
+
+msgid "ONU-reported GPON PLOAM password (hex)"
+msgstr ""
+
+msgid "ONU-reported LOID"
+msgstr ""
+
+msgid "ONU-reported OMCI password"
+msgstr ""
+
+msgid "ONU/external offload"
+msgstr ""
+
+msgid "Open configuration"
+msgstr ""
+
+msgid ""
+"Open Configuration → Devices & groups, add the registered ONU by optical "
+"serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters "
+"(or enable Allow unsupported ONUs as bridge for transparent G.988 L2 "
+"bridging)."
+msgstr ""
+
+msgid "Open FTTR configuration"
+msgstr ""
+
+msgid "Open FTTR hardware status"
+msgstr ""
+
+msgid "Open optical status and ONU/MIB details"
+msgstr ""
+
+msgid "Open PE Coprocessor Dashboard"
+msgstr ""
+
+msgid ""
+"Open-source Fiber-To-The-Room (FTTR) solution for OpenWrt, providing unified "
+"management, OMCI provisioning, CWMP synchronization, and optical diagnostics "
+"for primary gateways and downstream optical sub-gateways."
+msgstr ""
+
+msgid ""
+"Open-source Fiber-To-The-Room (FTTR) stack for ImmortalWrt on Realtek "
+"RTL9617C (Tianyi TYFZA1), providing native FPGA OLT control, OMCI "
+"provisioning, CWMP synchronization, and calibrated optical diagnostics."
+msgstr ""
+
+msgid "OpenWrt firmware distribution tailored for PON / FTTR gateway devices."
+msgstr ""
+
+msgid "OpenWrt FTTR Daemon"
+msgstr ""
+
+msgid "OpenWrt OMCI bearers"
+msgstr ""
+
+msgid "OpenWrt OMCI management is disabled for the selected device."
+msgstr ""
+
+msgid "OpenWrt OMCI requires full-device synchronization."
+msgstr ""
+
+msgid ""
+"OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
+"management packages for RTL9617C."
+msgstr ""
+
+msgid "Operation"
+msgstr ""
+
+msgid "Optic temperature"
+msgstr ""
+
+msgid "Optical & link status"
+msgstr ""
+
+msgid "Optical calibration"
+msgstr ""
+
+msgid "Optical calibration is not supported by the selected platform."
+msgstr ""
+
+msgid "Optical controller master switch"
+msgstr ""
+
+msgid "Optical identity for this registration is unavailable."
+msgstr ""
+
+msgid "Optical module"
+msgstr ""
+
+msgid "Optical module diagnostics"
+msgstr ""
+
+msgid "Optical O5"
+msgstr ""
+
+msgid "Optical offline"
+msgstr ""
+
+msgid "Optical online"
+msgstr ""
+
+msgid "Optical physical layer and link parameters"
+msgstr ""
+
+msgid "Optical port"
+msgstr ""
+
+msgid "Optical RX power"
+msgstr ""
+
+msgid "Optical serial"
+msgstr ""
+
+msgid "Optical SN allowlist"
+msgstr ""
+
+msgid "Optical SN and GPON PLOAM password"
+msgstr ""
+
+msgid "Optical sub-gateway"
+msgstr ""
+
+msgid "Optical transceiver"
+msgstr ""
+
+msgid "Optical TX power"
+msgstr ""
+
+msgid ""
+"Optional for wired-only networks. Only SSIDs from the selected template are "
+"listed. Changing the template clears the SSID selection."
+msgstr ""
+
+msgid ""
+"Optional management-interface MAC address (e.g. 00:11:22:33:44:55). "
+"Candidates are the MACs actually observed behind the selected ONU in the "
+"topology. When set, the backend resolves the CPE's IP from local DHCP leases "
+"or ARP and can initiate Connection Requests before the first Inform arrives."
+msgstr ""
+
+msgid ""
+"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty "
+"(default) infers the path from the ConnectionRequestURL reported by the "
+"device in its Inform; the host always comes from the reported URL (or the "
+"resolved MAC below before Inform) and the configured port overrides its "
+"port."
+msgstr ""
+
+msgid "Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci)."
+msgstr ""
+
+msgid ""
+"Optional unicast IPv4 advertised in SmartLink discovery responses; "
+"auto-detected from the interface if omitted."
+msgstr ""
+
+msgid "Ordered WAN reconciliation requires full-device synchronization."
+msgstr ""
+
+msgid "Original ACS target"
+msgstr ""
+
+msgid "Original endpoints"
+msgstr ""
+
+msgid "Outcome"
+msgstr ""
+
+msgid "Outer filter (priority / VID / TPID-DEI)"
+msgstr ""
+
+msgid "Outer treatment (priority / VID / TPID-DEI)"
+msgstr ""
+
+msgid "Output was truncated at the byte limit."
+msgstr ""
+
+msgid "Overview & Control"
+msgstr ""
+
+msgid "Overview & Sub-gateways"
+msgstr ""
+
+msgid "Owner temperature compensation"
+msgstr ""
+
+msgid "Packages"
+msgstr ""
+
+msgid "Packets"
+msgstr ""
+
+msgid "Parameter preview for upload: %s"
+msgstr ""
+
+msgid "Parent gateway"
+msgstr ""
+
+msgid "Partial"
+msgstr ""
+
+msgid "partial / unavailable"
+msgstr ""
+
+msgid "Partial inventory"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Password accepted and saved; web login permission is not verified."
+msgstr ""
+
+msgid "Password must be 128 bytes or fewer."
+msgstr ""
+
+msgid "Password must be 8–63 bytes."
+msgstr ""
+
+msgid ""
+"Password writes are accepted and saved by the device; this does not prove "
+"web login permission. Existing permission masks are preserved."
+msgstr ""
+
+msgid "PE / AXI clock"
+msgstr ""
+
+msgid "PE Coprocessor Dashboard"
+msgstr ""
+
+msgid "Peer device ID"
+msgstr ""
+
+msgid "Peers / faults"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Pending / not applied"
+msgstr ""
+
+msgid "Pending apply"
+msgstr ""
+
+msgid "Pending configuration changes"
+msgstr ""
+
+msgid "Pending restart"
+msgstr ""
+
+msgid ""
+"Per-flow packet and byte counters are disabled in CPU direct (PPE) mode; "
+"bound flow counts and active flow entries still reflect active hardware "
+"offload. — means unavailable, not zero."
+msgstr ""
+
+msgid "Periodic"
+msgstr ""
+
+msgid "Periodic synchronization interval (minutes)"
+msgstr ""
+
+msgid "Phase"
+msgstr ""
+
+msgid "Physical link speed"
+msgstr ""
+
+msgid "Physical rates and diagnostics"
+msgstr ""
+
+msgid "Pin"
+msgstr ""
+
+msgid "Pin current interface"
+msgstr ""
+
+msgid "Pin interface"
+msgstr ""
+
+msgid "Pinned ONU ID"
+msgstr ""
+
+msgid "Platform"
+msgstr ""
+
+msgid "PON / NI binding"
+msgstr ""
+
+msgid "PON bytes received"
+msgstr ""
+
+msgid "PON bytes sent"
+msgstr ""
+
+msgid "PON downstream speed (raw)"
+msgstr ""
+
+msgid "PON mode"
+msgstr ""
+
+msgid "PON packets received"
+msgstr ""
+
+msgid "PON packets sent"
+msgstr ""
+
+msgid "PON upstream speed (raw)"
+msgstr ""
+
+msgid "PONWrt Firmware"
+msgstr ""
+
+msgid "Port"
+msgstr ""
+
+msgid "Port admission"
+msgstr ""
+
+msgid "Port bindings"
+msgstr ""
+
+msgid "Port ID"
+msgstr ""
+
+msgid "Port status"
+msgstr ""
+
+msgid "Ports"
+msgstr ""
+
+msgid "PPE debug logging"
+msgstr ""
+
+msgid "PPE flow snapshot"
+msgstr ""
+
+msgid "Prepared"
+msgstr ""
+
+msgid "Prepared / error"
+msgstr ""
+
+msgid "Preparing JSON download…"
+msgstr ""
+
+msgid "Preview differences (read-only)"
+msgstr ""
+
+msgid "Previous configuration"
+msgstr ""
+
+msgid "Previous observation"
+msgstr ""
+
+msgid "Previous snapshot retained"
+msgstr ""
+
+msgid "Primary temperature parameters (Temp)"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
+msgstr ""
+
+msgid "Private key"
+msgstr ""
+
+msgid "Processes"
+msgstr ""
+
+msgid "Program start"
+msgstr ""
+
+msgid "Protocol capability (GetProtocolCapability)"
+msgstr ""
+
+msgid "Protocol capability is unavailable."
+msgstr ""
+
+msgid "Protocol version"
+msgstr ""
+
+msgid "Provisioning"
+msgstr ""
+
+msgid "Provisioning and synchronization"
+msgstr ""
+
+msgid "Provisioning details"
+msgstr ""
+
+msgid "provisioning policy"
+msgstr ""
+
+msgid "Publication"
+msgstr ""
+
+msgid "Query live SmartLink data"
+msgstr ""
+
+msgid "Query live SmartLink data first."
+msgstr ""
+
+msgid "Querying live SmartLink data…"
+msgstr ""
+
+msgid "Quick diagnostic commands"
+msgstr ""
+
+msgid "Quick steps for pairing and configuring downstream FTTR sub-gateways."
+msgstr ""
+
+msgid "Radio"
+msgstr ""
+
+msgid "radios"
+msgstr ""
+
+msgid "Raw"
+msgstr ""
+
+msgid "Raw command console"
+msgstr ""
+
+msgid "Raw data / observations"
+msgstr ""
+
+msgid "Raw JSON"
+msgstr ""
+
+msgid "Raw SHA-256"
+msgstr ""
+
+msgid "Raw source observations (JSON)"
+msgstr ""
+
+msgid "Raw temperature"
+msgstr ""
+
+msgid "Read a snapshot or start a bounded sampling window."
+msgstr ""
+
+msgid ""
+"Read current device parameters and auto-verify matching settings without "
+"writing to device"
+msgstr ""
+
+msgid "Read duration"
+msgstr ""
+
+msgid "Read error"
+msgstr ""
+
+msgid "Read MIB"
+msgstr ""
+
+msgid "Read MIB and VLAN tables"
+msgstr ""
+
+msgid "Read MIB on demand. Results are a snapshot, not live polling."
+msgstr ""
+
+msgid "Read MQTT report"
+msgstr ""
+
+msgid "Read snapshot"
+msgstr ""
+
+msgid "Read users"
+msgstr ""
+
+msgid "Read-only MQTT source"
+msgstr ""
+
+msgid ""
+"Read-only observed register diagnostics. Sampling is limited to 120 samples "
+"and 60 seconds; it stops when this panel becomes inactive."
+msgstr ""
+
+msgid "Reading"
+msgstr ""
+
+msgid "Reading MIB…"
+msgstr ""
+
+msgid "Reading OMCI MIB records"
+msgstr ""
+
+msgid "Reading OMCI MIB records…"
+msgstr ""
+
+msgid "Reading settings"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Realtek RTL9617C (Taurus) · L3FE + Taroko PE · FPGA OLT"
+msgstr ""
+
+msgid ""
+"Realtek RTL9617C (Taurus) uses the L3FE hardware flow engine and dual Taroko "
+"MIPS-I PE coprocessors rather than an Airoha NPU."
+msgstr ""
+
+msgid "Reapply factory calibration"
+msgstr ""
+
+msgid ""
+"Reapplying temporarily stops ONU service, disables downstream transmission, "
+"verifies the live chip signature, writes the factory sequence and restores "
+"the saved optical settings. The factory partition is never written."
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Reason / desired changes"
+msgstr ""
+
+msgid "Reboot"
+msgstr ""
+
+msgid ""
+"Reboot is available only for FiberHome ONUs with a current identity and "
+"registration generation."
+msgstr ""
+
+msgid "Reboot now"
+msgstr ""
+
+msgid "Receive dropped"
+msgstr ""
+
+msgid "Receive errors"
+msgstr ""
+
+msgid "Receive optical power"
+msgstr ""
+
+msgid "Receive power (downstream)"
+msgstr ""
+
+msgid "Received bytes"
+msgstr ""
+
+msgid "Received frame rules"
+msgstr ""
+
+msgid "Received multicast"
+msgstr ""
+
+msgid "Received packets"
+msgstr ""
+
+msgid "Reconcile (read-only)"
+msgstr ""
+
+msgid "Reconcile Required"
+msgstr ""
+
+msgid "Records"
+msgstr ""
+
+msgid "Records / diagnostics"
+msgstr ""
+
+msgid "Recovering"
+msgstr ""
+
+msgid "Recovery"
+msgstr ""
+
+msgid "Redirect & Hijack"
+msgstr ""
+
+msgid "Redirect ACS target"
+msgstr ""
+
+msgid "Redirect installed"
+msgstr ""
+
+msgid "Redirect target"
+msgstr ""
+
+msgid "Referenced by %s groups and %s devices."
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Refresh devices"
+msgstr ""
+
+msgid "Refresh failed"
+msgstr ""
+
+msgid "Refresh failed; keeping the last successful snapshot."
+msgstr ""
+
+msgid "Refresh interval: 3 seconds"
+msgstr ""
+
+msgid "Refresh status"
+msgstr ""
+
+msgid "Refresh users to read the current state."
+msgstr ""
+
+msgid "Register %s: %s (%s)"
+msgstr ""
+
+msgid "Register offset"
+msgstr ""
+
+msgid "Registration"
+msgstr ""
+
+msgid "Registration freshness unavailable"
+msgstr ""
+
+msgid "Registration generation"
+msgstr ""
+
+msgid "Registration token"
+msgstr ""
+
+msgid "rejected"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
+msgid "Relationship"
+msgstr ""
+
+msgid "Reload"
+msgstr ""
+
+msgid "Remote access"
+msgstr ""
+
+msgid "Remote access service"
+msgstr ""
+
+msgid "Remote execution"
+msgstr ""
+
+msgid "Remote shell command"
+msgstr ""
+
+msgid "Remove tags"
+msgstr ""
+
+msgid ""
+"Repairs update the page draft. Close this dialog and use Save or Save & "
+"Apply to validate and save the draft."
+msgstr ""
+
+msgid "Report age"
+msgstr ""
+
+msgid "Report revision"
+msgstr ""
+
+msgid "Reported fields"
+msgstr ""
+
+msgid "Reported IP"
+msgstr ""
+
+msgid "Reported issues"
+msgstr ""
+
+msgid "Reported MAC"
+msgstr ""
+
+msgid "Reported uptime"
+msgstr ""
+
+msgid "Request failed"
+msgstr ""
+
+msgid "Request ID"
+msgstr ""
+
+msgid "Requested remote access state"
+msgstr ""
+
+msgid ""
+"Required. Enter an exact path starting with '/' (e.g. '/tr069') to restrict "
+"to that path, or enter '*' explicitly to wildcard any valid CWMP POST path. "
+"Active rules share the accepted path set of their target listener (LAN vs "
+"br-tr069)."
+msgstr ""
+
+msgid "Reserved"
+msgstr ""
+
+msgid "Reserved (offline)"
+msgstr ""
+
+msgid ""
+"Reserves ONU IDs 0 through count − 1. Restart FTTR to apply; this does not "
+"guarantee concurrent ONU capacity."
+msgstr ""
+
+msgid ""
+"Reserves this interface by optical serial number, even while offline. "
+"Changes take effect after restarting FTTR; Reload does not move registered "
+"devices."
+msgstr ""
+
+msgid "Reset pending"
+msgstr ""
+
+msgid "Reset synchronization state"
+msgstr ""
+
+msgid "Reset zoom to 100%"
+msgstr ""
+
+msgid ""
+"RESET_N, GPON MAC TX and measured optical emission are separate states. "
+"Compensation codes are not dBm targets."
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid ""
+"Restricts LAN interception to the ONU's fttrN port (never router eth/wlan "
+"ports; bridged downstream hosts behind fttrN share the L2 port) and isolates "
+"br-tr069 management rules by unique ONU management IPv4."
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Retrying"
+msgstr ""
+
+msgid "Retrying identity"
+msgstr ""
+
+msgid "Reveal password"
+msgstr ""
+
+msgid "Reveal/hide password"
+msgstr ""
+
+msgid "Review and repair configuration"
+msgstr ""
+
+msgid "Revision"
+msgstr ""
+
+msgid "RJ11 ports"
+msgstr ""
+
+msgid "Role / owner"
+msgstr ""
+
+msgid "Routed"
+msgstr ""
+
+msgid "Routed offload mask"
+msgstr ""
+
+msgid "rows"
+msgstr ""
+
+msgid "RTL9617C hardware offload"
+msgstr ""
+
+msgid "RTL9617C hardware offload & PE coprocessor"
+msgstr ""
+
+msgid "RTL9617C ImmortalWrt"
+msgstr ""
+
+msgid "RTL9617C OpenWrt"
+msgstr ""
+
+msgid "RTL9617C Packages Feed"
+msgstr ""
+
+msgid "RTL9617C PON Status"
+msgstr ""
+
+msgid "Rule"
+msgstr ""
+
+msgid "Rule installed"
+msgstr ""
+
+msgid "Rule name"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Running downstream bridge"
+msgstr ""
+
+msgid "RX antennas (2.4G)"
+msgstr ""
+
+msgid "RX antennas (5G)"
+msgstr ""
+
+msgid "RX bytes"
+msgstr ""
+
+msgid "RX packets"
+msgstr ""
+
+msgid "RX wavelength"
+msgstr ""
+
+msgid "s"
+msgstr ""
+
+msgid "Sample time"
+msgstr ""
+
+msgid "Sampled"
+msgstr ""
+
+msgid "samples"
+msgstr ""
+
+msgid "Samples"
+msgstr ""
+
+msgid "Sampling"
+msgstr ""
+
+msgid "Sampling failed; retained samples may be stale."
+msgstr ""
+
+msgid "Save & Apply"
+msgstr ""
+
+msgid "Save NPU configuration"
+msgstr ""
+
+msgid ""
+"Save returned success, but configuration readback could not be confirmed. "
+"Refresh before retrying."
+msgstr ""
+
+msgid "Save source selection"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saved / active count"
+msgstr ""
+
+msgid "Saved configuration"
+msgstr ""
+
+msgid ""
+"Saved custom values are retained when Connection Requests are disabled. "
+"Leave these fields unchanged to preserve their saved values."
+msgstr ""
+
+msgid "Saved, but configuration reload or status refresh failed:"
+msgstr ""
+
+msgid "Saved; applying hardware configuration"
+msgstr ""
+
+msgid "Saved; waiting to load automatically"
+msgstr ""
+
+msgid ""
+"Saving does not switch the source or apply hardware. Select Firmware "
+"explicitly, then apply the selected calibration when ready."
+msgstr ""
+
+msgid ""
+"Saving in manual mode does not create interfaces, change firewall rules or "
+"configure child devices. Apply explicitly to authorize the current "
+"management configuration."
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Scan multi-list support"
+msgstr ""
+
+msgid "SCN capability"
+msgstr ""
+
+msgid "Scope"
+msgstr ""
+
+msgid "Scope & FTTR ONUs"
+msgstr ""
+
+msgid "Search ME name or Class ID…"
+msgstr ""
+
+msgid "Searching terminal observations…"
+msgstr ""
+
+msgid "Security"
+msgstr ""
+
+msgid "Segment threshold: %s °C"
+msgstr ""
+
+msgid "Select 0 or 1."
+msgstr ""
+
+msgid "Select a device to inspect reports, capabilities and operations."
+msgstr ""
+
+msgid "Select a registered O5 device first."
+msgstr ""
+
+msgid "Select a supported authentication mode."
+msgstr ""
+
+msgid "Select a topology device"
+msgstr ""
+
+msgid "Select a wireless band."
+msgstr ""
+
+msgid "Select action"
+msgstr ""
+
+msgid "Select an existing group."
+msgstr ""
+
+msgid "Select an existing item."
+msgstr ""
+
+msgid "Select an existing template."
+msgstr ""
+
+msgid "Select an ONU interface exposed by the selected platform."
+msgstr ""
+
+msgid ""
+"Select at least one of INTERNET, OTHER, IPTV, and VOIP for each custom VLAN. "
+"TR069 is reserved for OMCI."
+msgstr ""
+
+msgid "Select at least one WAN Service List label."
+msgstr ""
+
+msgid "Select dataset:"
+msgstr ""
+
+msgid "Select device."
+msgstr ""
+
+msgid ""
+"Select how ACS settings are established. Bootstrap runs independently, "
+"including when business provisioning is disabled or uses MQTT."
+msgstr ""
+
+msgid "Select service"
+msgstr ""
+
+msgid "Select SSIDs belonging to this network's template."
+msgstr ""
+
+msgid "Select the OMCI profile used to read and configure this device."
+msgstr ""
+
+msgid ""
+"Select the transport and contract for business configuration. None disables "
+"business delivery only. ACS uses current CWMP reachability; bootstrap status "
+"is shown separately. Candidate contracts require discovery and verified "
+"write support."
+msgstr ""
+
+msgid "Selected ACS bootstrap is unavailable in this build."
+msgstr ""
+
+msgid "Selected business provisioning option is unavailable in this build."
+msgstr ""
+
+msgid "Selected file:"
+msgstr ""
+
+msgid "Selected OMCI adapter is unavailable in this build."
+msgstr ""
+
+msgid "Self-heal / retry"
+msgstr ""
+
+msgid "Send remote access request"
+msgstr ""
+
+msgid "Sending Connection Request…"
+msgstr ""
+
+msgid "Sending remote access request…"
+msgstr ""
+
+msgid "Sending Web password sync requests…"
+msgstr ""
+
+msgid "Server leaf certificate (DER)"
+msgstr ""
+
+msgid "Server private key (DER)"
+msgstr ""
+
+msgid "Service"
+msgstr ""
+
+msgid "Service IP"
+msgstr ""
+
+msgid "Service IP / Netmask"
+msgstr ""
+
+msgid "Services"
+msgstr ""
+
+msgid "Session generation"
+msgstr ""
+
+msgid "Set password"
+msgstr ""
+
+msgid "Settings verified"
+msgstr ""
+
+msgid "Settling"
+msgstr ""
+
+msgid "Setup"
+msgstr ""
+
+msgid "SHA-256 checksum"
+msgstr ""
+
+msgid "Shared downstream capacity"
+msgstr ""
+
+msgid "Shared nominal PON capacity, not per-device negotiated speed."
+msgstr ""
+
+msgid ""
+"Shell executes on the selected ONU. Timeout does not cancel execution. Raw "
+"output can contain secrets."
+msgstr ""
+
+msgid ""
+"Shorten the configured logical password to fit this device's authentication "
+"backend limit."
+msgstr ""
+
+msgid ""
+"Shorten the configured LOID to fit this device's authentication backend "
+"limit."
+msgstr ""
+
+msgid "Simulated telemetry readings"
+msgstr ""
+
+msgid "Size:"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Slot status"
+msgstr ""
+
+msgid "SmartLink (HWTC)"
+msgstr ""
+
+msgid "SmartLink capabilities"
+msgstr ""
+
+msgid "SmartLink identity ambiguous"
+msgstr ""
+
+msgid "SmartLink online"
+msgstr ""
+
+msgid ""
+"SmartLink session is not online. Live capability queries are unavailable "
+"until the link is established."
+msgstr ""
+
+msgid "SmartLink session is offline."
+msgstr ""
+
+msgid "SmartLink transport"
+msgstr ""
+
+msgid "SmartLink Transport"
+msgstr ""
+
+msgid "SmartLink unavailable"
+msgstr ""
+
+msgid ""
+"SN modes use the optical serial numbers of configured devices as an "
+"allowlist."
+msgstr ""
+
+msgid "Snapshot"
+msgstr ""
+
+msgid "Snapshot expired. Refresh the topology to continue."
+msgstr ""
+
+msgid "SoC temperature"
+msgstr ""
+
+msgid "Software images"
+msgstr ""
+
+msgid "Some data sources are unavailable"
+msgstr ""
+
+msgid "Some gateway inventories could not be searched."
+msgstr ""
+
+msgid ""
+"Some models keep WLAN instances for vendor features such as mesh onboarding "
+"or quick pairing. They are excluded from the policy above by default; enable "
+"this only when those SSIDs must be removed or disabled as well."
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Source for the next apply / enable:"
+msgstr ""
+
+msgid "Source IPv4 address"
+msgstr ""
+
+msgid "Source member"
+msgstr ""
+
+msgid "Source selection saved; no FPGA programming was started."
+msgstr ""
+
+msgid ""
+"Source selection saved. Existing hardware and telemetry remain on the "
+"applied version until apply or the next enable."
+msgstr ""
+
+msgid "Source, limitations and raw registers"
+msgstr ""
+
+msgid ""
+"Source: PPE debugfs bind/entries and driver sysfs. These are global PPE "
+"snapshots, not FTTR-only totals or table capacity. Reads are sequential, not "
+"atomic."
+msgstr ""
+
+msgid ""
+"Specify an exact path starting with '/' (e.g. '/cwmp') or '*' explicitly for "
+"wildcard."
+msgstr ""
+
+msgid "Speed: %s Mbit/s, Duplex: %s"
+msgstr ""
+
+msgid "SSID"
+msgstr ""
+
+msgid "SSID length"
+msgstr ""
+
+msgid "SSID must be 1–32 bytes."
+msgstr ""
+
+msgid "SSIDs"
+msgstr ""
+
+msgid "Stale"
+msgstr ""
+
+msgid "Stale management"
+msgstr ""
+
+msgid "Stale revision"
+msgstr ""
+
+msgid "Stale snapshot"
+msgstr ""
+
+msgid "Standard %s bytes"
+msgstr ""
+
+msgid "Standard capability"
+msgstr ""
+
+msgid "Standard OMCI ONU-G (ME 256)"
+msgstr ""
+
+msgid "Start sampling"
+msgstr ""
+
+msgid "Started"
+msgstr ""
+
+msgid "Started: %s"
+msgstr ""
+
+msgid "Starting OMCI MIB read…"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Status unavailable"
+msgstr ""
+
+msgid "Status:"
+msgstr ""
+
+msgid "Stock label / key"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Stored file (selection and application are separate)"
+msgstr ""
+
+msgid "Sub-gateway %s — %s"
+msgstr ""
+
+msgid "Sub-gateway details: %s"
+msgstr ""
+
+msgid "Sub-gateway device"
+msgstr ""
+
+msgid "Sub-gateway extended capability management"
+msgstr ""
+
+msgid "Sub-gateway management"
+msgstr ""
+
+msgid ""
+"Sub-gateway optical RX power exceeds -3 dBm (%s). Excessively strong optical "
+"input can saturate or damage the receiver; the reasonable operating range "
+"for sub-gateway RX power is typically -8 dBm to -27 dBm (recommended -10 dBm "
+"to -25 dBm)."
+msgstr ""
+
+msgid "Sub-gateways"
+msgstr ""
+
+msgid "Sub-gateways & optical links"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Supply voltage"
+msgstr ""
+
+msgid "Supply voltage (Vcc)"
+msgstr ""
+
+msgid "Supported actions"
+msgstr ""
+
+msgid "Supported events"
+msgstr ""
+
+msgid "Supported features"
+msgstr ""
+
+msgid "Supported file:"
+msgstr ""
+
+msgid "Supported protocols"
+msgstr ""
+
+msgid "Supported RF bands"
+msgstr ""
+
+msgid "Supported SSID number"
+msgstr ""
+
+msgid "Supported transmit power"
+msgstr ""
+
+msgid "Supported UNI ports"
+msgstr ""
+
+msgid "Supported uplink types"
+msgstr ""
+
+msgid "Supported working modes"
+msgstr ""
+
+msgid "Supports Connection Request"
+msgstr ""
+
+msgid "Switch"
+msgstr ""
+
+msgid "Sync"
+msgstr ""
+
+msgid "Sync now"
+msgstr ""
+
+msgid "Synchronization"
+msgstr ""
+
+msgid "Synchronization mode"
+msgstr ""
+
+msgid "Synchronization State"
+msgstr ""
+
+msgid ""
+"Synchronization state reset for %s. Preview differences to read the current "
+"device state."
+msgstr ""
+
+msgid "Synchronize and verify"
+msgstr ""
+
+msgid "Synchronized"
+msgstr ""
+
+msgid "Syncing"
+msgstr ""
+
+msgid "Table / payload bytes"
+msgstr ""
+
+msgid "tagged"
+msgstr ""
+
+msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
+msgstr ""
+
+msgid "Tagged ports"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Target ACS IPv4 / CIDR"
+msgstr ""
+
+msgid "Target broker"
+msgstr ""
+
+msgid "Target code"
+msgstr ""
+
+msgid "Target FTTR ONU"
+msgstr ""
+
+msgid "Target SN"
+msgstr ""
+
+msgid "Target storage path"
+msgstr ""
+
+msgid "Target TCP port"
+msgstr ""
+
+msgid "Taroko PE coprocessors & Wi-Fi WFO"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Telemetry unverified"
+msgstr ""
+
+msgid "Telemetry verified"
+msgstr ""
+
+msgid "Temperature"
+msgstr ""
+
+msgid "Temperature (raw)"
+msgstr ""
+
+msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "Template is in use."
+msgstr ""
+
+msgid "Template workspace"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Terminal search results"
+msgstr ""
+
+msgid "Text omitted at the shared byte limit."
+msgstr ""
+
+msgid ""
+"The ACS backend is not compiled in this build. Select an available "
+"per-device backend."
+msgstr ""
+
+msgid "The authentication exchange failed for an unspecified transport reason."
+msgstr ""
+
+msgid "The calibration profile changed. Reload this page."
+msgstr ""
+
+msgid ""
+"The configuration currently visible to the FTTR service passed validation. "
+"This check does not include the page draft."
+msgstr ""
+
+msgid ""
+"The configured serial-number allowlist changed and invalidated the previous "
+"authorization."
+msgstr ""
+
+msgid "The Connection Request HTTP response exceeded the size limit."
+msgstr ""
+
+msgid "The continuation is no longer valid. Refresh the topology."
+msgstr ""
+
+msgid ""
+"The device adapter selection changed and the previous authorization was "
+"invalidated."
+msgstr ""
+
+msgid ""
+"The device did not advertise a usable Connection Request URL matching its "
+"Inform source."
+msgstr ""
+
+msgid "The device rejected the Connection Request."
+msgstr ""
+
+msgid ""
+"The device replied without Digest authentication. Active wake-up is "
+"unverified."
+msgstr ""
+
+msgid ""
+"The device returned 401 after Digest authentication. Check its Connection "
+"Request username and password."
+msgstr ""
+
+msgid ""
+"The device returned 401 without a usable Digest challenge. Check the "
+"Connection Request port and the device's Digest support."
+msgstr ""
+
+msgid "The device tree does not contain the corresponding node."
+msgstr ""
+
+msgid "The file must contain exactly 288 bytes."
+msgstr ""
+
+msgid "The FTTR backend accepted the current draft. No configuration was saved."
+msgstr ""
+
+msgid ""
+"The GPON PLOAM password reported by the ONU does not match the configured "
+"value."
+msgstr ""
+
+msgid "The GPON PLOAM password request channel is unavailable."
+msgstr ""
+
+msgid ""
+"The group determines the device's template. Only OpenWrt OMCI devices may "
+"have no group; without a group there is no template target."
+msgstr ""
+
+msgid ""
+"The local ACS binds to this address. The child ACS URL is generated from "
+"this address, the ACS port and CWMP path."
+msgstr ""
+
+msgid "The OMCI management channel is currently unavailable."
+msgstr ""
+
+msgid "The ONU did not report an authorized status on readback."
+msgstr ""
+
+msgid "The ONU registration changed and the previous authorization was invalidated."
+msgstr ""
+
+msgid "The ONU-reported LOID does not match the configured LOID."
+msgstr ""
+
+msgid ""
+"The ONU-reported OMCI logical password does not match the configured "
+"password."
+msgstr ""
+
+msgid ""
+"The operation completed without version confirmation. Refresh status before "
+"interpreting the outcome."
+msgstr ""
+
+msgid "The path must start with '/'."
+msgstr ""
+
+msgid "The reboot request was accepted."
+msgstr ""
+
+msgid "The reboot request was not sent."
+msgstr ""
+
+msgid "The reboot request was rejected."
+msgstr ""
+
+msgid ""
+"The reboot result is unknown. Do not retry blindly; check the ONU status "
+"first."
+msgstr ""
+
+msgid "The requested synchronization operation is unknown."
+msgstr ""
+
+msgid "The response belongs to another snapshot. Refresh the topology."
+msgstr ""
+
+msgid "The selected device already has an active synchronization operation."
+msgstr ""
+
+msgid "The selected node is no longer present."
+msgstr ""
+
+msgid "The selected platform does not expose this ONU-ID as an available interface."
+msgstr ""
+
+msgid "The selected version was applied by the optical owner."
+msgstr ""
+
+msgid "The synchronization request could not be completed."
+msgstr ""
+
+msgid "The synchronization request is invalid."
+msgstr ""
+
+msgid ""
+"This also deletes the template's SSIDs and networks. Templates used by "
+"groups cannot be deleted."
+msgstr ""
+
+msgid ""
+"This backend does not expose versioned calibration state. Update the backend "
+"before selecting or applying a source."
+msgstr ""
+
+msgid "This calibration profile requires the factory-table page."
+msgstr ""
+
+msgid "This disconnects all ONUs on this PON. Apply these settings?"
+msgstr ""
+
+msgid "This encryption mode is not supported by %s; the SSID is disabled."
+msgstr ""
+
+msgid "This field is required."
+msgstr ""
+
+msgid ""
+"This is a lightweight preview. Download JSON to save the complete MIB "
+"snapshot."
+msgstr ""
+
+msgid "This node is no longer in the snapshot."
+msgstr ""
+
+msgid "This object was not observed in the current snapshot."
+msgstr ""
+
+msgid "This ONU serial number is not in the configured allowlist."
+msgstr ""
+
+msgid "This operation is not supported by the selected platform."
+msgstr ""
+
+msgid ""
+"This optical device has no fresh, unambiguous MQTT binding. Commands are "
+"unavailable."
+msgstr ""
+
+msgid "This page is not supported by the installed FTTR build."
+msgstr ""
+
+msgid ""
+"This removes the device's FTTR configuration and stops managing it. It does "
+"not delete the physical device."
+msgstr ""
+
+msgid ""
+"This removes the selected configuration entry. Existing reference checks and "
+"binding cleanup still apply."
+msgstr ""
+
+msgid ""
+"This saves the configuration only. The current allocation stays unchanged "
+"until FTTR is restarted."
+msgstr ""
+
+msgid ""
+"This SSID is bound to a network. Remove its network bindings before changing "
+"the template."
+msgstr ""
+
+msgid "This will program the FPGA using the currently configured source."
+msgstr ""
+
+msgid "This will reboot the ONU and interrupt all services using it."
+msgstr ""
+
+msgid "Three-mode antenna support"
+msgstr ""
+
+msgid "Threshold ≤ %s °C"
+msgstr ""
+
+msgid "Tianyi TYFZA1 factory optical calibration"
+msgstr ""
+
+msgid "Timed out waiting for the GPON PLOAM password response."
+msgstr ""
+
+msgid "Timed out while reading the LOID attribute over OMCI."
+msgstr ""
+
+msgid "Timed out while reading the OMCI logical password attribute."
+msgstr ""
+
+msgid "Timeout"
+msgstr ""
+
+msgid "Timeout in seconds"
+msgstr ""
+
+msgid "Timeout must be 1–300 seconds."
+msgstr ""
+
+msgid "to commit all changes."
+msgstr ""
+
+msgid "To ONU (controller TX)"
+msgstr ""
+
+msgid "Toggle details panel"
+msgstr ""
+
+msgid "Toggle fullscreen"
+msgstr ""
+
+msgid "Toggle minimap"
+msgstr ""
+
+msgid "Topology"
+msgstr ""
+
+msgid "Topology canvas. Use Tab to select devices and the toolbar to zoom or fit."
+msgstr ""
+
+msgid "Topology controls"
+msgstr ""
+
+msgid "Topology is not available yet."
+msgstr ""
+
+msgid "Total code words"
+msgstr ""
+
+msgid "TR069 Management"
+msgstr ""
+
+msgid "TR069 management (br-tr069)"
+msgstr ""
+
+msgid "TR069 VLANs"
+msgstr ""
+
+msgid "Translated endpoints"
+msgstr ""
+
+msgid "Transmit dropped"
+msgstr ""
+
+msgid "Transmit errors"
+msgstr ""
+
+msgid "Transmit optical power"
+msgstr ""
+
+msgid "Transmit optical power (Tx Power)"
+msgstr ""
+
+msgid "Transmit power"
+msgstr ""
+
+msgid "Transmit power (upstream)"
+msgstr ""
+
+msgid "Transmitted bytes"
+msgstr ""
+
+msgid "Transmitted packets"
+msgstr ""
+
+msgid "Transmitter"
+msgstr ""
+
+msgid "Transport & Bootstrap"
+msgstr ""
+
+msgid "Transport observations"
+msgstr ""
+
+msgid "Trial cooldown"
+msgstr ""
+
+msgid "Trial redirect (15s)"
+msgstr ""
+
+msgid "Triggers"
+msgstr ""
+
+msgid "Tx / Rx wavelength"
+msgstr ""
+
+msgid "TX antennas (2.4G)"
+msgstr ""
+
+msgid "TX antennas (5G)"
+msgstr ""
+
+msgid "TX bytes"
+msgstr ""
+
+msgid "TX packets"
+msgstr ""
+
+msgid "TX power"
+msgstr ""
+
+msgid "TX wavelength"
+msgstr ""
+
+msgid ""
+"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / "
+"UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source "
+"selection do not apply to this profile."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Typical raw simulated value"
+msgstr ""
+
+msgid "UCI cannot save a new explicit empty value."
+msgstr ""
+
+msgid "UDM telemetry"
+msgstr ""
+
+msgid "Unable to load topology"
+msgstr ""
+
+msgid ""
+"Unable to parse the calibration file structure. Please check the file's "
+"integrity."
+msgstr ""
+
+msgid "Unable to read FPGA firmware status."
+msgstr ""
+
+msgid "Unable to save FPGA firmware source."
+msgstr ""
+
+msgid "unavailable"
+msgstr ""
+
+msgid "Unavailable"
+msgstr ""
+
+msgid "Unconfigured WLANs"
+msgstr ""
+
+msgid "Uncorrectable code words"
+msgstr ""
+
+msgid "Unexpected MIB response"
+msgstr ""
+
+msgid "UNI port status"
+msgstr ""
+
+msgid "unknown"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Unknown class"
+msgstr ""
+
+msgid "Unknown model"
+msgstr ""
+
+msgid "Unloaded"
+msgstr ""
+
+msgid "Unpin"
+msgstr ""
+
+msgid "Unpin interface"
+msgstr ""
+
+msgid "Unregistered"
+msgstr ""
+
+msgid "Unsupported"
+msgstr ""
+
+msgid "Untagged LAN ports"
+msgstr ""
+
+msgid "Unverified"
+msgstr ""
+
+msgid "Up"
+msgstr ""
+
+msgid "Update calibration file"
+msgstr ""
+
+msgid "Update Web management password"
+msgstr ""
+
+msgid "Uplink PHY rate"
+msgstr ""
+
+msgid "Uplink VLAN"
+msgstr ""
+
+msgid "Upload a new UX3326 calibration file"
+msgstr ""
+
+msgid "Upload and save to %s"
+msgstr ""
+
+msgid "Upload blocked."
+msgstr ""
+
+msgid "Upload calibration"
+msgstr ""
+
+msgid "Upload calibration file"
+msgstr ""
+
+msgid "Upload complete"
+msgstr ""
+
+msgid "Upload diagnostics"
+msgstr ""
+
+msgid "Upload incomplete"
+msgstr ""
+
+msgid "Upload write failed"
+msgstr ""
+
+msgid "Uploading to %s..."
+msgstr ""
+
+msgid "Uploading…"
+msgstr ""
+
+msgid "Upstream"
+msgstr ""
+
+msgid "Upstream DHCP (Bridge)"
+msgstr ""
+
+msgid "Upstream gateway"
+msgstr ""
+
+msgid "Upstream PHY rate"
+msgstr ""
+
+msgid ""
+"Upstream Realtek RTL9617C OpenWrt target, kernel drivers, L3FE/PE hardware "
+"acceleration, and board support."
+msgstr ""
+
+msgid "Upstream SoC"
+msgstr ""
+
+msgid "Uptime"
+msgstr ""
+
+msgid "Uptime (raw ticks)"
+msgstr ""
+
+msgid "Usage status"
+msgstr ""
+
+msgid "USB ports"
+msgstr ""
+
+msgid "Use 0 to disable, or 1–1440 minutes."
+msgstr ""
+
+msgid "Use 1–%s printable ASCII characters; spaces are significant."
+msgstr ""
+
+msgid "Use 20 hexadecimal digits to specify the exact 10 bytes."
+msgstr ""
+
+msgid ""
+"Use a bridge interface name of 1–15 letters, digits, dots, underscores or "
+"hyphens."
+msgstr ""
+
+msgid "Use current interface"
+msgstr ""
+
+msgid "Use recommended adapters"
+msgstr ""
+
+msgid "User management"
+msgstr ""
+
+msgid "Utilization"
+msgstr ""
+
+msgid ""
+"UX3326S1 uses this device's original factory table. HM2004 coefficient "
+"editing, firmware uploads and source selection do not apply to this profile."
+msgstr ""
+
+msgid "Valid"
+msgstr ""
+
+msgid "Validate draft"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+msgid "Value is outside the allowed range."
+msgstr ""
+
+msgid "Vendor"
+msgstr ""
+
+msgid "Verified"
+msgstr ""
+
+msgid ""
+"Verify the device serial number is configured and wait for "
+"re-authentication."
+msgstr ""
+
+msgid "Verify the ONU firmware authentication behavior and check device details."
+msgstr ""
+
+msgid "Verifying"
+msgstr ""
+
+msgid "Verifying management WAN"
+msgstr ""
+
+msgid "Verifying settings"
+msgstr ""
+
+msgid "View all observed objects"
+msgstr ""
+
+msgid "View Factory parameters"
+msgstr ""
+
+msgid "View MIB"
+msgstr ""
+
+msgid "View OMCI / MIB details"
+msgstr ""
+
+msgid "VLAN"
+msgstr ""
+
+msgid "VLAN filters"
+msgstr ""
+
+msgid "VLAN ID must be between 1 and 4094."
+msgstr ""
+
+msgid "VLAN ID must be unique within templates used by OpenWrt OMCI devices."
+msgstr ""
+
+msgid "VLAN operations"
+msgstr ""
+
+msgid "VLAN tables collected"
+msgstr ""
+
+msgid "VLAN tables not collected"
+msgstr ""
+
+msgid "Voltage"
+msgstr ""
+
+msgid "VPORT"
+msgstr ""
+
+msgid "Wait for authentication to complete, then retry synchronization."
+msgstr ""
+
+msgid ""
+"Wait for the controller to issue a new skipped grant for the current "
+"registration."
+msgstr ""
+
+msgid ""
+"Wait for the device to re-authenticate with the selected adapter, then "
+"retry."
+msgstr ""
+
+msgid "Wait for the device to re-authenticate with the updated policy, then retry."
+msgstr ""
+
+msgid "Wait for the new registration to re-authenticate, then retry."
+msgstr ""
+
+msgid ""
+"Wait for the sub-gateway to finish optical discovery and confirm its serial "
+"number."
+msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Waiting ACS listener"
+msgstr ""
+
+msgid "Waiting broker"
+msgstr ""
+
+msgid "Waiting evidence"
+msgstr ""
+
+msgid "Waiting for bridge"
+msgstr ""
+
+msgid "Waiting for device reset recovery"
+msgstr ""
+
+msgid "Waiting for device result…"
+msgstr ""
+
+msgid "Waiting for optical"
+msgstr ""
+
+msgid "Waiting for pending read"
+msgstr ""
+
+msgid "Waiting for SmartLink transport"
+msgstr ""
+
+msgid "Waiting identity"
+msgstr ""
+
+msgid "Waiting Inform"
+msgstr ""
+
+msgid "Waiting management"
+msgstr ""
+
+msgid "Waiting Management"
+msgstr ""
+
+msgid "Waiting optical"
+msgstr ""
+
+msgid "Waiting task"
+msgstr ""
+
+msgid "Waiting Task"
+msgstr ""
+
+msgid "Waiting to retry"
+msgstr ""
+
+msgid "Waiting transport"
+msgstr ""
+
+msgid "WAN / WLAN lifecycle results"
+msgstr ""
+
+msgid "WAN → FTTR ONU routed and inbound NAT hardware acceleration"
+msgstr ""
+
+msgid ""
+"WAN directions require software and hardware flow offloading in the firewall "
+"settings. Saving here does not change those global settings."
+msgstr ""
+
+msgid "WAN pending"
+msgstr ""
+
+msgid "WAN reconciling"
+msgstr ""
+
+msgid "WAN routed offload"
+msgstr ""
+
+msgid "WAN service"
+msgstr ""
+
+msgid "WAN Service List (multi-select)"
+msgstr ""
+
+msgid "WAN Service List may only contain INTERNET, OTHER, IPTV, and VOIP."
+msgstr ""
+
+msgid "WAN verifying"
+msgstr ""
+
+msgid "warning(s)"
+msgstr ""
+
+msgid "Web management password"
+msgstr ""
+
+msgid "Weight"
+msgstr ""
+
+msgid "WFO firmware"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "Wi-Fi 2.4G temperature"
+msgstr ""
+
+msgid "Wi-Fi 5G temperature"
+msgstr ""
+
+msgid "Wi-Fi associated"
+msgstr ""
+
+msgid "Wi-Fi bands"
+msgstr ""
+
+msgid "Wi-Fi cleanup policy"
+msgstr ""
+
+msgid "Wi-Fi debug capability"
+msgstr ""
+
+msgid "Wi-Fi frequency"
+msgstr ""
+
+msgid "Wi-Fi reconciling"
+msgstr ""
+
+msgid "Wi-Fi signal"
+msgstr ""
+
+msgid "Wi-Fi stage"
+msgstr ""
+
+msgid "Wi-Fi sync"
+msgstr ""
+
+msgid "Wi-Fi WFO offload"
+msgstr ""
+
+msgid "Wildcard (*)"
+msgstr ""
+
+msgid "Wildcard (any valid path)"
+msgstr ""
+
+msgid "Wired PE capabilities"
+msgstr ""
+
+msgid "Wireless association"
+msgstr ""
+
+msgid "Wireless distribution support"
+msgstr ""
+
+msgid "WLAN instance"
+msgstr ""
+
+msgid "WLAN slots"
+msgstr ""
+
+msgid "WLAN slots (SmartLink)"
+msgstr ""
+
+msgid "Write permission is required to reboot an ONU."
+msgstr ""
+
+msgid "Write settings and execution"
+msgstr ""
+
+msgid "Writing"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
