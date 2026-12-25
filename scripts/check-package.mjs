@@ -65,7 +65,7 @@ export function checkPackage(directory) {
 		!/^PKG_CONFIG_DEPENDS\s*:?\+?=.*\bCONFIG_LUCI_APP_FTTR_TOP_LEVEL_MENU\b/m.test(makefile) ||
 		!/CONFIG_LUCI_APP_FTTR_TOP_LEVEL_MENU\),y\)/.test(makefile) ||
 		!makefile.includes('s,"admin/network/fttr","admin/fttr",') ||
-		!makefile.includes('s,"admin/network/fttr/,"admin/fttr/",g')
+		!makefile.includes('s,"admin/network/fttr/,"admin/fttr/,g')
 	) {
 		throw new Error("Missing top-level FTTR menu build option");
 	}

@@ -27,7 +27,7 @@ define Build/Prepare/luci-app-fttr
 	chmod 0755 $(PKG_BUILD_DIR)/root/usr/libexec/rpcd/luci.fttr_device
 ifeq ($(CONFIG_LUCI_APP_FTTR_TOP_LEVEL_MENU),y)
 	$(SED) 's,"admin/network/fttr","admin/fttr",' $(PKG_BUILD_DIR)/root/usr/share/luci/menu.d/luci-app-fttr.json
-	$(SED) 's,"admin/network/fttr/,"admin/fttr/",g' $(PKG_BUILD_DIR)/root/usr/share/luci/menu.d/luci-app-fttr.json
+	$(SED) 's,"admin/network/fttr/,"admin/fttr/,g' $(PKG_BUILD_DIR)/root/usr/share/luci/menu.d/luci-app-fttr.json
 endif
 endef
 
