@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { checked } from "./common";
+import { checked, SyncRpcError } from "./common";
 // Validators needed by api/client.ts live here so api/* never has to import
 // from view/contracts/*. Contracts modules re-export these for view code.
 import {
@@ -12,6 +12,7 @@ import {
 	HlReportReplySchema,
 	SubGatewayListReplySchema,
 	SubGatewaySmartLinkSnapshotSchema,
+	SyncErrorReplySchema,
 	SyncReplySchema,
 } from "./generated/schemas";
 
@@ -55,8 +56,22 @@ export const configCheck = {
 
 export const actionResult = {
 	parse(value: unknown) {
+		const structured = SyncErrorReplySchema.safeParse(value);
+		if (structured.success) {
+			throw new SyncRpcError(
+				structured.data.code,
+				structured.data.error,
+				structured.data.blocked_devices,
+				structured.data.detail,
+			);
+		}
 		const result = SyncReplySchema.parse(checked(value));
-		if ("error" in result) throw new Error(result.error);
+		if ("error" in result) {
+			if ("code" in result) {
+				throw new SyncRpcError(result.code, result.error, result.blocked_devices, result.detail);
+			}
+			throw new Error(result.error);
+		}
 		return result;
 	},
 };

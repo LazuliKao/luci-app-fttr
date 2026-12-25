@@ -8,4 +8,5 @@ export {
 	jobChunk,
 	jobStart,
 	RpcError,
+	SyncRpcError,
 } from "../../api/common";

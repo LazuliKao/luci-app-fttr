@@ -6,6 +6,7 @@ import tokensCss from "../styles/tokens.scss?inline";
 import badgeCss from "./badge.scss?inline";
 import { formatDate as date, formatAge, text } from "./formatters";
 import { fttrUrl } from "./navigation";
+import { OmciAuthDiagnostic } from "./omci-auth-diagnostic";
 import onuDetailsCss from "./onu-details.scss?inline";
 import modalCss from "./sync-detail-modal.scss?inline";
 import { createTabMenu, type TabItem } from "./tabs";
@@ -658,6 +659,7 @@ export function deviceCard(
 					</span>
 				</div>
 				{renderAcsWake(device.management?.acs_wake)}
+				{device.omci_auth ? <OmciAuthDiagnostic auth={device.omci_auth} compact /> : null}
 			</section>
 
 			{device.bootstrap_adapter !== "none" ? (
@@ -963,6 +965,7 @@ export function showSyncDetailModal(
 				</div>
 			</div>
 
+			{device.omci_auth ? <OmciAuthDiagnostic auth={device.omci_auth} compact /> : null}
 			{op.reconcile_reason ? (
 				<div class="alert-message info" style="margin:8px 0;font-size:85%">
 					{op.reconcile_reason}
@@ -1050,6 +1053,7 @@ export function showSyncDetailModal(
 					</span>
 				</div>
 				{renderAcsWake(device.management?.acs_wake)}
+				{device.omci_auth ? <OmciAuthDiagnostic auth={device.omci_auth} compact /> : null}
 			</section>
 
 			{acsCard}

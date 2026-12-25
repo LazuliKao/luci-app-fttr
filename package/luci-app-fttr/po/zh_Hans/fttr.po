@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-22 16:15+0800\n"
+"POT-Creation-Date: 2026-12-25 23:56+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -35,6 +35,9 @@ msgstr "（前 %s 字节用于配置寄存器，后续从 %s 起为 ADC 诊断�
 
 msgid "/lib/firmware file only"
 msgstr "/lib/firmware 文件仅"
+
+msgid "/lib/firmware/FTTR_TOP.sbit"
+msgstr ""
 
 msgid ""
 "# Enter shell commands to execute on the selected sub-gateway (Ctrl + Enter "
@@ -92,6 +95,9 @@ msgstr "%d 秒前"
 msgid "%s (%s bytes, %s)"
 msgstr "%s（%s 字节，%s）"
 
+msgid "%s (%s)"
+msgstr "%s（%s）"
+
 msgid "%s bytes"
 msgstr "%s 字节"
 
@@ -128,8 +134,14 @@ msgstr "802.1p 优先级（0–7）。用于 OpenWrt OMCI 设备的模板必须�
 msgid "802.1p priority (PCP)"
 msgstr "802.1p 优先级 (PCP)"
 
+msgid "A configuration reload is pending. Wait for it to finish and retry."
+msgstr "配置重载正在进行中，请等待完成后重试。"
+
 msgid "A default route does not prove Internet reachability."
 msgstr "默认路由并不能证明互联网可达性。"
+
+msgid "A device reset is pending. Retry the reset before synchronization."
+msgstr "设备重置尚未完成，请先重试重置再进行同步。"
 
 msgid "A full UX3326 BOSA calibration file must be exactly"
 msgstr "完整的 UX3326 BOSA 校准文件必须恰好"
@@ -151,6 +163,12 @@ msgstr "关于"
 
 msgid "About FTTR"
 msgstr "关于 FTTR"
+
+msgid "accepted"
+msgstr ""
+
+msgid "Accepted (unverified)"
+msgstr ""
 
 msgid "Accepted CWMP POST paths"
 msgstr "允许的 CWMP POST 路径"
@@ -197,6 +215,14 @@ msgstr "已启用"
 msgid "Active allocation"
 msgstr "当前生效分配"
 
+msgid "Active firmware path"
+msgstr ""
+
+msgid ""
+"Active FPGA image differs from the selected candidate. Apply firmware to "
+"update."
+msgstr ""
+
 msgid "Active hardware flows"
 msgstr "活跃硬件流"
 
@@ -221,6 +247,12 @@ msgstr "活动会话"
 msgid "Active Sessions"
 msgstr "活动会话"
 
+msgid "Active SHA-256"
+msgstr ""
+
+msgid "Active source"
+msgstr ""
+
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr "实际 OMCI GEM / VLAN 清单"
 
@@ -235,6 +267,9 @@ msgstr "ADC 诊断多项式转换系数（偏移 %s）"
 
 msgid "Add this device on the configuration page before fixing its interface."
 msgstr "请先在配置页添加此设备，再固定接口。"
+
+msgid "Add this sub-gateway serial number in FTTR configuration and reload."
+msgstr "请在 FTTR 配置中添加该从网关的序列号并重载配置。"
 
 msgid "Address"
 msgstr "地址"
@@ -263,9 +298,6 @@ msgstr "已准入"
 msgid "Admitted ports"
 msgstr "已准入端口"
 
-msgid "Advertise GSPON symmetric mode"
-msgstr "宣告支持 GSPON 对称模式"
-
 msgid "Advanced diagnostics / Raw configuration (JSON)"
 msgstr "高级诊断 / 原始配置（JSON）"
 
@@ -277,6 +309,9 @@ msgstr ""
 
 msgid "Advanced Telemetry & Rules"
 msgstr "高级遥测与规则"
+
+msgid "Advertise GSPON symmetric mode"
+msgstr "宣告支持 GSPON 对称模式"
 
 msgid "Advertise isolated management gateway (DHCP Option 3)"
 msgstr "下发隔离管理网关（DHCP Option 3）"
@@ -340,17 +375,22 @@ msgstr "允许过期的客户端证书（诊断）"
 msgid "Allow OpenWrt OMCI writes"
 msgstr "允许 OpenWrt OMCI 写入"
 
-msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
-msgstr "允许以 2.5G 对称模式发现 ONU。保存并应用后，需重启 FTTR 服务才能生效。"
-
 msgid "Allow unsupported ONUs as bridge"
 msgstr "允许将不支持的 ONU 作为桥接"
+
+msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
+msgstr "允许以 2.5G 对称模式发现 ONU。保存并应用后，需重启 FTTR 服务才能生效。"
 
 msgid "Also clean up vendor-reserved WLANs"
 msgstr "同时清理厂商保留的 WLAN"
 
 msgid "Alternate temperature parameters (Alt Temp)"
 msgstr "备用温度参数（Alt Temp）"
+
+msgid ""
+"An earlier write operation is unresolved. Complete recovery before starting "
+"a new plan or apply."
+msgstr "存在未决的历史写入操作，请先完成恢复再发起新的规划或下发。"
 
 msgid "An existing empty value is kept unless you change this setting."
 msgstr "除非您更改此设置，否则现有的空值将被保留。"
@@ -423,6 +463,12 @@ msgstr "已应用版本"
 msgid "Apply differences"
 msgstr "应用差异变更"
 
+msgid "Apply firmware now"
+msgstr ""
+
+msgid "Apply FPGA firmware"
+msgstr ""
+
 msgid "Apply management configuration"
 msgstr "应用管理配置"
 
@@ -431,6 +477,16 @@ msgstr "请先应用或撤销尚未提交的 FTTR 配置修改。"
 
 msgid "Apply selected calibration"
 msgstr "应用选定校准"
+
+msgid ""
+"Apply the host management network before starting ACS business "
+"synchronization."
+msgstr "请先应用主网关管理网络，再发起 ACS 业务同步。"
+
+msgid ""
+"Applying FPGA firmware may interrupt optical transmission and ONU service. "
+"Continue only during an approved maintenance window."
+msgstr ""
 
 msgid "Applying…"
 msgstr "应用中…"
@@ -462,8 +518,30 @@ msgstr "需注意"
 msgid "Attribute"
 msgstr "属性"
 
+msgid "Authentication backend"
+msgstr "认证后端"
+
+msgid ""
+"Authentication check is disabled, but no authorization grant has been "
+"established for the current registration yet."
+msgstr "认证检查已关闭，但当前注册尚未建立有效授权。"
+
+msgid "Authentication failed and the specific cause has not been determined yet."
+msgstr "认证失败，具体原因尚未确定。"
+
+msgid "Authentication has not started for the current registration yet."
+msgstr "当前注册尚未开始认证。"
+
+msgid "Authentication is currently in progress."
+msgstr "认证正在进行中。"
+
 msgid "Authentication mode"
 msgstr "认证模式"
+
+msgid ""
+"Authentication settings changed and the previous authorization was "
+"invalidated."
+msgstr "认证配置已变更，旧授权已失效。"
 
 msgid "Authorize and apply management settings"
 msgstr "授权并应用管理设置"
@@ -475,6 +553,9 @@ msgstr "授权在管理漂移或服务重启后恢复子 ACS 设置。业务同�
 
 msgid "Auto"
 msgstr "自动"
+
+msgid "auto — factory first, then firmware file"
+msgstr ""
 
 msgid "Auto detection order"
 msgstr "自动检测顺序"
@@ -646,6 +727,11 @@ msgstr "BSSID 已报告"
 msgid "Business"
 msgstr "业务状态"
 
+msgid ""
+"Business configuration delivery is blocked because OMCI authentication is "
+"not authorized."
+msgstr "OMCI 认证未获授权，已阻止业务配置下发。"
+
 msgid "Business grant"
 msgstr "业务授权"
 
@@ -654,6 +740,12 @@ msgstr "业务配置"
 
 msgid "Business Provisioning & Items"
 msgstr "业务配置与项目"
+
+msgid "Business provisioning is disabled for the selected device."
+msgstr "所选设备已禁用业务配置下发。"
+
+msgid "Business provisioning is disabled in UCI configuration."
+msgstr "UCI 配置中已禁用业务配置下发。"
 
 msgid ""
 "Business service will be interrupted during reboot. The request is sent once "
@@ -725,6 +817,12 @@ msgstr "候选与工厂分区数据匹配"
 msgid "Candidate path"
 msgstr "候选路径"
 
+msgid "Candidate SHA-256"
+msgstr ""
+
+msgid "Cannot deliver business configuration: %s"
+msgstr "无法下发业务配置：%s"
+
 msgid "Capability"
 msgstr "能力"
 
@@ -751,8 +849,56 @@ msgstr "证书更新能力"
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
 
+msgid "Check OMCI communication status and confirm the ONU accepts status writes."
+msgstr "请检查 OMCI 通信状态，并确认光猫允许写入认证状态。"
+
+msgid ""
+"Check OMCI communication status in device details and confirm the ONU "
+"responds."
+msgstr "请在设备详情中检查 OMCI 通信状态，并确认光猫正常响应。"
+
+msgid "Check OMCI communication status in device details and retry."
+msgstr "请在设备详情中检查 OMCI 通信状态后重试。"
+
+msgid "Check OMCI communication status in device details and review service logs."
+msgstr "请在设备详情中检查 OMCI 通信状态并查看服务日志。"
+
 msgid "Check service configuration"
 msgstr "检查服务配置"
+
+msgid ""
+"Check the authentication state and OMCI communication status in device "
+"details."
+msgstr "请在设备详情中检查认证状态与 OMCI 通信状态。"
+
+msgid "Check the configured 10-byte GPON PLOAM password (ASCII or 20 hex digits)."
+msgstr "请检查配置的 10 字节 GPON PLOAM 密码（ASCII 或 20 位十六进制）。"
+
+msgid ""
+"Check the configured OMCI logical password and verify the sub-gateway "
+"credentials."
+msgstr "请检查配置的 OMCI 逻辑密码，并核对从网关凭据。"
+
+msgid "Check the optical link and OMCI communication status in device details."
+msgstr "请在设备详情中检查光链路与 OMCI 通信状态。"
+
+msgid ""
+"Check the optical link and verify the ONU responds to PLOAM password "
+"requests."
+msgstr "请检查光链路，并确认光猫能响应 PLOAM 密码请求。"
+
+msgid ""
+"Check the optical link stability and service logs, then re-register or "
+"retry."
+msgstr "请检查光链路稳定性与服务日志，然后重新注册或重试。"
+
+msgid "Check the optical registration state and service logs, then retry."
+msgstr "请检查光注册状态与服务日志后重试。"
+
+msgid ""
+"Check the platform service logs and retry after the forwarding path "
+"recovers."
+msgstr "请检查平台服务日志，待转发路径恢复后重试。"
 
 msgid "Checking"
 msgstr "检查中"
@@ -830,6 +976,9 @@ msgstr "已提交的配置尚未请求加载，请应用配置以加载。"
 msgid "Committed configuration is invalid: %s"
 msgstr "已提交的配置无效：%s"
 
+msgid "Compare the configured LOID with the ONU-reported value in device details."
+msgstr "请在设备详情中对比配置的 LOID 与光猫上报的值。"
+
 msgid "Completed"
 msgstr "已完成"
 
@@ -876,8 +1025,37 @@ msgstr "配置"
 msgid "Configure %s"
 msgstr "配置 %s"
 
+msgid ""
+"Configure the management IPv4 address and prefix before running management "
+"synchronization."
+msgstr "请先配置管理 IPv4 地址和前缀，再执行管理网络同步。"
+
+msgid ""
+"Configure the source independently of optical calibration. The active source "
+"and path below show what is currently loaded; saving a source choice does "
+"not program the FPGA. Auto prefers the factory bundle, then the firmware "
+"file, and reports an invalid source without silently switching."
+msgstr ""
+
+msgid ""
+"Configured logical password exceeds the authentication backend limit "
+"(maximum %d bytes)."
+msgstr "配置的逻辑密码超过认证后端长度上限（最多 %d 字节）。"
+
+msgid "Configured logical password exceeds the authentication backend width limit."
+msgstr "配置的逻辑密码超过认证后端长度上限。"
+
+msgid "Configured LOID exceeds the authentication backend limit (maximum %d bytes)."
+msgstr "配置的 LOID 超过认证后端长度上限（最多 %d 字节）。"
+
+msgid "Configured LOID exceeds the authentication backend width limit."
+msgstr "配置的 LOID 超过认证后端长度上限。"
+
 msgid "Configured mode"
 msgstr "配置模式"
+
+msgid "Configured source"
+msgstr ""
 
 msgid "Configuring"
 msgstr "配置中"
@@ -891,8 +1069,21 @@ msgstr "配置设置"
 msgid "Confirm"
 msgstr "确认"
 
+msgid "Confirm FPGA firmware apply"
+msgstr ""
+
 msgid "Confirm ONU reboot"
 msgstr "确认重启 ONU"
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and check its OMCI status in "
+"device details."
+msgstr "请确认从网关处于 O5 在线状态，并在设备详情中检查 OMCI 状态。"
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and wait for the controller to "
+"finish registration, then retry."
+msgstr "请确认从网关处于 O5 在线状态，等待控制器完成注册后重试。"
 
 msgid "Conflicting values; inspect observations"
 msgstr "存在冲突数值；请检查观测记录"
@@ -1377,6 +1568,11 @@ msgstr "双工"
 msgid "Duplicate VLAN IDs are not allowed."
 msgstr "不允许存在重复的 VLAN ID。"
 
+msgid ""
+"Durable recovery state is unavailable. Repair snapshot storage before "
+"synchronizing."
+msgstr "持久化恢复状态不可用，请先修复快照存储再进行同步。"
+
 msgid "Duration"
 msgstr "耗时"
 
@@ -1507,6 +1703,9 @@ msgstr "请输入有效的 IPv4 地址。"
 
 msgid "Enter a valid Linux interface name (up to 15 characters)."
 msgstr "输入有效的 Linux 接口名称（最多 15 个字符）。"
+
+msgid "Enter a valid source IPv4 address."
+msgstr "请输入有效的来源 IPv4 地址。"
 
 msgid "Enter a VLAN ID in 1–4094."
 msgstr "请输入 1–4094 之间的 VLAN ID。"
@@ -1677,6 +1876,12 @@ msgstr ""
 msgid "External"
 msgstr "外部"
 
+msgid "factory — factory bundle only"
+msgstr ""
+
+msgid "Factory bundle"
+msgstr ""
+
 msgid "Factory calibration applied through checked I2C transactions."
 msgstr "原厂校准已通过经检查的 I²C 事务完成应用。"
 
@@ -1700,6 +1905,26 @@ msgstr "失败阶段"
 msgid "Failed to parse calibration file"
 msgstr "校准文件解析失败"
 
+msgid "Failed to read back the authentication status after notification."
+msgstr "发送认证通知后回读认证状态失败。"
+
+msgid "Failed to read the LOID attribute over OMCI."
+msgstr "通过 OMCI 读取 LOID 属性失败。"
+
+msgid "Failed to read the OMCI logical password attribute."
+msgstr "通过 OMCI 读取逻辑密码属性失败。"
+
+msgid "Failed to record explicit write admission."
+msgstr "记录显式写入许可失败。"
+
+msgid ""
+"Failed to recover the OMCI allocation channel before reading authentication "
+"state."
+msgstr "读取认证状态前恢复 OMCI 分配通道失败。"
+
+msgid "Failed to revoke prior business forwarding before updating authentication."
+msgstr "更新认证前撤销旧业务转发失败。"
+
 msgid "Failed to save calibration file"
 msgstr "校准文件保存失败"
 
@@ -1708,6 +1933,9 @@ msgstr "保存接口设置失败："
 
 msgid "Failed to save NPU configuration"
 msgstr "保存 NPU 配置失败"
+
+msgid "Failed to send the authentication result notification over OMCI."
+msgstr "通过 OMCI 发送认证结果通知失败。"
 
 msgid "FEC seconds"
 msgstr "FEC 秒数"
@@ -1722,6 +1950,9 @@ msgstr "FiberHome 接口"
 
 msgid "Field"
 msgstr "字段"
+
+msgid "file — /lib/firmware/FTTR_TOP.sbit only"
+msgstr ""
 
 msgid "File does not exist"
 msgstr "文件不存在"
@@ -1815,8 +2046,23 @@ msgstr "FPGA 计数器（32 位）"
 msgid "FPGA diagnostics"
 msgstr "FPGA 诊断"
 
+msgid "FPGA firmware apply completed."
+msgstr ""
+
+msgid "FPGA firmware apply failed."
+msgstr ""
+
+msgid "FPGA firmware source"
+msgstr ""
+
+msgid "FPGA firmware status is unavailable."
+msgstr ""
+
 msgid "FPGA master switch"
 msgstr "FPGA总开关"
+
+msgid "FPGA status"
+msgstr ""
 
 msgid "FPGA version SHA-256"
 msgstr "FPGA 版本 SHA-256"
@@ -1946,6 +2192,9 @@ msgstr "GPON下行发光"
 msgid "GPON downstream transmission"
 msgstr "GPON 下行传输"
 
+msgid "GPON optical SN allowlist"
+msgstr "GPON 光口 SN 白名单"
+
 msgid "GPON PLOAM password"
 msgstr "GPON PLOAM 密码"
 
@@ -2015,8 +2264,17 @@ msgstr "过高（> -3 dBm；正常 -8 至 -27 dBm）"
 msgid "High RX power"
 msgstr "收光过高"
 
+msgid "HL202 private authentication (ME 65530)"
+msgstr "HL202 私有认证（ME 65530）"
+
 msgid "HL202 report extension"
 msgstr "HL202 报告扩展"
+
+msgid "HM2004 FPGA firmware"
+msgstr ""
+
+msgid "HM2004 FPGA firmware status was not loaded."
+msgstr ""
 
 msgid "HM2004-DU Factory Tool"
 msgstr "HM2004-DU 原厂工具"
@@ -2051,11 +2309,6 @@ msgstr "标识留存时长"
 
 msgid "Identity current"
 msgstr "身份电流"
-
-msgid ""
-"Identity information is read-only and limited to fields provided by fttrctl "
-"status."
-msgstr "设备标识信息为只读，仅包含 fttrctl status 提供的字段。"
 
 msgid "Identity read errors"
 msgstr "标识读取错误"
@@ -2137,6 +2390,16 @@ msgstr "查看未绑定或未选中设备的只读 MQTT 来源报告与诊断信
 
 msgid "Inspect source report (read-only)"
 msgstr "查看来源报告（只读）"
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports logical password "
+"authentication."
+msgstr "请检查光猫 MIB，并确认该固件支持逻辑密码认证。"
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports the selected "
+"authentication backend."
+msgstr "请检查光猫 MIB，并确认该固件支持所选认证后端。"
 
 msgid "Installs / Deletes / Rejected"
 msgstr "安装 / 删除 / 拒绝"
@@ -2720,6 +2983,9 @@ msgstr "下次重试"
 msgid "Next self-healing retry in %d seconds"
 msgstr "%d 秒后进行下次自愈重试"
 
+msgid "Next step"
+msgstr "下一步"
+
 msgid "nftables redirect rules"
 msgstr "nftables 重定向规则"
 
@@ -2736,6 +3002,12 @@ msgstr "本次快照中没有硬件绑定流。"
 
 msgid "No calibration parameters are available to inspect."
 msgstr "没有可供检查的校准参数。"
+
+msgid "No complete OpenWrt OMCI template is assigned to the selected device."
+msgstr "所选设备未分配完整的 OpenWrt OMCI 模板。"
+
+msgid "No configured device matches the selected target."
+msgstr "没有已配置设备匹配所选目标。"
 
 msgid ""
 "No continuous baseline. Deltas are withheld until daemon and hardware "
@@ -2890,6 +3162,12 @@ msgstr "不需要"
 
 msgid "Not selected for bridging"
 msgstr "未选择用于桥接"
+
+msgid "not sent"
+msgstr ""
+
+msgid "Not sent."
+msgstr ""
 
 msgid "Not started"
 msgstr "未开始"
@@ -3153,6 +3431,12 @@ msgstr "OpenWrt FTTR 后端服务"
 msgid "OpenWrt OMCI bearers"
 msgstr "OpenWrt OMCI 承载"
 
+msgid "OpenWrt OMCI management is disabled for the selected device."
+msgstr "所选设备已禁用 OpenWrt OMCI 管理。"
+
+msgid "OpenWrt OMCI requires full-device synchronization."
+msgstr "OpenWrt OMCI 仅支持整机同步。"
+
 msgid ""
 "OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
 "management packages for RTL9617C."
@@ -3175,6 +3459,9 @@ msgstr "当前平台不支持光路校准。"
 
 msgid "Optical controller master switch"
 msgstr "光控制器总开关"
+
+msgid "Optical identity for this registration is unavailable."
+msgstr "当前注册的光口身份信息不可用。"
 
 msgid "Optical module"
 msgstr "光模块"
@@ -3250,6 +3537,9 @@ msgid ""
 "auto-detected from the interface if omitted."
 msgstr "SmartLink 发现响应中通告的可选单播 IPv4；如果省略，则从接口自动检测。"
 
+msgid "Ordered WAN reconciliation requires full-device synchronization."
+msgstr "有序 WAN 对账仅支持整机同步。"
+
 msgid "Original ACS target"
 msgstr "原始 ACS 目标"
 
@@ -3303,6 +3593,9 @@ msgstr "密码"
 
 msgid "Password accepted and saved; web login permission is not verified."
 msgstr "密码已被接受并保存；尚未验证 Web 登录权限。"
+
+msgid "Password must be 128 bytes or fewer."
+msgstr ""
 
 msgid "Password must be 8–63 bytes."
 msgstr "密码长度必须为 8–63 字节。"
@@ -3384,7 +3677,7 @@ msgstr ""
 msgid "PON bytes sent"
 msgstr ""
 
-msgid "PON downstream speed"
+msgid "PON downstream speed (raw)"
 msgstr ""
 
 msgid "PON mode"
@@ -3396,7 +3689,7 @@ msgstr ""
 msgid "PON packets sent"
 msgstr ""
 
-msgid "PON upstream speed"
+msgid "PON upstream speed (raw)"
 msgstr ""
 
 msgid "PONWrt Firmware"
@@ -3491,6 +3784,9 @@ msgstr "发布状态"
 
 msgid "Query live SmartLink data"
 msgstr "查询实时 SmartLink 数据"
+
+msgid "Query live SmartLink data first."
+msgstr ""
 
 msgid "Querying live SmartLink data…"
 msgstr "查询实时 SmartLink 数据中…"
@@ -3605,6 +3901,9 @@ msgid ""
 "the saved optical settings. The factory partition is never written."
 msgstr "重新应用会暂时停止 ONU 业务、关闭下行传输，验证在线芯片签名并执行原厂写入序列，完成后恢复已保存的光学设置。此操作不写入原厂分区。"
 
+msgid "Reason"
+msgstr "原因"
+
 msgid "Reason / desired changes"
 msgstr "原因 / 目标变更"
 
@@ -3715,11 +4014,23 @@ msgstr "注册代次"
 msgid "Registration token"
 msgstr "注册代次标识"
 
+msgid "rejected"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
 msgid "Relationship"
 msgstr "关系"
 
 msgid "Reload"
 msgstr "重新加载"
+
+msgid "Remote access"
+msgstr "远程访问"
+
+msgid "Remote access service"
+msgstr "远程访问服务"
 
 msgid "Remote execution"
 msgstr "远端执行"
@@ -3761,6 +4072,9 @@ msgstr "请求失败"
 
 msgid "Request ID"
 msgstr "请求 ID"
+
+msgid "Requested remote access state"
+msgstr "启停操作"
 
 msgid ""
 "Required. Enter an exact path starting with '/' (e.g. '/tr069') to restrict "
@@ -3824,6 +4138,9 @@ msgstr "正在重试采集设备标识"
 
 msgid "Reveal password"
 msgstr "显示密码"
+
+msgid "Reveal/hide password"
+msgstr ""
 
 msgid "Review and repair configuration"
 msgstr "检查并修复配置"
@@ -4008,6 +4325,9 @@ msgstr "选择拓扑设备"
 msgid "Select a wireless band."
 msgstr "请选择无线频段。"
 
+msgid "Select action"
+msgstr "请选择操作"
+
 msgid "Select an existing group."
 msgstr "请选择已存在的设备组。"
 
@@ -4039,6 +4359,9 @@ msgid ""
 "including when business provisioning is disabled or uses MQTT."
 msgstr "选择如何建立 ACS 设置。Bootstrap 独立运行，包括在业务配置禁用或使用 MQTT 时。"
 
+msgid "Select service"
+msgstr "请选择服务"
+
 msgid "Select SSIDs belonging to this network's template."
 msgstr "请选择属于此网络模板的 SSID。"
 
@@ -4067,8 +4390,17 @@ msgstr "此构建中不可用选定的 OMCI 适配器。"
 msgid "Self-heal / retry"
 msgstr "自愈 / 重试"
 
+msgid "Send remote access request"
+msgstr "发送启停请求"
+
 msgid "Sending Connection Request…"
 msgstr "正在发送连接请求…"
+
+msgid "Sending remote access request…"
+msgstr "正在发送启停请求…"
+
+msgid "Sending Web password sync requests…"
+msgstr ""
 
 msgid "Server leaf certificate (DER)"
 msgstr "服务器叶证书 (DER)"
@@ -4117,6 +4449,16 @@ msgid ""
 "output can contain secrets."
 msgstr "Shell 命令在所选 ONU 上执行。超时不会取消执行。原始输出可能包含敏感信息。"
 
+msgid ""
+"Shorten the configured logical password to fit this device's authentication "
+"backend limit."
+msgstr "请缩短配置的逻辑密码，以符合该设备认证后端的长度限制。"
+
+msgid ""
+"Shorten the configured LOID to fit this device's authentication backend "
+"limit."
+msgstr "请缩短配置的 LOID，以符合该设备认证后端的长度限制。"
+
 msgid "Simulated telemetry readings"
 msgstr "模拟遥测读数"
 
@@ -4145,6 +4487,9 @@ msgid ""
 "SmartLink session is not online. Live capability queries are unavailable "
 "until the link is established."
 msgstr "SmartLink 会话未在线。链路建立之前，实时能力查询不可用。"
+
+msgid "SmartLink session is offline."
+msgstr ""
 
 msgid "SmartLink transport"
 msgstr "SmartLink 传输"
@@ -4190,8 +4535,14 @@ msgstr "源"
 msgid "Source for the next apply / enable:"
 msgstr "下次应用/启用的源："
 
+msgid "Source IPv4 address"
+msgstr "来源 IPv4 地址"
+
 msgid "Source member"
 msgstr "来源成员"
+
+msgid "Source selection saved; no FPGA programming was started."
+msgstr ""
 
 msgid ""
 "Source selection saved. Existing hardware and telemetry remain on the "
@@ -4246,6 +4597,9 @@ msgstr "标准 %s 字节"
 
 msgid "Standard capability"
 msgstr "标准能力"
+
+msgid "Standard OMCI ONU-G (ME 256)"
+msgstr "标准 OMCI ONU-G（ME 256）"
 
 msgid "Start sampling"
 msgstr "开始采样"
@@ -4465,6 +4819,14 @@ msgstr "终端搜索结果"
 msgid "Text omitted at the shared byte limit."
 msgstr "已因达到共享字节上限而省略文本。"
 
+msgid ""
+"The ACS backend is not compiled in this build. Select an available "
+"per-device backend."
+msgstr "当前构建未编译 ACS 后端，请为设备选择可用的后端。"
+
+msgid "The authentication exchange failed for an unspecified transport reason."
+msgstr "认证交换失败，传输原因尚未明确。"
+
 msgid "The calibration profile changed. Reload this page."
 msgstr "校准类型已发生变化，请重新加载页面。"
 
@@ -4473,11 +4835,21 @@ msgid ""
 "This check does not include the page draft."
 msgstr "当前对 FTTR 服务可见的配置已通过验证。此检查不包括页面草稿。"
 
+msgid ""
+"The configured serial-number allowlist changed and invalidated the previous "
+"authorization."
+msgstr "已配置序列号白名单发生变更，旧授权已失效。"
+
 msgid "The Connection Request HTTP response exceeded the size limit."
 msgstr "连接请求的 HTTP 响应超过大小限制。"
 
 msgid "The continuation is no longer valid. Refresh the topology."
 msgstr "续传已无效。刷新拓扑。"
+
+msgid ""
+"The device adapter selection changed and the previous authorization was "
+"invalidated."
+msgstr "设备适配器选择发生变更，旧授权已失效。"
 
 msgid ""
 "The device did not advertise a usable Connection Request URL matching its "
@@ -4512,6 +4884,14 @@ msgid "The FTTR backend accepted the current draft. No configuration was saved."
 msgstr "FTTR 后端已接受当前草稿。未保存任何配置。"
 
 msgid ""
+"The GPON PLOAM password reported by the ONU does not match the configured "
+"value."
+msgstr "光猫上报的 GPON PLOAM 密码与配置值不匹配。"
+
+msgid "The GPON PLOAM password request channel is unavailable."
+msgstr "GPON PLOAM 密码请求通道不可用。"
+
+msgid ""
 "The group determines the device's template. Only OpenWrt OMCI devices may "
 "have no group; without a group there is no template target."
 msgstr "组决定设备的模板。只有 OpenWrt OMCI 设备可以没有组；没有组就没有模板目标。"
@@ -4520,6 +4900,23 @@ msgid ""
 "The local ACS binds to this address. The child ACS URL is generated from "
 "this address, the ACS port and CWMP path."
 msgstr "本地 ACS 监听此地址。子设备的 ACS URL 将根据该地址、ACS 端口和 CWMP 路径自动生成。"
+
+msgid "The OMCI management channel is currently unavailable."
+msgstr "OMCI 管理通道当前不可用。"
+
+msgid "The ONU did not report an authorized status on readback."
+msgstr "回读认证状态时，光猫未报告已授权状态。"
+
+msgid "The ONU registration changed and the previous authorization was invalidated."
+msgstr "光猫注册发生变更，旧授权已失效。"
+
+msgid "The ONU-reported LOID does not match the configured LOID."
+msgstr "光猫上报的 LOID 与配置值不匹配。"
+
+msgid ""
+"The ONU-reported OMCI logical password does not match the configured "
+"password."
+msgstr "光猫上报的 OMCI 逻辑密码与配置值不匹配。"
 
 msgid ""
 "The operation completed without version confirmation. Refresh status before "
@@ -4543,8 +4940,14 @@ msgid ""
 "first."
 msgstr "重启结果未知。请勿盲目重试；先检查 ONU 状态。"
 
+msgid "The requested synchronization operation is unknown."
+msgstr "请求的同步操作未知。"
+
 msgid "The response belongs to another snapshot. Refresh the topology."
 msgstr "该响应属于另一个快照。刷新拓扑图。"
+
+msgid "The selected device already has an active synchronization operation."
+msgstr "所选设备已有正在进行的同步操作。"
 
 msgid "The selected node is no longer present."
 msgstr "所选节点已不存在。"
@@ -4554,6 +4957,12 @@ msgstr "选定的平台未将此 ONU-ID 暴露为可用接口。"
 
 msgid "The selected version was applied by the optical owner."
 msgstr "选定的版本由光网络运营商应用。"
+
+msgid "The synchronization request could not be completed."
+msgstr "无法完成同步请求。"
+
+msgid "The synchronization request is invalid."
+msgstr "同步请求无效。"
 
 msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
@@ -4588,6 +4997,9 @@ msgstr "该节点已不在快照中。"
 msgid "This object was not observed in the current snapshot."
 msgstr "该对象在当前快照中未被观测到。"
 
+msgid "This ONU serial number is not in the configured allowlist."
+msgstr "该光猫序列号不在已配置的白名单中。"
+
 msgid "This operation is not supported by the selected platform."
 msgstr "所选平台不支持此操作。"
 
@@ -4619,6 +5031,9 @@ msgid ""
 "the template."
 msgstr "该 SSID 已绑定到网络。请先解除网络中的绑定，再更改所属模板。"
 
+msgid "This will program the FPGA using the currently configured source."
+msgstr ""
+
 msgid "This will reboot the ONU and interrupt all services using it."
 msgstr "这将重启 ONU，并中断所有使用该 ONU 的业务。"
 
@@ -4630,6 +5045,15 @@ msgstr "阈值 ≤ %s °C"
 
 msgid "Tianyi TYFZA1 factory optical calibration"
 msgstr "天翼 TYFZA1 原厂光路校准"
+
+msgid "Timed out waiting for the GPON PLOAM password response."
+msgstr "等待 GPON PLOAM 密码响应超时。"
+
+msgid "Timed out while reading the LOID attribute over OMCI."
+msgstr "通过 OMCI 读取 LOID 属性超时。"
+
+msgid "Timed out while reading the OMCI logical password attribute."
+msgstr "通过 OMCI 读取逻辑密码属性超时。"
 
 msgid "Timeout"
 msgstr "超时"
@@ -4773,6 +5197,12 @@ msgid ""
 "integrity."
 msgstr "无法解析校准文件结构，请检查文件完整性。"
 
+msgid "Unable to read FPGA firmware status."
+msgstr ""
+
+msgid "Unable to save FPGA firmware source."
+msgstr ""
+
 msgid "unavailable"
 msgstr "不可用"
 
@@ -4789,6 +5219,9 @@ msgid "Unexpected MIB response"
 msgstr "异常的 MIB 响应"
 
 msgid "UNI port status"
+msgstr ""
+
+msgid "unknown"
 msgstr ""
 
 msgid "Unknown"
@@ -4826,6 +5259,9 @@ msgstr "上行"
 
 msgid "Update calibration file"
 msgstr "更新校准文件"
+
+msgid "Update Web management password"
+msgstr ""
 
 msgid "Uplink PHY rate"
 msgstr "上行物理层速率"
@@ -4947,6 +5383,14 @@ msgstr "供应商"
 msgid "Verified"
 msgstr "已校验"
 
+msgid ""
+"Verify the device serial number is configured and wait for "
+"re-authentication."
+msgstr "请核对设备序列号已配置，并等待重新认证。"
+
+msgid "Verify the ONU firmware authentication behavior and check device details."
+msgstr "请核实光猫固件的认证行为并检查设备详情。"
+
 msgid "Verifying"
 msgstr "校验中"
 
@@ -4994,6 +5438,30 @@ msgstr "电压"
 
 msgid "VPORT"
 msgstr "VPORT"
+
+msgid "Wait for authentication to complete, then retry synchronization."
+msgstr "请等待认证完成后重试同步。"
+
+msgid ""
+"Wait for the controller to issue a new skipped grant for the current "
+"registration."
+msgstr "请等待控制器为当前注册重新签发免检授权。"
+
+msgid ""
+"Wait for the device to re-authenticate with the selected adapter, then "
+"retry."
+msgstr "请等待设备使用新选择的适配器重新认证后重试。"
+
+msgid "Wait for the device to re-authenticate with the updated policy, then retry."
+msgstr "请等待设备按更新后的策略重新认证后重试。"
+
+msgid "Wait for the new registration to re-authenticate, then retry."
+msgstr "请等待新注册完成重新认证后重试。"
+
+msgid ""
+"Wait for the sub-gateway to finish optical discovery and confirm its serial "
+"number."
+msgstr "请等待从网关完成光口发现并确认其序列号。"
 
 msgid "Waiting"
 msgstr "等待中"
@@ -5087,6 +5555,9 @@ msgstr "WAN 校验中"
 msgid "warning(s)"
 msgstr "警告"
 
+msgid "Web management password"
+msgstr ""
+
 msgid "Weight"
 msgstr "权重"
 
@@ -5173,51 +5644,3 @@ msgstr "放大"
 
 msgid "Zoom out"
 msgstr "缩小"
-
-msgid "Remote access"
-msgstr "远程访问"
-
-msgid "Remote access service"
-msgstr "远程访问服务"
-
-msgid "Requested remote access state"
-msgstr "启停操作"
-
-msgid "Select service"
-msgstr "请选择服务"
-
-msgid "Select action"
-msgstr "请选择操作"
-
-msgid "Source IPv4 address"
-msgstr "来源 IPv4 地址"
-
-msgid "Send remote access request"
-msgstr "发送启停请求"
-
-msgid "The source IPv4 parameter does not confirm that access is restricted to that address."
-msgstr "填写来源 IPv4 地址并不能证明设备只允许该地址访问。"
-
-msgid "Remote access is unavailable while the SmartLink session is offline."
-msgstr "SmartLink 会话离线，暂时无法控制远程访问。"
-
-msgid "Use ‘Query live SmartLink data’ above to obtain a current session before sending a request."
-msgstr "请先点击上方的「查询 SmartLink 实时数据」，再发送启停请求。"
-
-msgid "Enter a valid source IPv4 address."
-msgstr "请输入有效的来源 IPv4 地址。"
-
-msgid "Sending remote access request…"
-msgstr "正在发送启停请求…"
-
-msgid "Result unknown. Check the device independently before sending another request."
-msgstr "执行结果未知。请先核实设备状态，再发送请求。"
-
-msgid "Not sent. Query live SmartLink data before trying again."
-msgstr "请求未发送。请先查询 SmartLink 实时数据，再试一次。"
-
-msgid "Device rejected the request"
-msgstr "设备拒绝了请求"
-
-msgid "Device accepted the request. Listener, source restriction and login remain unverified."
-msgstr "设备已接受请求。监听状态、来源限制和登录仍未验证。"

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import * as z from "zod/mini";
+import type { SyncBlockedDevice, SyncErrorCode } from "./generated/types";
 
 export { JobChunkSchema as jobChunk, JobPendingSchema as jobStart } from "./generated/schemas";
 
@@ -15,6 +16,18 @@ export class RpcError extends Error {
 	) {
 		super(message);
 		this.name = "RpcError";
+	}
+}
+
+export class SyncRpcError extends RpcError {
+	constructor(
+		readonly syncCode: SyncErrorCode,
+		message: string,
+		readonly blockedDevices?: Array<SyncBlockedDevice>,
+		readonly detail?: string,
+	) {
+		super(syncCode, message);
+		this.name = "SyncRpcError";
 	}
 }
 

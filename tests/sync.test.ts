@@ -22,6 +22,9 @@ class TestNode {
 	addEventListener(type: string, fn: any) {
 		(this as any)["on" + type] = fn;
 	}
+	setAttribute(name: string, value: string) {
+		this.attrs[name] = value;
+	}
 	all(tag: string): TestNode[] {
 		return [this, ...this.children.flatMap((v) => (v instanceof TestNode ? v.all(tag) : []))].filter(
 			(v) => v.tag === tag,
@@ -415,4 +418,100 @@ test("deviceCard renders SmartLink transport status when present", async () => {
 	assert.match(root.textContent, /SmartLink transport/);
 	assert.match(root.textContent, /Optical O5/);
 	assert.match(root.textContent, /00000102/);
+});
+
+test("actionResult preserves structured SyncErrorReply as SyncRpcError and keeps legacy error fallback", async () => {
+	const { actionResult } = await import("../src/api/validators");
+	const { RpcError, SyncRpcError } = await import("../src/api/common");
+	assert.throws(
+		() =>
+			actionResult.parse({
+				error: "omci_auth_not_authorized",
+				code: "omci_auth_not_authorized",
+				blocked_devices: [
+					{
+						device: "hl202_room",
+						name: "Living room HL202",
+						optical_sn: "TEST00000001",
+						omci_auth: {
+							mode: "loid_password",
+							source: "global",
+							state: "denied",
+							backend: "hl202-private",
+							backend_kind: "hl202_private",
+							reason: "loid_exceeds_backend_width",
+							loid_width: 10,
+							password_width: 10,
+							reported_loid: null,
+							reported_password: null,
+						},
+					},
+				],
+			}),
+		(err: unknown) => {
+			assert.ok(err instanceof SyncRpcError);
+			assert.equal(err.syncCode, "omci_auth_not_authorized");
+			assert.equal(err.blockedDevices?.length, 1);
+			assert.equal(err.blockedDevices?.[0].omci_auth.reason, "loid_exceeds_backend_width");
+			return true;
+		},
+	);
+	assert.throws(
+		() => actionResult.parse({ error: "legacy error string" }),
+		(err: unknown) => {
+			assert.ok(err instanceof RpcError);
+			assert.ok(!(err instanceof SyncRpcError));
+			assert.equal(err.message, "legacy error string");
+			return true;
+		},
+	);
+});
+
+test("renderSyncError explains HL202 width limits, disabled+pending, and omits RpcError prefix", async () => {
+	const { SyncRpcError, RpcError } = await import("../src/api/common");
+	const { renderSyncError } = await import("../src/view/components/omci-auth-diagnostic");
+	const hl202Node = renderSyncError(
+		new SyncRpcError("omci_auth_not_authorized", "raw backend message", [
+			{
+				device: "hl202_a",
+				name: "Living room HL202",
+				optical_sn: "TEST00000001",
+				omci_auth: {
+					mode: "loid_password",
+					source: "global",
+					state: "denied",
+					backend: "hl202-private",
+					backend_kind: "hl202_private",
+					reason: "loid_exceeds_backend_width",
+					loid_width: 10,
+					password_width: 10,
+					reported_loid: null,
+					reported_password: null,
+				},
+			},
+			{
+				device: "hl202_b",
+				optical_sn: "TEST00000002",
+				omci_auth: {
+					mode: "disabled",
+					source: "device",
+					state: "pending",
+					backend: null,
+					reason: "not_started",
+					reported_loid: null,
+					reported_password: null,
+				},
+			},
+		]),
+	) as unknown as TestNode;
+	assert.match(hl202Node.textContent, /Living room HL202/);
+	assert.match(hl202Node.textContent, /maximum 10 bytes/);
+	assert.match(hl202Node.textContent, /HL202 private authentication \(ME 65530\)/);
+	assert.match(hl202Node.textContent, /Authentication check is disabled/);
+	assert.doesNotMatch(hl202Node.textContent, /RpcError:/);
+	assert.doesNotMatch(hl202Node.textContent, /raw backend message/);
+
+	const legacyNode = renderSyncError(new RpcError("rpc", "older daemon message")) as unknown as TestNode;
+	assert.equal(legacyNode.textContent, "older daemon message");
+	assert.doesNotMatch(legacyNode.textContent, /RpcError:/);
 });

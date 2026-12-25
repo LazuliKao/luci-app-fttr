@@ -3,6 +3,7 @@
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
+import { renderSyncError } from "./components/omci-auth-diagnostic";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
 import { deviceCard, renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
@@ -658,7 +659,7 @@ export const main = L.view.extend({
 				);
 				update(await getSync());
 			} catch (failure) {
-				result.replaceChildren(<div class="alert-message danger">{String(failure)}</div>);
+				result.replaceChildren(renderSyncError(failure));
 			} finally {
 				busy = false;
 				update(current);
@@ -682,7 +683,7 @@ export const main = L.view.extend({
 				);
 				update(await getSync());
 			} catch (failure) {
-				result.replaceChildren(<div class="alert-message danger">{String(failure)}</div>);
+				result.replaceChildren(renderSyncError(failure));
 			} finally {
 				busy = false;
 				update(current);
@@ -696,7 +697,7 @@ export const main = L.view.extend({
 				if (!onu) throw new Error(_("Device is offline or no longer registered; refresh status and retry."));
 				showOnuDetails(onu, "mib");
 			} catch (failure) {
-				result.replaceChildren(<div class="alert-message danger">{String(failure)}</div>);
+				result.replaceChildren(renderSyncError(failure));
 			}
 		};
 
@@ -737,7 +738,7 @@ export const main = L.view.extend({
 				result.replaceChildren(<div class="alert-message info">{msg}</div>);
 				update(await getSync());
 			} catch (failure) {
-				result.replaceChildren(<div class="alert-message danger">{String(failure)}</div>);
+				result.replaceChildren(renderSyncError(failure));
 			} finally {
 				busy = false;
 				update(current);

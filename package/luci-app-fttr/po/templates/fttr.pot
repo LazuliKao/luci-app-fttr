@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-22 16:15+0800\n"
+"POT-Creation-Date: 2026-12-25 23:56+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -34,6 +34,9 @@ msgid ""
 msgstr ""
 
 msgid "/lib/firmware file only"
+msgstr ""
+
+msgid "/lib/firmware/FTTR_TOP.sbit"
 msgstr ""
 
 msgid ""
@@ -92,6 +95,9 @@ msgstr ""
 msgid "%s (%s bytes, %s)"
 msgstr ""
 
+msgid "%s (%s)"
+msgstr ""
+
 msgid "%s bytes"
 msgstr ""
 
@@ -128,7 +134,13 @@ msgstr ""
 msgid "802.1p priority (PCP)"
 msgstr ""
 
+msgid "A configuration reload is pending. Wait for it to finish and retry."
+msgstr ""
+
 msgid "A default route does not prove Internet reachability."
+msgstr ""
+
+msgid "A device reset is pending. Retry the reset before synchronization."
 msgstr ""
 
 msgid "A full UX3326 BOSA calibration file must be exactly"
@@ -150,6 +162,12 @@ msgid "About"
 msgstr ""
 
 msgid "About FTTR"
+msgstr ""
+
+msgid "accepted"
+msgstr ""
+
+msgid "Accepted (unverified)"
 msgstr ""
 
 msgid "Accepted CWMP POST paths"
@@ -197,6 +215,14 @@ msgstr ""
 msgid "Active allocation"
 msgstr ""
 
+msgid "Active firmware path"
+msgstr ""
+
+msgid ""
+"Active FPGA image differs from the selected candidate. Apply firmware to "
+"update."
+msgstr ""
+
 msgid "Active hardware flows"
 msgstr ""
 
@@ -221,6 +247,12 @@ msgstr ""
 msgid "Active Sessions"
 msgstr ""
 
+msgid "Active SHA-256"
+msgstr ""
+
+msgid "Active source"
+msgstr ""
+
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr ""
 
@@ -234,6 +266,9 @@ msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
 msgstr ""
 
 msgid "Add this device on the configuration page before fixing its interface."
+msgstr ""
+
+msgid "Add this sub-gateway serial number in FTTR configuration and reload."
 msgstr ""
 
 msgid "Address"
@@ -263,9 +298,6 @@ msgstr ""
 msgid "Admitted ports"
 msgstr ""
 
-msgid "Advertise GSPON symmetric mode"
-msgstr ""
-
 msgid "Advanced diagnostics / Raw configuration (JSON)"
 msgstr ""
 
@@ -276,6 +308,9 @@ msgid "Advanced status (UDM)"
 msgstr ""
 
 msgid "Advanced Telemetry & Rules"
+msgstr ""
+
+msgid "Advertise GSPON symmetric mode"
 msgstr ""
 
 msgid "Advertise isolated management gateway (DHCP Option 3)"
@@ -336,16 +371,21 @@ msgstr ""
 msgid "Allow OpenWrt OMCI writes"
 msgstr ""
 
-msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
+msgid "Allow unsupported ONUs as bridge"
 msgstr ""
 
-msgid "Allow unsupported ONUs as bridge"
+msgid "Allows ONU discovery in 2.5G symmetric mode. Restart FTTR to apply changes."
 msgstr ""
 
 msgid "Also clean up vendor-reserved WLANs"
 msgstr ""
 
 msgid "Alternate temperature parameters (Alt Temp)"
+msgstr ""
+
+msgid ""
+"An earlier write operation is unresolved. Complete recovery before starting "
+"a new plan or apply."
 msgstr ""
 
 msgid "An existing empty value is kept unless you change this setting."
@@ -417,6 +457,12 @@ msgstr ""
 msgid "Apply differences"
 msgstr ""
 
+msgid "Apply firmware now"
+msgstr ""
+
+msgid "Apply FPGA firmware"
+msgstr ""
+
 msgid "Apply management configuration"
 msgstr ""
 
@@ -424,6 +470,16 @@ msgid "Apply or discard pending FTTR configuration changes first."
 msgstr ""
 
 msgid "Apply selected calibration"
+msgstr ""
+
+msgid ""
+"Apply the host management network before starting ACS business "
+"synchronization."
+msgstr ""
+
+msgid ""
+"Applying FPGA firmware may interrupt optical transmission and ONU service. "
+"Continue only during an approved maintenance window."
 msgstr ""
 
 msgid "Applying…"
@@ -456,7 +512,29 @@ msgstr ""
 msgid "Attribute"
 msgstr ""
 
+msgid "Authentication backend"
+msgstr ""
+
+msgid ""
+"Authentication check is disabled, but no authorization grant has been "
+"established for the current registration yet."
+msgstr ""
+
+msgid "Authentication failed and the specific cause has not been determined yet."
+msgstr ""
+
+msgid "Authentication has not started for the current registration yet."
+msgstr ""
+
+msgid "Authentication is currently in progress."
+msgstr ""
+
 msgid "Authentication mode"
+msgstr ""
+
+msgid ""
+"Authentication settings changed and the previous authorization was "
+"invalidated."
 msgstr ""
 
 msgid "Authorize and apply management settings"
@@ -468,6 +546,9 @@ msgid ""
 msgstr ""
 
 msgid "Auto"
+msgstr ""
+
+msgid "auto — factory first, then firmware file"
 msgstr ""
 
 msgid "Auto detection order"
@@ -640,6 +721,11 @@ msgstr ""
 msgid "Business"
 msgstr ""
 
+msgid ""
+"Business configuration delivery is blocked because OMCI authentication is "
+"not authorized."
+msgstr ""
+
 msgid "Business grant"
 msgstr ""
 
@@ -647,6 +733,12 @@ msgid "Business provisioning"
 msgstr ""
 
 msgid "Business Provisioning & Items"
+msgstr ""
+
+msgid "Business provisioning is disabled for the selected device."
+msgstr ""
+
+msgid "Business provisioning is disabled in UCI configuration."
 msgstr ""
 
 msgid ""
@@ -719,6 +811,12 @@ msgstr ""
 msgid "Candidate path"
 msgstr ""
 
+msgid "Candidate SHA-256"
+msgstr ""
+
+msgid "Cannot deliver business configuration: %s"
+msgstr ""
+
 msgid "Capability"
 msgstr ""
 
@@ -745,7 +843,55 @@ msgstr ""
 msgid "Check management differences (read-only)"
 msgstr ""
 
+msgid "Check OMCI communication status and confirm the ONU accepts status writes."
+msgstr ""
+
+msgid ""
+"Check OMCI communication status in device details and confirm the ONU "
+"responds."
+msgstr ""
+
+msgid "Check OMCI communication status in device details and retry."
+msgstr ""
+
+msgid "Check OMCI communication status in device details and review service logs."
+msgstr ""
+
 msgid "Check service configuration"
+msgstr ""
+
+msgid ""
+"Check the authentication state and OMCI communication status in device "
+"details."
+msgstr ""
+
+msgid "Check the configured 10-byte GPON PLOAM password (ASCII or 20 hex digits)."
+msgstr ""
+
+msgid ""
+"Check the configured OMCI logical password and verify the sub-gateway "
+"credentials."
+msgstr ""
+
+msgid "Check the optical link and OMCI communication status in device details."
+msgstr ""
+
+msgid ""
+"Check the optical link and verify the ONU responds to PLOAM password "
+"requests."
+msgstr ""
+
+msgid ""
+"Check the optical link stability and service logs, then re-register or "
+"retry."
+msgstr ""
+
+msgid "Check the optical registration state and service logs, then retry."
+msgstr ""
+
+msgid ""
+"Check the platform service logs and retry after the forwarding path "
+"recovers."
 msgstr ""
 
 msgid "Checking"
@@ -824,6 +970,9 @@ msgstr ""
 msgid "Committed configuration is invalid: %s"
 msgstr ""
 
+msgid "Compare the configured LOID with the ONU-reported value in device details."
+msgstr ""
+
 msgid "Completed"
 msgstr ""
 
@@ -870,7 +1019,36 @@ msgstr ""
 msgid "Configure %s"
 msgstr ""
 
+msgid ""
+"Configure the management IPv4 address and prefix before running management "
+"synchronization."
+msgstr ""
+
+msgid ""
+"Configure the source independently of optical calibration. The active source "
+"and path below show what is currently loaded; saving a source choice does "
+"not program the FPGA. Auto prefers the factory bundle, then the firmware "
+"file, and reports an invalid source without silently switching."
+msgstr ""
+
+msgid ""
+"Configured logical password exceeds the authentication backend limit "
+"(maximum %d bytes)."
+msgstr ""
+
+msgid "Configured logical password exceeds the authentication backend width limit."
+msgstr ""
+
+msgid "Configured LOID exceeds the authentication backend limit (maximum %d bytes)."
+msgstr ""
+
+msgid "Configured LOID exceeds the authentication backend width limit."
+msgstr ""
+
 msgid "Configured mode"
+msgstr ""
+
+msgid "Configured source"
 msgstr ""
 
 msgid "Configuring"
@@ -885,7 +1063,20 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
+msgid "Confirm FPGA firmware apply"
+msgstr ""
+
 msgid "Confirm ONU reboot"
+msgstr ""
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and check its OMCI status in "
+"device details."
+msgstr ""
+
+msgid ""
+"Confirm the sub-gateway is online in O5 state and wait for the controller to "
+"finish registration, then retry."
 msgstr ""
 
 msgid "Conflicting values; inspect observations"
@@ -1367,6 +1558,11 @@ msgstr ""
 msgid "Duplicate VLAN IDs are not allowed."
 msgstr ""
 
+msgid ""
+"Durable recovery state is unavailable. Repair snapshot storage before "
+"synchronizing."
+msgstr ""
+
 msgid "Duration"
 msgstr ""
 
@@ -1494,6 +1690,9 @@ msgid "Enter a valid IPv4 address."
 msgstr ""
 
 msgid "Enter a valid Linux interface name (up to 15 characters)."
+msgstr ""
+
+msgid "Enter a valid source IPv4 address."
 msgstr ""
 
 msgid "Enter a VLAN ID in 1–4094."
@@ -1661,6 +1860,12 @@ msgstr ""
 msgid "External"
 msgstr ""
 
+msgid "factory — factory bundle only"
+msgstr ""
+
+msgid "Factory bundle"
+msgstr ""
+
 msgid "Factory calibration applied through checked I2C transactions."
 msgstr ""
 
@@ -1684,6 +1889,26 @@ msgstr ""
 msgid "Failed to parse calibration file"
 msgstr ""
 
+msgid "Failed to read back the authentication status after notification."
+msgstr ""
+
+msgid "Failed to read the LOID attribute over OMCI."
+msgstr ""
+
+msgid "Failed to read the OMCI logical password attribute."
+msgstr ""
+
+msgid "Failed to record explicit write admission."
+msgstr ""
+
+msgid ""
+"Failed to recover the OMCI allocation channel before reading authentication "
+"state."
+msgstr ""
+
+msgid "Failed to revoke prior business forwarding before updating authentication."
+msgstr ""
+
 msgid "Failed to save calibration file"
 msgstr ""
 
@@ -1691,6 +1916,9 @@ msgid "Failed to save interface setting:"
 msgstr ""
 
 msgid "Failed to save NPU configuration"
+msgstr ""
+
+msgid "Failed to send the authentication result notification over OMCI."
 msgstr ""
 
 msgid "FEC seconds"
@@ -1705,6 +1933,9 @@ msgid "FiberHome interfaces"
 msgstr ""
 
 msgid "Field"
+msgstr ""
+
+msgid "file — /lib/firmware/FTTR_TOP.sbit only"
 msgstr ""
 
 msgid "File does not exist"
@@ -1798,7 +2029,22 @@ msgstr ""
 msgid "FPGA diagnostics"
 msgstr ""
 
+msgid "FPGA firmware apply completed."
+msgstr ""
+
+msgid "FPGA firmware apply failed."
+msgstr ""
+
+msgid "FPGA firmware source"
+msgstr ""
+
+msgid "FPGA firmware status is unavailable."
+msgstr ""
+
 msgid "FPGA master switch"
+msgstr ""
+
+msgid "FPGA status"
 msgstr ""
 
 msgid "FPGA version SHA-256"
@@ -1929,6 +2175,9 @@ msgstr ""
 msgid "GPON downstream transmission"
 msgstr ""
 
+msgid "GPON optical SN allowlist"
+msgstr ""
+
 msgid "GPON PLOAM password"
 msgstr ""
 
@@ -1998,7 +2247,16 @@ msgstr ""
 msgid "High RX power"
 msgstr ""
 
+msgid "HL202 private authentication (ME 65530)"
+msgstr ""
+
 msgid "HL202 report extension"
+msgstr ""
+
+msgid "HM2004 FPGA firmware"
+msgstr ""
+
+msgid "HM2004 FPGA firmware status was not loaded."
 msgstr ""
 
 msgid "HM2004-DU Factory Tool"
@@ -2033,11 +2291,6 @@ msgid "Identity age"
 msgstr ""
 
 msgid "Identity current"
-msgstr ""
-
-msgid ""
-"Identity information is read-only and limited to fields provided by fttrctl "
-"status."
 msgstr ""
 
 msgid "Identity read errors"
@@ -2115,6 +2368,16 @@ msgid ""
 msgstr ""
 
 msgid "Inspect source report (read-only)"
+msgstr ""
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports logical password "
+"authentication."
+msgstr ""
+
+msgid ""
+"Inspect the ONU MIB and verify this firmware supports the selected "
+"authentication backend."
 msgstr ""
 
 msgid "Installs / Deletes / Rejected"
@@ -2699,6 +2962,9 @@ msgstr ""
 msgid "Next self-healing retry in %d seconds"
 msgstr ""
 
+msgid "Next step"
+msgstr ""
+
 msgid "nftables redirect rules"
 msgstr ""
 
@@ -2714,6 +2980,12 @@ msgid "No bound hardware flows in this snapshot."
 msgstr ""
 
 msgid "No calibration parameters are available to inspect."
+msgstr ""
+
+msgid "No complete OpenWrt OMCI template is assigned to the selected device."
+msgstr ""
+
+msgid "No configured device matches the selected target."
 msgstr ""
 
 msgid ""
@@ -2868,6 +3140,12 @@ msgid "Not required"
 msgstr ""
 
 msgid "Not selected for bridging"
+msgstr ""
+
+msgid "not sent"
+msgstr ""
+
+msgid "Not sent."
 msgstr ""
 
 msgid "Not started"
@@ -3121,6 +3399,12 @@ msgstr ""
 msgid "OpenWrt OMCI bearers"
 msgstr ""
 
+msgid "OpenWrt OMCI management is disabled for the selected device."
+msgstr ""
+
+msgid "OpenWrt OMCI requires full-device synchronization."
+msgstr ""
+
 msgid ""
 "OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
 "management packages for RTL9617C."
@@ -3142,6 +3426,9 @@ msgid "Optical calibration is not supported by the selected platform."
 msgstr ""
 
 msgid "Optical controller master switch"
+msgstr ""
+
+msgid "Optical identity for this registration is unavailable."
 msgstr ""
 
 msgid "Optical module"
@@ -3214,6 +3501,9 @@ msgid ""
 "auto-detected from the interface if omitted."
 msgstr ""
 
+msgid "Ordered WAN reconciliation requires full-device synchronization."
+msgstr ""
+
 msgid "Original ACS target"
 msgstr ""
 
@@ -3266,6 +3556,9 @@ msgid "Password"
 msgstr ""
 
 msgid "Password accepted and saved; web login permission is not verified."
+msgstr ""
+
+msgid "Password must be 128 bytes or fewer."
 msgstr ""
 
 msgid "Password must be 8–63 bytes."
@@ -3348,7 +3641,7 @@ msgstr ""
 msgid "PON bytes sent"
 msgstr ""
 
-msgid "PON downstream speed"
+msgid "PON downstream speed (raw)"
 msgstr ""
 
 msgid "PON mode"
@@ -3360,7 +3653,7 @@ msgstr ""
 msgid "PON packets sent"
 msgstr ""
 
-msgid "PON upstream speed"
+msgid "PON upstream speed (raw)"
 msgstr ""
 
 msgid "PONWrt Firmware"
@@ -3454,6 +3747,9 @@ msgid "Publication"
 msgstr ""
 
 msgid "Query live SmartLink data"
+msgstr ""
+
+msgid "Query live SmartLink data first."
 msgstr ""
 
 msgid "Querying live SmartLink data…"
@@ -3567,6 +3863,9 @@ msgid ""
 "the saved optical settings. The factory partition is never written."
 msgstr ""
 
+msgid "Reason"
+msgstr ""
+
 msgid "Reason / desired changes"
 msgstr ""
 
@@ -3677,10 +3976,22 @@ msgstr ""
 msgid "Registration token"
 msgstr ""
 
+msgid "rejected"
+msgstr ""
+
+msgid "Rejected"
+msgstr ""
+
 msgid "Relationship"
 msgstr ""
 
 msgid "Reload"
+msgstr ""
+
+msgid "Remote access"
+msgstr ""
+
+msgid "Remote access service"
 msgstr ""
 
 msgid "Remote execution"
@@ -3722,6 +4033,9 @@ msgid "Request failed"
 msgstr ""
 
 msgid "Request ID"
+msgstr ""
+
+msgid "Requested remote access state"
 msgstr ""
 
 msgid ""
@@ -3781,6 +4095,9 @@ msgid "Retrying identity"
 msgstr ""
 
 msgid "Reveal password"
+msgstr ""
+
+msgid "Reveal/hide password"
 msgstr ""
 
 msgid "Review and repair configuration"
@@ -3966,6 +4283,9 @@ msgstr ""
 msgid "Select a wireless band."
 msgstr ""
 
+msgid "Select action"
+msgstr ""
+
 msgid "Select an existing group."
 msgstr ""
 
@@ -3997,6 +4317,9 @@ msgid ""
 "including when business provisioning is disabled or uses MQTT."
 msgstr ""
 
+msgid "Select service"
+msgstr ""
+
 msgid "Select SSIDs belonging to this network's template."
 msgstr ""
 
@@ -4025,7 +4348,16 @@ msgstr ""
 msgid "Self-heal / retry"
 msgstr ""
 
+msgid "Send remote access request"
+msgstr ""
+
 msgid "Sending Connection Request…"
+msgstr ""
+
+msgid "Sending remote access request…"
+msgstr ""
+
+msgid "Sending Web password sync requests…"
 msgstr ""
 
 msgid "Server leaf certificate (DER)"
@@ -4075,6 +4407,16 @@ msgid ""
 "output can contain secrets."
 msgstr ""
 
+msgid ""
+"Shorten the configured logical password to fit this device's authentication "
+"backend limit."
+msgstr ""
+
+msgid ""
+"Shorten the configured LOID to fit this device's authentication backend "
+"limit."
+msgstr ""
+
 msgid "Simulated telemetry readings"
 msgstr ""
 
@@ -4102,6 +4444,9 @@ msgstr ""
 msgid ""
 "SmartLink session is not online. Live capability queries are unavailable "
 "until the link is established."
+msgstr ""
+
+msgid "SmartLink session is offline."
 msgstr ""
 
 msgid "SmartLink transport"
@@ -4148,7 +4493,13 @@ msgstr ""
 msgid "Source for the next apply / enable:"
 msgstr ""
 
+msgid "Source IPv4 address"
+msgstr ""
+
 msgid "Source member"
+msgstr ""
+
+msgid "Source selection saved; no FPGA programming was started."
 msgstr ""
 
 msgid ""
@@ -4201,6 +4552,9 @@ msgid "Standard %s bytes"
 msgstr ""
 
 msgid "Standard capability"
+msgstr ""
+
+msgid "Standard OMCI ONU-G (ME 256)"
 msgstr ""
 
 msgid "Start sampling"
@@ -4419,6 +4773,14 @@ msgstr ""
 msgid "Text omitted at the shared byte limit."
 msgstr ""
 
+msgid ""
+"The ACS backend is not compiled in this build. Select an available "
+"per-device backend."
+msgstr ""
+
+msgid "The authentication exchange failed for an unspecified transport reason."
+msgstr ""
+
 msgid "The calibration profile changed. Reload this page."
 msgstr ""
 
@@ -4427,10 +4789,20 @@ msgid ""
 "This check does not include the page draft."
 msgstr ""
 
+msgid ""
+"The configured serial-number allowlist changed and invalidated the previous "
+"authorization."
+msgstr ""
+
 msgid "The Connection Request HTTP response exceeded the size limit."
 msgstr ""
 
 msgid "The continuation is no longer valid. Refresh the topology."
+msgstr ""
+
+msgid ""
+"The device adapter selection changed and the previous authorization was "
+"invalidated."
 msgstr ""
 
 msgid ""
@@ -4466,6 +4838,14 @@ msgid "The FTTR backend accepted the current draft. No configuration was saved."
 msgstr ""
 
 msgid ""
+"The GPON PLOAM password reported by the ONU does not match the configured "
+"value."
+msgstr ""
+
+msgid "The GPON PLOAM password request channel is unavailable."
+msgstr ""
+
+msgid ""
 "The group determines the device's template. Only OpenWrt OMCI devices may "
 "have no group; without a group there is no template target."
 msgstr ""
@@ -4473,6 +4853,23 @@ msgstr ""
 msgid ""
 "The local ACS binds to this address. The child ACS URL is generated from "
 "this address, the ACS port and CWMP path."
+msgstr ""
+
+msgid "The OMCI management channel is currently unavailable."
+msgstr ""
+
+msgid "The ONU did not report an authorized status on readback."
+msgstr ""
+
+msgid "The ONU registration changed and the previous authorization was invalidated."
+msgstr ""
+
+msgid "The ONU-reported LOID does not match the configured LOID."
+msgstr ""
+
+msgid ""
+"The ONU-reported OMCI logical password does not match the configured "
+"password."
 msgstr ""
 
 msgid ""
@@ -4497,7 +4894,13 @@ msgid ""
 "first."
 msgstr ""
 
+msgid "The requested synchronization operation is unknown."
+msgstr ""
+
 msgid "The response belongs to another snapshot. Refresh the topology."
+msgstr ""
+
+msgid "The selected device already has an active synchronization operation."
 msgstr ""
 
 msgid "The selected node is no longer present."
@@ -4507,6 +4910,12 @@ msgid "The selected platform does not expose this ONU-ID as an available interfa
 msgstr ""
 
 msgid "The selected version was applied by the optical owner."
+msgstr ""
+
+msgid "The synchronization request could not be completed."
+msgstr ""
+
+msgid "The synchronization request is invalid."
 msgstr ""
 
 msgid ""
@@ -4542,6 +4951,9 @@ msgstr ""
 msgid "This object was not observed in the current snapshot."
 msgstr ""
 
+msgid "This ONU serial number is not in the configured allowlist."
+msgstr ""
+
 msgid "This operation is not supported by the selected platform."
 msgstr ""
 
@@ -4573,6 +4985,9 @@ msgid ""
 "the template."
 msgstr ""
 
+msgid "This will program the FPGA using the currently configured source."
+msgstr ""
+
 msgid "This will reboot the ONU and interrupt all services using it."
 msgstr ""
 
@@ -4583,6 +4998,15 @@ msgid "Threshold ≤ %s °C"
 msgstr ""
 
 msgid "Tianyi TYFZA1 factory optical calibration"
+msgstr ""
+
+msgid "Timed out waiting for the GPON PLOAM password response."
+msgstr ""
+
+msgid "Timed out while reading the LOID attribute over OMCI."
+msgstr ""
+
+msgid "Timed out while reading the OMCI logical password attribute."
 msgstr ""
 
 msgid "Timeout"
@@ -4725,6 +5149,12 @@ msgid ""
 "integrity."
 msgstr ""
 
+msgid "Unable to read FPGA firmware status."
+msgstr ""
+
+msgid "Unable to save FPGA firmware source."
+msgstr ""
+
 msgid "unavailable"
 msgstr ""
 
@@ -4741,6 +5171,9 @@ msgid "Unexpected MIB response"
 msgstr ""
 
 msgid "UNI port status"
+msgstr ""
+
+msgid "unknown"
 msgstr ""
 
 msgid "Unknown"
@@ -4777,6 +5210,9 @@ msgid "Up"
 msgstr ""
 
 msgid "Update calibration file"
+msgstr ""
+
+msgid "Update Web management password"
 msgstr ""
 
 msgid "Uplink PHY rate"
@@ -4899,6 +5335,14 @@ msgstr ""
 msgid "Verified"
 msgstr ""
 
+msgid ""
+"Verify the device serial number is configured and wait for "
+"re-authentication."
+msgstr ""
+
+msgid "Verify the ONU firmware authentication behavior and check device details."
+msgstr ""
+
 msgid "Verifying"
 msgstr ""
 
@@ -4945,6 +5389,30 @@ msgid "Voltage"
 msgstr ""
 
 msgid "VPORT"
+msgstr ""
+
+msgid "Wait for authentication to complete, then retry synchronization."
+msgstr ""
+
+msgid ""
+"Wait for the controller to issue a new skipped grant for the current "
+"registration."
+msgstr ""
+
+msgid ""
+"Wait for the device to re-authenticate with the selected adapter, then "
+"retry."
+msgstr ""
+
+msgid "Wait for the device to re-authenticate with the updated policy, then retry."
+msgstr ""
+
+msgid "Wait for the new registration to re-authenticate, then retry."
+msgstr ""
+
+msgid ""
+"Wait for the sub-gateway to finish optical discovery and confirm its serial "
+"number."
 msgstr ""
 
 msgid "Waiting"
@@ -5037,6 +5505,9 @@ msgid "WAN verifying"
 msgstr ""
 
 msgid "warning(s)"
+msgstr ""
+
+msgid "Web management password"
 msgstr ""
 
 msgid "Weight"

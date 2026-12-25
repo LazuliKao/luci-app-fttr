@@ -187,10 +187,12 @@ export type NpuEnginePath = "npu_attached" | "cpu_direct";
 export type NpuSetReply = { "status": "success", enabled: boolean, } | { "status": "error", error: string, };
 export type NpuSetRequest = { enabled: boolean, bridge: string, wan_upstream: boolean, wan_downstream: boolean, onu_bridge: boolean, };
 export type NpuStatus = { sampled_at_ms: number, errors: Array<string>, config_valid: boolean, engine_valid: boolean, mask_valid: boolean, routed_mask_valid: boolean, debug_valid: boolean, flows_valid: boolean, entries_valid: boolean, counters_valid: boolean, hooks_valid: boolean, total_packets_exact: string, total_bytes_exact: string, supported: boolean, engine_attached: boolean, engine_path?: NpuEnginePath, bridge_offload_enabled: boolean, wan_upstream: boolean, wan_downstream: boolean, onu_bridge: boolean, bridge_offload_mask: number, routed_offload_mask: number, bridge_offload_debug: boolean, bridge: string, active_ports: Array<string>, fw4_hooks_ready: boolean, total_entries: number, bound_entries: number, bound_ipv4_entries: number, bound_ipv6_entries: number, total_packets: number, total_bytes: number, bound_flows: Array<PpeFlowEntry>, admission_model?: NpuAdmissionModel, direction_mask: number, direction_mask_valid: boolean, };
+export type OmciAuthBackend = "onu_g" | "hl202_private" | "gpon_sn" | "gpon_ploam";
 export type OmciAuthMode = "disabled" | "sn" | "loid" | "loid_password" | "ploam_password" | "sn_ploam_password";
+export type OmciAuthReason = "not_started" | "in_progress" | "identity_unavailable" | "registration_changed" | "policy_changed" | "adapter_changed" | "sn_allowlist_changed" | "revocation_failed" | "sn_not_configured" | "loid_exceeds_backend_width" | "password_exceeds_backend_width" | "loid_mismatch" | "password_mismatch" | "ploam_password_mismatch" | "channel_unavailable" | "channel_recovery_failed" | "loid_read_timeout" | "loid_read_failed" | "password_read_timeout" | "password_read_failed" | "status_notify_failed" | "status_readback_failed" | "status_readback_mismatch" | "ploam_timeout" | "ploam_unavailable" | "exchange_failed" | "unknown";
 export type OmciAuthSource = "global" | "device";
 export type OmciAuthState = "pending" | "checking" | "verified" | "skipped" | "denied" | "error";
-export type OmciAuthStatus = { mode: OmciAuthMode, source: OmciAuthSource, state: OmciAuthState, backend: string | null,
+export type OmciAuthStatus = { mode: OmciAuthMode, source: OmciAuthSource, state: OmciAuthState, backend: string | null, backend_kind?: OmciAuthBackend, reason?: OmciAuthReason, loid_width?: number, password_width?: number,
 /**
  * Actual ONU-reported credentials, never the configured comparison values.
  */
@@ -264,13 +266,16 @@ export type SubGatewayWebPasswordResult = { iterate_code: SubGatewayRemoteAccess
 export type SubGatewayWlanSlot = { wl_inst: number | null, status: string | null, ssid_length: number | null, has_bssid: boolean, };
 export type SwitchPortStatus = { port: number, interface: string, carrier: boolean, status: string, onu_id?: number, onu_sn?: string, link_state: string, reserved_sn?: string, };
 export type SyncAction = "plan" | "apply" | "management_plan" | "management_apply" | "reset_state" | "reconcile" | "retry";
+export type SyncBlockedDevice = { device: string, name?: string, optical_sn: string, omci_auth: OmciAuthStatus, };
 export type SyncChange = { name: string, desired: string, };
+export type SyncErrorCode = "invalid_request" | "unknown_operation" | "management_network_unconfigured" | "recovery_storage_unavailable" | "config_reload_pending" | "provisioning_disabled" | "device_provisioning_disabled" | "openwrt_full_sync_required" | "wan_full_sync_required" | "no_matching_device" | "openwrt_template_missing" | "openwrt_management_disabled" | "acs_backend_unavailable" | "device_reset_pending" | "omci_auth_not_authorized" | "management_network_required" | "operation_active" | "unresolved_prior_write" | "write_admission_failed" | "unknown";
+export type SyncErrorReply = { error: string, code: SyncErrorCode, detail?: string, blocked_devices?: Array<SyncBlockedDevice>, };
 export type SyncGroup = { id: string, name: string | null, template: string, };
 export type SyncItem = { id: string, name?: string | null, kind: SyncItemKind, service_type: string, state: string, reason?: string, revision?: string, current_revision?: boolean, management_fresh?: boolean, operation_id?: number, task_id?: number | null, updated_at?: number, changes?: Array<SyncChange>, };
 export type SyncItemKind = "device_service" | "ssid" | "port_binding" | "wan_activation";
 export type SyncMethod = "diff";
 export type SyncMode = "auto" | "manual";
-export type SyncReply = { operation_ids: Array<number>, revision: string, } | { started: true, mode: OperationMode, } | { reset: true, device: string, } | { operation_ids: Array<number>, mode: OperationMode, reconcile?: boolean, retry?: boolean, } | CommandError;
+export type SyncReply = { operation_ids: Array<number>, revision: string, } | { started: true, mode: OperationMode, } | { reset: true, device: string, } | { operation_ids: Array<number>, mode: OperationMode, reconcile?: boolean, retry?: boolean, } | SyncErrorReply | CommandError;
 export type SyncRequest = { action: SyncAction, target: string, management?: boolean, item?: string, };
 export type SyncStatusReply = { enabled: boolean, mode: SyncMode, method: SyncMethod, revision: string, triggers: Array<string>, interval_minutes: number, error: string | null, devices: Array<DeviceSync>, management_network: ManagementNetwork, omci_management: OmciManagement, groups: Array<SyncGroup>, pending_devices: Array<string>, onu_pins?: { [key in string]: number }, config_error?: string | null, config_load?: ConfigLoadStatus, mqtt_bridge?: MqttBridgeStatus, acs_bridge?: AcsBridgeStatus, smartlink?: SmartLinkStatus | null, };
 export type TelemetryGatewayInfo = { id: string, last_seen_sec_ago: number, last_payload_bytes: number, };

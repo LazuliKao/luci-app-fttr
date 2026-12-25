@@ -133,3 +133,28 @@ test("ONU details distinguish a denied PLOAM response from an absent response an
 	showOnuDetails({ ...onu, omci_auth: OmciAuthStatusSchema.parse({ ...status, state: "error" }) });
 	assert.equal(ploam()?.all("td")[0]?.textContent, "Not received");
 });
+
+test("ONU details show localized diagnostic reason and HL202 private backend label", async () => {
+	const getModal = modalFixture();
+	const { showOnuDetails } = await import("../src/view/components/onu-details");
+	const onu = { onu_id: 2, serial_number: "TEST00000002", state: "o5_operation", model: "HL202-DU-C" } as SubGateway;
+	showOnuDetails({
+		...onu,
+		omci_auth: OmciAuthStatusSchema.parse({
+			mode: "loid_password",
+			source: "global",
+			state: "error",
+			backend: "hl202-private",
+			backend_kind: "hl202_private",
+			reason: "loid_read_timeout",
+			loid_width: 10,
+			password_width: 10,
+			reported_loid: null,
+			reported_password: null,
+		}),
+	});
+	const modal = getModal();
+	assert.match(modal.textContent, /HL202 private authentication \(ME 65530\)/);
+	assert.match(modal.textContent, /Timed out while reading the LOID attribute over OMCI/);
+	assert.match(modal.textContent, /Next step/);
+});

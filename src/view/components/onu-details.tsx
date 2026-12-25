@@ -28,6 +28,7 @@ import {
 } from "./badge";
 import badgeCss from "./badge.scss?inline";
 import { formatOffload, formatPower, formatUptime, hasOffloadData, isSubGatewayRxHigh, text } from "./formatters";
+import { describeOmciAuthReason, formatOmciAuthBackend } from "./omci-auth-diagnostic";
 import onuDetailsCss from "./onu-details.scss?inline";
 import { createTabMenu } from "./tabs";
 import { ViewStyle } from "./view-style";
@@ -480,65 +481,60 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 			],
 		},
 		...(initial.omci_auth
-			? [
-					{
-						title: _("ONU authentication"),
-						rows: [
-							[_("State"), <OmciAuthStateBadge state={initial.omci_auth.state} />],
-							[
-								_("Mode"),
-								<Badge
-									tone={initial.omci_auth.mode === "disabled" ? "neutral" : "info"}
-									title={initial.omci_auth.mode}
-								>
-									{OMCI_AUTH_MODE_LABELS[initial.omci_auth.mode]}
-								</Badge>,
-							],
-							[
-								_("Source"),
-								<Badge
-									tone={initial.omci_auth.source === "device" ? "info" : "neutral"}
-									title={initial.omci_auth.source}
-								>
-									{OMCI_AUTH_SOURCE_LABELS[initial.omci_auth.source]}
-								</Badge>,
-							],
-							...(initial.omci_auth.backend
-								? ([[_("Backend"), <code style="font-size:90%">{initial.omci_auth.backend}</code>]] as [
-										string,
-										DetailRowValue,
-									][])
-								: []),
-							[
-								_("ONU-reported LOID"),
-								initial.omci_auth.reported_loid == null ? (
-									_("Not read")
-								) : (
-									<code style="font-size:90%;white-space:pre-wrap">
-										{initial.omci_auth.reported_loid}
-									</code>
-								),
-							],
-							[
-								_("ONU-reported OMCI password"),
-								reportedPassword(initial.omci_auth.reported_password, _("Not read")),
-							],
-							...(initial.omci_auth.mode === "ploam_password" ||
-							initial.omci_auth.mode === "sn_ploam_password" ||
-							initial.omci_auth.reported_ploam_password_hex != null
-								? [
-										[
-											_("ONU-reported GPON PLOAM password (hex)"),
-											reportedPassword(
-												initial.omci_auth.reported_ploam_password_hex,
-												_("Not received"),
-											),
-										],
-									]
-								: []),
-						] as [string, DetailRowValue][],
-					},
-				]
+			? (() => {
+					const auth = initial.omci_auth;
+					const diagnosis = describeOmciAuthReason(auth);
+					const backendLabel = formatOmciAuthBackend(auth);
+					return [
+						{
+							title: _("ONU authentication"),
+							rows: [
+								[_("State"), <OmciAuthStateBadge state={auth.state} />],
+								[
+									_("Mode"),
+									<Badge tone={auth.mode === "disabled" ? "neutral" : "info"} title={auth.mode}>
+										{OMCI_AUTH_MODE_LABELS[auth.mode]}
+									</Badge>,
+								],
+								[
+									_("Source"),
+									<Badge tone={auth.source === "device" ? "info" : "neutral"} title={auth.source}>
+										{OMCI_AUTH_SOURCE_LABELS[auth.source]}
+									</Badge>,
+								],
+								...(backendLabel ? ([[_("Backend"), backendLabel]] as [string, DetailRowValue][]) : []),
+								...(diagnosis
+									? ([
+											[_("Reason"), diagnosis.summary],
+											[_("Next step"), diagnosis.nextStep],
+										] as [string, DetailRowValue][])
+									: []),
+								[
+									_("ONU-reported LOID"),
+									auth.reported_loid == null ? (
+										_("Not read")
+									) : (
+										<code style="font-size:90%;white-space:pre-wrap">{auth.reported_loid}</code>
+									),
+								],
+								[
+									_("ONU-reported OMCI password"),
+									reportedPassword(auth.reported_password, _("Not read")),
+								],
+								...(auth.mode === "ploam_password" ||
+								auth.mode === "sn_ploam_password" ||
+								auth.reported_ploam_password_hex != null
+									? [
+											[
+												_("ONU-reported GPON PLOAM password (hex)"),
+												reportedPassword(auth.reported_ploam_password_hex, _("Not received")),
+											],
+										]
+									: []),
+							] as [string, DetailRowValue][],
+						},
+					];
+				})()
 			: []),
 	];
 
