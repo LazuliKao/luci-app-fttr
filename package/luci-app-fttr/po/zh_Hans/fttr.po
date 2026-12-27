@@ -3918,6 +3918,9 @@ msgstr "仅当前身份与注册代次有效的 FiberHome ONU 可重启。"
 msgid "Reboot now"
 msgstr "立即重启"
 
+msgid "Rebooting"
+msgstr "重启中"
+
 msgid "Receive dropped"
 msgstr "接收丢包数"
 

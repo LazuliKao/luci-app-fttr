@@ -376,7 +376,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			modelNode.textContent = text(value.identity?.equipment_id ?? value.model);
 			serialNode.textContent = text(value.serial_number);
 
-			const regSpec = getRegistrationBadgeSpec(value.state);
+			const regSpec = getRegistrationBadgeSpec(value.state, value.business_status.phase);
 			updateBadge(registrationNode, regSpec.tone, regSpec.label, regSpec.title);
 
 			const busSpec = getBusinessBadgeSpec(value.business_status);

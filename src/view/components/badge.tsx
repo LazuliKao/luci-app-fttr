@@ -57,7 +57,10 @@ export const REGISTRATION_STATE_LABELS = {
 	o7_emergency_stop: _("O7 Emergency Stop"),
 };
 
-export function getRegistrationBadgeSpec(state?: string): {
+export function getRegistrationBadgeSpec(
+	state?: string,
+	phase?: BusinessStatus["phase"],
+): {
 	tone: BadgeTone;
 	label: string;
 	title?: string;
@@ -65,9 +68,12 @@ export function getRegistrationBadgeSpec(state?: string): {
 	if (!state) {
 		return { tone: "none", label: "—" };
 	}
+	if (state === "o5_operation" && phase === "offline") {
+		return { tone: "warning", label: _("Offline"), title: state };
+	}
 	if (state === "o5_operation") {
 		return {
-			tone: "success",
+			tone: phase === "rebooting" ? "info" : "success",
 			label: REGISTRATION_STATE_LABELS.o5_operation,
 			title: state,
 		};
@@ -80,8 +86,8 @@ export function getRegistrationBadgeSpec(state?: string): {
 	};
 }
 
-export function RegistrationBadge(props: { state?: string }): HTMLElement {
-	const spec = getRegistrationBadgeSpec(props.state);
+export function RegistrationBadge(props: { state?: string; phase?: BusinessStatus["phase"] }): HTMLElement {
+	const spec = getRegistrationBadgeSpec(props.state, props.phase);
 	return (
 		<Badge tone={spec.tone} title={spec.title}>
 			{spec.label}
@@ -102,13 +108,17 @@ export function getBusinessBadgeSpec(status?: BusinessStatus | null): {
 	const tone: BadgeTone =
 		status.phase === "verified"
 			? "success"
-			: status.error || status.phase === "wan_bootstrap_pending"
+			: status.phase === "offline" || status.phase === "retrying" || status.phase === "wan_bootstrap_pending"
 				? "warning"
-				: "neutral";
+				: status.phase === "rebooting"
+					? "info"
+					: status.error
+						? "warning"
+						: "neutral";
 	return {
 		tone,
 		label: businessText(status),
-		title: status.error || undefined,
+		title: status.phase !== "offline" ? status.error || undefined : undefined,
 	};
 }
 

@@ -49,11 +49,12 @@ export const businessLabels = () =>
 		wan_bootstrap_pending: _("WAN pending"),
 		verified: _("Verified"),
 		retrying: _("Retrying"),
+		rebooting: _("Rebooting"),
 		offline: _("Offline"),
 	}) satisfies Record<BusinessStatus["phase"], string>;
 
 export function businessText(value: BusinessStatus): string {
-	return `${businessLabels()[value.phase]} · ${value.generation}${value.error ? ` · ${value.error}` : ""}`;
+	return businessLabels()[value.phase];
 }
 export function eqdText(value: SubGatewayStatus["equalization_delay_bits"]): string {
 	return value === null ? "—" : `${value} bits`;

@@ -56,18 +56,20 @@ export function nodeTone(node: TopologyNode, snapshot: TopologyReply): Tone {
 	const detail = node.detail;
 	if (detail.kind === "controller") return detail.fpga_status.toLowerCase() === "ready" ? "info" : "warning";
 	if (detail.registration === null) return "neutral";
+	if (detail.business?.phase === "rebooting") return "info";
 	if (detail.registration !== "o5_operation" || detail.business?.error) return "warning";
 	return detail.business?.phase === "verified" ? "success" : "info";
 }
 export function nodeState(node: TopologyNode): string {
 	if (node.detail.kind === "controller") return _("Controller");
 	if (node.detail.registration === null) return _("Binding only");
-	return getRegistrationBadgeSpec(node.detail.registration).label;
+	return getRegistrationBadgeSpec(node.detail.registration, node.detail.business?.phase).label;
 }
 function nodeStateTitle(node: TopologyNode): string | undefined {
 	if (node.detail.kind === "controller") return node.detail.fpga_status;
 	const parts = [node.detail.registration ?? "binding_only"];
-	if (node.detail.business?.error) parts.push(node.detail.business.error);
+	if (node.detail.business?.phase !== "offline" && node.detail.business?.error)
+		parts.push(node.detail.business.error);
 	if (node.detail.binding.pending_restart) parts.push("pending_restart");
 	return parts.join(" · ");
 }
@@ -544,7 +546,9 @@ function nodeDetails(node: TopologyNode, snapshot: TopologyReply, receivedAtMs?:
 				<>
 					{row(
 						_("Registration"),
-						d.registration ? specBadge(getRegistrationBadgeSpec(d.registration)) : badge(_("Binding only")),
+						d.registration
+							? specBadge(getRegistrationBadgeSpec(d.registration, d.business?.phase))
+							: badge(_("Binding only")),
 					)}
 					{row(_("Business"), specBadge(getBusinessBadgeSpec(d.business)))}
 					{row(_("CWMP"), specBadge(getCwmpBadgeSpec(d.management ?? undefined)))}
