@@ -13,6 +13,7 @@ import type {
 	OpticalSettings,
 	PlatformInfoReply,
 	SyncAction,
+	TemperatureCompensationReply,
 } from "../../api/generated/types";
 import { waitForJob } from "../../api/jobs";
 import { applyCalibrationResult, applyFpgaFirmwareResult } from "../../api/validators";
@@ -63,6 +64,8 @@ export const getNpuStatus = async (): Promise<NpuStatus> => getFttrClient().npuS
 export const setNpu = async (request: NpuSetRequest): Promise<NpuReply> => getFttrClient().npuSet(request);
 export const sync = async (action: SyncAction, target: string) => getFttrClient().sync({ action, target });
 export const getCalibrationDetails = async () => getFttrClient().getCalibration();
+export const getTemperatureCompensation = async (): Promise<TemperatureCompensationReply> =>
+	getFttrClient().getTemperatureCompensation();
 function hmCalibration(info: Awaited<ReturnType<typeof getCalibrationDetails>>): CalibrationInfo {
 	if ("factory_table" in info) throw new Error(_("This calibration profile requires the factory-table page."));
 	return info;

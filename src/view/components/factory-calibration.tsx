@@ -16,10 +16,20 @@ function tyfza1ChipLabel(chipId: number | null): string {
 	return hex;
 }
 
-/** AN4475-G2 / TYFZA1 opaque factory table, deliberately independent of HM2004's editor. */
+function zteChipLabel(chipId: number | null): string {
+	if (chipId === null) return "—";
+	const hex = `0x${chipId.toString(16)}`;
+	if (chipId === 0x55) return `UX3326 (${hex})`;
+	return hex;
+}
+
+/** Native opaque factory table (AN4475-G2 / TYFZA1 / ZTE G7615AV5), independent of HM2004's editor. */
 export function renderFactoryCalibration(initial: NativeCalibrationInfo, platform?: PlatformInfoReply): HTMLElement {
 	const isTyfza1 =
-		platform?.platform_id === "tianyi-tyfza1" || initial.factory_table.source === "nvmem:bosa_olt_calibration";
+		platform?.platform_id === "tianyi-tyfza1" ||
+		initial.profile === "gn25l99_factory" ||
+		initial.factory_table.source === "nvmem:bosa_olt_calibration";
+	const isZte = platform?.platform_id === "zte-g7615av5" || initial.profile === "ux3326_zte_factory";
 	let info = initial;
 	let busy = false;
 	let message = "";
@@ -45,7 +55,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 				if (outcome && !outcome.ok) throw new Error(`${String(outcome.error)}; ${String(error)}`);
 				throw error;
 			});
-			if (!("factory_table" in next) || next.profile !== "ux3326s_factory") {
+			if (!("factory_table" in next) || next.profile !== initial.profile) {
 				throw new Error(_("The calibration profile changed. Reload this page."));
 			}
 			info = next;
@@ -75,23 +85,33 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 			<PageHeader title={_("Optical calibration")} />,
 			<div class="cbi-section">
 				<h3>
-					{isTyfza1
-						? _("Tianyi TYFZA1 factory optical calibration")
-						: _("AN4475-G2 factory optical calibration")}
+					{isZte
+						? _("ZTE G7615AV5 factory optical calibration (read-only)")
+						: isTyfza1
+							? _("Tianyi TYFZA1 factory optical calibration")
+							: _("AN4475-G2 factory optical calibration")}
 				</h3>
 				<p class="cbi-section-descr">
-					{isTyfza1
+					{isZte
 						? _(
-								"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+								"G7615AV5 inspects the per-unit bob_ux3326.bin record from the OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
 							)
-						: _(
-								"UX3326S1 uses this device's original factory table. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
-							)}
+						: isTyfza1
+							? _(
+									"TYFZA1 uses this device's original factory BOSA calibration table (GN25L99 / UX3326S / TSO40201). HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+								)
+							: _(
+									"UX3326S1 uses this device's original factory table. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+								)}
 				</p>
 				<p class="cbi-section-descr">
-					{_(
-						"Reapplying temporarily stops ONU service, disables downstream transmission, verifies the live chip signature, writes the factory sequence and restores the saved optical settings. The factory partition is never written.",
-					)}
+					{isZte
+						? _(
+								"Calibration writes and reapplication remain disabled on G7615AV5. Live DDM telemetry currently uses the verified OEM default scaling coefficients on the Status and Hardware pages.",
+							)
+						: _(
+								"Reapplying temporarily stops ONU service, disables downstream transmission, verifies the live chip signature, writes the factory sequence and restores the saved optical settings. The factory partition is never written.",
+							)}
 				</p>
 				<div class="table-wrapper">
 					<table class="table cbi-section-table">
@@ -112,9 +132,11 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 							</tr>
 							<tr>
 								<td>
-									{isTyfza1
-										? _("Header, XOR checksum and chip discriminator")
-										: _("Header, payload CRC and chip discriminator")}
+									{isZte
+										? _("1344-byte record and trailing IEEE CRC-32")
+										: isTyfza1
+											? _("Header, XOR checksum and chip discriminator")
+											: _("Header, payload CRC and chip discriminator")}
 								</td>
 								<td>
 									<span
@@ -127,11 +149,13 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 							<tr>
 								<td>{_("Chip discriminator")}</td>
 								<td>
-									{isTyfza1
-										? tyfza1ChipLabel(table.chip_id)
-										: table.chip_id === null
-											? "—"
-											: `0x${table.chip_id.toString(16)}`}
+									{isZte
+										? zteChipLabel(table.chip_id)
+										: isTyfza1
+											? tyfza1ChipLabel(table.chip_id)
+											: table.chip_id === null
+												? "—"
+												: `0x${table.chip_id.toString(16)}`}
 								</td>
 							</tr>
 							<tr>
@@ -176,13 +200,17 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 					</table>
 				</div>
 				<p class="cbi-section-descr" style="margin-top:12px">
-					{isTyfza1
+					{isZte
 						? _(
-								"Application confirms the live BOSA chip signature and checked I2C write sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias current and TX power) is shown on the Status and Hardware pages.",
+								"Read-only inspection confirms the OEM flash record integrity (CRC-32 and SHA-256). The backend does not write to UX3326 over I2C or modify flash partitions.",
 							)
-						: _(
-								"Application confirms the checked I2C sequence, not full register readback, measured optical power or HM2004 temperature compensation. Unverified live measurements remain unavailable.",
-							)}
+						: isTyfza1
+							? _(
+									"Application confirms the live BOSA chip signature and checked I2C write sequence. Calibrated live DDMI telemetry (temperature, supply voltage, bias current and TX power) is shown on the Status and Hardware pages.",
+								)
+							: _(
+									"Application confirms the checked I2C sequence, not full register readback, measured optical power or HM2004 temperature compensation. Unverified live measurements remain unavailable.",
+								)}
 				</p>
 				{(table.error || applied.error) && <p class="alert-message warning">{table.error || applied.error}</p>}
 				{message && <p class={`alert-message ${failed ? "warning" : "success"}`}>{message}</p>}

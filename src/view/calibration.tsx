@@ -1256,12 +1256,18 @@ function renderCalibrationPage(currentInfo: CalibrationInfo, firmwareInfo: FpgaF
 	return root;
 }
 
+function isFactoryCalibrationProfile(profile: PlatformInfoReply["operations"]["calibration_profile"]): boolean {
+	return profile === "ux3326s_factory" || profile === "gn25l99_factory" || profile === "ux3326_zte_factory";
+}
+
 async function loadCalibrationForPlatform(platform: PlatformInfoReply): Promise<CalibrationInfoReply | null> {
 	const profile = platform.operations.calibration_profile;
-	if (profile !== "ux3326" && profile !== "ux3326s_factory") return null;
+	if (profile !== "ux3326" && !isFactoryCalibrationProfile(profile)) return null;
 	const info = await getCalibrationDetails();
 	if (
-		profile === "ux3326s_factory" ? !("factory_table" in info) || info.profile !== profile : "factory_table" in info
+		isFactoryCalibrationProfile(profile)
+			? !("factory_table" in info) || info.profile !== profile
+			: "factory_table" in info
 	) {
 		throw new Error(_("The calibration profile changed. Reload this page."));
 	}

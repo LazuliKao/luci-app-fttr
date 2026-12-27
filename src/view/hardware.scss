@@ -13,6 +13,15 @@
 		@include fttr-card(14px 16px);
 	}
 
+	.fttr-temp-comp-card {
+		margin-top: 14px;
+	}
+
+	.fttr-temp-comp-table-wrap {
+		margin-top: 10px;
+		overflow-x: auto;
+	}
+
 	.fttr-kv-row {
 		@include fttr-kv-row;
 

@@ -61,6 +61,74 @@ test("controller identity and optical PHY survive unsupported advanced diagnosti
 	assert.match(live, /24\.212 mA/);
 	assert.match(live, /1\.234 dBm/);
 	assert.doesNotMatch(live, /CDR lock/);
+	assert.doesNotMatch(live, /Temperature compensation/);
+
+	const tempComp = {
+		supported: true,
+		status: {
+			enabled: true,
+			reason: "updated",
+			calibration_sha256: "deadbeef",
+			raw_temperature: 0x5240,
+			table_index: 44,
+			target_code: null,
+			last_check_unix: 1700000000,
+			last_write_unix: 1700000000,
+			error: null,
+			channels: [
+				{
+					channel: "bias",
+					enabled: false,
+					reg_base: 0x04,
+					target_code: null,
+					current_code: null,
+					in_sync: null,
+					last_write_unix: null,
+					error: null,
+				},
+				{
+					channel: "mod",
+					enabled: true,
+					reg_base: 0x06,
+					target_code: 264,
+					current_code: 264,
+					in_sync: true,
+					last_write_unix: 1700000000,
+					error: null,
+				},
+				{
+					channel: "apd",
+					enabled: true,
+					reg_base: 0x1e,
+					target_code: 269,
+					current_code: 269,
+					in_sync: true,
+					last_write_unix: 1700000000,
+					error: null,
+				},
+				{
+					channel: "apc",
+					enabled: false,
+					reg_base: 0x08,
+					target_code: null,
+					current_code: null,
+					in_sync: null,
+					last_write_unix: null,
+					error: null,
+				},
+			],
+		},
+	};
+	const unsupported = (createControllerPanel(status, platform, { supported: false }) as unknown as TestNode)
+		.textContent;
+	assert.doesNotMatch(unsupported, /Temperature compensation/);
+	const withTc = (createControllerPanel(status, platform, tempComp) as unknown as TestNode).textContent;
+	assert.match(withTc, /Temperature compensation/);
+	assert.match(withTc, /44 \(0x5240\)/);
+	assert.match(withTc, /0x06\/0x07/);
+	assert.match(withTc, /0x1e\/0x1f/);
+	assert.match(withTc, /264/);
+	assert.match(withTc, /269/);
 });
 
 test("sub-gateway optical RX power > -3 dBm triggers threshold warning", async () => {

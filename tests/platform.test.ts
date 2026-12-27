@@ -22,6 +22,8 @@ const sparsePlatform: PlatformInfoReply = {
 		npu_offload: false,
 		omci_mib: true,
 		downstream_fec: false,
+		onu_pinning: false,
+		onu_reboot: false,
 	},
 };
 

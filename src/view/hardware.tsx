@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { PlatformInfoReply } from "../api/generated/types";
+import type {
+	PlatformInfoReply,
+	TemperatureCompensationReply,
+	TemperatureCompensationStatus,
+} from "../api/generated/types";
 import { isPageHidden } from "../visibility";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { createFecMonitor } from "./components/fec-monitor";
 import {
 	formatAge,
+	formatDate,
 	formatFirmware,
 	formatPower,
 	formatSubGatewayRxWarning,
@@ -20,7 +25,7 @@ import { capturePanelState } from "./components/panel-state";
 import { createRtl9617cOffloadPanel } from "./components/rtl9617c-offload";
 import { createTabMenu } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
-import { getPlatformInfo, getStatus } from "./contracts/api";
+import { getPlatformInfo, getStatus, getTemperatureCompensation } from "./contracts/api";
 import { eqdText, type FttrStatus as FttrHardwareStatus, type SubGateway } from "./contracts/status";
 import hardwareCss from "./hardware.scss?inline";
 import tokensCss from "./styles/tokens.scss?inline";
@@ -50,7 +55,148 @@ function renderStateBadge(stateVal?: string): HTMLElement {
 	);
 }
 
-export function createControllerPanel(status: FttrHardwareStatus, platform: PlatformInfoReply): HTMLElement {
+function formatTempCompReason(reason: string): string {
+	switch (reason) {
+		case "updated":
+			return _("Updated");
+		case "unchanged":
+			return _("In sync");
+		case "awaiting_first_check":
+			return _("Awaiting first check");
+		case "table_disabled":
+			return _("Disabled by calibration");
+		case "owner_not_enabled":
+			return _("Standby");
+		case "no_valid_factory_table":
+			return _("No valid calibration table");
+		case "adc_read_failed":
+			return _("Temperature read failed");
+		case "code_read_failed":
+			return _("Register read failed");
+		case "write_failed":
+		case "write_failed_retry":
+			return _("Write failed (retrying)");
+		case "temperature_index_out_of_range":
+			return _("Temperature out of range");
+		case "invalid_temperature":
+			return _("Invalid temperature");
+		default:
+			return reason || "—";
+	}
+}
+
+function formatRegPair(regBase: number): string {
+	const hex = (v: number) => `0x${(v & 0xff).toString(16).padStart(2, "0")}`;
+	return `${hex(regBase)}/${hex(regBase + 1)}`;
+}
+
+function createTempCompCard(tc: TemperatureCompensationStatus): HTMLElement {
+	const badgeClass = tc.error ? "fttr-badge-danger" : tc.enabled ? "fttr-badge-success" : "fttr-badge-neutral";
+	const indexText =
+		tc.table_index == null
+			? "—"
+			: tc.raw_temperature == null
+				? String(tc.table_index)
+				: `${tc.table_index} (0x${tc.raw_temperature.toString(16).padStart(4, "0")})`;
+	const channels = tc.channels ?? [];
+
+	return (
+		<div class="fttr-card fttr-temp-comp-card">
+			<div class="fttr-card-header" style="margin-bottom:8px">
+				<h4 style="margin:0;font-size:95%">{_("Temperature compensation")}</h4>
+				<span class={`fttr-badge ${badgeClass}`} title={tc.reason}>
+					{formatTempCompReason(tc.reason)}
+				</span>
+			</div>
+			<div class="fttr-grid-3">
+				<div class="fttr-kv-row">
+					<span class="fttr-kv-label">{_("LUT index")}</span>
+					<code>{indexText}</code>
+				</div>
+				{!channels.length ? (
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Target code")}</span>
+						<code>{tc.target_code == null ? "—" : String(tc.target_code)}</code>
+					</div>
+				) : null}
+				<div class="fttr-kv-row">
+					<span class="fttr-kv-label">{_("Last check")}</span>
+					<span>{formatDate(tc.last_check_unix)}</span>
+				</div>
+				<div class="fttr-kv-row">
+					<span class="fttr-kv-label">{_("Last write")}</span>
+					<span>{formatDate(tc.last_write_unix)}</span>
+				</div>
+			</div>
+			{tc.error ? <p class="alert-message warning">{tc.error}</p> : null}
+			{channels.length ? (
+				<div class="table-wrapper fttr-temp-comp-table-wrap">
+					<table class="table cbi-section-table">
+						<thead>
+							<tr class="tr table-titles">
+								<th class="th">{_("Channel")}</th>
+								<th class="th">{_("Registers")}</th>
+								<th class="th">{_("Status")}</th>
+								<th class="th">{_("Target")}</th>
+								<th class="th">{_("Current")}</th>
+								<th class="th">{_("Sync")}</th>
+								<th class="th">{_("Last write")}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{channels.map((ch) => (
+								<tr class="tr">
+									<td class="td">
+										<code>{ch.channel}</code>
+									</td>
+									<td class="td">
+										<code>{formatRegPair(ch.reg_base)}</code>
+									</td>
+									<td class="td">
+										<span
+											class={`fttr-badge ${ch.enabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}
+										>
+											{ch.enabled ? _("Enabled") : _("Disabled")}
+										</span>
+									</td>
+									<td class="td">
+										<code>{ch.target_code == null ? "—" : String(ch.target_code)}</code>
+									</td>
+									<td class="td">
+										<code>{ch.current_code == null ? "—" : String(ch.current_code)}</code>
+									</td>
+									<td class="td">
+										{ch.in_sync == null ? (
+											"—"
+										) : (
+											<span
+												class={`fttr-badge ${ch.in_sync ? "fttr-badge-success" : "fttr-badge-warning"}`}
+											>
+												{ch.in_sync ? _("In sync") : _("Mismatch")}
+											</span>
+										)}
+										{ch.error ? (
+											<span class="fttr-muted" style="margin-left:6px;font-size:85%">
+												{ch.error}
+											</span>
+										) : null}
+									</td>
+									<td class="td">{formatDate(ch.last_write_unix)}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			) : null}
+		</div>
+	);
+}
+
+export function createControllerPanel(
+	status: FttrHardwareStatus,
+	platform: PlatformInfoReply,
+	tempComp?: TemperatureCompensationReply | null,
+): HTMLElement {
 	const optical = status.optical_transceiver;
 	const mac = status.pon_mac;
 	const fpgaStatusNode = (
@@ -117,7 +263,13 @@ export function createControllerPanel(status: FttrHardwareStatus, platform: Plat
 				</div>
 				<div class="fttr-kv-row">
 					<span class="fttr-kv-label">{_("Calibration")}</span>
-					<span>{optical.calibration_applied ? _("Applied by hardware owner") : _("Not applied")}</span>
+					<span>
+						{optical.calibration_applied
+							? _("Applied by hardware owner")
+							: platform.operations.calibration_profile === "ux3326_zte_factory"
+								? _("Read-only (not applied by fttrd)")
+								: _("Not applied")}
+					</span>
 				</div>
 			</div>,
 		);
@@ -177,6 +329,7 @@ export function createControllerPanel(status: FttrHardwareStatus, platform: Plat
 			) : (
 				<p>{_("No controller diagnostics are reported by the selected platform.")}</p>
 			)}
+			{tempComp?.supported && tempComp.status ? createTempCompCard(tempComp.status) : null}
 		</div>
 	);
 }
@@ -333,7 +486,11 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 	);
 }
 
-function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: PlatformInfoReply): HTMLElement {
+function renderHardwarePage(
+	initialStatus: FttrHardwareStatus,
+	platform: PlatformInfoReply,
+	initialTempComp: TemperatureCompensationReply,
+): HTMLElement {
 	type TabId = "controller" | "subgateways" | "offload" | "fec" | "fpga";
 	let activeTab: TabId = "controller";
 
@@ -351,7 +508,7 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 
 	const tabItems = new Map<TabId, HTMLElement>();
 
-	let controllerPanel = createControllerPanel(initialStatus, platform);
+	let controllerPanel = createControllerPanel(initialStatus, platform, initialTempComp);
 	let subgatewaysPanel = createSubgatewaysPanel(initialStatus.sub_gateways ?? []);
 	const offloadPanel = isTyfza1 ? createRtl9617cOffloadPanel(initialStatus) : undefined;
 	const fecMonitor = platform.operations.downstream_fec ? createFecMonitor(initialStatus) : undefined;
@@ -404,19 +561,19 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 	);
 
 	let updating = false;
-	let lastSnapshot = JSON.stringify(initialStatus);
+	let lastSnapshot = JSON.stringify([initialStatus, initialTempComp]);
 	L.Poll.add(async () => {
 		if (!root.isConnected || isPageHidden() || updating) return;
 		updating = true;
 		try {
-			const latest = await getStatus();
+			const [latest, latestTempComp] = await Promise.all([getStatus(), getTemperatureCompensation()]);
 			offloadPanel?.updateStatus(latest);
 			fecMonitor?.update(latest);
-			const snapshot = JSON.stringify(latest);
+			const snapshot = JSON.stringify([latest, latestTempComp]);
 			if (snapshot !== lastSnapshot) {
 				lastSnapshot = snapshot;
 				const restore = capturePanelState(panelsContainer);
-				const newController = createControllerPanel(latest, platform);
+				const newController = createControllerPanel(latest, platform, latestTempComp);
 				const newSubgateways = createSubgatewaysPanel(latest.sub_gateways ?? []);
 				newController.hidden = activeTab !== "controller";
 				newSubgateways.hidden = activeTab !== "subgateways";
@@ -440,15 +597,31 @@ function renderHardwarePage(initialStatus: FttrHardwareStatus, platform: Platfor
 }
 
 const main = view.extend({
-	async load(): Promise<Guarded<{ status: FttrHardwareStatus; platform: PlatformInfoReply }>> {
+	async load(): Promise<
+		Guarded<{
+			status: FttrHardwareStatus;
+			platform: PlatformInfoReply;
+			tempComp: TemperatureCompensationReply;
+		}>
+	> {
 		return loadWithDeviceTree(async () => {
-			const [status, platform] = await Promise.all([getStatus(), getPlatformInfo()]);
-			return { status, platform };
+			const [status, platform, tempComp] = await Promise.all([
+				getStatus(),
+				getPlatformInfo(),
+				getTemperatureCompensation(),
+			]);
+			return { status, platform, tempComp };
 		});
 	},
-	render(data: Guarded<{ status: FttrHardwareStatus; platform: PlatformInfoReply }>): HTMLElement {
+	render(
+		data: Guarded<{
+			status: FttrHardwareStatus;
+			platform: PlatformInfoReply;
+			tempComp: TemperatureCompensationReply;
+		}>,
+	): HTMLElement {
 		if (data === MISSING_NODE) return missingNodePage(_("FTTR hardware status"));
-		return renderHardwarePage(data.status, data.platform);
+		return renderHardwarePage(data.status, data.platform, data.tempComp);
 	},
 	handleSaveApply: null,
 	handleSave: null,

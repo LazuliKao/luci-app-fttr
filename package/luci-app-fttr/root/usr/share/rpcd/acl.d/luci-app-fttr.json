@@ -21,7 +21,8 @@
 					"hl202_list",
 					"subgateway_list",
 					"job_result",
-					"get_calibration"
+					"get_calibration",
+					"get_temperature_compensation"
 				],
 				"luci-rpc": [
 					"getNetworkDevices"

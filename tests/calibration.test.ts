@@ -202,6 +202,35 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 	assert.match(tyfza1.textContent, /GN25L99 \(0xa\)/);
 	assert.match(tyfza1.textContent, /XOR checksum/);
 	assert.doesNotMatch(tyfza1.textContent, /AN4475-G2|Unverified live measurements remain unavailable/);
+
+	const zte = renderFactoryCalibration({
+		...native,
+		profile: "ux3326_zte_factory",
+		can_apply: false,
+		factory_table: {
+			source: "/dev/mtd2ro (parameter tags):bob_ux3326.bin",
+			offset: 0x160230,
+			size: 1344,
+			payload_bytes: 1340,
+			chip_id: 0x55,
+			sha256: "c".repeat(64),
+			valid: true,
+			error: null,
+		},
+		application: {
+			applied: false,
+			sha256: null,
+			applied_unix: null,
+			register_writes: 0,
+			live_signature_verified: false,
+			error: null,
+		},
+	}) as unknown as CalibrationNode;
+	assert.match(zte.textContent, /ZTE G7615AV5 factory optical calibration \(read-only\)/);
+	assert.match(zte.textContent, /UX3326 \(0x55\)/);
+	assert.match(zte.textContent, /1344.*1340/);
+	assert.match(zte.textContent, /IEEE CRC-32/);
+	assert.doesNotMatch(zte.textContent, /Reapply factory calibration|AN4475-G2/);
 });
 
 test("calibration profile dispatch and native reapply respect completion, busy state and permissions", async () => {
@@ -239,6 +268,8 @@ test("calibration profile dispatch and native reapply respect completion, busy s
 									npu_offload: false,
 									omci_mib: true,
 									downstream_fec: true,
+									onu_pinning: true,
+									onu_reboot: true,
 								},
 							};
 						if (method === "get_calibration") return details;

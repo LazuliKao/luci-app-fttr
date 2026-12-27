@@ -60,11 +60,13 @@ export function createOnuRebootAction(getOnu: () => SubGateway, platform: Platfo
 
 	const render = () => {
 		const onu = getOnu();
-		const eligible = platform.vendor.toLowerCase() === "fiberhome" && validTarget(onu);
+		const eligible = platform.operations.onu_reboot && validTarget(onu);
 		button.textContent = _("Reboot");
 		button.disabled = checkingPermission || !permitted || !eligible || busy;
 		button.title = !eligible
-			? _("Reboot is available only for FiberHome ONUs with a current identity and registration generation.")
+			? _(
+					"Reboot is available only on supported platforms for ONUs with a current identity and registration generation.",
+				)
 			: !permitted
 				? _("Write permission is required to reboot an ONU.")
 				: "";
@@ -84,14 +86,7 @@ export function createOnuRebootAction(getOnu: () => SubGateway, platform: Platfo
 
 	button.onclick = () => {
 		const onu = getOnu();
-		if (
-			busy ||
-			checkingPermission ||
-			!permitted ||
-			platform.vendor.toLowerCase() !== "fiberhome" ||
-			!validTarget(onu)
-		)
-			return;
+		if (busy || checkingPermission || !permitted || !platform.operations.onu_reboot || !validTarget(onu)) return;
 		const target = {
 			onu_id: onu.onu_id,
 			serial: onu.serial_number,

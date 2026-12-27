@@ -196,7 +196,7 @@ export function addDevices(
 		reference(s, "template", _("Template"), "template").modalonly = true;
 	});
 	guardRemoval(groups, (id) => removeGroup(id, data));
-	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.platform_id !== "tianyi-tyfza1");
+	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.operations.onu_pinning);
 	grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
 		preview(s, "_device", _("Device"), (id) => {
 			const serial = String(data.get("fttr", id, "optical_sn") || "");

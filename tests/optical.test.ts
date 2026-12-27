@@ -135,6 +135,8 @@ test("optical controls submit all flags atomically, preserve edits, reject stale
 			npu_offload: false,
 			omci_mib: true,
 			downstream_fec: false,
+			onu_pinning: false,
+			onu_reboot: false,
 		},
 	});
 	const tyRoot = tyfza1.element as unknown as TestNode;

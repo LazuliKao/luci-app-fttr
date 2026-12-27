@@ -4,6 +4,7 @@ import { createFttrClient } from "./generated/luci-client";
 import {
 	DeviceMacHintsReplySchema,
 	FpgaFirmwareReplySchema,
+	TemperatureCompensationReplySchema,
 	TopologyClientsReplySchema,
 	TopologyNodeReplySchema,
 	TopologyReplySchema,
@@ -65,6 +66,9 @@ export const fttrValidators = {
 	subgatewayWebPassword: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	jobResult: { parse: (value: unknown) => jobChunk.parse(checked(value)) },
 	getCalibration: { parse: (value: unknown) => calibrationDetails.parse(checked(value)) },
+	getTemperatureCompensation: {
+		parse: (value: unknown) => TemperatureCompensationReplySchema.parse(checked(value)),
+	},
 	selectCalibration: { parse: (value: unknown) => calibrationDetails.parse(checked(value)) },
 	saveCalibration: { parse: (value: unknown) => saveCalibrationResult.parse(checked(value)) },
 	applyCalibration: { parse: (value: unknown) => jobStart.parse(checked(value)) },
