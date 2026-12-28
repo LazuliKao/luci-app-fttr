@@ -42,6 +42,7 @@ export const fttrValidators = {
 	getTopology: { parse: (value: unknown) => TopologyReplySchema.parse(checked(value)) },
 	getTopologyNode: { parse: (value: unknown) => TopologyNodeReplySchema.parse(checked(value)) },
 	getTopologyClients: { parse: (value: unknown) => TopologyClientsReplySchema.parse(checked(value)) },
+	scanTopologyClients: { parse: (value: unknown) => jobStart.parse(checked(value)) },
 	getDeviceMacHints: { parse: (value: unknown) => DeviceMacHintsReplySchema.parse(checked(value)) },
 	getSync: { parse: (value: unknown) => syncStatus.parse(checked(value)) },
 	configCheck,

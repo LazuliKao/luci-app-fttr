@@ -47,6 +47,7 @@
 					"select_fpga_firmware",
 					"apply_fpga_firmware",
 					"optical_set",
+					"scan_topology_clients",
 					"config_check_candidate",
 					"config_reload",
 					"restart_service",

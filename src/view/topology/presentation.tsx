@@ -626,6 +626,7 @@ export function clientList(
 	store: TopologyStore,
 ): HTMLElement {
 	const clients = state?.clients ?? [];
+	const bridgeAgeing = state?.result?.sources.find((source) => source.id === "bridge.fdb")?.ageing_seconds;
 	const clientKeys = new Set(clients.map((client) => clientKey(parent, client)));
 	const recent = store.recentMissing(parent).filter((entry) => !clientKeys.has(clientKey(parent, entry.client)));
 	const recentByKey = new Map(recent.map((entry) => [clientKey(parent, entry.client), entry]));
@@ -679,7 +680,9 @@ export function clientList(
 					{state.result.learned_host_count != null
 						? badge(`${_("Learned")}: ${state.result.learned_host_count}`)
 						: null}
-					{!state.result.complete ? badge(_("Partial inventory"), "warning") : null}
+					{bridgeAgeing != null && state.result.learned_host_count != null
+						? badge(_("Bridge FDB ageing: %d s").format(bridgeAgeing), "info")
+						: null}
 				</div>
 			) : null}
 			<p class="topo-muted">
@@ -754,6 +757,9 @@ export function sourcesDetails(sources: TopologySource[]): HTMLElement {
 					)}
 					<small>
 						{new Date(source.sampled_at * 1000).toLocaleTimeString()}
+						{source.ageing_seconds != null
+							? ` · ${_("Bridge FDB ageing: %d s").format(source.ageing_seconds)}`
+							: ""}
 						{source.reason ? ` · ${source.reason}` : ""}
 					</small>
 				</div>
@@ -828,6 +834,9 @@ export function renderDetails(
 											_("Learning age at sample time"),
 											num(client.bridge_learning.age_seconds, _("s")),
 										)
+									: null}
+								{client.bridge_learning?.ageing_seconds != null
+									? row(_("Bridge FDB ageing"), num(client.bridge_learning.ageing_seconds, _("s"), 0))
 									: null}
 								{client.wifi ? (
 									<>

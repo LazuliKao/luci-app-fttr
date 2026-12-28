@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-25 23:56+0800\n"
+"POT-Creation-Date: 2026-12-28 19:03+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -37,7 +37,7 @@ msgid "/lib/firmware file only"
 msgstr "/lib/firmware 文件仅"
 
 msgid "/lib/firmware/FTTR_TOP.sbit"
-msgstr ""
+msgstr "/lib/firmware/FTTR_TOP.sbit"
 
 msgid ""
 "# Enter shell commands to execute on the selected sub-gateway (Ctrl + Enter "
@@ -113,6 +113,9 @@ msgstr "%s：文件超过 48 KiB 限制。"
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
 
+msgid "1344-byte record and trailing IEEE CRC-32"
+msgstr "1344 字节记录及尾随 IEEE CRC-32"
+
 msgid "1MB Factory partition (offset %s)"
 msgstr "1MB Factory 分区（偏移 %s）"
 
@@ -165,10 +168,10 @@ msgid "About FTTR"
 msgstr "关于 FTTR"
 
 msgid "accepted"
-msgstr ""
+msgstr "已接受"
 
 msgid "Accepted (unverified)"
-msgstr ""
+msgstr "已接受（未验证）"
 
 msgid "Accepted CWMP POST paths"
 msgstr "允许的 CWMP POST 路径"
@@ -216,12 +219,12 @@ msgid "Active allocation"
 msgstr "当前生效分配"
 
 msgid "Active firmware path"
-msgstr ""
+msgstr "当前固件路径"
 
 msgid ""
 "Active FPGA image differs from the selected candidate. Apply firmware to "
 "update."
-msgstr ""
+msgstr "当前 FPGA 镜像与所选候选版本不同。应用固件以更新。"
 
 msgid "Active hardware flows"
 msgstr "活跃硬件流"
@@ -248,10 +251,10 @@ msgid "Active Sessions"
 msgstr "活动会话"
 
 msgid "Active SHA-256"
-msgstr ""
+msgstr "当前 SHA-256"
 
 msgid "Active source"
-msgstr ""
+msgstr "当前源"
 
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr "实际 OMCI GEM / VLAN 清单"
@@ -305,7 +308,7 @@ msgid "Advanced Settings"
 msgstr "高级设置"
 
 msgid "Advanced status (UDM)"
-msgstr ""
+msgstr "高级状态（UDM）"
 
 msgid "Advanced Telemetry & Rules"
 msgstr "高级遥测与规则"
@@ -339,7 +342,7 @@ msgstr ""
 "Taroko PE 协处理器状态。"
 
 msgid "Alias name"
-msgstr ""
+msgstr "别名"
 
 msgid "All"
 msgstr "全部"
@@ -414,7 +417,7 @@ msgid "AP lock support"
 msgstr "AP 锁定支持"
 
 msgid "AP mode"
-msgstr ""
+msgstr "AP 模式"
 
 msgid "AP receive link rate"
 msgstr "AP 接收链路速率"
@@ -464,10 +467,10 @@ msgid "Apply differences"
 msgstr "应用差异变更"
 
 msgid "Apply firmware now"
-msgstr ""
+msgstr "立即应用固件"
 
 msgid "Apply FPGA firmware"
-msgstr ""
+msgstr "应用 FPGA 固件"
 
 msgid "Apply management configuration"
 msgstr "应用管理配置"
@@ -486,7 +489,7 @@ msgstr "请先应用主网关管理网络，再发起 ACS 业务同步。"
 msgid ""
 "Applying FPGA firmware may interrupt optical transmission and ONU service. "
 "Continue only during an approved maintenance window."
-msgstr ""
+msgstr "应用 FPGA 固件可能会中断光传输和 ONU 服务。仅在批准的维护窗口期间继续。"
 
 msgid "Applying…"
 msgstr "应用中…"
@@ -555,7 +558,7 @@ msgid "Auto"
 msgstr "自动"
 
 msgid "auto — factory first, then firmware file"
-msgstr ""
+msgstr "自动 — 先使用出厂设置，然后使用固件文件"
 
 msgid "Auto detection order"
 msgstr "自动检测顺序"
@@ -594,6 +597,9 @@ msgstr "可用"
 
 msgid "Awaiting Apply"
 msgstr "等待应用"
+
+msgid "Awaiting first check"
+msgstr "等待首次检查"
 
 msgid "Awaiting OMCI preparation"
 msgstr "等待OMCI准备"
@@ -682,6 +688,12 @@ msgid ""
 "Bridge existing fttr1 through fttrN. This does not create ports or reserve "
 "ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
 msgstr "桥接现有的 fttr1 到 fttrN。这不会创建端口或保留 ONU ID。留空以选择所有可用端口。重启 FTTR 以应用。"
+
+msgid "Bridge FDB ageing"
+msgstr "桥接 FDB 老化时间"
+
+msgid "Bridge FDB ageing: %d s"
+msgstr "桥接 FDB 老化时间：%d 秒"
 
 msgid "Bridge flows"
 msgstr "桥接流"
@@ -793,6 +805,12 @@ msgstr "校准源"
 msgid "Calibration status refreshed successfully."
 msgstr "校准状态刷新成功。"
 
+msgid ""
+"Calibration writes and reapplication remain disabled on the ZX279201 "
+"platform. Live DDM telemetry currently uses the verified OEM default scaling "
+"coefficients on the Status and Hardware pages."
+msgstr "ZX279201 平台上校准写入和重新应用仍处于禁用状态。实时 DDM 遥测当前在状态和硬件页面上使用经过验证的 OEM 默认缩放系数。"
+
 msgid "Cancel"
 msgstr "取消"
 
@@ -818,7 +836,7 @@ msgid "Candidate path"
 msgstr "候选路径"
 
 msgid "Candidate SHA-256"
-msgstr ""
+msgstr "候选 SHA-256"
 
 msgid "Cannot deliver business configuration: %s"
 msgstr "无法下发业务配置：%s"
@@ -845,6 +863,9 @@ msgstr "居中选中设备"
 
 msgid "Certificate update capability"
 msgstr "证书更新能力"
+
+msgid "Channel"
+msgstr "通道"
 
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
@@ -1036,6 +1057,8 @@ msgid ""
 "not program the FPGA. Auto prefers the factory bundle, then the firmware "
 "file, and reports an invalid source without silently switching."
 msgstr ""
+"独立于光校准配置源。下方的当前源和路径显示当前加载的内容；保存源选择不会编程 "
+"FPGA。自动优先使用出厂捆绑包，然后使用固件文件，并在不静默切换的情况下报告无效源。"
 
 msgid ""
 "Configured logical password exceeds the authentication backend limit "
@@ -1055,7 +1078,7 @@ msgid "Configured mode"
 msgstr "配置模式"
 
 msgid "Configured source"
-msgstr ""
+msgstr "配置源"
 
 msgid "Configuring"
 msgstr "配置中"
@@ -1070,7 +1093,7 @@ msgid "Confirm"
 msgstr "确认"
 
 msgid "Confirm FPGA firmware apply"
-msgstr ""
+msgstr "确认 FPGA 固件应用"
 
 msgid "Confirm ONU reboot"
 msgstr "确认重启 ONU"
@@ -1147,6 +1170,11 @@ msgid ""
 msgstr "控制光模块复位与ONU发现流程。关闭后光模块复位，所有ONU连接中断。"
 
 msgid ""
+"Controls the 1490 nm downstream optical transmitter gate on ZX279201. "
+"Turning it off disables downstream optical emission and disconnects ONUs."
+msgstr "控制 ZX279201 上 1490 nm 下行光发射机门。关闭它将禁用下行光发射并断开 ONU 连接。"
+
+msgid ""
 "Controls the 1490 nm downstream optical transmitter gate. Turning it off "
 "disables downstream optical emission and disconnects ONUs."
 msgstr "控制 1490 nm 下行光发射门控。关闭后将停止下行发光并断开所有从网关连接。"
@@ -1161,6 +1189,11 @@ msgid ""
 "Controls the TYFZA1 optical controller and ONU discovery. Turning it off "
 "disables GPON downstream transmission and disconnects all ONUs."
 msgstr "控制 TYFZA1 光路控制器与 ONU 发现。关闭后将停止 GPON 下行发送并断开所有从网关。"
+
+msgid ""
+"Controls the ZX279201 mini-OLT controller and ONU discovery. Turning it off "
+"disables GPON downstream transmission and disconnects all ONUs."
+msgstr "控制 ZX279201 mini-OLT 控制器和 ONU 发现。关闭它将禁用 GPON 下行传输并断开所有 ONU 连接。"
 
 msgid "Conversion formula"
 msgstr "转换公式"
@@ -1251,7 +1284,7 @@ msgid ""
 msgstr "当前处于 CPU 直配 (PPE) 模式：硬件流绑定与数据包转发直接由 PPE 处理，此内核模式下流级包数/字节数统计已关闭。"
 
 msgid "CPU usage"
-msgstr ""
+msgstr "CPU 使用率"
 
 msgid "CPU usage (raw)"
 msgstr "CPU 使用率（原始）"
@@ -1266,6 +1299,9 @@ msgstr "创建或选择一个模板，然后在此处配置其 Wi-Fi、网络和
 
 msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
 msgstr "为此模板创建 Wi-Fi，然后将其绑定到下方的网络之一。"
+
+msgid "Current"
+msgstr "当前"
 
 msgid "Current bound-flow bytes"
 msgstr "当前绑定流字节合计"
@@ -1479,6 +1515,9 @@ msgstr "已禁用"
 msgid "Disabled (skip authentication)"
 msgstr "禁用（跳过认证）"
 
+msgid "Disabled by calibration"
+msgstr "校准已禁用"
+
 msgid "Disabling"
 msgstr "禁用中"
 
@@ -1531,6 +1570,9 @@ msgstr "从 1MB Factory 分区提取的下行光路校准参数（偏移 %s）"
 
 msgid "Downstream ports"
 msgstr "下联端口"
+
+msgid "Downstream scan failed"
+msgstr "扫描下联终端失败"
 
 msgid "Draft passed validation"
 msgstr "草稿已通过验证"
@@ -1877,10 +1919,10 @@ msgid "External"
 msgstr "外部"
 
 msgid "factory — factory bundle only"
-msgstr ""
+msgstr "factory — 仅 factory bundle"
 
 msgid "Factory bundle"
-msgstr ""
+msgstr "Factory bundle"
 
 msgid "Factory calibration applied through checked I2C transactions."
 msgstr "原厂校准已通过经检查的 I²C 事务完成应用。"
@@ -1952,7 +1994,7 @@ msgid "Field"
 msgstr "字段"
 
 msgid "file — /lib/firmware/FTTR_TOP.sbit only"
-msgstr ""
+msgstr "file — 仅 /lib/firmware/FTTR_TOP.sbit"
 
 msgid "File does not exist"
 msgstr "文件不存在"
@@ -2047,22 +2089,22 @@ msgid "FPGA diagnostics"
 msgstr "FPGA 诊断"
 
 msgid "FPGA firmware apply completed."
-msgstr ""
+msgstr "FPGA 固件应用完成。"
 
 msgid "FPGA firmware apply failed."
-msgstr ""
+msgstr "FPGA 固件应用失败。"
 
 msgid "FPGA firmware source"
-msgstr ""
+msgstr "FPGA 固件源"
 
 msgid "FPGA firmware status is unavailable."
-msgstr ""
+msgstr "FPGA 固件状态不可用。"
 
 msgid "FPGA master switch"
 msgstr "FPGA总开关"
 
 msgid "FPGA status"
-msgstr ""
+msgstr "FPGA 状态"
 
 msgid "FPGA version SHA-256"
 msgstr "FPGA 版本 SHA-256"
@@ -2271,10 +2313,10 @@ msgid "HL202 report extension"
 msgstr "HL202 报告扩展"
 
 msgid "HM2004 FPGA firmware"
-msgstr ""
+msgstr "HM2004 FPGA 固件"
 
 msgid "HM2004 FPGA firmware status was not loaded."
-msgstr ""
+msgstr "HM2004 FPGA 固件状态未加载。"
 
 msgid "HM2004-DU Factory Tool"
 msgstr "HM2004-DU 原厂工具"
@@ -2458,6 +2500,9 @@ msgstr "无效的 MIB 快照数据分片"
 msgid "Invalid MIB snapshot size"
 msgstr "无效的 MIB 快照大小"
 
+msgid "Invalid temperature"
+msgstr "无效温度"
+
 msgid "Inventory age"
 msgstr "清单采集时间"
 
@@ -2506,6 +2551,9 @@ msgstr "激光偏置电流"
 msgid "Last backend check result"
 msgstr "上次后端检查结果"
 
+msgid "Last check"
+msgstr "上次检查"
+
 msgid "Last check: %s"
 msgstr "上次检查：%s"
 
@@ -2541,6 +2589,9 @@ msgstr "最后更新 / 任务"
 
 msgid "Last updated"
 msgstr "最后更新"
+
+msgid "Last write"
+msgstr "最后写入"
 
 msgid "Last write: %s"
 msgstr "上次写入：%s"
@@ -2696,6 +2747,9 @@ msgid ""
 "upstream LazuliKao/luci-app-fttr."
 msgstr "基于上游 LazuliKao/luci-app-fttr 适配 RTL9617C / TYFZA1 的 LuCI 网页管理界面。"
 
+msgid "LUT index"
+msgstr "LUT 索引"
+
 msgid "LUT table index"
 msgstr "LUT 表索引"
 
@@ -2712,7 +2766,7 @@ msgid "Main gateway"
 msgstr "主网关"
 
 msgid "Main version"
-msgstr ""
+msgstr "主版本"
 
 msgid ""
 "Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid "
@@ -2828,7 +2882,7 @@ msgid "Memory"
 msgstr "内存"
 
 msgid "Memory usage"
-msgstr ""
+msgstr "内存使用"
 
 msgid "Memory usage (raw)"
 msgstr "内存使用量 (原始)"
@@ -2859,6 +2913,9 @@ msgstr "MIMO 参数 (2.4G)"
 
 msgid "MIMO parameters (5G)"
 msgstr "MIMO 参数 (5G)"
+
+msgid "Mismatch"
+msgstr "不匹配"
 
 msgid "Missing group: %s"
 msgstr "缺少组：%s"
@@ -3088,6 +3145,9 @@ msgstr "当前没有已注册的从网关。"
 msgid "No successful snapshot yet"
 msgstr "尚未成功生成快照"
 
+msgid "No valid calibration table"
+msgstr "无有效校准表"
+
 msgid "No valid data"
 msgstr "无有效数据"
 
@@ -3164,10 +3224,10 @@ msgid "Not selected for bridging"
 msgstr "未选择用于桥接"
 
 msgid "not sent"
-msgstr ""
+msgstr "未发送"
 
 msgid "Not sent."
-msgstr ""
+msgstr "未发送。"
 
 msgid "Not started"
 msgstr "未开始"
@@ -3446,7 +3506,7 @@ msgid "Operation"
 msgstr "操作"
 
 msgid "Optic temperature"
-msgstr ""
+msgstr "光温"
 
 msgid "Optical & link status"
 msgstr "光路与链路状态"
@@ -3585,9 +3645,6 @@ msgstr "部分解析"
 msgid "partial / unavailable"
 msgstr "部分 / 不可用"
 
-msgid "Partial inventory"
-msgstr "非完整清单"
-
 msgid "Password"
 msgstr "密码"
 
@@ -3595,7 +3652,7 @@ msgid "Password accepted and saved; web login permission is not verified."
 msgstr "密码已被接受并保存；尚未验证 Web 登录权限。"
 
 msgid "Password must be 128 bytes or fewer."
-msgstr ""
+msgstr "密码必须为 128 字节或更少。"
 
 msgid "Password must be 8–63 bytes."
 msgstr "密码长度必须为 8–63 字节。"
@@ -3672,25 +3729,25 @@ msgid "PON / NI binding"
 msgstr "PON / NI 引擎绑定"
 
 msgid "PON bytes received"
-msgstr ""
+msgstr "PON 接收字节"
 
 msgid "PON bytes sent"
-msgstr ""
+msgstr "PON 发送字节"
 
 msgid "PON downstream speed (raw)"
-msgstr ""
+msgstr "PON 下行速度（原始）"
 
 msgid "PON mode"
 msgstr "PON 模式"
 
 msgid "PON packets received"
-msgstr ""
+msgstr "PON 接收包"
 
 msgid "PON packets sent"
-msgstr ""
+msgstr "PON 发送包"
 
 msgid "PON upstream speed (raw)"
-msgstr ""
+msgstr "PON 上行速度（原始）"
 
 msgid "PONWrt Firmware"
 msgstr "PONWrt 固件"
@@ -3786,7 +3843,7 @@ msgid "Query live SmartLink data"
 msgstr "查询实时 SmartLink 数据"
 
 msgid "Query live SmartLink data first."
-msgstr ""
+msgstr "首先查询实时 SmartLink 数据。"
 
 msgid "Querying live SmartLink data…"
 msgstr "查询实时 SmartLink 数据中…"
@@ -3856,6 +3913,15 @@ msgstr "读取快照"
 msgid "Read users"
 msgstr "读取用户列表"
 
+msgid "Read-only (not applied by fttrd)"
+msgstr "只读（未由 fttrd 应用）"
+
+msgid ""
+"Read-only inspection confirms the OEM flash record integrity (CRC-32 and "
+"SHA-256). The backend does not write to UX3326 over I2C or modify flash "
+"partitions."
+msgstr "只读检查确认 OEM 闪存记录完整性（CRC-32 和 SHA-256）。后端不通过 I2C 向 UX3326 写入或修改闪存分区。"
+
 msgid "Read-only MQTT source"
 msgstr "只读 MQTT 来源"
 
@@ -3911,9 +3977,9 @@ msgid "Reboot"
 msgstr "重启"
 
 msgid ""
-"Reboot is available only for FiberHome ONUs with a current identity and "
-"registration generation."
-msgstr "仅当前身份与注册代次有效的 FiberHome ONU 可重启。"
+"Reboot is available only on supported platforms for ONUs with a current "
+"identity and registration generation."
+msgstr "仅支持具有当前身份和注册生成的 ONU 的平台可重启。"
 
 msgid "Reboot now"
 msgstr "立即重启"
@@ -4005,6 +4071,12 @@ msgstr "寄存器 %s：%s（%s）"
 msgid "Register offset"
 msgstr "寄存器偏移"
 
+msgid "Register read failed"
+msgstr "读取寄存器失败"
+
+msgid "Registers"
+msgstr "寄存器"
+
 msgid "Registration"
 msgstr "注册状态"
 
@@ -4018,10 +4090,10 @@ msgid "Registration token"
 msgstr "注册代次标识"
 
 msgid "rejected"
-msgstr ""
+msgstr "拒绝"
 
 msgid "Rejected"
-msgstr ""
+msgstr "拒绝"
 
 msgid "Relationship"
 msgstr "关系"
@@ -4143,7 +4215,7 @@ msgid "Reveal password"
 msgstr "显示密码"
 
 msgid "Reveal/hide password"
-msgstr ""
+msgstr "显示/隐藏密码"
 
 msgid "Review and repair configuration"
 msgstr "检查并修复配置"
@@ -4286,8 +4358,14 @@ msgstr "手动模式下保存配置不会创建接口、更改防火墙规则或
 msgid "Saving…"
 msgstr "保存中…"
 
+msgid "Scan clients"
+msgstr "扫描终端"
+
 msgid "Scan multi-list support"
 msgstr "扫描多列表支持"
+
+msgid "Scanning…"
+msgstr "扫描中…"
 
 msgid "SCN capability"
 msgstr "能力"
@@ -4393,6 +4471,9 @@ msgstr "此构建中不可用选定的 OMCI 适配器。"
 msgid "Self-heal / retry"
 msgstr "自愈 / 重试"
 
+msgid "Send ARP probes through FTTR LAN bridges, then refresh learned clients"
+msgstr "通过 FTTR LAN 网桥发送 ARP 探测，然后刷新学习到的终端"
+
 msgid "Send remote access request"
 msgstr "发送启停请求"
 
@@ -4403,7 +4484,7 @@ msgid "Sending remote access request…"
 msgstr "正在发送启停请求…"
 
 msgid "Sending Web password sync requests…"
-msgstr ""
+msgstr "正在发送 Web 密码同步请求…"
 
 msgid "Server leaf certificate (DER)"
 msgstr "服务器叶证书 (DER)"
@@ -4492,7 +4573,7 @@ msgid ""
 msgstr "SmartLink 会话未在线。链路建立之前，实时能力查询不可用。"
 
 msgid "SmartLink session is offline."
-msgstr ""
+msgstr "SmartLink 会话已离线。"
 
 msgid "SmartLink transport"
 msgstr "SmartLink 传输"
@@ -4515,7 +4596,7 @@ msgid "Snapshot expired. Refresh the topology to continue."
 msgstr "快照已过期。刷新拓扑以继续。"
 
 msgid "SoC temperature"
-msgstr ""
+msgstr "SoC 温度"
 
 msgid "Software images"
 msgstr "固件镜像列表"
@@ -4545,7 +4626,7 @@ msgid "Source member"
 msgstr "来源成员"
 
 msgid "Source selection saved; no FPGA programming was started."
-msgstr ""
+msgstr "源选择已保存；未启动 FPGA 编程。"
 
 msgid ""
 "Source selection saved. Existing hardware and telemetry remain on the "
@@ -4603,6 +4684,9 @@ msgstr "标准能力"
 
 msgid "Standard OMCI ONU-G (ME 256)"
 msgstr "标准 OMCI ONU-G（ME 256）"
+
+msgid "Standby"
+msgstr "待机"
 
 msgid "Start sampling"
 msgstr "开始采样"
@@ -4799,10 +4883,19 @@ msgid "Temperature"
 msgstr "温度"
 
 msgid "Temperature (raw)"
-msgstr ""
+msgstr "温度（原始值）"
+
+msgid "Temperature compensation"
+msgstr "温度补偿"
 
 msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
 msgstr "温度补偿表（84 个条目，10 位硬件代码）"
+
+msgid "Temperature out of range"
+msgstr "温度超出范围"
+
+msgid "Temperature read failed"
+msgstr "读取温度失败"
 
 msgid "Template"
 msgstr "模板"
@@ -4968,6 +5061,13 @@ msgid "The synchronization request is invalid."
 msgstr "同步请求无效。"
 
 msgid ""
+"The ZX279201 platform inspects the per-unit bob_ux3326.bin record from the "
+"OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. "
+"HM2004 coefficient editing, firmware uploads and source selection do not "
+"apply to this profile."
+msgstr "ZX279201 平台严格以只读方式检查来自 OEM JFFS2 闪存分区（参数标签/usercfg）的每个单元的 bob_ux3326.bin 记录。HM2004 系数编辑、固件上传和源选择不适用于此配置文件。"
+
+msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
 "groups cannot be deleted."
 msgstr "此操作还会删除该模板的 SSID 和网络。正在被分组使用的模板无法删除。"
@@ -5035,7 +5135,7 @@ msgid ""
 msgstr "该 SSID 已绑定到网络。请先解除网络中的绑定，再更改所属模板。"
 
 msgid "This will program the FPGA using the currently configured source."
-msgstr ""
+msgstr "这将使用当前配置的源对 FPGA 进行编程。"
 
 msgid "This will reboot the ONU and interrupt all services using it."
 msgstr "这将重启 ONU，并中断所有使用该 ONU 的业务。"
@@ -5190,7 +5290,7 @@ msgid "UCI cannot save a new explicit empty value."
 msgstr "UCI 无法保存新的显式空值。"
 
 msgid "UDM telemetry"
-msgstr ""
+msgstr "UDM 遥测"
 
 msgid "Unable to load topology"
 msgstr "无法加载拓扑图"
@@ -5201,10 +5301,10 @@ msgid ""
 msgstr "无法解析校准文件结构，请检查文件完整性。"
 
 msgid "Unable to read FPGA firmware status."
-msgstr ""
+msgstr "无法读取 FPGA 固件状态。"
 
 msgid "Unable to save FPGA firmware source."
-msgstr ""
+msgstr "无法保存 FPGA 固件源。"
 
 msgid "unavailable"
 msgstr "不可用"
@@ -5222,10 +5322,10 @@ msgid "Unexpected MIB response"
 msgstr "异常的 MIB 响应"
 
 msgid "UNI port status"
-msgstr ""
+msgstr "UNI 端口状态"
 
 msgid "unknown"
-msgstr ""
+msgstr "未知"
 
 msgid "Unknown"
 msgstr "未知"
@@ -5264,7 +5364,10 @@ msgid "Update calibration file"
 msgstr "更新校准文件"
 
 msgid "Update Web management password"
-msgstr ""
+msgstr "更新 Web 管理密码"
+
+msgid "Updated"
+msgstr "已更新"
 
 msgid "Uplink PHY rate"
 msgstr "上行物理层速率"
@@ -5329,7 +5432,7 @@ msgid "Uptime"
 msgstr "运行时间"
 
 msgid "Uptime (raw ticks)"
-msgstr ""
+msgstr "运行时间（原始时钟周期）"
 
 msgid "Usage status"
 msgstr "使用状态"
@@ -5559,7 +5662,7 @@ msgid "warning(s)"
 msgstr "警告"
 
 msgid "Web management password"
-msgstr ""
+msgstr "Web 管理密码"
 
 msgid "Weight"
 msgstr "权重"
@@ -5571,10 +5674,10 @@ msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
 msgid "Wi-Fi 2.4G temperature"
-msgstr ""
+msgstr "Wi-Fi 2.4G 温度"
 
 msgid "Wi-Fi 5G temperature"
-msgstr ""
+msgstr "Wi-Fi 5G 温度"
 
 msgid "Wi-Fi associated"
 msgstr "Wi-Fi 已关联"
@@ -5630,6 +5733,9 @@ msgstr "WLAN 插槽"
 msgid "WLAN slots (SmartLink)"
 msgstr "WLAN 插槽 (SmartLink)"
 
+msgid "Write failed (retrying)"
+msgstr "写入失败（重试中）"
+
 msgid "Write permission is required to reboot an ONU."
 msgstr "重启 ONU 需要写入权限。"
 
@@ -5647,3 +5753,6 @@ msgstr "放大"
 
 msgid "Zoom out"
 msgstr "缩小"
+
+msgid "ZX279201 factory optical calibration (read-only)"
+msgstr "ZX279201 工厂光校准（只读）"

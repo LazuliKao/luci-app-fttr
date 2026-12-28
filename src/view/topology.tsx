@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { getFttrClient } from "../api/client";
 import type { TopologyReply } from "../api/generated/types";
+import { waitForJob } from "../api/jobs";
 import { isPageHidden } from "../visibility";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatAge, formatSubGatewayRxWarning, isSubGatewayRxHigh } from "./components/formatters";
@@ -215,6 +216,18 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			<span>{_("Refresh")}</span>
 		</button>
 	) as HTMLButtonElement;
+	const scanLabel = <span>{_("Scan clients")}</span>;
+	const scanButton = (
+		<button
+			type="button"
+			class="topo-tool-btn"
+			title={_("Send ARP probes through FTTR LAN bridges, then refresh learned clients")}
+			onclick={() => void scanClients()}
+		>
+			{iconEl("zoomIn")}
+			{scanLabel}
+		</button>
+	) as HTMLButtonElement;
 	const panToggle = (
 		<button
 			type="button"
@@ -264,6 +277,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 						{minimapToggle}
 						{panelToggle}
 						{fullscreenToggle}
+						{scanButton}
 						{refreshButton}
 					</div>
 				</div>
@@ -372,6 +386,8 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		});
 	};
 	const store = new TopologyStore(getFttrClient(), scheduleRender, initial.snapshot, initial.error);
+	let scanning = false;
+	let scanNotice = "";
 	let clientQueryParent = "";
 	let clientQuery = "";
 	const graph = createTopologyGraph(viewport, select, (scale) => {
@@ -549,6 +565,8 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const snapshot = store.snapshot;
 		refreshButton.disabled = store.refreshing;
 		retryButton.disabled = store.refreshing;
+		scanButton.disabled = scanning || store.refreshing || !snapshot;
+		scanLabel.textContent = scanning ? _("Scanning…") : _("Scan clients");
 		// A transient "Refreshing…" chip changes the header width and shifts the
 		// right-hand controls on every poll, so keep the chip on the data state.
 		const stateLabel = store.error ? (snapshot ? _("Stale snapshot") : _("Unavailable")) : _("Snapshot");
@@ -577,6 +595,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		retryButton.hidden = !store.error;
 		const messages: string[] = [];
 		if (store.error) messages.push(`${_("Refresh failed; keeping the last successful snapshot.")} ${store.error}`);
+		if (scanNotice) messages.push(scanNotice);
 		if (snapshot) {
 			const count = counts(snapshot);
 			countsNode.replaceChildren(
@@ -642,6 +661,23 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		if (dead || store.refreshing) return;
 		await store.refresh(hydrateOnly, selected.kind === "node" ? selected.id : selected.parent);
 		if (!dead && selected.kind === "node") await store.loadNode(selected.id);
+	}
+	async function scanClients() {
+		if (dead || scanning || store.refreshing) return;
+		scanning = true;
+		scanNotice = "";
+		render();
+		try {
+			const result = await waitForJob(await getFttrClient().scanTopologyClients());
+			if (result && typeof result === "object" && "error" in result)
+				throw new Error(String((result as { error: unknown }).error));
+			if (!dead) await refresh();
+		} catch (error) {
+			if (!dead) scanNotice = `${_("Downstream scan failed")}: ${errorText(error)}`;
+		} finally {
+			scanning = false;
+			if (!dead) render();
+		}
 	}
 	const tick = async () => {
 		if (dead) return;

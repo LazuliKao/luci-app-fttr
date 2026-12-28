@@ -272,13 +272,14 @@ export function describeSyncErrorCode(code: SyncErrorCode): string {
 	}
 }
 
-export function OmciAuthDiagnostic(props: { auth: OmciAuthStatus; compact?: boolean }): HTMLElement | null {
+export function OmciAuthDiagnostic(props: { auth: OmciAuthStatus; compact?: boolean }): HTMLElement {
 	const { auth, compact } = props;
 	const diagnosis = describeOmciAuthReason(auth);
+	// LuCI JSX components must return a DOM node; hide the compact form instead of returning null.
+	if (compact && !diagnosis) return <span hidden />;
 	const backend = formatOmciAuthBackend(auth);
 	const modeLabel = OMCI_AUTH_MODE_LABELS[auth.mode];
 	const sourceLabel = OMCI_AUTH_SOURCE_LABELS[auth.source];
-	if (compact && !diagnosis) return null;
 	const tone =
 		auth.state === "denied" || auth.state === "error" ? "danger" : auth.state === "pending" ? "warning" : "info";
 	return (

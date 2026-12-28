@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-25 23:56+0800\n"
+"POT-Creation-Date: 2026-12-28 19:03+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -111,6 +111,9 @@ msgid "%s: file exceeds 48 KiB limit."
 msgstr ""
 
 msgid "1. Factory partition (first in Auto mode)"
+msgstr ""
+
+msgid "1344-byte record and trailing IEEE CRC-32"
 msgstr ""
 
 msgid "1MB Factory partition (offset %s)"
@@ -589,6 +592,9 @@ msgstr ""
 msgid "Awaiting Apply"
 msgstr ""
 
+msgid "Awaiting first check"
+msgstr ""
+
 msgid "Awaiting OMCI preparation"
 msgstr ""
 
@@ -675,6 +681,12 @@ msgstr ""
 msgid ""
 "Bridge existing fttr1 through fttrN. This does not create ports or reserve "
 "ONU IDs. Leave blank to select all available ports. Restart FTTR to apply."
+msgstr ""
+
+msgid "Bridge FDB ageing"
+msgstr ""
+
+msgid "Bridge FDB ageing: %d s"
 msgstr ""
 
 msgid "Bridge flows"
@@ -787,6 +799,12 @@ msgstr ""
 msgid "Calibration status refreshed successfully."
 msgstr ""
 
+msgid ""
+"Calibration writes and reapplication remain disabled on the ZX279201 "
+"platform. Live DDM telemetry currently uses the verified OEM default scaling "
+"coefficients on the Status and Hardware pages."
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
@@ -838,6 +856,9 @@ msgid "Center selected device"
 msgstr ""
 
 msgid "Certificate update capability"
+msgstr ""
+
+msgid "Channel"
 msgstr ""
 
 msgid "Check management differences (read-only)"
@@ -1139,6 +1160,11 @@ msgid ""
 msgstr ""
 
 msgid ""
+"Controls the 1490 nm downstream optical transmitter gate on ZX279201. "
+"Turning it off disables downstream optical emission and disconnects ONUs."
+msgstr ""
+
+msgid ""
 "Controls the 1490 nm downstream optical transmitter gate. Turning it off "
 "disables downstream optical emission and disconnects ONUs."
 msgstr ""
@@ -1151,6 +1177,11 @@ msgstr ""
 
 msgid ""
 "Controls the TYFZA1 optical controller and ONU discovery. Turning it off "
+"disables GPON downstream transmission and disconnects all ONUs."
+msgstr ""
+
+msgid ""
+"Controls the ZX279201 mini-OLT controller and ONU discovery. Turning it off "
 "disables GPON downstream transmission and disconnects all ONUs."
 msgstr ""
 
@@ -1257,6 +1288,9 @@ msgid ""
 msgstr ""
 
 msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
+msgstr ""
+
+msgid "Current"
 msgstr ""
 
 msgid "Current bound-flow bytes"
@@ -1471,6 +1505,9 @@ msgstr ""
 msgid "Disabled (skip authentication)"
 msgstr ""
 
+msgid "Disabled by calibration"
+msgstr ""
+
 msgid "Disabling"
 msgstr ""
 
@@ -1522,6 +1559,9 @@ msgid ""
 msgstr ""
 
 msgid "Downstream ports"
+msgstr ""
+
+msgid "Downstream scan failed"
 msgstr ""
 
 msgid "Draft passed validation"
@@ -2437,6 +2477,9 @@ msgstr ""
 msgid "Invalid MIB snapshot size"
 msgstr ""
 
+msgid "Invalid temperature"
+msgstr ""
+
 msgid "Inventory age"
 msgstr ""
 
@@ -2485,6 +2528,9 @@ msgstr ""
 msgid "Last backend check result"
 msgstr ""
 
+msgid "Last check"
+msgstr ""
+
 msgid "Last check: %s"
 msgstr ""
 
@@ -2519,6 +2565,9 @@ msgid "Last update / task"
 msgstr ""
 
 msgid "Last updated"
+msgstr ""
+
+msgid "Last write"
 msgstr ""
 
 msgid "Last write: %s"
@@ -2673,6 +2722,9 @@ msgstr ""
 msgid ""
 "LuCI web management interface adapted for RTL9617C / TYFZA1, based on "
 "upstream LazuliKao/luci-app-fttr."
+msgstr ""
+
+msgid "LUT index"
 msgstr ""
 
 msgid "LUT table index"
@@ -2837,6 +2889,9 @@ msgid "MIMO parameters (2.4G)"
 msgstr ""
 
 msgid "MIMO parameters (5G)"
+msgstr ""
+
+msgid "Mismatch"
 msgstr ""
 
 msgid "Missing group: %s"
@@ -3065,6 +3120,9 @@ msgid "No sub-gateways are currently registered."
 msgstr ""
 
 msgid "No successful snapshot yet"
+msgstr ""
+
+msgid "No valid calibration table"
 msgstr ""
 
 msgid "No valid data"
@@ -3549,9 +3607,6 @@ msgstr ""
 msgid "partial / unavailable"
 msgstr ""
 
-msgid "Partial inventory"
-msgstr ""
-
 msgid "Password"
 msgstr ""
 
@@ -3820,6 +3875,15 @@ msgstr ""
 msgid "Read users"
 msgstr ""
 
+msgid "Read-only (not applied by fttrd)"
+msgstr ""
+
+msgid ""
+"Read-only inspection confirms the OEM flash record integrity (CRC-32 and "
+"SHA-256). The backend does not write to UX3326 over I2C or modify flash "
+"partitions."
+msgstr ""
+
 msgid "Read-only MQTT source"
 msgstr ""
 
@@ -3873,8 +3937,8 @@ msgid "Reboot"
 msgstr ""
 
 msgid ""
-"Reboot is available only for FiberHome ONUs with a current identity and "
-"registration generation."
+"Reboot is available only on supported platforms for ONUs with a current "
+"identity and registration generation."
 msgstr ""
 
 msgid "Reboot now"
@@ -3965,6 +4029,12 @@ msgid "Register %s: %s (%s)"
 msgstr ""
 
 msgid "Register offset"
+msgstr ""
+
+msgid "Register read failed"
+msgstr ""
+
+msgid "Registers"
 msgstr ""
 
 msgid "Registration"
@@ -4244,7 +4314,13 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
+msgid "Scan clients"
+msgstr ""
+
 msgid "Scan multi-list support"
+msgstr ""
+
+msgid "Scanning…"
 msgstr ""
 
 msgid "SCN capability"
@@ -4349,6 +4425,9 @@ msgid "Selected OMCI adapter is unavailable in this build."
 msgstr ""
 
 msgid "Self-heal / retry"
+msgstr ""
+
+msgid "Send ARP probes through FTTR LAN bridges, then refresh learned clients"
 msgstr ""
 
 msgid "Send remote access request"
@@ -4560,6 +4639,9 @@ msgstr ""
 msgid "Standard OMCI ONU-G (ME 256)"
 msgstr ""
 
+msgid "Standby"
+msgstr ""
+
 msgid "Start sampling"
 msgstr ""
 
@@ -4755,7 +4837,16 @@ msgstr ""
 msgid "Temperature (raw)"
 msgstr ""
 
+msgid "Temperature compensation"
+msgstr ""
+
 msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
+msgstr ""
+
+msgid "Temperature out of range"
+msgstr ""
+
+msgid "Temperature read failed"
 msgstr ""
 
 msgid "Template"
@@ -4919,6 +5010,13 @@ msgid "The synchronization request could not be completed."
 msgstr ""
 
 msgid "The synchronization request is invalid."
+msgstr ""
+
+msgid ""
+"The ZX279201 platform inspects the per-unit bob_ux3326.bin record from the "
+"OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. "
+"HM2004 coefficient editing, firmware uploads and source selection do not "
+"apply to this profile."
 msgstr ""
 
 msgid ""
@@ -5216,6 +5314,9 @@ msgid "Update calibration file"
 msgstr ""
 
 msgid "Update Web management password"
+msgstr ""
+
+msgid "Updated"
 msgstr ""
 
 msgid "Uplink PHY rate"
@@ -5582,6 +5683,9 @@ msgstr ""
 msgid "WLAN slots (SmartLink)"
 msgstr ""
 
+msgid "Write failed (retrying)"
+msgstr ""
+
 msgid "Write permission is required to reboot an ONU."
 msgstr ""
 
@@ -5598,4 +5702,7 @@ msgid "Zoom in"
 msgstr ""
 
 msgid "Zoom out"
+msgstr ""
+
+msgid "ZX279201 factory optical calibration (read-only)"
 msgstr ""

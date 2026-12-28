@@ -6,38 +6,47 @@ export function createOpticalControl(platform?: PlatformInfoReply | string | nul
 	const platformId = typeof platform === "string" || platform == null ? platform : platform.platform_id;
 	const fsl = platformId === "fiberhome-an4475-g2";
 	const tyfza1 = platformId === "tianyi-tyfza1";
+	const zte = platformId === "zte-g7615av5";
 	const supportsFec =
-		typeof platform === "object" && platform !== null ? platform.operations.downstream_fec : !tyfza1;
+		typeof platform === "object" && platform !== null ? platform.operations.downstream_fec : !tyfza1 && !zte;
 	const definitions: Array<readonly [keyof OpticalSettings, string, string]> = [
 		[
 			"enabled",
-			fsl || tyfza1 ? _("Optical controller master switch") : _("FPGA master switch"),
-			tyfza1
+			fsl || tyfza1 || zte ? _("Optical controller master switch") : _("FPGA master switch"),
+			zte
 				? _(
-						"Controls the TYFZA1 optical controller and ONU discovery. Turning it off disables GPON downstream transmission and disconnects all ONUs.",
+						"Controls the ZX279201 mini-OLT controller and ONU discovery. Turning it off disables GPON downstream transmission and disconnects all ONUs.",
 					)
-				: fsl
+				: tyfza1
 					? _(
-							"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+							"Controls the TYFZA1 optical controller and ONU discovery. Turning it off disables GPON downstream transmission and disconnects all ONUs.",
 						)
-					: _(
-							"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
-						),
+					: fsl
+						? _(
+								"Controls the optical hardware owner and ONU discovery. Turning it off disables GPON transmission and disconnects all ONUs; it does not reset the optical module.",
+							)
+						: _(
+								"Controls optical module reset and ONU discovery. Turning it off resets the module and disconnects all ONUs.",
+							),
 		],
 		[
 			"downstream_tx_enabled",
-			fsl ? _("GPON downstream transmission") : _("GPON downstream optical emission"),
-			tyfza1
+			fsl || zte ? _("GPON downstream transmission") : _("GPON downstream optical emission"),
+			zte
 				? _(
-						"Controls the 1490 nm downstream optical transmitter gate. Turning it off disables downstream optical emission and disconnects ONUs.",
+						"Controls the 1490 nm downstream optical transmitter gate on ZX279201. Turning it off disables downstream optical emission and disconnects ONUs.",
 					)
-				: fsl
+				: tyfza1
 					? _(
-							"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+							"Controls the 1490 nm downstream optical transmitter gate. Turning it off disables downstream optical emission and disconnects ONUs.",
 						)
-					: _(
-							"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
-						),
+					: fsl
+						? _(
+								"Controls GPON downstream frame transmission. Turning it off stops ONU communication without resetting the optical module.",
+							)
+						: _(
+								"Controls GPON downstream 1490 nm optical emission. Turning it off removes the downstream optical signal and disconnects ONUs.",
+							),
 		],
 		...(supportsFec
 			? ([
@@ -105,7 +114,7 @@ export function createOpticalControl(platform?: PlatformInfoReply | string | nul
 						? reply?.pon_mac?.tx_enabled
 						: reply?.pon_mac?.fec_enabled;
 			required(states, key).textContent =
-				`${_("Saved")}: ${value(saved?.[key])} · ${(fsl || tyfza1) && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
+				`${_("Saved")}: ${value(saved?.[key])} · ${(fsl || tyfza1 || zte) && key === "enabled" ? _("Controller") : _("Hardware")}: ${value(actual)}`;
 		}
 		save.disabled = busy || stale || !saved || !L.hasViewPermission() || (!dirty && isApplied());
 	};

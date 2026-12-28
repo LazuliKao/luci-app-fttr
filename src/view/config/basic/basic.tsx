@@ -73,13 +73,8 @@ export function addBasicSection(
 ): void {
 	const data = configData(section.map);
 
-	if (
-		platform.platform_id === "h3c-hm2004-du" ||
-		platform.platform_id === "fiberhome-an4475-g2" ||
-		platform.platform_id === "tianyi-tyfza1" ||
-		status?.downstream
-	) {
-		addDownstream(section, status?.downstream, status?.npu);
+	if (status?.downstream) {
+		addDownstream(section, status.downstream, status.npu);
 	}
 	if (platform.operations?.gspon_symmetric_discovery) {
 		const id = "pon_discovery";

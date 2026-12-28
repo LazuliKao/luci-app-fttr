@@ -78,7 +78,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 			<div class="cbi-section">
 				<h3>
 					{isZte
-						? _("ZTE G7615AV5 factory optical calibration (read-only)")
+						? _("ZX279201 factory optical calibration (read-only)")
 						: isTyfza1
 							? _("Tianyi TYFZA1 factory optical calibration")
 							: _("AN4475-G2 factory optical calibration")}
@@ -86,7 +86,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 				<p class="cbi-section-descr">
 					{isZte
 						? _(
-								"G7615AV5 inspects the per-unit bob_ux3326.bin record from the OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
+								"The ZX279201 platform inspects the per-unit bob_ux3326.bin record from the OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. HM2004 coefficient editing, firmware uploads and source selection do not apply to this profile.",
 							)
 						: isTyfza1
 							? _(
@@ -99,7 +99,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 				<p class="cbi-section-descr">
 					{isZte
 						? _(
-								"Calibration writes and reapplication remain disabled on G7615AV5. Live DDM telemetry currently uses the verified OEM default scaling coefficients on the Status and Hardware pages.",
+								"Calibration writes and reapplication remain disabled on the ZX279201 platform. Live DDM telemetry currently uses the verified OEM default scaling coefficients on the Status and Hardware pages.",
 							)
 						: _(
 								"Reapplying temporarily stops ONU service, disables downstream transmission, verifies the live chip signature, writes the factory sequence and restores the saved optical settings. The factory partition is never written.",

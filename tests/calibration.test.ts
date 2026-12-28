@@ -226,7 +226,7 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 			error: null,
 		},
 	}) as unknown as CalibrationNode;
-	assert.match(zte.textContent, /ZTE G7615AV5 factory optical calibration \(read-only\)/);
+	assert.match(zte.textContent, /ZX279201 factory optical calibration \(read-only\)/);
 	assert.match(zte.textContent, /UX3326 \(0x55\)/);
 	assert.match(zte.textContent, /1344.*1340/);
 	assert.match(zte.textContent, /IEEE CRC-32/);

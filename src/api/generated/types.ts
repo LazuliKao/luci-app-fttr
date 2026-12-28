@@ -289,7 +289,11 @@ export type TopologyBridgeLearning = { bridge: string,
  * Time since the MAC was learned/refreshed, measured when the bridge was read.
  * Zero-tick entries cannot distinguish recent activity from static state.
  */
-age_seconds: number | null, };
+age_seconds: number | null,
+/**
+ * Kernel bridge FDB ageing window in seconds, read when the snapshot was built.
+ */
+ageing_seconds?: number, };
 export type TopologyClient = { id: string, mac: string, hostname: string | null, addresses: Array<string>, relation: TopologyRelation, source: string, interface: string | null, bridge_learning?: TopologyBridgeLearning, wifi?: TopologyWifiClient, };
 export type TopologyClientsReply = { "status": "ok", snapshot_id: string, parent_node_id: string, clients: Array<TopologyClient>,
 /**
@@ -353,7 +357,12 @@ export type TopologySource = { id: string, state: TopologySourceState,
 /**
  * Unix time at which this source was sampled (not a promise of atomicity).
  */
-sampled_at: number, reason: string | null, };
+sampled_at: number, reason: string | null,
+/**
+ * Kernel ageing window in seconds for dynamic caches (for example bridge
+ * FDB entries observed through `bridge.fdb`).
+ */
+ageing_seconds?: number, };
 export type TopologySourceState = "ok" | "partial" | "unavailable" | "not_applicable";
 export type TopologyUplink = { interface: string, device: string | null, protocol: string | null, up: boolean, addresses: Array<string>, };
 export type TopologyWifiClient = { ssid: string | null, signal_dbm: number | null, frequency_mhz: number | null, rx_kbps: number | null, tx_kbps: number | null, };

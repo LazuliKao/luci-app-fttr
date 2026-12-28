@@ -14,6 +14,7 @@ export const fttrMethods = [
   { method: "get_topology", access: "read", feature: null, params: [] },
   { method: "get_topology_node", access: "read", feature: null, params: ["node_id", "snapshot_id"] },
   { method: "get_topology_clients", access: "read", feature: null, params: ["node_id", "snapshot_id", "cursor", "limit"] },
+  { method: "scan_topology_clients", access: "write", feature: null, params: [] },
   { method: "get_device_mac_hints", access: "read", feature: null, params: ["optical_sn"] },
   { method: "get_sync", access: "read", feature: null, params: [] },
   { method: "config_check", access: "read", feature: null, params: [] },
@@ -45,7 +46,7 @@ export const fttrMethods = [
   { method: "upload_smartlink_cert", access: "write", feature: null, params: ["kind", "data_base64"] },
 ] as const;
 
-export function createFttrClient<GetCapabilitiesResult extends Capabilities, GetPlatformInfoResult extends PlatformInfoReply, FpgaDiagnosticResult extends FpgaDiagnosticReply, GetFpgaFirmwareResult extends FpgaFirmwareReply, SelectFpgaFirmwareResult extends FpgaFirmwareReply, ApplyFpgaFirmwareResult extends JobStartReply, OpticalStatusResult extends OpticalReply, OpticalSetResult extends OpticalReply, GetStatusResult extends StatusReply, GetTopologyResult extends TopologyReply, GetTopologyNodeResult extends TopologyNodeReply, GetTopologyClientsResult extends TopologyClientsReply, GetDeviceMacHintsResult extends DeviceMacHintsReply, GetSyncResult extends SyncStatusReply, ConfigCheckResult extends ConfigCheckReply, ConfigCheckCandidateResult extends ConfigCheckReply, NpuStatusResult extends NpuStatus, ConfigReloadResult extends ConfigReloadReply, RestartServiceResult extends RestartReply, SyncResult extends SyncReply, NpuSetResult extends NpuSetReply, OnuRebootResult extends JobStartReply, MibStartResult extends JobStartReply, MibResultResult extends JobChunkReply, JobReleaseResult extends JobReleaseReply, Hl202ListResult extends HlListReply, Hl202ReportResult extends JobStartReply, Hl202AccountsStartResult extends JobStartReply, Hl202AccountUpdateResult extends JobStartReply, Hl202ExecStartResult extends JobStartReply, SubgatewayListResult extends SubGatewayListReply, SubgatewaySmartlinkQueryResult extends JobStartReply, SubgatewayRemoteAccessResult extends JobStartReply, SubgatewayWebPasswordResult extends JobStartReply, JobResultResult extends JobChunkReply, GetCalibrationResult extends CalibrationInfoReply, GetTemperatureCompensationResult extends TemperatureCompensationReply, SelectCalibrationResult extends CalibrationInfoReply, SaveCalibrationResult extends CalibrationSaveReply, ApplyCalibrationResult extends JobStartReply, UploadSmartlinkCertResult extends SmartLinkCertUploadReply>(
+export function createFttrClient<GetCapabilitiesResult extends Capabilities, GetPlatformInfoResult extends PlatformInfoReply, FpgaDiagnosticResult extends FpgaDiagnosticReply, GetFpgaFirmwareResult extends FpgaFirmwareReply, SelectFpgaFirmwareResult extends FpgaFirmwareReply, ApplyFpgaFirmwareResult extends JobStartReply, OpticalStatusResult extends OpticalReply, OpticalSetResult extends OpticalReply, GetStatusResult extends StatusReply, GetTopologyResult extends TopologyReply, GetTopologyNodeResult extends TopologyNodeReply, GetTopologyClientsResult extends TopologyClientsReply, ScanTopologyClientsResult extends JobStartReply, GetDeviceMacHintsResult extends DeviceMacHintsReply, GetSyncResult extends SyncStatusReply, ConfigCheckResult extends ConfigCheckReply, ConfigCheckCandidateResult extends ConfigCheckReply, NpuStatusResult extends NpuStatus, ConfigReloadResult extends ConfigReloadReply, RestartServiceResult extends RestartReply, SyncResult extends SyncReply, NpuSetResult extends NpuSetReply, OnuRebootResult extends JobStartReply, MibStartResult extends JobStartReply, MibResultResult extends JobChunkReply, JobReleaseResult extends JobReleaseReply, Hl202ListResult extends HlListReply, Hl202ReportResult extends JobStartReply, Hl202AccountsStartResult extends JobStartReply, Hl202AccountUpdateResult extends JobStartReply, Hl202ExecStartResult extends JobStartReply, SubgatewayListResult extends SubGatewayListReply, SubgatewaySmartlinkQueryResult extends JobStartReply, SubgatewayRemoteAccessResult extends JobStartReply, SubgatewayWebPasswordResult extends JobStartReply, JobResultResult extends JobChunkReply, GetCalibrationResult extends CalibrationInfoReply, GetTemperatureCompensationResult extends TemperatureCompensationReply, SelectCalibrationResult extends CalibrationInfoReply, SaveCalibrationResult extends CalibrationSaveReply, ApplyCalibrationResult extends JobStartReply, UploadSmartlinkCertResult extends SmartLinkCertUploadReply>(
   rpc: typeof L.rpc,
   validators: {
   getCapabilities: { parse(value: unknown): GetCapabilitiesResult };
@@ -60,6 +61,7 @@ export function createFttrClient<GetCapabilitiesResult extends Capabilities, Get
   getTopology: { parse(value: unknown): GetTopologyResult };
   getTopologyNode: { parse(value: unknown): GetTopologyNodeResult };
   getTopologyClients: { parse(value: unknown): GetTopologyClientsResult };
+  scanTopologyClients: { parse(value: unknown): ScanTopologyClientsResult };
   getDeviceMacHints: { parse(value: unknown): GetDeviceMacHintsResult };
   getSync: { parse(value: unknown): GetSyncResult };
   configCheck: { parse(value: unknown): ConfigCheckResult };
@@ -103,6 +105,7 @@ export function createFttrClient<GetCapabilitiesResult extends Capabilities, Get
   const raw_getTopology = rpc.declare<unknown, []>({ object: "fttr", method: "get_topology", reject: true });
   const raw_getTopologyNode = rpc.declare<unknown, [TopologyNodeRequest["node_id"], TopologyNodeRequest["snapshot_id"]]>({ object: "fttr", method: "get_topology_node", params: ["node_id", "snapshot_id"], reject: true });
   const raw_getTopologyClients = rpc.declare<unknown, [TopologyClientsRequest["node_id"], TopologyClientsRequest["snapshot_id"], TopologyClientsRequest["cursor"], TopologyClientsRequest["limit"]]>({ object: "fttr", method: "get_topology_clients", params: ["node_id", "snapshot_id", "cursor", "limit"], reject: true });
+  const raw_scanTopologyClients = rpc.declare<unknown, []>({ object: "fttr", method: "scan_topology_clients", reject: true });
   const raw_getDeviceMacHints = rpc.declare<unknown, [DeviceMacHintsRequest["optical_sn"]]>({ object: "fttr", method: "get_device_mac_hints", params: ["optical_sn"], reject: true });
   const raw_getSync = rpc.declare<unknown, []>({ object: "fttr", method: "get_sync", reject: true });
   const raw_configCheck = rpc.declare<unknown, []>({ object: "fttr", method: "config_check", reject: true });
@@ -168,6 +171,9 @@ export function createFttrClient<GetCapabilitiesResult extends Capabilities, Get
     },
     async getTopologyClients(request: TopologyClientsRequest): Promise<GetTopologyClientsResult> {
       return validators.getTopologyClients.parse(await raw_getTopologyClients(request.node_id, request.snapshot_id, request.cursor, request.limit));
+    },
+    async scanTopologyClients(): Promise<ScanTopologyClientsResult> {
+      return validators.scanTopologyClients.parse(await raw_scanTopologyClients());
     },
     async getDeviceMacHints(request: DeviceMacHintsRequest): Promise<GetDeviceMacHintsResult> {
       return validators.getDeviceMacHints.parse(await raw_getDeviceMacHints(request.optical_sn));

@@ -45,6 +45,12 @@ function deferred<T>() {
 
 test("generated tagged topology schemas retain both tag and payload, null and zero", () => {
 	const data = snapshot();
+	const withAgeing = snapshot();
+	withAgeing.sources = [
+		...withAgeing.sources,
+		{ id: "bridge.fdb", state: "ok", sampled_at: 99, reason: null, ageing_seconds: 300 },
+	];
+	assert.deepEqual(TopologyReplySchema.parse(withAgeing), withAgeing);
 	assert.deepEqual(TopologyReplySchema.parse(data), data);
 	const malformed = structuredClone(data);
 	(malformed.nodes[0].detail as {kind: string}).kind = "unknown";
@@ -59,6 +65,7 @@ test("generated tagged topology schemas retain both tag and payload, null and ze
 
 test("the client schema preserves bridge and AP observations while accepting older clients", () => {
 	const values = [
+		client({ bridge_learning: { bridge: "br-lan", age_seconds: 12.5, ageing_seconds: 300 } }),
 		client({ bridge_learning: { bridge: "br-lan", age_seconds: 12.5 } }),
 		client({ relation: "associated_with", wifi: { ssid: "Test AP", frequency_mhz: 5180, signal_dbm: -59, rx_kbps: null, tx_kbps: 86600 } }),
 		client(),
