@@ -266,7 +266,8 @@ export function createControllerPanel(
 					<span>
 						{optical.calibration_applied
 							? _("Applied by hardware owner")
-							: platform.operations.calibration_profile === "ux3326_zte_factory"
+							: platform.operations.calibration_profile === "factory" &&
+									platform.platform_id === "zte-g7615av5"
 								? _("Read-only (not applied by fttrd)")
 								: _("Not applied")}
 					</span>

@@ -104,7 +104,7 @@ test("calibration reply validator accepts native factory-table and HM2004 payloa
 });
 
 const native = {
-	profile: "ux3326s_factory" as const,
+	profile: "factory" as const,
 	factory_table: {
 		source: "/dev/factory-test",
 		offset: 0x1a5000,
@@ -205,7 +205,7 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 
 	const zte = renderFactoryCalibration({
 		...native,
-		profile: "ux3326_zte_factory",
+		profile: "factory",
 		can_apply: false,
 		factory_table: {
 			source: "/dev/mtd2ro (parameter tags):bob_ux3326.bin",
@@ -234,7 +234,7 @@ test("factory calibration renders native metadata without HM2004 editors and pre
 });
 
 test("calibration profile dispatch and native reapply respect completion, busy state and permissions", async () => {
-	let profile: string | null = "ux3326s_factory";
+	let profile: string | null = "factory";
 	let writable = true;
 	let details: any = native;
 	let outcome: any = { success: true };
@@ -297,9 +297,9 @@ test("calibration profile dispatch and native reapply respect completion, busy s
 	calls.length = 0;
 	assert.equal(await loadCalibrationPage(), null);
 	assert.deepEqual(calls, ["get_platform_info"]);
-	profile = "ux3326";
+	profile = "editable";
 	await assert.rejects(loadCalibrationPage(), /calibration profile changed/);
-	profile = "ux3326s_factory";
+	profile = "factory";
 	const { renderFactoryCalibration } = await import("../src/view/components/factory-calibration");
 	const root = renderFactoryCalibration(native) as unknown as CalibrationNode;
 	const apply = () => root.all("button").find((node) => node.textContent.includes("Reapply"))!;

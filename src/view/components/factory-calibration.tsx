@@ -7,29 +7,21 @@ import badgeCss from "./badge.scss?inline";
 import { PageHeader } from "./page-header";
 import { ViewStyle } from "./view-style";
 
-function tyfza1ChipLabel(chipId: number | null): string {
+function chipLabel(chipId: number | null): string {
 	if (chipId === null) return "—";
 	const hex = `0x${chipId.toString(16)}`;
 	if (chipId === 0x0a) return `GN25L99 (${hex})`;
 	if (chipId === 0x01) return `UX3326S (${hex})`;
 	if (chipId === 0x14) return `TSO40201 (${hex})`;
-	return hex;
-}
-
-function zteChipLabel(chipId: number | null): string {
-	if (chipId === null) return "—";
-	const hex = `0x${chipId.toString(16)}`;
 	if (chipId === 0x55) return `UX3326 (${hex})`;
 	return hex;
 }
 
-/** Native opaque factory table (AN4475-G2 / TYFZA1 / ZTE G7615AV5), independent of HM2004's editor. */
+/** Device-native factory calibration table (read-only inspection; reapply only when supported). */
 export function renderFactoryCalibration(initial: NativeCalibrationInfo, platform?: PlatformInfoReply): HTMLElement {
 	const isTyfza1 =
-		platform?.platform_id === "tianyi-tyfza1" ||
-		initial.profile === "gn25l99_factory" ||
-		initial.factory_table.source === "nvmem:bosa_olt_calibration";
-	const isZte = platform?.platform_id === "zte-g7615av5" || initial.profile === "ux3326_zte_factory";
+		platform?.platform_id === "tianyi-tyfza1" || initial.factory_table.source === "nvmem:bosa_olt_calibration";
+	const isZte = platform?.platform_id === "zte-g7615av5" || initial.factory_table.source.includes("bob_ux3326.bin");
 	let info = initial;
 	let busy = false;
 	let message = "";
@@ -148,15 +140,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 							</tr>
 							<tr>
 								<td>{_("Chip discriminator")}</td>
-								<td>
-									{isZte
-										? zteChipLabel(table.chip_id)
-										: isTyfza1
-											? tyfza1ChipLabel(table.chip_id)
-											: table.chip_id === null
-												? "—"
-												: `0x${table.chip_id.toString(16)}`}
-								</td>
+								<td>{chipLabel(table.chip_id)}</td>
 							</tr>
 							<tr>
 								<td>SHA-256</td>

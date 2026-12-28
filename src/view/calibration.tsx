@@ -1257,12 +1257,12 @@ function renderCalibrationPage(currentInfo: CalibrationInfo, firmwareInfo: FpgaF
 }
 
 function isFactoryCalibrationProfile(profile: PlatformInfoReply["operations"]["calibration_profile"]): boolean {
-	return profile === "ux3326s_factory" || profile === "gn25l99_factory" || profile === "ux3326_zte_factory";
+	return profile === "factory";
 }
 
 async function loadCalibrationForPlatform(platform: PlatformInfoReply): Promise<CalibrationInfoReply | null> {
 	const profile = platform.operations.calibration_profile;
-	if (profile !== "ux3326" && !isFactoryCalibrationProfile(profile)) return null;
+	if (profile !== "editable" && !isFactoryCalibrationProfile(profile)) return null;
 	const info = await getCalibrationDetails();
 	if (
 		isFactoryCalibrationProfile(profile)
@@ -1285,7 +1285,7 @@ const main = view.extend({
 			const platform = await getPlatformInfo();
 			const info = await loadCalibrationForPlatform(platform);
 			const firmwareInfo =
-				platform.operations.calibration_profile === "ux3326"
+				platform.operations.calibration_profile === "editable"
 					? await getFpgaFirmware().catch(
 							(error): FpgaFirmwareReply => ({
 								status: "error",

@@ -131,7 +131,7 @@ test("optical controls submit all flags atomically, preserve edits, reject stale
 			transceiver_telemetry: true,
 			fpga_diagnostics: true,
 			bosa_diagnostics: true,
-			calibration_profile: "ux3326s_factory",
+			calibration_profile: "factory",
 			npu_offload: false,
 			omci_mib: true,
 			downstream_fec: false,
