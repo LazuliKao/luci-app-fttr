@@ -5,10 +5,17 @@ import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
 import type { SubGateway } from "../contracts/status";
 import { configData } from "./draft";
 import { dynamicChoices, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
-import { list, serviceLabels, snapshot, templateAdapters, wifiChoices } from "./model";
-import { removeTemplate } from "./operations";
-import { validateServiceList } from "./validation";
+import { list, serviceLabels, snapshot, templateRules, wifiChoices } from "./model";
+import { bindEndpoint, removeTemplate } from "./operations";
+import { renderTemplateWorkspace } from "./templates";
+import { validatePriority, validateServiceList, validateTaggedPorts } from "./validation";
 import { addWifi } from "./wifi";
+
+type ModalGrid = LuCI.form.GridSection & {
+	handleAdd(event: Event | null, name?: string): Promise<void>;
+	handleModalSave?: (...args: unknown[]) => Promise<void>;
+	handleModalCancel?: (...args: unknown[]) => Promise<void>;
+};
 
 export function addServices(
 	section: LuCI.form.AbstractSection,
@@ -20,68 +27,43 @@ export function addServices(
 	let selected = "";
 	const owner = () =>
 		templateRows().find((row) => row[".name"] === selected)?.[".name"] ?? templateRows()[0]?.[".name"] ?? "";
+
 	section.tab("templates", _("Templates"));
+
+	// Hidden native grids back the modal editors and the configuration recovery dialog.
 	const templates = grid(section, "templates", "_templates", "template", _("Templates"), (s) => {
-		s.description =
-			_(
-				"Create or select a template, then configure its Wi-Fi, networks and bindings here. Confirm only updates the page draft.",
-			) +
-			" " +
-			_("Deleting an unused template also deletes its SSIDs and networks.");
 		preview(s, "_name", _("Template"), (id) => String(data.get("fttr", id, "name") || _("New template")));
-		for (const [kind, title] of [
-			["wifi", _("SSIDs")],
-			["network", _("Networks")],
-			["group", _("Groups")],
-		] as const)
-			preview(s, `_${kind}_count`, title, (id) =>
-				String(data.sections("fttr", kind).filter((item) => item.template === id).length),
-			);
 		const name = field(s, L.form.Value, "name", _("Name"));
 		name.modalonly = true;
 	});
 	guardRemoval(templates, (id) => removeTemplate(id, data));
-	const selector = section.taboption("templates", L.form.DummyValue, "_template_workspace", _("Template workspace"));
-	selector.renderWidget = () => {
-		const current = owner();
-		if (!current) return <p>{_("Create a template to configure its Wi-Fi and networks.")}</p>;
-		const groups = new Set(
-			data
-				.sections("fttr", "group")
-				.filter((row) => row.template === current)
-				.map((row) => row[".name"]),
-		);
-		const devices = data.sections("fttr", "device").filter((row) => groups.has(String(row.group ?? "")));
-		return (
-			<div>
-				<select
-					aria-label={_("Template workspace")}
-					class="cbi-input-select"
-					onchange={async (event: Event) => {
-						const input = event.currentTarget as HTMLSelectElement;
-						const previous = selected;
-						selected = input.value;
-						try {
-							await section.map.save();
-						} catch {
-							selected = previous;
-							input.value = current;
-						}
-					}}
-				>
-					{templateRows().map((row) => (
-						<option value={row[".name"]} selected={row[".name"] === current}>
-							{String(row.name || row[".name"])}
-						</option>
-					))}
-				</select>
-				<p>
-					{_("Referenced by %s groups and %s devices.").format(String(groups.size), String(devices.length))}
-				</p>
-			</div>
-		);
-	};
-	const wifi = addWifi(section, owner, connected, devices);
+
+	let pendingWifiNetwork = "";
+	const wifi = addWifi(section, { owner, connected, devices }) as ModalGrid;
+	const origWifiModalSave = wifi.handleModalSave;
+	if (typeof origWifiModalSave === "function") {
+		wifi.handleModalSave = function (...args: unknown[]): Promise<void> {
+			const added = (section.map as LuCI.form.Map & { addedSection?: string }).addedSection;
+			const targetNetwork = pendingWifiNetwork;
+			pendingWifiNetwork = "";
+			return Promise.resolve(origWifiModalSave.apply(this, args)).then(() => {
+				if (!added || !targetNetwork) return;
+				const template = String(data.get("fttr", added, "template") || "");
+				if (template && data.get("fttr", targetNetwork, "template") === template) {
+					bindEndpoint(template, { kind: "ssid", id: added }, targetNetwork, false, data);
+					return section.map.reset().then(() => undefined);
+				}
+			});
+		};
+	}
+	const origWifiModalCancel = wifi.handleModalCancel;
+	if (typeof origWifiModalCancel === "function") {
+		wifi.handleModalCancel = function (...args: unknown[]): Promise<void> {
+			pendingWifiNetwork = "";
+			return origWifiModalCancel.apply(this, args);
+		};
+	}
+
 	const networks = grid(
 		section,
 		"templates",
@@ -127,17 +109,10 @@ export function addServices(
 						"802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices.",
 					);
 					option.validate = function (id: string, value: unknown): boolean | string {
-						const owner = String(
+						const ownerId = String(
 							this.section.getOption("template")?.formvalue(id) ?? data.get("fttr", id, "template") ?? "",
 						);
-						if (
-							value &&
-							Number(value) !== 0 &&
-							templateAdapters(snapshot(data), owner).has("openwrt-omci")
-						) {
-							return _("Priority must be 0 for templates used by OpenWrt OMCI devices.");
-						}
-						return true;
+						return validatePriority(templateRules(snapshot(data), ownerId), value);
 					};
 				}
 				option.rmempty = false;
@@ -153,16 +128,16 @@ export function addServices(
 			// renderWidget is cloned into the single-item modal; resolve its sibling
 			// template option there, rather than capturing the hidden grid's option.
 			dynamicChoices(ssids, function (id) {
-				const selected = this.section.getOption("template");
+				const selectedTemplate = this.section.getOption("template");
 				return wifiChoices(
 					snapshot(data),
-					String(selected?.formvalue(id) ?? data.get("fttr", id, "template") ?? ""),
+					String(selectedTemplate?.formvalue(id) ?? data.get("fttr", id, "template") ?? ""),
 				);
 			});
 			ssids.validate = function (id: string, value: unknown): boolean | string {
-				const selected = this.section.getOption("template");
-				const owner = String(selected?.formvalue(id) ?? data.get("fttr", id, "template") ?? "");
-				const allowed = new Set(wifiChoices(snapshot(data), owner).map(([key]) => key));
+				const selectedTemplate = this.section.getOption("template");
+				const ownerId = String(selectedTemplate?.formvalue(id) ?? data.get("fttr", id, "template") ?? "");
+				const allowed = new Set(wifiChoices(snapshot(data), ownerId).map(([key]) => key));
 				return list(value).every((key) => allowed.has(key))
 					? true
 					: _("Select SSIDs belonging to this network's template.");
@@ -186,35 +161,38 @@ export function addServices(
 			taggedPorts.description = _("Optional trunk LAN ports carrying this network's VLAN tag (openwrt-omci).");
 			for (let i = 1; i <= 4; i++) taggedPorts.value(`lan${i}`, `LAN${i}`);
 			taggedPorts.validate = function (id: string, value: unknown): boolean | string {
-				const untagged = new Set(
-					list(this.section.getOption("port")?.formvalue(id) ?? data.get("fttr", id, "port")),
-				);
-				const selected = list(value);
-				if (selected.some((port) => untagged.has(port))) {
-					return _("A LAN port cannot be both untagged and tagged on the same network.");
-				}
-				const owner = String(
+				const untagged = list(this.section.getOption("port")?.formvalue(id) ?? data.get("fttr", id, "port"));
+				const ownerId = String(
 					this.section.getOption("template")?.formvalue(id) ?? data.get("fttr", id, "template") ?? "",
 				);
-				if (
-					selected.length &&
-					[...templateAdapters(snapshot(data), owner)].some((adapter) => adapter !== "openwrt-omci")
-				) {
-					return _("Tagged LAN ports are only supported for OpenWrt OMCI devices.");
-				}
-				return true;
+				return validateTaggedPorts(templateRules(snapshot(data), ownerId), untagged, list(value));
 			};
 		},
 		(id) => data.set("fttr", id, "template", owner()),
 	);
-	networks.filter = (id) => Boolean(owner()) && data.get("fttr", id, "template") === owner();
-	for (const grid of [wifi, networks]) {
+
+	for (const hiddenGrid of [templates, wifi, networks]) {
 		const option = section.children.find(
-			(child) => child instanceof L.form.SectionValue && child.subsection === grid,
-		) as LuCI.form.SectionValue;
-		const render = option.renderWidget;
-		option.renderWidget = function (...args) {
-			return owner() ? render.apply(this, args) : <span hidden />;
-		};
+			(child) => child instanceof L.form.SectionValue && child.subsection === hiddenGrid,
+		) as LuCI.form.SectionValue | undefined;
+		if (option) option.render = () => Promise.resolve(<span hidden />);
 	}
+
+	const workspace = section.taboption("templates", L.form.DummyValue, "_template_workspace", "");
+	workspace.renderWidget = () =>
+		renderTemplateWorkspace({
+			section,
+			selected: owner,
+			select: (id) => {
+				selected = id;
+			},
+			wifiGrid: wifi,
+			networkGrid: networks,
+			onCreateWifiForNetwork: (networkId) => {
+				pendingWifiNetwork = networkId;
+				wifi.handleAdd(null);
+			},
+			connected,
+			devices,
+		});
 }

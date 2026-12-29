@@ -8,7 +8,9 @@ import {
 	label,
 	list,
 	serviceLabels,
+	type TemplateRules,
 	templateAdapters,
+	templateRules,
 } from "./model";
 
 export interface ConfigIssue {
@@ -40,6 +42,21 @@ export function isPloamHex(value: unknown): boolean {
 
 export function validatePloamChoice(ascii: unknown, hex: unknown): true | string {
 	return Boolean(ascii) !== Boolean(hex) ? true : _("Enter exactly one GPON PLOAM password: ASCII or hexadecimal.");
+}
+
+/** Device-dependent 802.1p rule; the 0–7 range is checked by the field datatype. */
+export function validatePriority(rules: TemplateRules, value: unknown): true | string {
+	return value !== "" && value != null && Number(value) !== 0 && rules.zeroPriority
+		? _("Priority must be 0 for templates used by OpenWrt OMCI devices.")
+		: true;
+}
+
+export function validateTaggedPorts(rules: TemplateRules, untagged: string[], tagged: string[]): true | string {
+	const untaggedPorts = new Set(untagged);
+	if (tagged.some((port) => untaggedPorts.has(port)))
+		return _("A LAN port cannot be both untagged and tagged on the same network.");
+	if (tagged.length && !rules.taggedPorts) return _("Tagged LAN ports are only supported for OpenWrt OMCI devices.");
+	return true;
 }
 
 // Data-only validation: no reads or writes to the live UCI editing state.
@@ -86,16 +103,8 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 	for (const row of data.network) {
 		const template = String(row.template || "");
 		const adapters = getAdapters(template);
+		const rules = templateRules(data, template);
 		const usesOpenwrtOmci = adapters.has("openwrt-omci");
-		const usesLegacyAdapter = [...adapters].some((adapter) => adapter !== "openwrt-omci");
-		if (adapters.has("hwtc-smartlink")) {
-			add(
-				"network",
-				row,
-				"template",
-				_("HWTC SmartLink supports WLAN provisioning only; WAN networks are unsupported."),
-			);
-		}
 		if (!String(row.name || "").trim()) add("network", row, "name", _("Name is required."));
 		const services = validateServiceList(row.service_list);
 		if (services !== true) add("network", row, "service_list", services);
@@ -118,8 +127,9 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		const priorityRaw = String(row.priority ?? uciDefaults.network.priority ?? "");
 		if (!/^\d+$/.test(priorityRaw) || Number(priorityRaw) > 7) {
 			add("network", row, "priority", _("Value is outside the allowed range."));
-		} else if (usesOpenwrtOmci && Number(priorityRaw) !== 0) {
-			add("network", row, "priority", _("Priority must be 0 for templates used by OpenWrt OMCI devices."));
+		} else {
+			const priority = validatePriority(rules, priorityRaw);
+			if (priority !== true) add("network", row, "priority", priority);
 		}
 		let boundEndpoints = boundEndpointsByTemplate.get(template);
 		if (!boundEndpoints) {
@@ -138,13 +148,8 @@ export function validateConfig(data: ConfigSnapshot): ConfigIssue[] {
 		}
 		const untagged = list(row.port);
 		const tagged = list(row.tagged_port);
-		const untaggedPorts = new Set(untagged);
-		if (tagged.some((port) => untaggedPorts.has(port))) {
-			add("network", row, "tagged_port", _("A LAN port cannot be both untagged and tagged on the same network."));
-		}
-		if (usesLegacyAdapter && tagged.length) {
-			add("network", row, "tagged_port", _("Tagged LAN ports are only supported for OpenWrt OMCI devices."));
-		}
+		const taggedValid = validateTaggedPorts(rules, untagged, tagged);
+		if (taggedValid !== true) add("network", row, "tagged_port", taggedValid);
 		for (const port of untagged) {
 			if (boundEndpoints.has(`port:${port}`)) {
 				add("network", row, "port", _("Each LAN port can only be bound to one network per template."));

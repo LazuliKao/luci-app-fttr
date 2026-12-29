@@ -5,7 +5,7 @@ import { uciPresets } from "../../api/generated/uci-defaults";
 import type { SubGateway } from "../contracts/status";
 import { configData } from "./draft";
 import { choice, field, grid, guardRemoval, preview, templateReference } from "./form";
-import { boundNetworksForWifi, label, snapshot, templateDevices } from "./model";
+import { boundNetworksForWifi, deviceLookup, label, securityRejections, snapshot } from "./model";
 import { canMoveWifi, removeWifi } from "./operations";
 
 /// Every encryption mode the backend can parse. Models narrow this list at
@@ -19,38 +19,21 @@ const SECURITY_MODES: Array<[string, string]> = [
 	["none", _("None (Open)")],
 ];
 
-interface DeviceModes {
-	name: string;
-	modes: string[] | null;
+interface WifiEditorOptions {
+	owner: () => string;
+	connected?: SubGateway[];
+	devices?: DeviceSync[];
 }
 
+/** SSID modal editor. Its table is not rendered; the template workspace opens it. */
 export function addWifi(
 	section: LuCI.form.AbstractSection,
-	owner: () => string,
-	connected: SubGateway[] = [],
-	devices: DeviceSync[] = [],
+	{ owner, connected = [], devices = [] }: WifiEditorOptions,
 ): LuCI.form.GridSection {
 	const data = configData(section.map);
-	// Per-device verified modes behind one SSID. `modes: null` means the device
-	// has no resolved contract, so it places no restriction.
-	const deviceModes = (id: string): DeviceModes[] => {
-		const template = String(data.get("fttr", id, "template") || owner());
-		return templateDevices(snapshot(data), template).map((device) => {
-			const serial = String(device.optical_sn || "").toUpperCase();
-			const onu = connected.find((item) => item.serial_number.toUpperCase() === serial);
-			const sync = devices.find((item) => item.optical_sn.toUpperCase() === serial);
-			return {
-				name: onu?.model || sync?.name || serial || String(device[".name"]),
-				modes: sync?.wlan_modes ?? null,
-			};
-		});
-	};
+	const lookup = deviceLookup(connected, devices);
 	const rejecting = (id: string, mode: string): string[] =>
-		mode
-			? deviceModes(id)
-					.filter((device) => device.modes && !device.modes.includes(mode))
-					.map((device) => device.name)
-			: [];
+		securityRejections(snapshot(data), String(data.get("fttr", id, "template") || owner()), mode, lookup);
 	const wifi = grid(
 		section,
 		"templates",
@@ -58,7 +41,7 @@ export function addWifi(
 		"wifi",
 		_("Wi-Fi"),
 		(s) => {
-			s.description = _("Create Wi-Fi for this template, then bind it to one of the networks below.");
+			s.description = _("SSIDs are bound to a network from the template workspace.");
 			const template = templateReference(s);
 			const validateTemplate = template.validate;
 			template.validate = function (id, value): boolean | string {
@@ -167,7 +150,6 @@ export function addWifi(
 		},
 		(id) => data.set("fttr", id, "template", owner()),
 	);
-	wifi.filter = (id) => Boolean(owner()) && data.get("fttr", id, "template") === owner();
 	guardRemoval(wifi, (id) => removeWifi(id, data));
 	return wifi;
 }

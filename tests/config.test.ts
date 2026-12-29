@@ -1,8 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { type ConfigRow, type ConfigSnapshot, list, snapshot, wifiChoices } from "../src/view/config/model";
-import { canMoveWifi, removeGroup, removeTemplate, removeWifi } from "../src/view/config/operations";
+import {
+	type ConfigRow,
+	type ConfigSnapshot,
+	endpointBinding,
+	list,
+	snapshot,
+	templateRules,
+	wifiChoices,
+} from "../src/view/config/model";
+import {
+	bindEndpoint,
+	canMoveWifi,
+	duplicateTemplate,
+	removeGroup,
+	removeTemplate,
+	removeWifi,
+} from "../src/view/config/operations";
 import { recoveryEntries } from "../src/view/config/recovery";
 import { formatIssues, validateConfig, validateServiceList } from "../src/view/config/validation";
 
@@ -14,13 +29,25 @@ const find = (id: string): ConfigRow | undefined =>
 		.flat()
 		.find((item) => item[".name"] === id);
 
+Object.defineProperty(String.prototype, "format", {
+	value: function (...values: unknown[]) {
+		let index = 0;
+		return String(this).replace(/%[sd]/g, () => String(values[index++]));
+	},
+	configurable: true,
+});
+
 Object.assign(globalThis, {
 	_: (text: string) => text,
 	L: {
 		uci: {
 			sections: (_config: string, kind: keyof ConfigSnapshot) => data[kind],
-			get: (_config: string, id: string, field: string) =>
-				id === "fiberhome" && field === "onu_count" ? fiberhomeCount : find(id)?.[field],
+			get: (_config: string, id: string, field?: string) =>
+				id === "fiberhome" && field === "onu_count" ? fiberhomeCount : field ? find(id)?.[field] : find(id),
+			add: (_config: string, kind: keyof ConfigSnapshot, id: string) => {
+				data[kind].push(row(id));
+				return id;
+			},
 			set: (_config: string, id: string, field: string, value: unknown) => {
 				find(id)![field] = value;
 			},
@@ -293,16 +320,79 @@ test("non-openwrt-omci provisioning rejects tagged_port", () => {
 	assert.ok(validateConfig(data).some((issue) => issue.sectionId === "n1" && issue.field === "tagged_port"));
 });
 
-test("HWTC SmartLink allows WLAN configuration while rejecting WAN networks", () => {
+test("HWTC SmartLink allows WLAN configuration and WAN networks without validation errors", () => {
 	data.device[0].provisioning_adapter = "hwtc-smartlink";
 	data.wifi[0].security = "wpa3-sae";
 	data.wifi[0].key = "12345678";
 	data.wifi[0].broadcast = "0";
-	const issues = validateConfig(data).map((issue) => `${issue.sectionId}.${issue.field}`);
-	assert.deepEqual(issues, ["n1.template"]);
+	assert.deepEqual(validateConfig(data), []);
 	data.network = [];
 	assert.deepEqual(validateConfig(data), []);
 	data.wifi[0].security = "none";
 	data.wifi[0].key = "";
 	assert.deepEqual(validateConfig(data), []);
+});
+
+test("bindEndpoint enforces exclusive LAN port and SSID ownership per template", () => {
+	data.network.push(row("n2", { template: "t1", name: "IPTV", vlan: "45", service_list: ["IPTV"] }));
+	data.device[0].provisioning_adapter = "openwrt-omci";
+
+	// Bind LAN1 untagged to n1, then switch to tagged on n1, then move to n2.
+	bindEndpoint("t1", { kind: "port", id: "lan1" }, "n1", false);
+	assert.deepEqual(endpointBinding(data, "t1", { kind: "port", id: "lan1" }), { network: "n1", tagged: false });
+	assert.deepEqual(data.network[0].port, ["lan1"]);
+
+	bindEndpoint("t1", { kind: "port", id: "lan1" }, "n1", true);
+	assert.deepEqual(endpointBinding(data, "t1", { kind: "port", id: "lan1" }), { network: "n1", tagged: true });
+	assert.equal(data.network[0].port, undefined);
+	assert.deepEqual(data.network[0].tagged_port, ["lan1"]);
+
+	bindEndpoint("t1", { kind: "port", id: "lan1" }, "n2", false);
+	assert.deepEqual(endpointBinding(data, "t1", { kind: "port", id: "lan1" }), { network: "n2", tagged: false });
+	assert.equal(data.network[0].tagged_port, undefined);
+	assert.deepEqual(data.network[1].port, ["lan1"]);
+
+	// Move SSID w1 from n1 to n2, then unbind to default network.
+	bindEndpoint("t1", { kind: "ssid", id: "w1" }, "n2", false);
+	assert.equal(data.network[0].ssid, undefined);
+	assert.deepEqual(data.network[1].ssid, ["w1"]);
+	assert.deepEqual(endpointBinding(data, "t1", { kind: "ssid", id: "w1" }), { network: "n2", tagged: false });
+
+	bindEndpoint("t1", { kind: "ssid", id: "w1" }, "", false);
+	assert.equal(data.network[1].ssid, undefined);
+	assert.equal(endpointBinding(data, "t1", { kind: "ssid", id: "w1" }), undefined);
+
+	assert.throws(() => bindEndpoint("t1", { kind: "ssid", id: "w2" }, "n1", false), /belonging to this network/);
+	assert.throws(() => bindEndpoint("t1", { kind: "ssid", id: "w1" }, "n1", true), /untagged/);
+});
+
+test("duplicateTemplate clones SSIDs and networks with remapped references without cloning groups", () => {
+	data.network[0].port = ["lan1"];
+	const copyId = duplicateTemplate("t1");
+	const copy = data.template.find((item) => item[".name"] === copyId);
+	assert.ok(copy);
+	assert.equal(copy.name, "Home (copy)");
+	const copiedWifis = data.wifi.filter((item) => item.template === copyId);
+	const copiedNetworks = data.network.filter((item) => item.template === copyId);
+	assert.equal(copiedWifis.length, 1);
+	assert.equal(copiedNetworks.length, 1);
+	assert.deepEqual(copiedNetworks[0].ssid, [copiedWifis[0][".name"]]);
+	assert.deepEqual(copiedNetworks[0].port, ["lan1"]);
+	assert.equal(data.group.filter((item) => item.template === copyId).length, 0);
+	assert.deepEqual(validateConfig(data), []);
+});
+
+test("templateRules derives adapter-specific limits", () => {
+	assert.equal(templateRules(data, "t2").taggedPorts, true);
+	data.device[0].provisioning_adapter = "openwrt-omci";
+	const omci = templateRules(data, "t1");
+	assert.equal(omci.zeroPriority, true);
+	assert.equal(omci.uniqueVlan, true);
+	assert.equal(omci.taggedPorts, true);
+	assert.equal(omci.wanNetworks, true);
+
+	data.device[0].provisioning_adapter = "hwtc-smartlink";
+	const hwtc = templateRules(data, "t1");
+	assert.equal(hwtc.taggedPorts, false);
+	assert.equal(hwtc.wanNetworks, false);
 });

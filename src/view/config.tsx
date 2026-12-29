@@ -13,6 +13,7 @@ import { createDraft, isolatedUci } from "./config/draft";
 import { openRecovery } from "./config/recovery";
 import { saveConfiguration } from "./config/save";
 import { addServices } from "./config/services";
+import templatesCss from "./config/templates.scss?inline";
 import type { PlatformInfoReply } from "./contracts/api";
 import { checkConfig, getPlatformInfo, getStatus, reloadConfig, restartService } from "./contracts/api";
 import { type Capabilities, getCapabilities } from "./contracts/capabilities";
@@ -306,7 +307,7 @@ const main = view.extend({
 		const renderedMap = await map.render();
 		const root = (
 			<div class="cbi-map fttr-view fttr-config">
-				<ViewStyle styles={[tokensCss, badgeCss]} />
+				<ViewStyle styles={[tokensCss, badgeCss, templatesCss]} />
 				<PageHeader title={_("FTTR configuration")} />
 				{actions}
 				{renderedMap}

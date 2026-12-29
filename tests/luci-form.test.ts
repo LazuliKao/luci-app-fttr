@@ -244,16 +244,26 @@ test("all service grids are siblings; their item modals have no nested sections"
 	}
 });
 
-test("the template selector scopes both native grids and switches without staging", async () => {
-	const { map, root, grids, draft } = editor();
-	headlessSave(map);
-	assert.deepEqual(grids[1].cfgsections(), ["w1"]);
-	assert.deepEqual(grids[2].cfgsections(), ["n1"]);
+test("the template workspace switches templates and toggles ports without staging", async () => {
+	const { map, root, draft, data } = editor();
+	map.save = () => {
+		throw new Error("workspace interactions must not trigger map.save()");
+	};
 	const widget = root.getOption("_template_workspace").renderWidget(draft.root, 0, null) as TestNode;
-	const select = widget.children[0] as TestNode;
-	await select.handlers.change({ currentTarget: { value: "t2" } });
-	assert.deepEqual(grids[1].cfgsections(), ["w2"]);
-	assert.deepEqual(grids[2].cfgsections(), []);
+	assert.match(widget.text, /Home WiFi/);
+	assert.doesNotMatch(widget.text, /Guest WiFi/);
+
+	const lan1 = buttons(widget).find((item) => item.attributes["data-port"] === "lan1")!;
+	assert.ok(lan1);
+	await lan1.handlers.click();
+	assert.deepEqual(data.get("fttr", "n1", "port"), ["lan1"]);
+	assert.equal(transports, 0);
+
+	const t2Button = buttons(widget).find((item) => item.attributes["data-template-id"] === "t2")!;
+	assert.ok(t2Button);
+	await t2Button.handlers.click();
+	assert.match(widget.text, /Guest WiFi/);
+	assert.doesNotMatch(widget.text, /Home WiFi/);
 	assert.equal(transports, 0);
 });
 
