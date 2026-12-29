@@ -1,6 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { OmciAuthMode, OmciAuthSource, OmciAuthState } from "../../api/generated/types";
+import type {
+	ActiveOperation,
+	ComplianceState,
+	DeviceProvisioning,
+	DeviceSyncSummary,
+	OmciAuthMode,
+	OmciAuthSource,
+	OmciAuthState,
+	TransportChannel,
+} from "../../api/generated/types";
 import { type BusinessStatus, businessText, type SubGateway } from "../contracts/status";
 import { formatAge, text } from "./formatters";
 
@@ -147,51 +156,41 @@ export function BusinessBadge(props: { status?: BusinessStatus | null }): HTMLEl
 // CWMP Status
 // ---------------------------------------------------------------------------
 
-export const CWMP_STATE_LABELS = {
-	disabled: _("Disabled"),
-	online: _("Online"),
-	waiting_inform: _("Waiting Inform"),
-	offline_or_stale: _("Offline or stale"),
-};
+export type CwmpChannel = Extract<TransportChannel, { kind: "cwmp" }>;
 
-export function getCwmpBadgeSpec(mgmt?: SubGateway["management"]): {
+export function findCwmpChannel(channels?: readonly TransportChannel[] | null): CwmpChannel | undefined {
+	return channels?.find((ch): ch is CwmpChannel => ch.kind === "cwmp");
+}
+
+const CWMP_STATES = {
+	online: { label: _("Online"), tone: "success" },
+	waiting_inform: { label: _("Waiting Inform"), tone: "warning" },
+	stale: { label: _("Offline or stale"), tone: "danger" },
+	host_network_not_ready: { label: _("Host network not ready"), tone: "warning" },
+	optical_offline: { label: _("Optical offline"), tone: "neutral" },
+} satisfies Record<CwmpChannel["state"], { label: string; tone: BadgeTone }>;
+
+export function getCwmpBadgeSpec(cwmp?: CwmpChannel | null): {
 	tone: BadgeTone;
 	label: string;
 	title?: string;
 } {
-	const state = mgmt?.state;
-	const age =
-		mgmt?.age_seconds ?? (mgmt?.last_inform ? Math.max(0, Math.floor(Date.now() / 1000) - mgmt.last_inform) : null);
-	const ageText = formatAge(age);
-	const fullTime = mgmt?.last_inform ? new Date(mgmt.last_inform * 1000).toLocaleString() : null;
-	const title = state !== "disabled" && fullTime ? _("Last Inform: %s").format(fullTime) : undefined;
-
-	let label = "—";
-	let tone: BadgeTone = "none";
-
-	if (state === "disabled") {
-		tone = "neutral";
-		label = CWMP_STATE_LABELS.disabled;
-	} else if (state === "online") {
-		tone = "success";
-		label = CWMP_STATE_LABELS.online;
-	} else if (state === "waiting_inform") {
-		tone = "warning";
-		label = CWMP_STATE_LABELS.waiting_inform;
-	} else if (state === "offline_or_stale") {
-		tone = "danger";
-		label = CWMP_STATE_LABELS.offline_or_stale;
-	} else if (state) {
-		tone = "neutral";
-		label = text(state);
+	if (!cwmp) {
+		return { tone: "none", label: "—" };
 	}
+	const { label, tone } = CWMP_STATES[cwmp.state];
+	const age =
+		cwmp.age_seconds ?? (cwmp.last_inform ? Math.max(0, Math.floor(Date.now() / 1000) - cwmp.last_inform) : null);
+	const ageText = formatAge(age);
+	const fullTime = cwmp.last_inform ? new Date(cwmp.last_inform * 1000).toLocaleString() : null;
+	const title = fullTime ? _("Last Inform: %s").format(fullTime) : undefined;
 
-	const displayLabel = ageText && state && state !== "disabled" ? `${label} · ${ageText}` : label;
+	const displayLabel = ageText ? `${label} · ${ageText}` : label;
 	return { tone, label: displayLabel, title };
 }
 
-export function CwmpBadge(props: { management?: SubGateway["management"] }): HTMLElement {
-	const spec = getCwmpBadgeSpec(props.management);
+export function CwmpBadge(props: { cwmp?: CwmpChannel | null }): HTMLElement {
+	const spec = getCwmpBadgeSpec(props.cwmp);
 	return (
 		<Badge tone={spec.tone} title={spec.title}>
 			{spec.label}
@@ -203,7 +202,7 @@ export function CwmpBadge(props: { management?: SubGateway["management"] }): HTM
 // Provisioning Status
 // ---------------------------------------------------------------------------
 
-export const PROVISIONING_STATE_LABELS = {
+const OPERATION_PHASE_LABELS: Record<ActiveOperation["stage"], string> = {
 	disabled: _("Disabled"),
 	waiting: _("Waiting"),
 	wan_reconciling: _("WAN reconciling"),
@@ -222,78 +221,91 @@ export const PROVISIONING_STATE_LABELS = {
 	waiting_management: _("Waiting management"),
 	waiting_task: _("Waiting task"),
 	reset_pending: _("Reset pending"),
-	failed: _("Failed"),
-	error: _("Error"),
-	blocked: _("Blocked"),
 	not_started: _("Not started"),
 };
 
-export function getProvisioningBadgeSpec(
-	provData?: SubGateway["provisioning"] | null,
+const COMPLIANCE_STATE_LABELS: Record<ComplianceState, string> = {
+	empty: _("Not configured"),
+	never_synced: _("Not started"),
+	in_sync: _("In sync"),
+	drifted: _("Drifted"),
+	unverified: _("Unverified"),
+	uncertain: _("Uncertain"),
+	blocked: _("Blocked"),
+};
+
+export function getComplianceBadgeSpec(
+	state?: ComplianceState | null,
+	active?: ActiveOperation | null,
+	enabled = true,
 	customTitle?: string,
 ): {
 	tone: BadgeTone;
 	label: string;
 	title?: string;
 } {
-	const state: string | undefined = provData?.state;
-	const nextRetry =
-		provData?.next_retry_at && provData.next_retry_at > Math.floor(Date.now() / 1000)
-			? provData.next_retry_at - Math.floor(Date.now() / 1000)
-			: 0;
-	const title =
-		customTitle ??
-		(provData?.current_revision === false
-			? _("Previous configuration")
-			: provData?.management_fresh === false
-				? _("Management stale")
-				: provData?.reconcile_reason
-					? provData.reconcile_reason
+	if (!enabled) {
+		return { tone: "neutral", label: OPERATION_PHASE_LABELS.disabled, title: customTitle };
+	}
+	if (active) {
+		const stage = active.stage;
+		const label = OPERATION_PHASE_LABELS[stage];
+		const tone: BadgeTone =
+			stage === "waiting" || stage === "waiting_management" || stage === "reset_pending"
+				? "warning"
+				: stage === "interrupted"
+					? "danger"
+					: "info";
+		return { tone, label, title: customTitle };
+	}
+	if (!state) {
+		return { tone: "neutral", label: COMPLIANCE_STATE_LABELS.never_synced, title: customTitle };
+	}
+	const tone: BadgeTone =
+		state === "in_sync"
+			? "success"
+			: state === "drifted" || state === "unverified"
+				? "warning"
+				: state === "uncertain" || state === "blocked"
+					? "danger"
+					: "neutral";
+	return { tone, label: COMPLIANCE_STATE_LABELS[state], title: customTitle };
+}
+
+export function getProvisioningBadgeSpec(
+	provData?: DeviceSyncSummary | DeviceProvisioning | null,
+	customTitle?: string,
+): {
+	tone: BadgeTone;
+	label: string;
+	title?: string;
+} {
+	if (!provData) {
+		return getComplianceBadgeSpec(null, null, true, customTitle);
+	}
+	if ("status" in provData) {
+		if (provData.status === "disabled") {
+			return getComplianceBadgeSpec(null, null, false, customTitle ?? provData.reason);
+		}
+		const retryAt = provData.execution.retry?.next_retry_at;
+		const nextRetry =
+			retryAt && retryAt > Math.floor(Date.now() / 1000) ? retryAt - Math.floor(Date.now() / 1000) : 0;
+		const title =
+			customTitle ??
+			(provData.compliance.stale_revision
+				? _("Previous configuration")
+				: provData.execution.last?.reconcile_reason
+					? provData.execution.last.reconcile_reason
 					: nextRetry > 0
 						? _("Next self-healing retry in %d seconds").format(nextRetry)
-						: (provData?.reason ?? provData?.error));
-
-	if (!state || state === "not_started") {
-		return { tone: "neutral", label: PROVISIONING_STATE_LABELS.not_started, title };
+						: (provData.execution.last?.error ?? undefined));
+		return getComplianceBadgeSpec(provData.compliance.state, provData.execution.active, true, title);
 	}
-	if (state === "disabled") return { tone: "neutral", label: PROVISIONING_STATE_LABELS.disabled };
-	if (state === "completed" || state === "verified") {
-		return {
-			tone: "success",
-			label: state === "completed" ? PROVISIONING_STATE_LABELS.completed : _("Ready"),
-			title,
-		};
-	}
-	if (
-		state === "wan_reconciling" ||
-		state === "wan_verifying" ||
-		state === "wifi_reconciling" ||
-		state === "discovering" ||
-		state === "reading" ||
-		state === "disabling" ||
-		state === "disabling_read" ||
-		state === "writing" ||
-		state === "verifying" ||
-		state === "settling" ||
-		state === "recovering" ||
-		state === "waiting_task"
-	) {
-		const label = PROVISIONING_STATE_LABELS[state] ?? text(state);
-		return { tone: "info", label, title };
-	}
-	if (state === "interrupted" || state === "failed" || state === "error" || state === "blocked") {
-		const label = state === "blocked" ? PROVISIONING_STATE_LABELS.blocked : PROVISIONING_STATE_LABELS.interrupted;
-		return { tone: "danger", label, title };
-	}
-	if (state === "waiting" || state === "pending" || state === "waiting_management" || state === "reset_pending") {
-		const label = state === "pending" ? PROVISIONING_STATE_LABELS.waiting : PROVISIONING_STATE_LABELS[state];
-		return { tone: "warning", label, title };
-	}
-	return { tone: "neutral", label: text(state), title };
+	return getComplianceBadgeSpec(provData.compliance, provData.active, provData.provisioning_enabled, customTitle);
 }
 
 export function ProvisioningBadge(props: {
-	provisioning?: SubGateway["provisioning"] | null;
+	provisioning?: DeviceSyncSummary | DeviceProvisioning | null;
 	title?: string;
 }): HTMLElement {
 	const spec = getProvisioningBadgeSpec(props.provisioning, props.title);
@@ -308,48 +320,23 @@ export function ProvisioningBadge(props: {
 // Wi-Fi Sync Status
 // ---------------------------------------------------------------------------
 
-export const WIFI_SYNC_STATE_LABELS = {
-	disabled: _("Disabled"),
-	not_configured: _("Not configured"),
-	stale_revision: _("Stale revision"),
-	stale_management: _("Stale management"),
-	verified: _("Verified"),
-	attention_required: _("Attention required"),
-	accepted_unverified: _("Unverified"),
-	pending: _("Pending"),
-	recovering: _("Recovering"),
-	waiting_management: _("Waiting management"),
-};
-
-export function getWifiSyncBadgeSpec(state?: string): {
+export function getWifiDomainBadgeSpec(sync?: DeviceSyncSummary | DeviceProvisioning | null): {
 	tone: BadgeTone;
 	label: string;
 	title?: string;
 } {
-	if (!state || state === "not_configured") {
-		return { tone: "neutral", label: WIFI_SYNC_STATE_LABELS.not_configured };
+	if (!sync) return getComplianceBadgeSpec("empty");
+	if (
+		("status" in sync && sync.status === "disabled") ||
+		("provisioning_enabled" in sync && !sync.provisioning_enabled)
+	) {
+		return getComplianceBadgeSpec(null, null, false);
 	}
-	if (state === "disabled") return { tone: "neutral", label: WIFI_SYNC_STATE_LABELS.disabled };
-	if (state === "verified") {
-		return { tone: "success", label: WIFI_SYNC_STATE_LABELS.verified };
-	}
-	if (state === "attention_required") {
-		return { tone: "danger", label: WIFI_SYNC_STATE_LABELS.attention_required };
-	}
-	if (state === "stale_revision" || state === "stale_management" || state === "waiting_management") {
-		return { tone: "warning", label: WIFI_SYNC_STATE_LABELS[state] };
-	}
-	if (state === "recovering") {
-		return { tone: "info", label: WIFI_SYNC_STATE_LABELS.recovering };
-	}
-	if (state === "accepted_unverified" || state === "pending") {
-		return { tone: "warning", label: WIFI_SYNC_STATE_LABELS[state] };
-	}
-	return { tone: "neutral", label: text(state) };
+	return getComplianceBadgeSpec(sync.domains.find((d) => d.domain === "wifi")?.state ?? "empty");
 }
 
-export function WifiSyncBadge(props: { state?: string }): HTMLElement {
-	const spec = getWifiSyncBadgeSpec(props.state);
+export function WifiDomainBadge(props: { sync?: DeviceSyncSummary | DeviceProvisioning | null }): HTMLElement {
+	const spec = getWifiDomainBadgeSpec(props.sync);
 	return (
 		<Badge tone={spec.tone} title={spec.title}>
 			{spec.label}

@@ -134,7 +134,7 @@ export function deviceLookup(connected: SubGateway[] = [], devices: DeviceSync[]
 		const sync = devices.find((item) => item.optical_sn.toUpperCase() === serial);
 		return {
 			name: onu?.model || sync?.name || serial || String(device[".name"]),
-			modes: sync?.wlan_modes ?? null,
+			modes: sync?.provisioning.status === "enabled" ? sync.provisioning.wlan_modes : null,
 		};
 	};
 }

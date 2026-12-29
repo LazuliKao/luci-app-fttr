@@ -2,9 +2,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { DeviceSync } from "../src/view/contracts/provisioning";
+import { cwmpChannel, enabledProvisioning, mqttChannel, syncDevice } from "./sync-fixtures";
 
 class TestNode {
 	children: Array<TestNode | string>;
+	style: Record<string, string> = {};
 	onclick?: () => unknown;
 	constructor(
 		public tag: string,
@@ -24,6 +26,12 @@ class TestNode {
 	}
 	setAttribute(name: string, value: string) {
 		this.attrs[name] = value;
+	}
+	append(...children: Array<TestNode | string>) {
+		this.children.push(...children);
+	}
+	replaceChildren(...children: TestNode[]) {
+		this.children = children;
 	}
 	all(tag: string): TestNode[] {
 		return [this, ...this.children.flatMap((v) => (v instanceof TestNode ? v.all(tag) : []))].filter(
@@ -47,6 +55,7 @@ if (!("format" in String.prototype)) {
 Object.assign(globalThis, {
 	_: (value: string) => value,
 	Node: TestNode,
+	document: { querySelector: () => null, createDocumentFragment: () => new TestNode("#fragment") },
 	E: (tag: string, attrs: any, children: any) => new TestNode(tag, attrs, children),
 	L: {
 		view: { extend: (value: unknown) => value },
@@ -64,50 +73,42 @@ Object.assign(globalThis, {
 	},
 });
 
+const noop = async () => {};
+
+async function renderDevice(device: DeviceSync, reset = noop): Promise<TestNode> {
+	const { showSyncDetailModal } = await import("../src/view/components/sync-detail-modal");
+	showSyncDetailModal(device, reset, noop, noop, false, false);
+	assert.ok(modal);
+	return modal;
+}
+
 test("bootstrap remains visible with disabled or MQTT business delivery and transport observations stay separate", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	for (const adapter of ["none", "hl202-mqtt", "hl202-cu"]) {
-		const device = {
-			device: "onu_a",
-			optical_sn: "H3CT1234ABCD",
-			omci_adapter: "generic",
-			bootstrap_adapter: "manual-acs",
-			provisioning_adapter: adapter,
-			management: { state: "waiting_inform" },
-			mqtt: { state: "online" },
-			acs_bootstrap: { state: "pending", reason: "Independent bootstrap observation" },
-			provisioning: {
-				state: adapter === "none" ? "disabled" : "not_started",
-				items: [],
-				backend: { effective: adapter === "hl202-mqtt" ? "command" : "acs" },
-			},
-			wifi_sync: adapter === "none" ? "disabled" : "pending",
-		} as unknown as DeviceSync;
-		const noop = async () => {};
-		const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+	for (const enabled of [false, true]) {
+		const base = syncDevice();
+		const root = await renderDevice(
+			syncDevice({
+				adapters: { omci: "generic", bootstrap: "manual-acs", provisioning: enabled ? "hl202-mqtt" : "none" },
+				channels: [cwmpChannel(), mqttChannel({ roles: enabled ? ["provisioning"] : ["telemetry"] })],
+				bootstrap: { state: "pending", reason: "Independent bootstrap observation" },
+				provisioning: enabled ? enabledProvisioning() : base.provisioning,
+			}),
+		);
 		const sections = root.all("section");
-		assert.equal(sections[0].attrs["aria-label"], "Transport observations");
-		assert.equal(sections[1].attrs["aria-label"], "ACS bootstrap");
-		assert.match(sections[1].textContent, /Independent bootstrap observation/);
-		assert.equal(sections[2].attrs["aria-label"], "Business provisioning");
-		assert.match(root.textContent, /CWMP:.*Waiting Inform.*MQTT:.*Online/);
+		assert.match(root.textContent, /ACS bootstrap Pending Independent bootstrap observation/);
+		const transport = sections.find((section) => section.attrs["aria-label"] === "Transport observations");
+		assert.ok(transport);
+		assert.match(transport.textContent, /CWMP:.*Waiting Inform.*MQTT:.*Online/);
 		const sync = root.all("button").find((b) => b.textContent === "Sync now");
-		assert.equal(Boolean(sync?.attrs.disabled), adapter === "none");
+		assert.ok(sync);
+		assert.equal(Boolean(sync.attrs.disabled), !enabled);
+		assert.equal(root.textContent.includes("Configuration Items"), enabled);
 		assert.doesNotMatch(root.textContent, /OMCI ACS association/);
 	}
 });
 
 test("connection request warnings do not change the CWMP online badge", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	const noop = async () => {};
-	const device = {
-		device: "onu_test",
-		provisioning_adapter: "none",
-		management: { state: "online" },
-		provisioning: { state: "disabled", items: [] },
-	} as unknown as DeviceSync;
-	const render = () => deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
-	assert.doesNotMatch(render().textContent, /ACS Connection Request/);
+	const online = cwmpChannel({ state: "online", ready: true, last_inform: 100, age_seconds: 5 });
+	assert.doesNotMatch((await renderDevice(syncDevice({ channels: [online] }))).textContent, /ACS Connection Request/);
 	for (const [acs_wake, tone, message, settings] of [
 		[{ state: "missing_credentials" }, "warning", /Enter this device's Connection Request/, true],
 		[{ state: "address_unresolved" }, "warning", /resolve an IP address.*MAC/, true],
@@ -115,34 +116,25 @@ test("connection request warnings do not change the CWMP online badge", async ()
 		[{ state: "waiting_callback", http_status: 200 }, "info", /waiting for Event 6 Inform.*HTTP 200/, false],
 		[{ state: "callback_not_observed", http_status: 200 }, "warning", /no Event 6 Inform.*HTTP 200/, false],
 	] as const) {
-		device.management = { ...device.management!, acs_wake };
-		const root = render();
+		const root = await renderDevice(syncDevice({ channels: [{ ...online, acs_wake }] }));
 		assert.match(root.textContent, /CWMP:.*Online/);
 		const notice = root.all("p").find((p) => /ACS Connection Request/.test(p.textContent));
 		assert.ok(notice);
 		assert.equal(notice.attrs.class, `alert-message ${tone}`);
 		assert.match(notice.textContent, message);
-		assert.equal(notice.all("a").some((a) => a.attrs.href === "/admin/network/fttr/config"), settings);
+		assert.equal(
+			notice.all("a").some((a) => a.attrs.href === "/admin/network/fttr/config"),
+			settings,
+		);
 	}
 });
 
 test("reset synchronization state opens LuCI confirmation modal and triggers reset on confirm", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	const device = {
-		device: "onu_a",
-		optical_sn: "H3CT1234ABCD",
-		omci_adapter: "generic",
-		bootstrap_adapter: "manual-acs",
-		provisioning_adapter: "hl202-mqtt",
-		management: { state: "waiting_inform" },
-		provisioning: { state: "completed", items: [] },
-	} as unknown as DeviceSync;
 	let resetCalled = false;
-	const noop = async () => {};
 	const reset = async () => {
 		resetCalled = true;
 	};
-	const root = deviceCard(device, false, reset, noop, noop, noop, false, true, false) as unknown as TestNode;
+	const root = await renderDevice(syncDevice({ provisioning: enabledProvisioning() }), reset);
 	const resetBtn = root.all("button").find((b) => b.textContent === "Reset synchronization state");
 	assert.ok(resetBtn, "Reset synchronization state button must exist");
 
@@ -168,46 +160,18 @@ test("reset synchronization state opens LuCI confirmation modal and triggers res
 	assert.equal(resetCalled, true, "Confirm must trigger reset");
 });
 
-test("getCwmpBadgeSpec and sync card render disabled badge when CWMP is disabled", async () => {
-	const { getCwmpBadgeSpec } = await import("../src/view/components/badge");
-	const spec = getCwmpBadgeSpec({
-		state: "disabled",
-		cwmp_id: "test",
-		optical_online: true,
-		last_inform: null,
-		age_seconds: null,
-	});
-	assert.equal(spec.tone, "neutral");
-	assert.equal(spec.label, "Disabled");
-	assert.equal(spec.title, undefined);
-
-	const { deviceCard } = await import("../src/view/sync");
-	const device = {
-		device: "onu_disabled",
-		optical_sn: "H3CT1234ABCD",
-		omci_adapter: "hl202",
-		bootstrap_adapter: "none",
-		provisioning_adapter: "hl202-mqtt",
-		management: { state: "disabled" },
-		mqtt: { state: "online" },
-		provisioning: { state: "completed", items: [] },
-	} as unknown as DeviceSync;
-	const noop = async () => {};
-	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
-	assert.match(root.textContent, /CWMP:.*Disabled.*MQTT:.*Online/);
+test("a missing CWMP channel does not manufacture a CWMP state or hide online MQTT", async () => {
+	const root = await renderDevice(syncDevice({ channels: [mqttChannel()], provisioning: enabledProvisioning() }));
+	const transport = root.all("section").find((section) => section.attrs["aria-label"] === "Transport observations");
+	assert.ok(transport);
+	assert.match(transport.textContent, /CWMP:\s+—\s+MQTT:\s+Online/);
 });
 
 test("bridge-mode MQTT access card distinguishes rule_installed from telemetry_verified", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	const device = {
-		device: "onu_bridge",
-		optical_sn: "H3CT1234ABCD",
-		omci_adapter: "hl202",
-		bootstrap_adapter: "none",
-		provisioning_adapter: "hl202-mqtt",
-		management: { state: "disabled" },
-		mqtt: { state: "waiting_transport" },
-		mqtt_bridge: {
+	const mqtt = mqttChannel({
+		state: "waiting_transport",
+		ready: false,
+		bridge: {
 			state: "redirected",
 			address_origin: "upstream",
 			mode: "redirected",
@@ -221,11 +185,8 @@ test("bridge-mode MQTT access card distinguishes rule_installed from telemetry_v
 			evidence_source: "dhcp_ack",
 			reason: "Redirect rule installed; waiting for HL202 MQTT reconnect",
 		},
-		acs_bootstrap: { state: "not_required", reason: "disabled" },
-		provisioning: { state: "not_started", items: [] },
-	} as unknown as DeviceSync;
-	const noop = async () => {};
-	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+	});
+	const root = await renderDevice(syncDevice({ channels: [mqtt], provisioning: enabledProvisioning() }));
 	assert.match(root.textContent, /Bridge-mode MQTT access.*Redirect installed.*Rule installed.*Telemetry unverified/);
 	assert.match(root.textContent, /Upstream DHCP \(Bridge\).*fttr127.*1c:94:68:5d:f9:98/);
 });
@@ -259,16 +220,10 @@ test("global bridge-mode MQTT panel renders active redirect rules and nftables e
 				},
 			],
 		},
-		[
-			{
-				device: "onu_1",
-				name: "Living Room HL202",
-				optical_sn: "H3CT1234ABCD",
-			} as DeviceSync,
-		],
+		[syncDevice({ device: "onu_1", name: "Living Room HL202", optical_sn: "H3CT1234ABCD" })],
 	) as unknown as TestNode;
 
-	assert.match(card.textContent, /Active rules\s*:.*1/);
+	assert.match(card.textContent, /Active rules\s+1/);
 	assert.match(card.textContent, /Living Room HL202.*H3CT1234ABCD.*fttr127/);
 	assert.match(card.textContent, /192\.0\.2\.244.*1c:94:68:5d:f9:98/);
 	assert.match(card.textContent, /192\.0\.2\.1:1883 -> 192\.0\.2\.44:1883.*d4:a0:29:03:20:94/);
@@ -329,17 +284,11 @@ test("global ACS bridge panel shows wildcard vs exact CWMP path matching and FTT
 				},
 			],
 		},
-		[
-			{
-				device: "onu_1",
-				name: "Living Room ONU",
-				optical_sn: "H3CT1234ABCD",
-			} as DeviceSync,
-		],
+		[syncDevice({ device: "onu_1", name: "Living Room ONU", optical_sn: "H3CT1234ABCD" })],
 	) as unknown as TestNode;
 
 	assert.match(card.textContent, /Wildcard \(any valid path\)/);
-	assert.match(card.textContent, /Management gateway \(Option 3\)\s*:.*Enabled/);
+	assert.match(card.textContent, /Management gateway \(Option 3\)\s+Enabled/);
 	assert.match(card.textContent, /Living Room ONU\s*\(H3CT1234ABCD\)/);
 	assert.match(card.textContent, /fttr0, br-tr069/);
 	assert.match(card.textContent, /Wildcard \(\*\)/);
@@ -348,76 +297,129 @@ test("global ACS bridge panel shows wildcard vs exact CWMP path matching and FTT
 	assert.match(card.textContent, /table bridge fttr_acs_redirect.*table ip fttr_acs_redirect/s);
 });
 
-test("openwrt-omci bearer status and operation errors render inside deviceCard", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	const noop = async () => {};
-	const device = {
-		device: "onu_openwrt",
-		optical_sn: "TEST12345678",
-		omci_adapter: "generic",
-		bootstrap_adapter: "none",
-		provisioning_adapter: "openwrt-omci",
-		management: { state: "disabled" },
-		acs_bootstrap: { state: "disabled" },
-		provisioning: {
-			state: "interrupted",
-			items: [],
-			operation_error: "OLT bearer verification failed",
-			effect_uncertain: true,
-			pending_cleanup: true,
-			bearers: {
-				status: "active",
-				verified: true,
-				pending_cleanup: false,
-				released: [],
-				bearers: [
-					{
-						service_id: "net1",
-						vid: 100,
-						scope: "wan",
-						bridge: "br-lan",
-						vport: "fttr1",
-						gem_id: 256,
-						ownership: "exclusive",
-						bridge_self_created: false,
-						verified: true,
+test("OpenWrt OMCI bearer status and the last operation error render in the sync modal", async () => {
+	const root = await renderDevice(
+		syncDevice({
+			adapters: { omci: "generic", bootstrap: "none", provisioning: "openwrt-omci" },
+			channels: [{ kind: "openwrt_omci", roles: ["provisioning"], state: "online", ready: true }],
+			provisioning: enabledProvisioning({
+				transport: "omci",
+				execution: {
+					last: {
+						operation_id: 3,
+						kind: "apply",
+						revision: "revision_a",
+						outcome: "interrupted",
+						write_performed: true,
+						readback_verified: false,
+						started_at: 100,
+						completed_at: 105,
+						error: "OLT bearer verification failed",
 					},
-				],
-			},
-		},
-		wifi_sync: "pending",
-	} as unknown as DeviceSync;
-	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
+				},
+				backend: {
+					kind: "openwrt_omci",
+					managed: true,
+					checklist: [],
+					pending_cleanup: true,
+					bearers: {
+						status: "active",
+						verified: true,
+						pending_cleanup: false,
+						released: [],
+						bearers: [
+							{
+								service_id: "net1",
+								vid: 100,
+								scope: "wan",
+								bridge: "br-lan",
+								vport: "fttr1",
+								gem_id: 256,
+								ownership: "exclusive",
+								bridge_self_created: false,
+								verified: true,
+							},
+						],
+					},
+				},
+			}),
+		}),
+	);
 	assert.match(root.textContent, /OLT bearer verification failed/);
 	assert.match(root.textContent, /OpenWrt OMCI bearers/);
 	assert.match(root.textContent, /br-lan.*fttr1/);
 });
 
-test("deviceCard renders SmartLink transport status when present", async () => {
-	const { deviceCard } = await import("../src/view/sync");
-	const noop = async () => {};
-	const device = {
-		device: "onu_k155",
-		optical_sn: "HWTC0000CAFE",
-		omci_adapter: "hwtc",
-		bootstrap_adapter: "none",
-		provisioning_adapter: "hwtc-smartlink",
-		management: { state: "disabled" },
-		acs_bootstrap: { state: "disabled" },
-		smartlink: {
-			state: "online",
-			optical_online: true,
-			generation: 1,
-			heartbeat_age_seconds: 5,
-			peer_device_id: "00000102",
-		},
-		provisioning: { state: "verified", items: [] },
-		wifi_sync: "verified",
-	} as unknown as DeviceSync;
-	const root = deviceCard(device, false, noop, noop, noop, noop, false, true, false) as unknown as TestNode;
-	assert.match(root.textContent, /SmartLink transport/);
-	assert.match(root.textContent, /Optical O5/);
-	assert.match(root.textContent, /00000102/);
+test("SmartLink transport reports optical O5 from the device link", async () => {
+	const base = syncDevice();
+	for (const optical_online of [true, false]) {
+		const root = await renderDevice(
+			syncDevice({
+				link: { ...base.link, optical_online },
+				channels: [
+					{
+						kind: "smart_link",
+						roles: ["telemetry", "provisioning"],
+						state: optical_online ? "online" : "optical_offline",
+						ready: optical_online,
+						generation: 1,
+						heartbeat_age_seconds: 5,
+						peer_device_id: "00000102",
+					},
+				],
+			}),
+		);
+		const header = root
+			.all("div")
+			.find(
+				(node) => node.attrs.class === "fttr-card-header" && node.textContent.startsWith("SmartLink transport"),
+			);
+		assert.ok(header);
+		assert.equal(header.all("span").at(-1)?.textContent, optical_online ? "Optical O5" : "Optical offline");
+		assert.match(root.textContent, /00000102/);
+	}
+});
+
+test("device apply follows readiness and an active operation independently of compliance", async () => {
+	const base = enabledProvisioning({
+		compliance: { state: "in_sync", stale_revision: false, affected_items: [] },
+		domains: [{ domain: "wifi", state: "in_sync", total: 1, verified: 1, drifted: 0, failed: 0 }],
+	});
+	const blocked = {
+		...base.readiness,
+		can_apply: false,
+		blockers: [{ code: "management_network_not_ready" }],
+	} as const;
+	for (const [provisioning, disabled] of [
+		[base, false],
+		[enabledProvisioning({ ...base, readiness: { ...blocked, blockers: [...blocked.blockers] } }), true],
+		[
+			enabledProvisioning({
+				...base,
+				execution: {
+					active: {
+						operation_id: 9,
+						kind: "apply",
+						stage: "wan_reconciling",
+						revision: "revision_a",
+						started_at: 100,
+					},
+				},
+			}),
+			true,
+		],
+	] as const) {
+		const root = await renderDevice(syncDevice({ provisioning }));
+		assert.match(root.textContent, /In sync/);
+		const pills = root.all("span").filter((node) => node.attrs.class === "fttr-status-pill");
+		assert.ok(pills.some((node) => node.textContent === "Wi-Fi In sync"));
+		if (provisioning.execution.active) {
+			assert.ok(pills.some((node) => node.textContent === "Synchronization WAN reconciling"));
+		}
+		const sync = root.all("button").find((b) => b.textContent === "Sync now");
+		assert.ok(sync);
+		assert.equal(Boolean(sync.attrs.disabled), disabled);
+	}
 });
 
 test("actionResult preserves structured SyncErrorReply as SyncRpcError and keeps legacy error fallback", async () => {

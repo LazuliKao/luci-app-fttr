@@ -4,21 +4,31 @@
 // keep their existing import paths and api/* never imports view/contracts/*.
 export {
 	AcsBootstrapSchema as acsBootstrap,
+	ComplianceStateSchema as complianceState,
+	DeviceProvisioningSchema as deviceProvisioning,
 	DeviceSyncSchema as deviceSync,
-	ManagementStatusSchema as management,
+	DeviceSyncSummarySchema as deviceSyncSummary,
 	OperationPhaseSchema as operationPhase,
-	ProvisioningStatusSchema as provisioning,
+	RecoveryStateSchema as recoveryState,
 	RestartReplySchema as restartReply,
 	SyncItemSchema as syncItem,
+	SyncItemStateSchema as syncItemState,
 	SyncStatusReplySchema as syncStatus,
-	WifiSyncSchema as wifiSync,
+	TransportChannelSchema as transportChannel,
 } from "../../api/generated/schemas";
 export type {
 	AcsBootstrap,
+	ComplianceState,
 	ConfigCheckReply as ConfigCheck,
+	DeviceProvisioning,
 	DeviceSync,
+	DeviceSyncSummary,
+	EnabledProvisioning,
 	Lifecycle,
+	RecoveryState,
 	SyncItem,
+	SyncItemState,
 	SyncStatusReply as SyncStatus,
+	TransportChannel,
 } from "../../api/generated/types";
 export { actionResult, configCheck } from "../../api/validators";

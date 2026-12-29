@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { CwmpBadge, findCwmpChannel, ProvisioningBadge, WifiDomainBadge } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { renderSyncError } from "./components/omci-auth-diagnostic";
 import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
-import { deviceCard, renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
+import { renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
 import { createTabMenu, type TabItem } from "./components/tabs";
-
-export { deviceCard };
-
 import { ViewStyle } from "./components/view-style";
 import { checkConfig, getStatus, getSync, type SyncAction, sync } from "./contracts/api";
 import { requirePage } from "./contracts/capabilities";
@@ -512,7 +510,6 @@ function OverviewDevicesTable(
 	applyDevice: (device: DeviceSync) => Promise<void>,
 	showMib: (device: DeviceSync) => Promise<void>,
 	busy: boolean,
-	provisioningEnabled: boolean,
 ): HTMLElement {
 	return (
 		<div class="cbi-section">
@@ -534,15 +531,10 @@ function OverviewDevicesTable(
 					<tbody>
 						{devices.map((device) => {
 							const op = device.provisioning;
-							const businessEnabled = device.provisioning_adapter !== "none";
-							const operationActive = !["completed", "not_started", "interrupted", "disabled"].includes(
-								op.state,
-							);
-							const isOnline =
-								device.management?.optical_online ??
-								device.mqtt?.optical_online ??
-								device.smartlink?.optical_online ??
-								false;
+							const { assignment, adapters, channels, link } = device;
+							const isOnline = link.optical_online;
+							const cwmp = findCwmpChannel(channels);
+							const mqtt = channels.find((channel) => channel.kind === "mqtt");
 							return (
 								<tr class={isOnline ? undefined : "fttr-offline-row"}>
 									<td>
@@ -569,43 +561,44 @@ function OverviewDevicesTable(
 										) : null}
 									</td>
 									<td>
-										<div>{text(device.group_name || device.group)}</div>
+										<div>{text(assignment?.group_name ?? assignment?.group_id)}</div>
 										<div style="font-size:80%;color:var(--fttr-muted)">
-											{text(device.template_name || device.template)}
+											{text(assignment?.template_name ?? assignment?.template_id)}
 										</div>
 									</td>
 									<td>
 										<div style="font-size:80%">
 											<div>
-												OMCI: <code>{device.omci_adapter}</code>
+												OMCI: <code>{adapters.omci}</code>
 											</div>
 											<div>
-												Provisioning: <code>{device.provisioning_adapter}</code>
+												Provisioning: <code>{adapters.provisioning}</code>
 											</div>
 										</div>
 									</td>
 									<td>
 										<div style="display:flex;gap:4px;flex-wrap:wrap">
-											{device.management ? (
+											{cwmp ? (
 												<span>
 													<span class="fttr-pill-label">CWMP:</span>
-													{renderStateBadge(device.management.state)}
+													<CwmpBadge cwmp={cwmp} />
 												</span>
 											) : null}
-											{device.mqtt ? (
+											{mqtt ? (
 												<span>
 													<span class="fttr-pill-label">MQTT:</span>
-													{renderStateBadge(device.mqtt.state)}
+													{renderStateBadge(mqtt.state)}
 												</span>
 											) : null}
-											{!device.management && !device.mqtt ? <span>—</span> : null}
+											{!cwmp && !mqtt ? <span>—</span> : null}
 										</div>
 									</td>
 									<td>
 										<div style="display:flex;gap:4px;flex-wrap:wrap">
-											{renderStateBadge(op.state)}
-											<span class="fttr-badge fttr-badge-info" style="font-size:80%">
-												Wi-Fi: {text(device.wifi_sync)}
+											<ProvisioningBadge provisioning={op} />
+											<span>
+												<span class="fttr-pill-label">Wi-Fi:</span>{" "}
+												<WifiDomainBadge sync={op} />
 											</span>
 										</div>
 									</td>
@@ -635,9 +628,9 @@ function OverviewDevicesTable(
 														style="padding:2px 8px;font-size:85%"
 														disabled={
 															busy ||
-															operationActive ||
-															!provisioningEnabled ||
-															!businessEnabled
+															op.status !== "enabled" ||
+															op.execution.active != null ||
+															!op.readiness.can_apply
 														}
 														onclick={() => applyDevice(device)}
 													>
@@ -659,6 +652,14 @@ function OverviewDevicesTable(
 	);
 }
 
+function matchesSyncTarget(device: DeviceSync, target: string): boolean {
+	return (
+		target === "all" ||
+		device.device === target ||
+		(device.assignment != null && target === `group:${device.assignment.group_id}`)
+	);
+}
+
 export const main = L.view.extend({
 	async load(): Promise<Guarded<[SyncStatus, ConfigCheck]>> {
 		return loadWithDeviceTree(async () => {
@@ -675,11 +676,6 @@ export const main = L.view.extend({
 		const target = (
 			<select class="cbi-input-select">
 				<option value="all">{_("All devices")}</option>
-				{(initial.devices ?? [])
-					.filter((d) => d.provisioning_adapter !== "none")
-					.map((d) => (
-						<option value={d.device}>{d.name || d.device}</option>
-					))}
 			</select>
 		) as HTMLSelectElement;
 		const content = <div />;
@@ -754,18 +750,16 @@ export const main = L.view.extend({
 				device,
 				reset,
 				applyDevice,
-				showMib,
 				() => run("management_apply"),
 				managementApply.disabled,
-				current.enabled,
 				busy,
 			);
 		};
 
 		target.onchange = () => {
 			if (target.value !== "all") {
-				const matched = (current.devices ?? []).find(
-					(d) => d.device === target.value || `group:${d.group}` === target.value,
+				const matched = current.devices.find(
+					(d) => d.provisioning.status === "enabled" && matchesSyncTarget(d, target.value),
 				);
 				if (matched) {
 					openModalForDevice(matched);
@@ -984,44 +978,38 @@ export const main = L.view.extend({
 			error.hidden = !messages.length;
 			error.textContent = messages.join(" — ");
 
-			const businessDevices = (status.devices ?? []).filter((d) => d.provisioning_adapter !== "none");
-			const names = [
-				"all",
-				...Array.from(new Set(businessDevices.map((d) => d.group).filter(Boolean))).map((g) => `group:${g}`),
-				...businessDevices.map((d) => d.device),
-			];
+			const businessDevices = status.devices.filter((d) => d.provisioning.status === "enabled");
+			const groups = new Map<string, string>();
+			for (const { assignment } of businessDevices) {
+				if (assignment)
+					groups.set(`group:${assignment.group_id}`, assignment.group_name ?? assignment.group_id);
+			}
+			const options = new Map([
+				["all", _("All devices")],
+				...groups,
+				...businessDevices.map((d): [string, string] => [d.device, d.name ?? d.device]),
+			]);
+			const rendered = Array.from(target.options);
 			if (
-				Array.from(target.options)
-					.map((o) => o.value)
-					.join("\n") !== names.join("\n")
+				rendered.length !== options.size ||
+				Array.from(options).some(
+					([value, label], index) => rendered[index]?.value !== value || rendered[index]?.text !== label,
+				)
 			) {
 				const selected = target.value;
 				target.replaceChildren(
-					...names.map((name) => (
-						<option value={name}>
-							{name === "all"
-								? _("All devices")
-								: name.startsWith("group:")
-									? (status.devices ?? []).find((d) => `group:${d.group}` === name)?.group_name ||
-										name
-									: (status.devices ?? []).find((d) => d.device === name)?.name || name}
-						</option>
-					)),
+					...Array.from(options, ([value, label]) => <option value={value}>{label}</option>),
 				);
-				target.value = names.includes(selected) ? selected : "all";
+				target.value = options.has(selected) ? selected : "all";
 			}
 
 			manual.hidden = status.mode !== "manual" || !L.hasViewPermission();
-			const active = businessDevices
-				.filter(
-					(d) => target.value === "all" || d.device === target.value || `group:${d.group}` === target.value,
-				)
-				.some(
-					(d) =>
-						!["completed", "not_started", "interrupted", "disabled"].includes(
-							d.provisioning.state ?? "not_started",
-						),
-				);
+			const active = businessDevices.some(
+				(d) =>
+					matchesSyncTarget(d, target.value) &&
+					d.provisioning.status === "enabled" &&
+					d.provisioning.execution.active != null,
+			);
 			plan.disabled =
 				busy ||
 				active ||
@@ -1035,14 +1023,14 @@ export const main = L.view.extend({
 			mqttBridgePanel.hidden = !mb;
 			if (mb) {
 				const rawRulesOpen = Boolean(mqttBridgeContent.querySelector("details[open]"));
-				mqttBridgeContent.replaceChildren(mqttBridgeGlobalCard(mb, status.devices ?? [], rawRulesOpen));
+				mqttBridgeContent.replaceChildren(mqttBridgeGlobalCard(mb, status.devices, rawRulesOpen));
 			}
 
 			const ab = status.acs_bridge;
 			acsBridgePanel.hidden = !ab;
 			if (ab) {
 				const rawRulesOpen = Boolean(acsBridgeContent.querySelector("details[open]"));
-				acsBridgeContent.replaceChildren(acsBridgeGlobalCard(ab, status.devices ?? [], rawRulesOpen));
+				acsBridgeContent.replaceChildren(acsBridgeGlobalCard(ab, status.devices, rawRulesOpen));
 			}
 
 			const sl = status.smartlink;
@@ -1212,14 +1200,7 @@ export const main = L.view.extend({
 			);
 
 			content.replaceChildren(
-				OverviewDevicesTable(
-					status.devices ?? [],
-					openModalForDevice,
-					applyDevice,
-					showMib,
-					busy,
-					status.enabled,
-				),
+				OverviewDevicesTable(status.devices, openModalForDevice, applyDevice, showMib, busy),
 			);
 		}
 

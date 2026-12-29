@@ -19,12 +19,13 @@ import {
 	Badge,
 	BusinessBadge,
 	CwmpBadge,
+	findCwmpChannel,
 	OMCI_AUTH_MODE_LABELS,
 	OMCI_AUTH_SOURCE_LABELS,
 	OmciAuthStateBadge,
 	ProvisioningBadge,
 	RegistrationBadge,
-	WifiSyncBadge,
+	WifiDomainBadge,
 } from "./badge";
 import badgeCss from "./badge.scss?inline";
 import { formatOffload, formatPower, formatUptime, hasOffloadData, isSubGatewayRxHigh, text } from "./formatters";
@@ -361,6 +362,7 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 		rows: [string, DetailRowValue][];
 	}
 
+	const cwmp = findCwmpChannel(initial.sync?.channels);
 	const basicGroups: DetailGroup[] = [
 		{
 			title: _("Device identification"),
@@ -462,17 +464,17 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 		{
 			title: _("Management & cache"),
 			rows: [
-				[_("CWMP"), <CwmpBadge management={initial.management} />],
+				[_("CWMP"), <CwmpBadge cwmp={cwmp} />],
 				[
 					_("Last Inform"),
-					initial.management?.state !== "disabled" && initial.management?.last_inform
-						? `${new Date(initial.management.last_inform * 1000).toLocaleString()}${
-								initial.management.age_seconds != null ? ` (${initial.management.age_seconds} s)` : ""
+					cwmp?.last_inform
+						? `${new Date(cwmp.last_inform * 1000).toLocaleString()}${
+								cwmp.age_seconds != null ? ` (${cwmp.age_seconds} s)` : ""
 							}`
 						: null,
 				],
-				[_("Provisioning"), <ProvisioningBadge provisioning={initial.provisioning} />],
-				[_("Wi-Fi sync"), <WifiSyncBadge state={initial.wifi_sync} />],
+				[_("Provisioning"), <ProvisioningBadge provisioning={initial.sync} />],
+				[_("Wi-Fi sync"), <WifiDomainBadge sync={initial.sync} />],
 				[
 					_("Identity source"),
 					initial.identity

@@ -13,9 +13,27 @@ export const AcsBridgeRuleSchema = z.object({ "id": z.string(), "name": z.option
 export const AcsBridgeStatusSchema = z.object({ "enabled": z.boolean(), "management_gateway": z.boolean(), "state": z.string(), "lan_origin": z.string(), "lan_listen": z.optional(z.union([z.string(), z.null()])), "management_listen": z.optional(z.union([z.string(), z.null()])), "path_mode": z.string(), "accepted_paths": z.array(z.string()), "active_rules": z.number(), "rules": z.array(AcsBridgeRuleSchema), "reason": z.optional(z.union([z.string(), z.null()])), "error": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.AcsBridgeStatus>;
 export const AcsWakeStateSchema = z.union([z.literal("missing_credentials"), z.literal("address_unresolved"), z.literal("invalid_url"), z.literal("authentication_rejected"), z.literal("digest_challenge_unavailable"), z.literal("http_rejected"), z.literal("unauthenticated"), z.literal("transport_error"), z.literal("response_too_large"), z.literal("requesting"), z.literal("waiting_callback"), z.literal("callback_not_observed"), z.literal("callback_observed")]) satisfies z.ZodMiniType<wire.AcsWakeState>;
 export const AcsWakeStatusSchema = z.object({ "state": AcsWakeStateSchema, "http_status": z.optional(z.number()) }) satisfies z.ZodMiniType<wire.AcsWakeStatus>;
+export const OperationKindSchema = z.union([z.literal("plan"), z.literal("apply"), z.literal("observe"), z.literal("recover"), z.literal("recover_reboot")]) satisfies z.ZodMiniType<wire.OperationKind>;
+export const OperationPhaseSchema = z.union([z.literal("disabled"), z.literal("waiting"), z.literal("wan_reconciling"), z.literal("wan_verifying"), z.literal("wifi_reconciling"), z.literal("discovering"), z.literal("reading"), z.literal("disabling"), z.literal("disabling_read"), z.literal("writing"), z.literal("verifying"), z.literal("settling"), z.literal("completed"), z.literal("not_started"), z.literal("reset_pending"), z.literal("interrupted"), z.literal("recovering"), z.literal("waiting_management"), z.literal("waiting_task")]) satisfies z.ZodMiniType<wire.OperationPhase>;
+export const ActiveOperationSchema = z.object({ "operation_id": z.number(), "kind": OperationKindSchema, "stage": OperationPhaseSchema, "revision": z.string(), "started_at": z.number() }) satisfies z.ZodMiniType<wire.ActiveOperation>;
 export const AdapterCapabilitySchema = z.object({ "id": z.string(), "name": z.string() }) satisfies z.ZodMiniType<wire.AdapterCapability>;
 export const AdapterCapabilitiesSchema = z.object({ "omci": z.array(AdapterCapabilitySchema), "bootstrap": z.array(AdapterCapabilitySchema), "provisioning": z.array(AdapterCapabilitySchema) }) satisfies z.ZodMiniType<wire.AdapterCapabilities>;
-export const BackendStatusSchema = z.object({ "configured": z.string(), "effective": z.string(), "available": z.array(z.string()), "reason": z.string() }) satisfies z.ZodMiniType<wire.BackendStatus>;
+export const CwmpCapabilitiesSchema = z.object({ "wan": z.string(), "wlan": z.string(), "binding": z.string(), "wlan_modes": z.array(z.string()) }) satisfies z.ZodMiniType<wire.CwmpCapabilities>;
+export const CwmpContractSchema = z.object({ "state": z.string(), "requested": z.string(), "contract": z.union([z.string(), z.null()]), "reason": z.string(), "cache_hit": z.boolean(), "schema": z.string(), "capabilities": z.union([CwmpCapabilitiesSchema, z.null()]) }) satisfies z.ZodMiniType<wire.CwmpContract>;
+export const WanStageSchema = z.union([z.literal("waiting"), z.literal("inventory"), z.literal("classifying"), z.literal("adding_parent"), z.literal("child_names"), z.literal("adding_child"), z.literal("verify_child"), z.literal("delete_guard"), z.literal("deleting"), z.literal("verify_delete"), z.literal("empty_parent"), z.literal("deleting_parent"), z.literal("verify_parent_delete"), z.literal("next"), z.literal("done")]) satisfies z.ZodMiniType<wire.WanStage>;
+export const WifiStageSchema = z.union([z.literal("waiting"), z.literal("inventory"), z.literal("adding"), z.literal("verify_add"), z.literal("deleting"), z.literal("verify_delete"), z.literal("reading_disable"), z.literal("disabling"), z.literal("verifying_disable"), z.literal("next"), z.literal("done")]) satisfies z.ZodMiniType<wire.WifiStage>;
+export const WifiCleanupSchema = z.union([z.literal("disable"), z.literal("preserve"), z.literal("delete")]) satisfies z.ZodMiniType<wire.WifiCleanup>;
+export const WanOwnedSchema = z.object({ "parent": z.number(), "connection": z.number(), "state": z.string(), "service_list": z.string(), "kind": z.string(), "baseline": z.union([z.array(z.number()), z.null()]) }) satisfies z.ZodMiniType<wire.WanOwned>;
+export const SyncItemStateSchema = z.union([z.literal("not_started"), z.literal("pending"), z.literal("verified"), z.literal("drift"), z.literal("reconcile_required"), z.literal("accepted_pending_apply"), z.literal("accepted_unverified"), z.literal("created"), z.literal("deleted"), z.literal("disabled"), z.literal("blocked"), z.literal("failed"), z.literal("unknown")]) satisfies z.ZodMiniType<wire.SyncItemState>;
+export const LifecycleSchema = z.object({ "state": SyncItemStateSchema, "reason": z.optional(z.string()), "task_id": z.optional(z.union([z.number(), z.null()])), "instance": z.optional(z.number()), "cwmp_id": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.Lifecycle>;
+export const WifiOwnedSchema = z.object({ "owned": z.array(z.number()), "pending": z.union([z.string(), z.null()]), "pending_instance": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.WifiOwned>;
+export const NativeWanOwnedSchema = z.object({ "parent": z.number(), "child": z.number(), "service": z.string(), "vlan": z.string() }) satisfies z.ZodMiniType<wire.NativeWanOwned>;
+export const OpenwrtObjectDecisionSchema = z.object({ "package": z.number(), "kind": z.string(), "name": z.union([z.string(), z.null()]), "decision": z.string() }) satisfies z.ZodMiniType<wire.OpenwrtObjectDecision>;
+export const OpenwrtChecklistItemSchema = z.object({ "package": z.number(), "kind": z.string(), "selector": z.union([z.string(), z.null()]), "disposition": z.string(), "management_dependency": z.boolean(), "referenced_by": z.array(z.string()) }) satisfies z.ZodMiniType<wire.OpenwrtChecklistItem>;
+export const OpenwrtPreflightSchema = z.object({ "objects": z.array(OpenwrtObjectDecisionSchema), "checklist": z.array(OpenwrtChecklistItemSchema), "encoded_bytes": z.number(), "checks": z.number(), "peak_objects": z.number() }) satisfies z.ZodMiniType<wire.OpenwrtPreflight>;
+export const OpenwrtBearerRecordSchema = z.object({ "service_id": z.string(), "vid": z.number(), "scope": z.string(), "bridge": z.string(), "vport": z.string(), "gem_id": z.number(), "ownership": z.string(), "bridge_self_created": z.boolean(), "verified": z.boolean() }) satisfies z.ZodMiniType<wire.OpenwrtBearerRecord>;
+export const OpenwrtBearerReplySchema = z.object({ "status": z.string(), "verified": z.boolean(), "pending_cleanup": z.boolean(), "bearers": z.array(OpenwrtBearerRecordSchema), "released": z.array(z.string()) }) satisfies z.ZodMiniType<wire.OpenwrtBearerReply>;
+export const BackendTelemetrySchema = z.union([z.object({ "kind": z.literal("acs"), "cwmp_id": z.string(), "contract": z.optional(z.union([CwmpContractSchema, z.null()])), "wan_stage": z.optional(z.union([WanStageSchema, z.null()])), "wifi_stage": z.optional(z.union([WifiStageSchema, z.null()])), "wifi_cleanup": z.optional(z.union([WifiCleanupSchema, z.null()])), "wan_objects": z.record(z.string(), WanOwnedSchema), "wan_lifecycle": z.record(z.string(), LifecycleSchema), "wifi_objects": z.optional(z.union([WifiOwnedSchema, z.null()])), "wifi_lifecycle": z.record(z.string(), LifecycleSchema) }), z.object({ "kind": z.literal("command"), "publication_state": z.optional(z.union([z.string(), z.null()])), "remote_execution_state": z.optional(z.union([z.string(), z.null()])), "write_attempted": z.optional(z.union([z.boolean(), z.null()])), "terminal_received": z.optional(z.union([z.boolean(), z.null()])), "write_verified": z.optional(z.union([z.boolean(), z.null()])), "effect_uncertain": z.boolean(), "native_ownership": z.record(z.string(), NativeWanOwnedSchema) }), z.object({ "kind": z.literal("openwrt_omci"), "managed": z.boolean(), "preflight": z.optional(z.union([OpenwrtPreflightSchema, z.null()])), "checklist": z.array(OpenwrtChecklistItemSchema), "bearers": z.optional(z.union([OpenwrtBearerReplySchema, z.null()])), "pending_cleanup": z.boolean() })]) satisfies z.ZodMiniType<wire.BackendTelemetry>;
 export const BusinessPhaseSchema = z.union([z.literal("not_started"), z.literal("collecting_identity"), z.literal("retrying_identity"), z.literal("unsupported"), z.literal("configuring"), z.literal("verifying"), z.literal("wan_bootstrap_pending"), z.literal("verified"), z.literal("retrying"), z.literal("rebooting"), z.literal("offline")]) satisfies z.ZodMiniType<wire.BusinessPhase>;
 export const BusinessStatusSchema = z.object({ "phase": BusinessPhaseSchema, "generation": z.number(), "error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.BusinessStatus>;
 export const CalibrationModeSchema = z.union([z.literal("auto"), z.literal("factory"), z.literal("firmware")]) satisfies z.ZodMiniType<wire.CalibrationMode>;
@@ -42,47 +60,51 @@ export const CapabilityFeaturesSchema = z.object({ "acs": z.boolean(), "acs-brid
 export const CapabilityFunctionsSchema = z.object({ "optical": z.boolean(), "bridge_offload": z.boolean(), "omci_mib": z.boolean(), "mqtt_telemetry": z.boolean(), "hl202_management": z.boolean(), "smartlink_provisioning": z.boolean(), "cwmp": z.boolean(), "command_provisioning": z.boolean() }) satisfies z.ZodMiniType<wire.CapabilityFunctions>;
 export const CapabilityPagesSchema = z.object({ "status": z.boolean(), "config": z.boolean(), "sync": z.boolean(), "hardware": z.boolean(), "npu": z.boolean(), "calibration": z.boolean(), "hl202": z.boolean(), "about": z.boolean() }) satisfies z.ZodMiniType<wire.CapabilityPages>;
 export const CapabilitiesSchema = z.object({ "schema_version": z.literal(1), "version": z.string(), "features": CapabilityFeaturesSchema, "functions": CapabilityFunctionsSchema, "pages": CapabilityPagesSchema, "adapters": AdapterCapabilitiesSchema }) satisfies z.ZodMiniType<wire.Capabilities>;
+export const ChannelRoleSchema = z.union([z.literal("provisioning"), z.literal("bootstrap"), z.literal("telemetry")]) satisfies z.ZodMiniType<wire.ChannelRole>;
+export const OperationOutcomeSchema = z.union([z.literal("verified"), z.literal("drifted"), z.literal("unverified"), z.literal("blocked"), z.literal("interrupted"), z.literal("uncertain")]) satisfies z.ZodMiniType<wire.OperationOutcome>;
+export const CompletedOperationSchema = z.object({ "operation_id": z.number(), "kind": OperationKindSchema, "revision": z.string(), "outcome": OperationOutcomeSchema, "write_performed": z.boolean(), "readback_verified": z.boolean(), "started_at": z.number(), "completed_at": z.number(), "error": z.optional(z.union([z.string(), z.null()])), "error_stage": z.optional(z.union([z.string(), z.null()])), "reconcile_reason": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.CompletedOperation>;
+export const ComplianceStateSchema = z.union([z.literal("empty"), z.literal("never_synced"), z.literal("in_sync"), z.literal("drifted"), z.literal("unverified"), z.literal("uncertain"), z.literal("blocked")]) satisfies z.ZodMiniType<wire.ComplianceState>;
+export const ComplianceStatusSchema = z.object({ "state": ComplianceStateSchema, "verified_revision": z.optional(z.union([z.string(), z.null()])), "verified_at": z.optional(z.union([z.number(), z.null()])), "stale_revision": z.boolean(), "affected_items": z.array(z.string()) }) satisfies z.ZodMiniType<wire.ComplianceStatus>;
 export const ConfigCandidateRequestSchema = z.object({ "candidate": z.string() }) satisfies z.ZodMiniType<wire.ConfigCandidateRequest>;
 export const ConfigCheckReplySchema = z.union([z.object({ "valid": z.literal(true), "revision": z.string(), "devices": z.number() }), z.object({ "error": z.string() })]) satisfies z.ZodMiniType<wire.ConfigCheckReply>;
-export const OperationPhaseSchema = z.union([z.literal("disabled"), z.literal("waiting"), z.literal("wan_reconciling"), z.literal("wan_verifying"), z.literal("wifi_reconciling"), z.literal("discovering"), z.literal("reading"), z.literal("disabling"), z.literal("disabling_read"), z.literal("writing"), z.literal("verifying"), z.literal("settling"), z.literal("completed"), z.literal("not_started"), z.literal("reset_pending"), z.literal("interrupted"), z.literal("recovering"), z.literal("waiting_management"), z.literal("waiting_task")]) satisfies z.ZodMiniType<wire.OperationPhase>;
 export const ConfigLoadBlockerSchema = z.object({ "operation_id": z.number(), "device": z.string(), "state": OperationPhaseSchema, "started_at": z.number() }) satisfies z.ZodMiniType<wire.ConfigLoadBlocker>;
 export const ConfigLoadStateSchema = z.union([z.literal("waiting"), z.literal("applied")]) satisfies z.ZodMiniType<wire.ConfigLoadState>;
 export const ConfigLoadStatusSchema = z.object({ "state": ConfigLoadStateSchema, "requested_revision": z.string(), "requested_at": z.union([z.number(), z.null()]), "blocking_operations": z.array(ConfigLoadBlockerSchema), "reset_pending": z.boolean() }) satisfies z.ZodMiniType<wire.ConfigLoadStatus>;
 export const SyncModeSchema = z.union([z.literal("auto"), z.literal("manual")]) satisfies z.ZodMiniType<wire.SyncMode>;
 export const SyncMethodSchema = z.literal("diff") satisfies z.ZodMiniType<wire.SyncMethod>;
+export const DeviceAssignmentSchema = z.object({ "group_id": z.string(), "group_name": z.union([z.string(), z.null()]), "template_id": z.string(), "template_name": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.DeviceAssignment>;
+export const DeviceAdaptersSchema = z.object({ "omci": z.string(), "bootstrap": z.string(), "provisioning": z.string() }) satisfies z.ZodMiniType<wire.DeviceAdapters>;
 export const OmciAuthModeSchema = z.union([z.literal("disabled"), z.literal("sn"), z.literal("loid"), z.literal("loid_password"), z.literal("ploam_password"), z.literal("sn_ploam_password")]) satisfies z.ZodMiniType<wire.OmciAuthMode>;
 export const OmciAuthSourceSchema = z.union([z.literal("global"), z.literal("device")]) satisfies z.ZodMiniType<wire.OmciAuthSource>;
 export const OmciAuthStateSchema = z.union([z.literal("pending"), z.literal("checking"), z.literal("verified"), z.literal("skipped"), z.literal("denied"), z.literal("error")]) satisfies z.ZodMiniType<wire.OmciAuthState>;
 export const OmciAuthBackendSchema = z.union([z.literal("onu_g"), z.literal("hl202_private"), z.literal("gpon_sn"), z.literal("gpon_ploam")]) satisfies z.ZodMiniType<wire.OmciAuthBackend>;
 export const OmciAuthReasonSchema = z.union([z.literal("not_started"), z.literal("in_progress"), z.literal("identity_unavailable"), z.literal("registration_changed"), z.literal("policy_changed"), z.literal("adapter_changed"), z.literal("sn_allowlist_changed"), z.literal("revocation_failed"), z.literal("sn_not_configured"), z.literal("loid_exceeds_backend_width"), z.literal("password_exceeds_backend_width"), z.literal("loid_mismatch"), z.literal("password_mismatch"), z.literal("ploam_password_mismatch"), z.literal("channel_unavailable"), z.literal("channel_recovery_failed"), z.literal("loid_read_timeout"), z.literal("loid_read_failed"), z.literal("password_read_timeout"), z.literal("password_read_failed"), z.literal("status_notify_failed"), z.literal("status_readback_failed"), z.literal("status_readback_mismatch"), z.literal("ploam_timeout"), z.literal("ploam_unavailable"), z.literal("exchange_failed"), z.literal("unknown")]) satisfies z.ZodMiniType<wire.OmciAuthReason>;
 export const OmciAuthStatusSchema = z.object({ "mode": OmciAuthModeSchema, "source": OmciAuthSourceSchema, "state": OmciAuthStateSchema, "backend": z.union([z.string(), z.null()]), "backend_kind": z.optional(OmciAuthBackendSchema), "reason": z.optional(OmciAuthReasonSchema), "loid_width": z.optional(z.number()), "password_width": z.optional(z.number()), "reported_loid": z.union([z.string(), z.null()]), "reported_password": z.union([z.string(), z.null()]), "reported_ploam_password_hex": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.OmciAuthStatus>;
-export const DeviceOmciManagementSchema = z.object({ "state": z.string(), "enabled": z.boolean(), "reason": z.optional(z.union([z.string(), z.null()])), "revision": z.optional(z.string()), "vlan": z.optional(z.number()), "updated_at": z.optional(z.number()) }) satisfies z.ZodMiniType<wire.DeviceOmciManagement>;
-export const ManagementStateSchema = z.union([z.literal("disabled"), z.literal("online"), z.literal("waiting_inform"), z.literal("offline_or_stale"), z.literal("waiting_transport")]) satisfies z.ZodMiniType<wire.ManagementState>;
-export const ManagementStatusSchema = z.object({ "cwmp_id": z.string(), "state": ManagementStateSchema, "optical_online": z.boolean(), "last_inform": z.union([z.number(), z.null()]), "age_seconds": z.union([z.number(), z.null()]), "acs_wake": z.optional(AcsWakeStatusSchema) }) satisfies z.ZodMiniType<wire.ManagementStatus>;
-export const MqttStatusSchema = z.object({ "state": ManagementStateSchema, "optical_online": z.boolean() }) satisfies z.ZodMiniType<wire.MqttStatus>;
+export const ResetFenceStatusSchema = z.object({ "reason": z.string() }) satisfies z.ZodMiniType<wire.ResetFenceStatus>;
+export const DeviceLinkStateSchema = z.object({ "optical_online": z.boolean(), "onu_id": z.union([z.number(), z.null()]), "interface": z.union([z.string(), z.null()]), "omci_auth": OmciAuthStatusSchema, "reset": z.optional(z.union([ResetFenceStatusSchema, z.null()])) }) satisfies z.ZodMiniType<wire.DeviceLinkState>;
+export const CwmpChannelStateSchema = z.union([z.literal("online"), z.literal("waiting_inform"), z.literal("stale"), z.literal("host_network_not_ready"), z.literal("optical_offline")]) satisfies z.ZodMiniType<wire.CwmpChannelState>;
+export const MqttChannelStateSchema = z.union([z.literal("online"), z.literal("waiting_transport"), z.literal("optical_offline")]) satisfies z.ZodMiniType<wire.MqttChannelState>;
 export const DeviceMqttBridgeStatusSchema = z.object({ "state": z.string(), "address_origin": z.string(), "mode": z.string(), "rule_installed": z.boolean(), "telemetry_verified": z.boolean(), "interface": z.optional(z.union([z.string(), z.null()])), "client_mac": z.optional(z.union([z.string(), z.null()])), "client_ip": z.optional(z.union([z.string(), z.null()])), "target_broker": z.optional(z.union([z.string(), z.null()])), "binding_source": z.optional(z.union([z.string(), z.null()])), "evidence_source": z.optional(z.union([z.string(), z.null()])), "evidence_updated_at": z.optional(z.union([z.number(), z.null()])), "mqtt_last_seen": z.optional(z.union([z.number(), z.null()])), "reason": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.DeviceMqttBridgeStatus>;
-export const DeviceSmartLinkStatusSchema = z.object({ "state": z.string(), "optical_online": z.boolean(), "generation": z.optional(z.union([z.number(), z.null()])), "heartbeat_age_seconds": z.optional(z.union([z.number(), z.null()])), "peer_device_id": z.optional(z.union([z.string(), z.null()])), "reason": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.DeviceSmartLinkStatus>;
+export const SmartLinkChannelStateSchema = z.union([z.literal("online"), z.literal("waiting_transport"), z.literal("optical_offline"), z.literal("ambiguous_or_unavailable")]) satisfies z.ZodMiniType<wire.SmartLinkChannelState>;
+export const OmciChannelStateSchema = z.union([z.literal("online"), z.literal("optical_offline")]) satisfies z.ZodMiniType<wire.OmciChannelState>;
+export const TransportChannelSchema = z.union([z.object({ "kind": z.literal("cwmp"), "roles": z.array(ChannelRoleSchema), "state": CwmpChannelStateSchema, "ready": z.boolean(), "cwmp_id": z.string(), "product_class": z.optional(z.union([z.string(), z.null()])), "last_inform": z.union([z.number(), z.null()]), "age_seconds": z.union([z.number(), z.null()]), "acs_wake": z.optional(AcsWakeStatusSchema) }), z.object({ "kind": z.literal("mqtt"), "roles": z.array(ChannelRoleSchema), "state": MqttChannelStateSchema, "ready": z.boolean(), "bridge": z.optional(z.union([DeviceMqttBridgeStatusSchema, z.null()])) }), z.object({ "kind": z.literal("smart_link"), "roles": z.array(ChannelRoleSchema), "state": SmartLinkChannelStateSchema, "ready": z.boolean(), "generation": z.optional(z.union([z.number(), z.null()])), "heartbeat_age_seconds": z.optional(z.union([z.number(), z.null()])), "peer_device_id": z.optional(z.union([z.string(), z.null()])), "reason": z.optional(z.union([z.string(), z.null()])) }), z.object({ "kind": z.literal("openwrt_omci"), "roles": z.array(ChannelRoleSchema), "state": OmciChannelStateSchema, "ready": z.boolean() })]) satisfies z.ZodMiniType<wire.TransportChannel>;
+export const DeviceOmciManagementSchema = z.object({ "state": z.string(), "enabled": z.boolean(), "reason": z.optional(z.union([z.string(), z.null()])), "revision": z.optional(z.string()), "vlan": z.optional(z.number()), "updated_at": z.optional(z.number()) }) satisfies z.ZodMiniType<wire.DeviceOmciManagement>;
+export const ProvisioningTransportSchema = z.union([z.literal("acs"), z.literal("mqtt"), z.literal("smart_link"), z.literal("omci")]) satisfies z.ZodMiniType<wire.ProvisioningTransport>;
+export const WriteAdmissionSchema = z.union([z.literal("approved"), z.literal("explicit_apply_required"), z.literal("management_disabled")]) satisfies z.ZodMiniType<wire.WriteAdmission>;
+export const ProvisioningBlockerSchema = z.union([z.object({ "code": z.literal("global_provisioning_disabled") }), z.object({ "code": z.literal("config_reload_pending") }), z.object({ "code": z.literal("recovery_storage_blocked"), "error": z.string() }), z.object({ "code": z.literal("optical_offline") }), z.object({ "code": z.literal("omci_auth_not_authorized"), "auth_state": OmciAuthStateSchema }), z.object({ "code": z.literal("reset_pending"), "reason": z.string() }), z.object({ "code": z.literal("transport_not_ready"), "channel": ProvisioningTransportSchema, "detail": z.string() }), z.object({ "code": z.literal("management_network_not_ready") }), z.object({ "code": z.literal("unresolved_prior_write"), "operation_id": z.number() }), z.object({ "code": z.literal("write_admission_required") }), z.object({ "code": z.literal("openwrt_template_missing") }), z.object({ "code": z.literal("openwrt_management_disabled") })]) satisfies z.ZodMiniType<wire.ProvisioningBlocker>;
+export const ProvisioningReadinessSchema = z.object({ "can_plan": z.boolean(), "can_apply": z.boolean(), "write_admission": WriteAdmissionSchema, "blockers": z.array(ProvisioningBlockerSchema) }) satisfies z.ZodMiniType<wire.ProvisioningReadiness>;
+export const RetryScheduleSchema = z.object({ "attempts": z.number(), "next_retry_at": z.number() }) satisfies z.ZodMiniType<wire.RetrySchedule>;
+export const RecoveryStateSchema = z.union([z.literal("none"), z.literal("checking_execution"), z.literal("waiting_transport"), z.literal("retry_scheduled"), z.literal("manual_required")]) satisfies z.ZodMiniType<wire.RecoveryState>;
+export const RecoveryStatusSchema = z.object({ "unresolved_operation_id": z.number(), "state": RecoveryStateSchema, "manual_action": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.RecoveryStatus>;
+export const ExecutionStatusSchema = z.object({ "active": z.optional(z.union([ActiveOperationSchema, z.null()])), "last": z.optional(z.union([CompletedOperationSchema, z.null()])), "retry": z.optional(z.union([RetryScheduleSchema, z.null()])), "recovery": z.optional(z.union([RecoveryStatusSchema, z.null()])) }) satisfies z.ZodMiniType<wire.ExecutionStatus>;
+export const SyncDomainSchema = z.union([z.literal("wifi"), z.literal("wan"), z.literal("port_binding"), z.literal("openwrt_network")]) satisfies z.ZodMiniType<wire.SyncDomain>;
+export const DomainSummarySchema = z.object({ "domain": SyncDomainSchema, "state": ComplianceStateSchema, "total": z.number(), "verified": z.number(), "drifted": z.number(), "failed": z.number() }) satisfies z.ZodMiniType<wire.DomainSummary>;
 export const SyncItemKindSchema = z.union([z.literal("device_service"), z.literal("ssid"), z.literal("port_binding"), z.literal("wan_activation")]) satisfies z.ZodMiniType<wire.SyncItemKind>;
 export const SyncChangeSchema = z.object({ "name": z.string(), "desired": z.string() }) satisfies z.ZodMiniType<wire.SyncChange>;
-export const SyncItemSchema = z.object({ "id": z.string(), "name": z.optional(z.union([z.string(), z.null()])), "kind": SyncItemKindSchema, "service_type": z.string(), "state": z.string(), "reason": z.optional(z.string()), "revision": z.optional(z.string()), "current_revision": z.optional(z.boolean()), "management_fresh": z.optional(z.boolean()), "operation_id": z.optional(z.number()), "task_id": z.optional(z.union([z.number(), z.null()])), "updated_at": z.optional(z.number()), "changes": z.optional(z.array(SyncChangeSchema)) }) satisfies z.ZodMiniType<wire.SyncItem>;
-export const OperationModeSchema = z.union([z.literal("plan"), z.literal("apply")]) satisfies z.ZodMiniType<wire.OperationMode>;
-export const CwmpCapabilitiesSchema = z.object({ "wan": z.string(), "wlan": z.string(), "binding": z.string(), "wlan_modes": z.array(z.string()) }) satisfies z.ZodMiniType<wire.CwmpCapabilities>;
-export const CwmpContractSchema = z.object({ "state": z.string(), "requested": z.string(), "contract": z.union([z.string(), z.null()]), "reason": z.string(), "cache_hit": z.boolean(), "schema": z.string(), "capabilities": z.union([CwmpCapabilitiesSchema, z.null()]) }) satisfies z.ZodMiniType<wire.CwmpContract>;
-export const WanOwnedSchema = z.object({ "parent": z.number(), "connection": z.number(), "state": z.string(), "service_list": z.string(), "kind": z.string(), "baseline": z.union([z.array(z.number()), z.null()]) }) satisfies z.ZodMiniType<wire.WanOwned>;
-export const LifecycleSchema = z.object({ "state": z.string(), "reason": z.optional(z.string()), "task_id": z.optional(z.union([z.number(), z.null()])), "instance": z.optional(z.number()), "cwmp_id": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.Lifecycle>;
-export const WanStageSchema = z.union([z.literal("waiting"), z.literal("inventory"), z.literal("classifying"), z.literal("adding_parent"), z.literal("child_names"), z.literal("adding_child"), z.literal("verify_child"), z.literal("delete_guard"), z.literal("deleting"), z.literal("verify_delete"), z.literal("empty_parent"), z.literal("deleting_parent"), z.literal("verify_parent_delete"), z.literal("next"), z.literal("done")]) satisfies z.ZodMiniType<wire.WanStage>;
-export const WifiOwnedSchema = z.object({ "owned": z.array(z.number()), "pending": z.union([z.string(), z.null()]), "pending_instance": z.union([z.number(), z.null()]) }) satisfies z.ZodMiniType<wire.WifiOwned>;
-export const WifiStageSchema = z.union([z.literal("waiting"), z.literal("inventory"), z.literal("adding"), z.literal("verify_add"), z.literal("deleting"), z.literal("verify_delete"), z.literal("reading_disable"), z.literal("disabling"), z.literal("verifying_disable"), z.literal("next"), z.literal("done")]) satisfies z.ZodMiniType<wire.WifiStage>;
-export const WifiCleanupSchema = z.union([z.literal("disable"), z.literal("preserve"), z.literal("delete")]) satisfies z.ZodMiniType<wire.WifiCleanup>;
-export const NativeWanOwnedSchema = z.object({ "parent": z.number(), "child": z.number(), "service": z.string(), "vlan": z.string() }) satisfies z.ZodMiniType<wire.NativeWanOwned>;
-export const OpenwrtObjectDecisionSchema = z.object({ "package": z.number(), "kind": z.string(), "name": z.union([z.string(), z.null()]), "decision": z.string() }) satisfies z.ZodMiniType<wire.OpenwrtObjectDecision>;
-export const OpenwrtChecklistItemSchema = z.object({ "package": z.number(), "kind": z.string(), "selector": z.union([z.string(), z.null()]), "disposition": z.string(), "management_dependency": z.boolean(), "referenced_by": z.array(z.string()) }) satisfies z.ZodMiniType<wire.OpenwrtChecklistItem>;
-export const OpenwrtPreflightSchema = z.object({ "objects": z.array(OpenwrtObjectDecisionSchema), "checklist": z.array(OpenwrtChecklistItemSchema), "encoded_bytes": z.number(), "checks": z.number(), "peak_objects": z.number() }) satisfies z.ZodMiniType<wire.OpenwrtPreflight>;
-export const OpenwrtBearerRecordSchema = z.object({ "service_id": z.string(), "vid": z.number(), "scope": z.string(), "bridge": z.string(), "vport": z.string(), "gem_id": z.number(), "ownership": z.string(), "bridge_self_created": z.boolean(), "verified": z.boolean() }) satisfies z.ZodMiniType<wire.OpenwrtBearerRecord>;
-export const OpenwrtBearerReplySchema = z.object({ "status": z.string(), "verified": z.boolean(), "pending_cleanup": z.boolean(), "bearers": z.array(OpenwrtBearerRecordSchema), "released": z.array(z.string()) }) satisfies z.ZodMiniType<wire.OpenwrtBearerReply>;
-export const ProvisioningStatusSchema = z.object({ "state": OperationPhaseSchema, "items": z.array(SyncItemSchema), "omci_adapter": z.optional(z.string()), "bootstrap_adapter": z.optional(z.string()), "provisioning_adapter": z.optional(z.string()), "backend": z.optional(BackendStatusSchema), "operation_id": z.optional(z.number()), "device": z.optional(z.string()), "optical_sn": z.optional(z.string()), "cwmp_id": z.optional(z.string()), "revision": z.optional(z.string()), "mode": z.optional(OperationModeSchema), "started_at": z.optional(z.number()), "completed_at": z.optional(z.union([z.number(), z.null()])), "current_revision": z.optional(z.boolean()), "management_fresh": z.optional(z.boolean()), "reason": z.optional(z.string()), "error": z.optional(z.string()), "attempts": z.optional(z.number()), "next_retry_at": z.optional(z.number()), "reconcile_reason": z.optional(z.string()), "cwmp_contract": z.optional(CwmpContractSchema), "wan_objects": z.optional(z.record(z.string(), WanOwnedSchema)), "wan_lifecycle": z.optional(z.record(z.string(), LifecycleSchema)), "wan_stage": z.optional(WanStageSchema), "wifi_objects": z.optional(WifiOwnedSchema), "wifi_lifecycle": z.optional(z.record(z.string(), LifecycleSchema)), "wifi_stage": z.optional(WifiStageSchema), "wifi_cleanup": z.optional(WifiCleanupSchema), "native_ownership": z.optional(z.record(z.string(), NativeWanOwnedSchema)), "write_performed": z.optional(z.boolean()), "readback_verified": z.optional(z.boolean()), "phase": z.optional(z.string()), "outcome": z.optional(z.string()), "recovery_state": z.optional(z.string()), "error_stage": z.optional(z.string()), "manual_action": z.optional(z.string()), "last_verified_at": z.optional(z.number()), "verified_revision": z.optional(z.string()), "publication_state": z.optional(z.string()), "remote_execution_state": z.optional(z.string()), "write_attempted": z.optional(z.boolean()), "terminal_received": z.optional(z.boolean()), "write_verified": z.optional(z.boolean()), "affected_items": z.optional(z.array(z.string())), "automatic_write_admission": z.optional(z.string()), "preflight": z.optional(OpenwrtPreflightSchema), "checklist": z.optional(z.array(OpenwrtChecklistItemSchema)), "bearers": z.optional(OpenwrtBearerReplySchema), "pending_cleanup": z.optional(z.boolean()), "operation_error": z.optional(z.string()), "effect_uncertain": z.optional(z.boolean()) }) satisfies z.ZodMiniType<wire.ProvisioningStatus>;
-export const WifiSyncSchema = z.union([z.literal("disabled"), z.literal("not_configured"), z.literal("stale_revision"), z.literal("stale_management"), z.literal("verified"), z.literal("attention_required"), z.literal("accepted_unverified"), z.literal("pending"), z.literal("recovering"), z.literal("waiting_management")]) satisfies z.ZodMiniType<wire.WifiSync>;
-export const DeviceSyncSchema = z.object({ "device": z.string(), "name": z.union([z.string(), z.null()]), "group": z.union([z.string(), z.null()]), "group_name": z.union([z.string(), z.null()]), "template": z.union([z.string(), z.null()]), "template_name": z.union([z.string(), z.null()]), "optical_sn": z.string(), "omci_adapter": z.string(), "omci_auth": z.optional(OmciAuthStatusSchema), "bootstrap_adapter": z.string(), "provisioning_adapter": z.string(), "omci_management": DeviceOmciManagementSchema, "management": z.union([ManagementStatusSchema, z.null()]), "mqtt": z.union([MqttStatusSchema, z.null()]), "mqtt_bridge": z.optional(DeviceMqttBridgeStatusSchema), "smartlink": z.optional(z.union([DeviceSmartLinkStatusSchema, z.null()])), "acs_bootstrap": AcsBootstrapSchema, "provisioning": ProvisioningStatusSchema, "services": z.array(SyncItemSchema), "ssids": z.array(SyncItemSchema), "wifi_sync": WifiSyncSchema, "wlan_modes": z.array(z.string()) }) satisfies z.ZodMiniType<wire.DeviceSync>;
+export const SyncItemSchema = z.object({ "id": z.string(), "name": z.optional(z.union([z.string(), z.null()])), "kind": SyncItemKindSchema, "service_type": z.string(), "state": SyncItemStateSchema, "reason": z.optional(z.string()), "revision": z.optional(z.string()), "current_revision": z.optional(z.boolean()), "management_fresh": z.optional(z.boolean()), "operation_id": z.optional(z.number()), "task_id": z.optional(z.union([z.number(), z.null()])), "updated_at": z.optional(z.number()), "changes": z.optional(z.array(SyncChangeSchema)) }) satisfies z.ZodMiniType<wire.SyncItem>;
+export const EnabledProvisioningSchema = z.object({ "transport": ProvisioningTransportSchema, "desired_revision": z.string(), "compliance": ComplianceStatusSchema, "readiness": ProvisioningReadinessSchema, "execution": ExecutionStatusSchema, "domains": z.array(DomainSummarySchema), "items": z.array(SyncItemSchema), "wlan_modes": z.array(z.string()), "backend": BackendTelemetrySchema }) satisfies z.ZodMiniType<wire.EnabledProvisioning>;
+export const DeviceProvisioningSchema = z.union([z.object({ "status": z.literal("disabled"), "reason": z.string() }), z.intersection(z.object({ "status": z.literal("enabled") }), EnabledProvisioningSchema)]) satisfies z.ZodMiniType<wire.DeviceProvisioning>;
+export const DeviceSyncSchema = z.object({ "device": z.string(), "name": z.union([z.string(), z.null()]), "optical_sn": z.string(), "assignment": z.optional(z.union([DeviceAssignmentSchema, z.null()])), "adapters": DeviceAdaptersSchema, "link": DeviceLinkStateSchema, "channels": z.array(TransportChannelSchema), "bootstrap": z.optional(z.union([AcsBootstrapSchema, z.null()])), "omci_management": z.optional(z.union([DeviceOmciManagementSchema, z.null()])), "provisioning": DeviceProvisioningSchema }) satisfies z.ZodMiniType<wire.DeviceSync>;
 export const NetworkPhaseSchema = z.union([z.literal("discovering"), z.literal("comparing"), z.literal("planning"), z.literal("applying"), z.literal("verifying"), z.literal("configuring_listener"), z.literal("cleaning_previous"), z.literal("waiting_devices"), z.literal("ready"), z.literal("awaiting_apply"), z.literal("verified"), z.literal("blocked"), z.literal("retry_wait")]) satisfies z.ZodMiniType<wire.NetworkPhase>;
 export const ManagementDnsRedirectSchema = z.object({ "enabled": z.boolean(), "advertise_dns": z.boolean(), "rule_count": z.number() }) satisfies z.ZodMiniType<wire.ManagementDnsRedirect>;
 export const NetworkConfigSchema = z.object({ "enabled": z.boolean(), "mode": SyncModeSchema, "vlan": z.array(z.number()), "priority": z.number(), "address": z.string(), "acs_url": z.string(), "port": z.number(), "path": z.string(), "dhcp_enabled": z.boolean(), "dns_redirect": z.optional(ManagementDnsRedirectSchema) }) satisfies z.ZodMiniType<wire.NetworkConfig>;
@@ -107,6 +129,8 @@ export const TopologyRelationSchema = z.union([z.literal("pon_logical"), z.liter
 export const DeviceMacHintSchema = z.object({ "mac": z.string(), "hostname": z.union([z.string(), z.null()]), "relation": TopologyRelationSchema, "source": z.string() }) satisfies z.ZodMiniType<wire.DeviceMacHint>;
 export const DeviceMacHintsReplySchema = z.object({ "macs": z.array(DeviceMacHintSchema) }) satisfies z.ZodMiniType<wire.DeviceMacHintsReply>;
 export const DeviceMacHintsRequestSchema = z.object({ "optical_sn": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.DeviceMacHintsRequest>;
+export const DeviceSmartLinkStatusSchema = z.object({ "state": z.string(), "optical_online": z.boolean(), "generation": z.optional(z.union([z.number(), z.null()])), "heartbeat_age_seconds": z.optional(z.union([z.number(), z.null()])), "peer_device_id": z.optional(z.union([z.string(), z.null()])), "reason": z.optional(z.union([z.string(), z.null()])) }) satisfies z.ZodMiniType<wire.DeviceSmartLinkStatus>;
+export const DeviceSyncSummarySchema = z.object({ "adapters": DeviceAdaptersSchema, "channels": z.array(TransportChannelSchema), "provisioning_enabled": z.boolean(), "compliance": z.optional(z.union([ComplianceStateSchema, z.null()])), "active": z.optional(z.union([ActiveOperationSchema, z.null()])), "domains": z.array(DomainSummarySchema), "items": z.array(SyncItemSchema) }) satisfies z.ZodMiniType<wire.DeviceSyncSummary>;
 export const DownstreamPortSchema = z.object({ "number": z.number(), "interface": z.string(), "selected": z.boolean(), "master": z.union([z.string(), z.null()]), "managed": z.boolean(), "error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.DownstreamPort>;
 export const DownstreamStatusSchema = z.object({ "bridge": z.string(), "bridge_ports": z.union([z.number(), z.null()]), "bridge_available": z.boolean(), "pending_restart": z.boolean(), "config_error": z.union([z.string(), z.null()]), "apply_error": z.union([z.string(), z.null()]), "ports": z.array(DownstreamPortSchema) }) satisfies z.ZodMiniType<wire.DownstreamStatus>;
 export const EmptyRequestSchema = z.object({}) satisfies z.ZodMiniType<wire.EmptyRequest>;
@@ -204,6 +228,7 @@ export const OnuPinningSchema = z.object({ "desired": z.record(z.string(), z.num
 export const OnuRebootStatusSchema = z.union([z.literal("success"), z.literal("not_sent"), z.literal("rejected"), z.literal("unknown")]) satisfies z.ZodMiniType<wire.OnuRebootStatus>;
 export const OnuRebootReplySchema = z.object({ "status": OnuRebootStatusSchema, "error": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.OnuRebootReply>;
 export const OnuRebootRequestSchema = z.object({ "onu_id": z.number(), "serial": z.string(), "generation": z.number() }) satisfies z.ZodMiniType<wire.OnuRebootRequest>;
+export const OperationModeSchema = z.union([z.literal("plan"), z.literal("apply")]) satisfies z.ZodMiniType<wire.OperationMode>;
 export const OpticalActionSchema = z.union([z.literal("optical_on"), z.literal("optical_off"), z.literal("optical_status"), z.literal("optical_reload"), z.literal("optical_reinitialize"), z.literal("optical_shutdown")]) satisfies z.ZodMiniType<wire.OpticalAction>;
 export const OpticalSettingsSchema = z.object({ "enabled": z.boolean(), "downstream_tx_enabled": z.boolean(), "fec_enabled": z.boolean() }) satisfies z.ZodMiniType<wire.OpticalSettings>;
 export const PonMacStatusSchema = z.object({ "desired_tx_enabled": z.boolean(), "desired_fec_enabled": z.boolean(), "register": z.union([z.number(), z.null()]), "tx_enabled": z.union([z.boolean(), z.null()]), "fec_enabled": z.union([z.boolean(), z.null()]), "error": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.PonMacStatus>;
@@ -224,7 +249,7 @@ export const SmartLinkCertUploadRequestSchema = z.object({ "kind": SmartLinkCert
 export const UbusMethodStatsSchema = z.object({ "calls": z.number(), "failures": z.number(), "last_us": z.number(), "max_us": z.number(), "total_us": z.number() }) satisfies z.ZodMiniType<wire.UbusMethodStats>;
 export const SwitchPortStatusSchema = z.object({ "port": z.number(), "interface": z.string(), "carrier": z.boolean(), "status": z.string(), "onu_id": z.optional(z.number()), "onu_sn": z.optional(z.string()), "link_state": z.string(), "reserved_sn": z.optional(z.string()) }) satisfies z.ZodMiniType<wire.SwitchPortStatus>;
 export const WifiMeshStatusSchema = z.object({ "channel_2g": z.union([z.number(), z.null()]), "channel_5g": z.union([z.number(), z.null()]), "bandwidth_5g": z.union([z.string(), z.null()]), "tx_power_pct": z.union([z.number(), z.null()]), "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.WifiMeshStatus>;
-export const SubGatewayStatusSchema = z.object({ "onu_id": z.number(), "vendor": z.string(), "model": z.string(), "serial_number": z.string(), "state": RegistrationStateSchema, "optical_loss_pending": z.optional(OnuOpticalLossSchema), "pon_mode": z.optional(z.string()), "upstream_phy_rate_gbps": z.optional(z.number()), "business_status": BusinessStatusSchema, "omci_auth": z.optional(OmciAuthStatusSchema), "management": z.union([ManagementStatusSchema, z.null()]), "provisioning": z.union([ProvisioningStatusSchema, z.null()]), "services": z.array(SyncItemSchema), "ssids": z.array(SyncItemSchema), "wifi_sync": WifiSyncSchema, "identity": z.union([OnuIdentitySchema, z.null()]), "identity_age_seconds": z.union([z.number(), z.null()]), "identity_current": z.boolean(), "fiber_distance_m": z.union([z.number(), z.null()]), "ranging_delay_rtd_ns": z.union([z.number(), z.null()]), "equalization_delay_bits": z.union([z.number(), z.null()]), "optical_rx_power_dbm": z.union([z.number(), z.null()]), "optical_tx_power_dbm": z.union([z.number(), z.null()]), "firmware_version": z.string(), "hardware_version": z.string(), "uptime_seconds": z.union([z.number(), z.null()]), "fec": z.optional(FecStatusSchema), "data_path": DataPathStatusSchema, "wifi_mesh": WifiMeshStatusSchema, "connected_clients": z.union([z.array(MeshClientStatusSchema), z.null()]), "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.SubGatewayStatus>;
+export const SubGatewayStatusSchema = z.object({ "onu_id": z.number(), "vendor": z.string(), "model": z.string(), "serial_number": z.string(), "state": RegistrationStateSchema, "optical_loss_pending": z.optional(OnuOpticalLossSchema), "pon_mode": z.optional(z.string()), "upstream_phy_rate_gbps": z.optional(z.number()), "business_status": BusinessStatusSchema, "omci_auth": z.optional(OmciAuthStatusSchema), "sync": z.optional(z.union([DeviceSyncSummarySchema, z.null()])), "identity": z.union([OnuIdentitySchema, z.null()]), "identity_age_seconds": z.union([z.number(), z.null()]), "identity_current": z.boolean(), "fiber_distance_m": z.union([z.number(), z.null()]), "ranging_delay_rtd_ns": z.union([z.number(), z.null()]), "equalization_delay_bits": z.union([z.number(), z.null()]), "optical_rx_power_dbm": z.union([z.number(), z.null()]), "optical_tx_power_dbm": z.union([z.number(), z.null()]), "firmware_version": z.string(), "hardware_version": z.string(), "uptime_seconds": z.union([z.number(), z.null()]), "fec": z.optional(FecStatusSchema), "data_path": DataPathStatusSchema, "wifi_mesh": WifiMeshStatusSchema, "connected_clients": z.union([z.array(MeshClientStatusSchema), z.null()]), "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.SubGatewayStatus>;
 export const TelemetryGatewayInfoSchema = z.object({ "id": z.string(), "last_seen_sec_ago": z.number(), "last_payload_bytes": z.number() }) satisfies z.ZodMiniType<wire.TelemetryGatewayInfo>;
 export const StatusReplySchema = z.object({ "ubus": z.optional(z.record(z.string(), UbusMethodStatsSchema)), "jobs": z.optional(JobStatsSchema), "onu_pinning": z.optional(OnuPinningSchema), "fpga_status": z.string(), "olt_hardware_type": z.optional(z.string()), "olt_hardware_label": z.optional(z.string()), "pon_mac": z.optional(PonMacStatusSchema), "provisioning": z.union([SyncStatusReplySchema, z.null()]), "optical_transceiver": OpticalTransceiverStatusSchema, "switch_ports": z.array(SwitchPortStatusSchema), "downstream": z.optional(DownstreamStatusSchema), "sub_gateways": z.array(SubGatewayStatusSchema), "recent_offline_onus": z.optional(z.array(RecentOfflineOnuSchema)), "telemetry_gateways": z.array(TelemetryGatewayInfoSchema), "npu": z.optional(NpuStatusSchema), "ipc": z.optional(IpcStatsSchema) }) satisfies z.ZodMiniType<wire.StatusReply>;
 export const SubGatewayAdapterSchema = z.union([z.literal("hl202-mqtt"), z.literal("hwtc-smartlink")]) satisfies z.ZodMiniType<wire.SubGatewayAdapter>;
@@ -262,7 +287,7 @@ export const TopologyHl202Schema = z.object({ "report_revision": z.number(), "bi
 export const TopologyExtensionsSchema = z.object({ "hl202": z.union([TopologyHl202Schema, z.null()]), "k155": z.union([K155ExtendedInfoSchema, z.null()]) }) satisfies z.ZodMiniType<wire.TopologyExtensions>;
 export const TopologyIssueSchema = z.object({ "code": z.string(), "node_id": z.union([z.string(), z.null()]) }) satisfies z.ZodMiniType<wire.TopologyIssue>;
 export const TopologyLinkSchema = z.object({ "id": z.string(), "source": z.string(), "target": z.string(), "relation": TopologyRelationSchema, "data_interface": z.union([z.string(), z.null()]), "carrier": z.union([z.boolean(), z.null()]), "onu_rx_power_dbm": z.union([z.number(), z.null()]), "onu_tx_power_dbm": z.union([z.number(), z.null()]), "equalization_delay_bits": z.union([z.number(), z.null()]), "data_path": z.union([TopologyDataPathSchema, z.null()]), "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.TopologyLink>;
-export const TopologyOnuSchema = z.object({ "serial_number": z.union([z.string(), z.null()]), "onu_id": z.union([z.number(), z.null()]), "vendor": z.union([z.string(), z.null()]), "model": z.union([z.string(), z.null()]), "hardware_version": z.union([z.string(), z.null()]), "firmware_version": z.union([z.string(), z.null()]), "registration": z.union([RegistrationStateSchema, z.null()]), "pon_mode": z.optional(z.string()), "upstream_phy_rate_gbps": z.optional(z.number()), "business": z.union([BusinessStatusSchema, z.null()]), "management": z.union([ManagementStatusSchema, z.null()]), "provisioning": z.union([ProvisioningStatusSchema, z.null()]), "services": z.array(SyncItemSchema), "ssids": z.array(SyncItemSchema), "wifi_sync": z.union([WifiSyncSchema, z.null()]), "identity": z.union([OnuIdentitySchema, z.null()]), "identity_current": z.boolean(), "identity_age_seconds": z.union([z.number(), z.null()]), "uptime_seconds": z.union([z.number(), z.null()]), "fec": z.union([FecStatusSchema, z.null()]), "binding": TopologyBindingSchema, "extensions": TopologyExtensionsSchema, "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.TopologyOnu>;
+export const TopologyOnuSchema = z.object({ "serial_number": z.union([z.string(), z.null()]), "onu_id": z.union([z.number(), z.null()]), "vendor": z.union([z.string(), z.null()]), "model": z.union([z.string(), z.null()]), "hardware_version": z.union([z.string(), z.null()]), "firmware_version": z.union([z.string(), z.null()]), "registration": z.union([RegistrationStateSchema, z.null()]), "pon_mode": z.optional(z.string()), "upstream_phy_rate_gbps": z.optional(z.number()), "business": z.union([BusinessStatusSchema, z.null()]), "sync": z.optional(z.union([DeviceSyncSummarySchema, z.null()])), "identity": z.union([OnuIdentitySchema, z.null()]), "identity_current": z.boolean(), "identity_age_seconds": z.union([z.number(), z.null()]), "uptime_seconds": z.union([z.number(), z.null()]), "fec": z.union([FecStatusSchema, z.null()]), "binding": TopologyBindingSchema, "extensions": TopologyExtensionsSchema, "measurements": z.record(z.string(), MeasurementEvidenceSchema) }) satisfies z.ZodMiniType<wire.TopologyOnu>;
 export const TopologyNodeDetailSchema = z.union([z.intersection(z.object({ "kind": z.literal("controller") }), TopologyControllerSchema), z.intersection(z.object({ "kind": z.literal("onu") }), TopologyOnuSchema)]) satisfies z.ZodMiniType<wire.TopologyNodeDetail>;
 export const TopologyNodeSchema = z.object({ "id": z.string(), "label": z.string(), "detail": TopologyNodeDetailSchema }) satisfies z.ZodMiniType<wire.TopologyNode>;
 export const TopologyNodeReplySchema = z.union([z.object({ "status": z.literal("ok"), "snapshot_id": z.string(), "node": TopologyNodeSchema }), z.object({ "status": z.literal("error"), "code": TopologyQueryErrorSchema })]) satisfies z.ZodMiniType<wire.TopologyNodeReply>;
@@ -294,12 +319,48 @@ export type SchemaContracts = [
 	Assert<[wire.AcsWakeState] extends [z.infer<typeof AcsWakeStateSchema>] ? true : false>,
 	Assert<[z.infer<typeof AcsWakeStatusSchema>] extends [wire.AcsWakeStatus] ? true : false>,
 	Assert<[wire.AcsWakeStatus] extends [z.infer<typeof AcsWakeStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof OperationKindSchema>] extends [wire.OperationKind] ? true : false>,
+	Assert<[wire.OperationKind] extends [z.infer<typeof OperationKindSchema>] ? true : false>,
+	Assert<[z.infer<typeof OperationPhaseSchema>] extends [wire.OperationPhase] ? true : false>,
+	Assert<[wire.OperationPhase] extends [z.infer<typeof OperationPhaseSchema>] ? true : false>,
+	Assert<[z.infer<typeof ActiveOperationSchema>] extends [wire.ActiveOperation] ? true : false>,
+	Assert<[wire.ActiveOperation] extends [z.infer<typeof ActiveOperationSchema>] ? true : false>,
 	Assert<[z.infer<typeof AdapterCapabilitySchema>] extends [wire.AdapterCapability] ? true : false>,
 	Assert<[wire.AdapterCapability] extends [z.infer<typeof AdapterCapabilitySchema>] ? true : false>,
 	Assert<[z.infer<typeof AdapterCapabilitiesSchema>] extends [wire.AdapterCapabilities] ? true : false>,
 	Assert<[wire.AdapterCapabilities] extends [z.infer<typeof AdapterCapabilitiesSchema>] ? true : false>,
-	Assert<[z.infer<typeof BackendStatusSchema>] extends [wire.BackendStatus] ? true : false>,
-	Assert<[wire.BackendStatus] extends [z.infer<typeof BackendStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof CwmpCapabilitiesSchema>] extends [wire.CwmpCapabilities] ? true : false>,
+	Assert<[wire.CwmpCapabilities] extends [z.infer<typeof CwmpCapabilitiesSchema>] ? true : false>,
+	Assert<[z.infer<typeof CwmpContractSchema>] extends [wire.CwmpContract] ? true : false>,
+	Assert<[wire.CwmpContract] extends [z.infer<typeof CwmpContractSchema>] ? true : false>,
+	Assert<[z.infer<typeof WanStageSchema>] extends [wire.WanStage] ? true : false>,
+	Assert<[wire.WanStage] extends [z.infer<typeof WanStageSchema>] ? true : false>,
+	Assert<[z.infer<typeof WifiStageSchema>] extends [wire.WifiStage] ? true : false>,
+	Assert<[wire.WifiStage] extends [z.infer<typeof WifiStageSchema>] ? true : false>,
+	Assert<[z.infer<typeof WifiCleanupSchema>] extends [wire.WifiCleanup] ? true : false>,
+	Assert<[wire.WifiCleanup] extends [z.infer<typeof WifiCleanupSchema>] ? true : false>,
+	Assert<[z.infer<typeof WanOwnedSchema>] extends [wire.WanOwned] ? true : false>,
+	Assert<[wire.WanOwned] extends [z.infer<typeof WanOwnedSchema>] ? true : false>,
+	Assert<[z.infer<typeof SyncItemStateSchema>] extends [wire.SyncItemState] ? true : false>,
+	Assert<[wire.SyncItemState] extends [z.infer<typeof SyncItemStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof LifecycleSchema>] extends [wire.Lifecycle] ? true : false>,
+	Assert<[wire.Lifecycle] extends [z.infer<typeof LifecycleSchema>] ? true : false>,
+	Assert<[z.infer<typeof WifiOwnedSchema>] extends [wire.WifiOwned] ? true : false>,
+	Assert<[wire.WifiOwned] extends [z.infer<typeof WifiOwnedSchema>] ? true : false>,
+	Assert<[z.infer<typeof NativeWanOwnedSchema>] extends [wire.NativeWanOwned] ? true : false>,
+	Assert<[wire.NativeWanOwned] extends [z.infer<typeof NativeWanOwnedSchema>] ? true : false>,
+	Assert<[z.infer<typeof OpenwrtObjectDecisionSchema>] extends [wire.OpenwrtObjectDecision] ? true : false>,
+	Assert<[wire.OpenwrtObjectDecision] extends [z.infer<typeof OpenwrtObjectDecisionSchema>] ? true : false>,
+	Assert<[z.infer<typeof OpenwrtChecklistItemSchema>] extends [wire.OpenwrtChecklistItem] ? true : false>,
+	Assert<[wire.OpenwrtChecklistItem] extends [z.infer<typeof OpenwrtChecklistItemSchema>] ? true : false>,
+	Assert<[z.infer<typeof OpenwrtPreflightSchema>] extends [wire.OpenwrtPreflight] ? true : false>,
+	Assert<[wire.OpenwrtPreflight] extends [z.infer<typeof OpenwrtPreflightSchema>] ? true : false>,
+	Assert<[z.infer<typeof OpenwrtBearerRecordSchema>] extends [wire.OpenwrtBearerRecord] ? true : false>,
+	Assert<[wire.OpenwrtBearerRecord] extends [z.infer<typeof OpenwrtBearerRecordSchema>] ? true : false>,
+	Assert<[z.infer<typeof OpenwrtBearerReplySchema>] extends [wire.OpenwrtBearerReply] ? true : false>,
+	Assert<[wire.OpenwrtBearerReply] extends [z.infer<typeof OpenwrtBearerReplySchema>] ? true : false>,
+	Assert<[z.infer<typeof BackendTelemetrySchema>] extends [wire.BackendTelemetry] ? true : false>,
+	Assert<[wire.BackendTelemetry] extends [z.infer<typeof BackendTelemetrySchema>] ? true : false>,
 	Assert<[z.infer<typeof BusinessPhaseSchema>] extends [wire.BusinessPhase] ? true : false>,
 	Assert<[wire.BusinessPhase] extends [z.infer<typeof BusinessPhaseSchema>] ? true : false>,
 	Assert<[z.infer<typeof BusinessStatusSchema>] extends [wire.BusinessStatus] ? true : false>,
@@ -352,12 +413,20 @@ export type SchemaContracts = [
 	Assert<[wire.CapabilityPages] extends [z.infer<typeof CapabilityPagesSchema>] ? true : false>,
 	Assert<[z.infer<typeof CapabilitiesSchema>] extends [wire.Capabilities] ? true : false>,
 	Assert<[wire.Capabilities] extends [z.infer<typeof CapabilitiesSchema>] ? true : false>,
+	Assert<[z.infer<typeof ChannelRoleSchema>] extends [wire.ChannelRole] ? true : false>,
+	Assert<[wire.ChannelRole] extends [z.infer<typeof ChannelRoleSchema>] ? true : false>,
+	Assert<[z.infer<typeof OperationOutcomeSchema>] extends [wire.OperationOutcome] ? true : false>,
+	Assert<[wire.OperationOutcome] extends [z.infer<typeof OperationOutcomeSchema>] ? true : false>,
+	Assert<[z.infer<typeof CompletedOperationSchema>] extends [wire.CompletedOperation] ? true : false>,
+	Assert<[wire.CompletedOperation] extends [z.infer<typeof CompletedOperationSchema>] ? true : false>,
+	Assert<[z.infer<typeof ComplianceStateSchema>] extends [wire.ComplianceState] ? true : false>,
+	Assert<[wire.ComplianceState] extends [z.infer<typeof ComplianceStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof ComplianceStatusSchema>] extends [wire.ComplianceStatus] ? true : false>,
+	Assert<[wire.ComplianceStatus] extends [z.infer<typeof ComplianceStatusSchema>] ? true : false>,
 	Assert<[z.infer<typeof ConfigCandidateRequestSchema>] extends [wire.ConfigCandidateRequest] ? true : false>,
 	Assert<[wire.ConfigCandidateRequest] extends [z.infer<typeof ConfigCandidateRequestSchema>] ? true : false>,
 	Assert<[z.infer<typeof ConfigCheckReplySchema>] extends [wire.ConfigCheckReply] ? true : false>,
 	Assert<[wire.ConfigCheckReply] extends [z.infer<typeof ConfigCheckReplySchema>] ? true : false>,
-	Assert<[z.infer<typeof OperationPhaseSchema>] extends [wire.OperationPhase] ? true : false>,
-	Assert<[wire.OperationPhase] extends [z.infer<typeof OperationPhaseSchema>] ? true : false>,
 	Assert<[z.infer<typeof ConfigLoadBlockerSchema>] extends [wire.ConfigLoadBlocker] ? true : false>,
 	Assert<[wire.ConfigLoadBlocker] extends [z.infer<typeof ConfigLoadBlockerSchema>] ? true : false>,
 	Assert<[z.infer<typeof ConfigLoadStateSchema>] extends [wire.ConfigLoadState] ? true : false>,
@@ -368,6 +437,10 @@ export type SchemaContracts = [
 	Assert<[wire.SyncMode] extends [z.infer<typeof SyncModeSchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncMethodSchema>] extends [wire.SyncMethod] ? true : false>,
 	Assert<[wire.SyncMethod] extends [z.infer<typeof SyncMethodSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceAssignmentSchema>] extends [wire.DeviceAssignment] ? true : false>,
+	Assert<[wire.DeviceAssignment] extends [z.infer<typeof DeviceAssignmentSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceAdaptersSchema>] extends [wire.DeviceAdapters] ? true : false>,
+	Assert<[wire.DeviceAdapters] extends [z.infer<typeof DeviceAdaptersSchema>] ? true : false>,
 	Assert<[z.infer<typeof OmciAuthModeSchema>] extends [wire.OmciAuthMode] ? true : false>,
 	Assert<[wire.OmciAuthMode] extends [z.infer<typeof OmciAuthModeSchema>] ? true : false>,
 	Assert<[z.infer<typeof OmciAuthSourceSchema>] extends [wire.OmciAuthSource] ? true : false>,
@@ -380,58 +453,54 @@ export type SchemaContracts = [
 	Assert<[wire.OmciAuthReason] extends [z.infer<typeof OmciAuthReasonSchema>] ? true : false>,
 	Assert<[z.infer<typeof OmciAuthStatusSchema>] extends [wire.OmciAuthStatus] ? true : false>,
 	Assert<[wire.OmciAuthStatus] extends [z.infer<typeof OmciAuthStatusSchema>] ? true : false>,
-	Assert<[z.infer<typeof DeviceOmciManagementSchema>] extends [wire.DeviceOmciManagement] ? true : false>,
-	Assert<[wire.DeviceOmciManagement] extends [z.infer<typeof DeviceOmciManagementSchema>] ? true : false>,
-	Assert<[z.infer<typeof ManagementStateSchema>] extends [wire.ManagementState] ? true : false>,
-	Assert<[wire.ManagementState] extends [z.infer<typeof ManagementStateSchema>] ? true : false>,
-	Assert<[z.infer<typeof ManagementStatusSchema>] extends [wire.ManagementStatus] ? true : false>,
-	Assert<[wire.ManagementStatus] extends [z.infer<typeof ManagementStatusSchema>] ? true : false>,
-	Assert<[z.infer<typeof MqttStatusSchema>] extends [wire.MqttStatus] ? true : false>,
-	Assert<[wire.MqttStatus] extends [z.infer<typeof MqttStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof ResetFenceStatusSchema>] extends [wire.ResetFenceStatus] ? true : false>,
+	Assert<[wire.ResetFenceStatus] extends [z.infer<typeof ResetFenceStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceLinkStateSchema>] extends [wire.DeviceLinkState] ? true : false>,
+	Assert<[wire.DeviceLinkState] extends [z.infer<typeof DeviceLinkStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof CwmpChannelStateSchema>] extends [wire.CwmpChannelState] ? true : false>,
+	Assert<[wire.CwmpChannelState] extends [z.infer<typeof CwmpChannelStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof MqttChannelStateSchema>] extends [wire.MqttChannelState] ? true : false>,
+	Assert<[wire.MqttChannelState] extends [z.infer<typeof MqttChannelStateSchema>] ? true : false>,
 	Assert<[z.infer<typeof DeviceMqttBridgeStatusSchema>] extends [wire.DeviceMqttBridgeStatus] ? true : false>,
 	Assert<[wire.DeviceMqttBridgeStatus] extends [z.infer<typeof DeviceMqttBridgeStatusSchema>] ? true : false>,
-	Assert<[z.infer<typeof DeviceSmartLinkStatusSchema>] extends [wire.DeviceSmartLinkStatus] ? true : false>,
-	Assert<[wire.DeviceSmartLinkStatus] extends [z.infer<typeof DeviceSmartLinkStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof SmartLinkChannelStateSchema>] extends [wire.SmartLinkChannelState] ? true : false>,
+	Assert<[wire.SmartLinkChannelState] extends [z.infer<typeof SmartLinkChannelStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof OmciChannelStateSchema>] extends [wire.OmciChannelState] ? true : false>,
+	Assert<[wire.OmciChannelState] extends [z.infer<typeof OmciChannelStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof TransportChannelSchema>] extends [wire.TransportChannel] ? true : false>,
+	Assert<[wire.TransportChannel] extends [z.infer<typeof TransportChannelSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceOmciManagementSchema>] extends [wire.DeviceOmciManagement] ? true : false>,
+	Assert<[wire.DeviceOmciManagement] extends [z.infer<typeof DeviceOmciManagementSchema>] ? true : false>,
+	Assert<[z.infer<typeof ProvisioningTransportSchema>] extends [wire.ProvisioningTransport] ? true : false>,
+	Assert<[wire.ProvisioningTransport] extends [z.infer<typeof ProvisioningTransportSchema>] ? true : false>,
+	Assert<[z.infer<typeof WriteAdmissionSchema>] extends [wire.WriteAdmission] ? true : false>,
+	Assert<[wire.WriteAdmission] extends [z.infer<typeof WriteAdmissionSchema>] ? true : false>,
+	Assert<[z.infer<typeof ProvisioningBlockerSchema>] extends [wire.ProvisioningBlocker] ? true : false>,
+	Assert<[wire.ProvisioningBlocker] extends [z.infer<typeof ProvisioningBlockerSchema>] ? true : false>,
+	Assert<[z.infer<typeof ProvisioningReadinessSchema>] extends [wire.ProvisioningReadiness] ? true : false>,
+	Assert<[wire.ProvisioningReadiness] extends [z.infer<typeof ProvisioningReadinessSchema>] ? true : false>,
+	Assert<[z.infer<typeof RetryScheduleSchema>] extends [wire.RetrySchedule] ? true : false>,
+	Assert<[wire.RetrySchedule] extends [z.infer<typeof RetryScheduleSchema>] ? true : false>,
+	Assert<[z.infer<typeof RecoveryStateSchema>] extends [wire.RecoveryState] ? true : false>,
+	Assert<[wire.RecoveryState] extends [z.infer<typeof RecoveryStateSchema>] ? true : false>,
+	Assert<[z.infer<typeof RecoveryStatusSchema>] extends [wire.RecoveryStatus] ? true : false>,
+	Assert<[wire.RecoveryStatus] extends [z.infer<typeof RecoveryStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof ExecutionStatusSchema>] extends [wire.ExecutionStatus] ? true : false>,
+	Assert<[wire.ExecutionStatus] extends [z.infer<typeof ExecutionStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof SyncDomainSchema>] extends [wire.SyncDomain] ? true : false>,
+	Assert<[wire.SyncDomain] extends [z.infer<typeof SyncDomainSchema>] ? true : false>,
+	Assert<[z.infer<typeof DomainSummarySchema>] extends [wire.DomainSummary] ? true : false>,
+	Assert<[wire.DomainSummary] extends [z.infer<typeof DomainSummarySchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncItemKindSchema>] extends [wire.SyncItemKind] ? true : false>,
 	Assert<[wire.SyncItemKind] extends [z.infer<typeof SyncItemKindSchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncChangeSchema>] extends [wire.SyncChange] ? true : false>,
 	Assert<[wire.SyncChange] extends [z.infer<typeof SyncChangeSchema>] ? true : false>,
 	Assert<[z.infer<typeof SyncItemSchema>] extends [wire.SyncItem] ? true : false>,
 	Assert<[wire.SyncItem] extends [z.infer<typeof SyncItemSchema>] ? true : false>,
-	Assert<[z.infer<typeof OperationModeSchema>] extends [wire.OperationMode] ? true : false>,
-	Assert<[wire.OperationMode] extends [z.infer<typeof OperationModeSchema>] ? true : false>,
-	Assert<[z.infer<typeof CwmpCapabilitiesSchema>] extends [wire.CwmpCapabilities] ? true : false>,
-	Assert<[wire.CwmpCapabilities] extends [z.infer<typeof CwmpCapabilitiesSchema>] ? true : false>,
-	Assert<[z.infer<typeof CwmpContractSchema>] extends [wire.CwmpContract] ? true : false>,
-	Assert<[wire.CwmpContract] extends [z.infer<typeof CwmpContractSchema>] ? true : false>,
-	Assert<[z.infer<typeof WanOwnedSchema>] extends [wire.WanOwned] ? true : false>,
-	Assert<[wire.WanOwned] extends [z.infer<typeof WanOwnedSchema>] ? true : false>,
-	Assert<[z.infer<typeof LifecycleSchema>] extends [wire.Lifecycle] ? true : false>,
-	Assert<[wire.Lifecycle] extends [z.infer<typeof LifecycleSchema>] ? true : false>,
-	Assert<[z.infer<typeof WanStageSchema>] extends [wire.WanStage] ? true : false>,
-	Assert<[wire.WanStage] extends [z.infer<typeof WanStageSchema>] ? true : false>,
-	Assert<[z.infer<typeof WifiOwnedSchema>] extends [wire.WifiOwned] ? true : false>,
-	Assert<[wire.WifiOwned] extends [z.infer<typeof WifiOwnedSchema>] ? true : false>,
-	Assert<[z.infer<typeof WifiStageSchema>] extends [wire.WifiStage] ? true : false>,
-	Assert<[wire.WifiStage] extends [z.infer<typeof WifiStageSchema>] ? true : false>,
-	Assert<[z.infer<typeof WifiCleanupSchema>] extends [wire.WifiCleanup] ? true : false>,
-	Assert<[wire.WifiCleanup] extends [z.infer<typeof WifiCleanupSchema>] ? true : false>,
-	Assert<[z.infer<typeof NativeWanOwnedSchema>] extends [wire.NativeWanOwned] ? true : false>,
-	Assert<[wire.NativeWanOwned] extends [z.infer<typeof NativeWanOwnedSchema>] ? true : false>,
-	Assert<[z.infer<typeof OpenwrtObjectDecisionSchema>] extends [wire.OpenwrtObjectDecision] ? true : false>,
-	Assert<[wire.OpenwrtObjectDecision] extends [z.infer<typeof OpenwrtObjectDecisionSchema>] ? true : false>,
-	Assert<[z.infer<typeof OpenwrtChecklistItemSchema>] extends [wire.OpenwrtChecklistItem] ? true : false>,
-	Assert<[wire.OpenwrtChecklistItem] extends [z.infer<typeof OpenwrtChecklistItemSchema>] ? true : false>,
-	Assert<[z.infer<typeof OpenwrtPreflightSchema>] extends [wire.OpenwrtPreflight] ? true : false>,
-	Assert<[wire.OpenwrtPreflight] extends [z.infer<typeof OpenwrtPreflightSchema>] ? true : false>,
-	Assert<[z.infer<typeof OpenwrtBearerRecordSchema>] extends [wire.OpenwrtBearerRecord] ? true : false>,
-	Assert<[wire.OpenwrtBearerRecord] extends [z.infer<typeof OpenwrtBearerRecordSchema>] ? true : false>,
-	Assert<[z.infer<typeof OpenwrtBearerReplySchema>] extends [wire.OpenwrtBearerReply] ? true : false>,
-	Assert<[wire.OpenwrtBearerReply] extends [z.infer<typeof OpenwrtBearerReplySchema>] ? true : false>,
-	Assert<[z.infer<typeof ProvisioningStatusSchema>] extends [wire.ProvisioningStatus] ? true : false>,
-	Assert<[wire.ProvisioningStatus] extends [z.infer<typeof ProvisioningStatusSchema>] ? true : false>,
-	Assert<[z.infer<typeof WifiSyncSchema>] extends [wire.WifiSync] ? true : false>,
-	Assert<[wire.WifiSync] extends [z.infer<typeof WifiSyncSchema>] ? true : false>,
+	Assert<[z.infer<typeof EnabledProvisioningSchema>] extends [wire.EnabledProvisioning] ? true : false>,
+	Assert<[wire.EnabledProvisioning] extends [z.infer<typeof EnabledProvisioningSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceProvisioningSchema>] extends [wire.DeviceProvisioning] ? true : false>,
+	Assert<[wire.DeviceProvisioning] extends [z.infer<typeof DeviceProvisioningSchema>] ? true : false>,
 	Assert<[z.infer<typeof DeviceSyncSchema>] extends [wire.DeviceSync] ? true : false>,
 	Assert<[wire.DeviceSync] extends [z.infer<typeof DeviceSyncSchema>] ? true : false>,
 	Assert<[z.infer<typeof NetworkPhaseSchema>] extends [wire.NetworkPhase] ? true : false>,
@@ -482,6 +551,10 @@ export type SchemaContracts = [
 	Assert<[wire.DeviceMacHintsReply] extends [z.infer<typeof DeviceMacHintsReplySchema>] ? true : false>,
 	Assert<[z.infer<typeof DeviceMacHintsRequestSchema>] extends [wire.DeviceMacHintsRequest] ? true : false>,
 	Assert<[wire.DeviceMacHintsRequest] extends [z.infer<typeof DeviceMacHintsRequestSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceSmartLinkStatusSchema>] extends [wire.DeviceSmartLinkStatus] ? true : false>,
+	Assert<[wire.DeviceSmartLinkStatus] extends [z.infer<typeof DeviceSmartLinkStatusSchema>] ? true : false>,
+	Assert<[z.infer<typeof DeviceSyncSummarySchema>] extends [wire.DeviceSyncSummary] ? true : false>,
+	Assert<[wire.DeviceSyncSummary] extends [z.infer<typeof DeviceSyncSummarySchema>] ? true : false>,
 	Assert<[z.infer<typeof DownstreamPortSchema>] extends [wire.DownstreamPort] ? true : false>,
 	Assert<[wire.DownstreamPort] extends [z.infer<typeof DownstreamPortSchema>] ? true : false>,
 	Assert<[z.infer<typeof DownstreamStatusSchema>] extends [wire.DownstreamStatus] ? true : false>,
@@ -676,6 +749,8 @@ export type SchemaContracts = [
 	Assert<[wire.OnuRebootReply] extends [z.infer<typeof OnuRebootReplySchema>] ? true : false>,
 	Assert<[z.infer<typeof OnuRebootRequestSchema>] extends [wire.OnuRebootRequest] ? true : false>,
 	Assert<[wire.OnuRebootRequest] extends [z.infer<typeof OnuRebootRequestSchema>] ? true : false>,
+	Assert<[z.infer<typeof OperationModeSchema>] extends [wire.OperationMode] ? true : false>,
+	Assert<[wire.OperationMode] extends [z.infer<typeof OperationModeSchema>] ? true : false>,
 	Assert<[z.infer<typeof OpticalActionSchema>] extends [wire.OpticalAction] ? true : false>,
 	Assert<[wire.OpticalAction] extends [z.infer<typeof OpticalActionSchema>] ? true : false>,
 	Assert<[z.infer<typeof OpticalSettingsSchema>] extends [wire.OpticalSettings] ? true : false>,

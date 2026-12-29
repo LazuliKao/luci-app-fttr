@@ -8,10 +8,11 @@ import type {
 	TopologySource,
 } from "../../api/generated/types";
 import {
+	findCwmpChannel,
 	getBusinessBadgeSpec,
 	getCwmpBadgeSpec,
 	getRegistrationBadgeSpec,
-	getWifiSyncBadgeSpec,
+	getWifiDomainBadgeSpec,
 } from "../components/badge";
 import { formatOffload, formatUptime, hasOffloadData, isSubGatewayRxHigh } from "../components/formatters";
 import { TOPOLOGY_ICONS, type TopologyIconName } from "./icons";
@@ -704,8 +705,8 @@ function nodeDetails(node: TopologyNode, snapshot: TopologyReply, receivedAtMs?:
 							: badge(_("Binding only")),
 					)}
 					{row(_("Business"), specBadge(getBusinessBadgeSpec(d.business)))}
-					{row(_("CWMP"), specBadge(getCwmpBadgeSpec(d.management ?? undefined)))}
-					{row(_("Wi-Fi sync"), d.wifi_sync ? specBadge(getWifiSyncBadgeSpec(d.wifi_sync)) : null)}
+					{row(_("CWMP"), specBadge(getCwmpBadgeSpec(findCwmpChannel(d.sync?.channels))))}
+					{row(_("Wi-Fi sync"), d.sync ? specBadge(getWifiDomainBadgeSpec(d.sync)) : null)}
 					{d.binding.pending_restart ? row(_("Binding"), badge(_("Pending restart"), "warning")) : null}
 				</>
 			)}
@@ -743,32 +744,27 @@ function nodeDetails(node: TopologyNode, snapshot: TopologyReply, receivedAtMs?:
 					</details>,
 				),
 			);
-		if (d.services.length || d.ssids.length || d.provisioning)
+		if (d.sync && (d.sync.items.length || d.sync.provisioning_enabled))
 			result.push(
 				section(
 					_("Provisioning and synchronization"),
 					<>
-						{[...d.services, ...d.ssids].map((item) => (
+						{d.sync.items.map((item) => (
 							<div class="topo-inset">
 								<div class="topo-inset-head">
 									<strong>{item.name ?? item.id}</strong>
-									{badge(
-										item.state,
-										item.state === "verified" || item.state === "ok" ? "success" : "neutral",
-									)}
+									{badge(item.state, item.state === "verified" ? "success" : "neutral")}
 								</div>
 								<p class="topo-muted">{item.service_type}</p>
 								{item.reason ? <p class="topo-note">{item.reason}</p> : null}
 							</div>
 						))}
-						{d.provisioning ? (
-							<details class="topo-disclosure">
-								{expandableSummary(_("Provisioning details"))}
-								<div class="topo-disclosure-body">
-									<pre>{JSON.stringify(d.provisioning, null, 2)}</pre>
-								</div>
-							</details>
-						) : null}
+						<details class="topo-disclosure">
+							{expandableSummary(_("Provisioning details"))}
+							<div class="topo-disclosure-body">
+								<pre>{JSON.stringify(d.sync, null, 2)}</pre>
+							</div>
+						</details>
 					</>,
 				),
 			);

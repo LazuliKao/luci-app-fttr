@@ -8,13 +8,18 @@ import { TopologyReplySchema, TopologyClientsReplySchema } from "../src/api/gene
 import type { TopologyClient, TopologyClientsReply, TopologyNode, TopologyNodeReply, TopologyReply } from "../src/api/generated/types";
 import { addressSummary, CLIENT_EXPANDED_LIMIT, CLIENT_PREVIEW_LIMIT, clientDisplayLimit, clientKey, counts, filterClients, hasNodeOverflowFooter, isNodeExpandable, layout, linkFor, measurementAge, nodeAddresses, observedCount } from "../src/view/topology/model";
 import { type TopologyApi, TopologyStore } from "../src/view/topology/store";
+import { mqttChannel } from "./sync-fixtures";
 
 // Synthetic identities and documentation addresses only.
 const ONU = "onu:TEST0000000A";
 function gateway(id = ONU, onuId: number | null = 0): TopologyNode {
 	return { id, label: "测试子网关", detail: {
 		kind: "onu", serial_number: "TEST0000000A", onu_id: onuId, vendor: "TEST", model: "Test-ONU", hardware_version: null, firmware_version: null,
-		registration: onuId === null ? null : "o5_operation", business: null, management: null, provisioning: null, services: [], ssids: [], wifi_sync: null,
+		registration: onuId === null ? null : "o5_operation", business: null,
+		sync: onuId === null ? null : {
+			adapters: { omci: "generic", bootstrap: "none", provisioning: "hl202-mqtt" },
+			channels: [mqttChannel()], provisioning_enabled: true, compliance: "in_sync", domains: [], items: [],
+		},
 		identity: null, identity_current: false, identity_age_seconds: null, uptime_seconds: 0, fec: null,
 		binding: { active_onu_id: 0, desired_onu_id: 0, state: "effective", pending_restart: false }, extensions: { hl202: null, k155: null }, measurements: {},
 	} };
@@ -52,6 +57,9 @@ test("generated tagged topology schemas retain both tag and payload, null and ze
 	];
 	assert.deepEqual(TopologyReplySchema.parse(withAgeing), withAgeing);
 	assert.deepEqual(TopologyReplySchema.parse(data), data);
+	const withBindingOnly = snapshot();
+	withBindingOnly.nodes.push(gateway("backend:binding-id", null));
+	assert.deepEqual(TopologyReplySchema.parse(withBindingOnly), withBindingOnly);
 	const malformed = structuredClone(data);
 	(malformed.nodes[0].detail as {kind: string}).kind = "unknown";
 	assert.equal(TopologyReplySchema.safeParse(malformed).success, false);

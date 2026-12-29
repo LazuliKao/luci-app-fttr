@@ -3,11 +3,12 @@
 import { isPageHidden } from "../visibility";
 import {
 	Badge,
+	findCwmpChannel,
 	getBusinessBadgeSpec,
 	getCwmpBadgeSpec,
 	getProvisioningBadgeSpec,
 	getRegistrationBadgeSpec,
-	getWifiSyncBadgeSpec,
+	getWifiDomainBadgeSpec,
 	updateBadge,
 } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
@@ -404,13 +405,13 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			}
 			ponModeNode.textContent = ponParts.join(" · ");
 
-			const cwmpSpec = getCwmpBadgeSpec(value.management);
+			const cwmpSpec = getCwmpBadgeSpec(findCwmpChannel(value.sync?.channels));
 			updateBadge(cwmpNode, cwmpSpec.tone, cwmpSpec.label, cwmpSpec.title);
 
-			const provSpec = getProvisioningBadgeSpec(value.provisioning);
+			const provSpec = getProvisioningBadgeSpec(value.sync);
 			updateBadge(provisioningNode, provSpec.tone, provSpec.label, provSpec.title);
 
-			const wifiSpec = getWifiSyncBadgeSpec(value.wifi_sync);
+			const wifiSpec = getWifiDomainBadgeSpec(value.sync);
 			updateBadge(wifiSyncNode, wifiSpec.tone, wifiSpec.label, wifiSpec.title);
 		},
 	};

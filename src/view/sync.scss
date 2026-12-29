@@ -121,11 +121,6 @@
 		font-size: 12px;
 	}
 
-	.fttr-device-card {
-		position: relative;
-		margin-bottom: 18px;
-	}
-
 	.fttr-card-header {
 		display: flex;
 		justify-content: space-between;
@@ -133,25 +128,6 @@
 		flex-wrap: wrap;
 		gap: 10px;
 		margin-bottom: 12px;
-	}
-
-	.fttr-card-title-group {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.fttr-card-actions {
-		display: flex;
-		gap: 8px;
-		flex-wrap: wrap;
-	}
-
-	.fttr-card-meta-tags {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 6px;
 	}
 
 	.fttr-device-status-strip {
@@ -172,25 +148,6 @@
 		align-items: center;
 		flex-wrap: wrap;
 		gap: 12px;
-	}
-
-	.fttr-status-op-info {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 6px;
-		font-size: 12px;
-		color: var(--fttr-muted);
-	}
-
-	.fttr-btn-subtle {
-		@include fttr-btn-subtle(3px 10px, null);
-
-		&:hover {
-			background: var(--fttr-danger-bg);
-			border-color: var(--fttr-danger-border);
-			color: var(--fttr-danger);
-		}
 	}
 
 	.fttr-services-grid {

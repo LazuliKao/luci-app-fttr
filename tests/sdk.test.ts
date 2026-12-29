@@ -10,6 +10,7 @@ import {
 	JobChunkSchema,
 	NetworkConfigSchema,
 } from "../src/api/generated/schemas";
+import { cwmpChannel, enabledProvisioning, mqttChannel, syncDevice } from "./sync-fixtures";
 
 test("management DNS status survives wire validation while older status remains valid", () => {
 	const network = {
@@ -209,11 +210,6 @@ test("generated nested contracts reject drift and preserve unknown measurements 
 		reason: "not observed",
 	});
 	assert.throws(() => schemas.AcsBootstrapSchema.parse({ state: "ready", reason: "missing snapshot" }));
-	assert.deepEqual(schemas.ProvisioningStatusSchema.parse({ state: "not_started", items: [] }), {
-		state: "not_started",
-		items: [],
-	});
-	assert.throws(() => schemas.ProvisioningStatusSchema.parse({ state: "not_started", items: [{ id: "test" }] }));
 	const failed = { target: "REDACTED", status: "timeout", output_truncated: false, error: "outcome unknown" };
 	assert.deepEqual(schemas.HlCommandResultSchema.parse(failed), failed);
 	assert.throws(() => schemas.HlCommandResultSchema.parse({ ...failed, status: "typo" }));
@@ -221,6 +217,21 @@ test("generated nested contracts reject drift and preserve unknown measurements 
 	assert.throws(() => schemas.ConfigCheckReplySchema.parse({ valid: false, revision: "test", devices: 0 }));
 	const { configCheck } = await import("../src/view/contracts/provisioning");
 	assert.throws(() => configCheck.parse({ valid: true, revision: "test", devices: 0, error: "invalid" }));
+});
+
+test("device synchronization schema requires the nested link, channels and provisioning contract", async () => {
+	const { DeviceProvisioningSchema, DeviceSyncSchema } = await import("../src/api/generated/schemas");
+	const disabled = syncDevice({ channels: [cwmpChannel()], bootstrap: { state: "pending", reason: "not observed" } });
+	const provisioning = enabledProvisioning({
+		items: [{ id: "ssid_a", kind: "ssid", service_type: "wifi", state: "pending" }],
+	});
+	const enabled = syncDevice({ channels: [cwmpChannel(), mqttChannel()], provisioning });
+	assert.deepEqual(DeviceSyncSchema.parse(disabled), disabled);
+	assert.deepEqual(DeviceSyncSchema.parse(enabled), enabled);
+	assert.throws(() => DeviceProvisioningSchema.parse({ ...provisioning, items: [{ id: "ssid_a" }] }));
+	assert.throws(() => DeviceProvisioningSchema.parse({ state: "not_started", items: [] }));
+	assert.throws(() => DeviceSyncSchema.parse({ ...enabled, channels: [{ ...cwmpChannel(), state: "disabled" }] }));
+	assert.throws(() => DeviceSyncSchema.parse({ ...enabled, link: undefined, optical_online: true }));
 });
 
 test("native writes preserve synchronization selectors, errors and single-attempt transport", async () => {
