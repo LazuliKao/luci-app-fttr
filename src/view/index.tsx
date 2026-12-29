@@ -2,6 +2,7 @@
 
 import { isPageHidden } from "../visibility";
 import {
+	Badge,
 	getBusinessBadgeSpec,
 	getCwmpBadgeSpec,
 	getProvisioningBadgeSpec,
@@ -12,6 +13,7 @@ import {
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import {
+	formatAge,
 	formatBytes,
 	formatFirmware,
 	formatLinkSpeed,
@@ -376,7 +378,11 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			modelNode.textContent = text(value.identity?.equipment_id ?? value.model);
 			serialNode.textContent = text(value.serial_number);
 
-			const regSpec = getRegistrationBadgeSpec(value.state, value.business_status.phase);
+			const regSpec = getRegistrationBadgeSpec(
+				value.state,
+				value.business_status.phase,
+				value.optical_loss_pending,
+			);
 			updateBadge(registrationNode, regSpec.tone, regSpec.label, regSpec.title);
 
 			const busSpec = getBusinessBadgeSpec(value.business_status);
@@ -416,6 +422,7 @@ interface OnuTable {
 	element: HTMLElement;
 	update(
 		onus: SubGateway[],
+		offline: FttrStatus["recent_offline_onus"],
 		pinning: FttrStatus["onu_pinning"],
 		switchPorts: SwitchPortStatus[],
 		configuredSerials: Set<string>,
@@ -427,8 +434,8 @@ function createOnuTable(
 	platform: PlatformInfoReply,
 	onSaved: (status: FttrStatus) => void,
 ): OnuTable {
-	const rows = new Map<number, OnuRow>();
-	for (const onu of onus) rows.set(onu.onu_id, createOnuRow(onu, platform, onSaved));
+	const rows = new Map<string, OnuRow>();
+	for (const onu of onus) rows.set(onu.serial_number, createOnuRow(onu, platform, onSaved));
 	const emptyRow = (
 		<tr>
 			<td colSpan={13}>{_("No registered sub-gateways.")}</td>
@@ -436,6 +443,7 @@ function createOnuTable(
 	);
 	let showingEmpty = onus.length === 0;
 	const body = <tbody>{showingEmpty ? emptyRow : [...rows.values()].map((row) => row.element)}</tbody>;
+	const offlineBody = <tbody />;
 	const element = (
 		<div class="table-wrapper">
 			<table class="table">
@@ -457,22 +465,41 @@ function createOnuTable(
 					</tr>
 				</thead>
 				{body}
+				{offlineBody}
 			</table>
 		</div>
 	);
 
 	return {
 		element,
-		update(nextOnus, pinning, switchPorts, configuredSerials) {
-			const nextIds = new Set(nextOnus.map((onu) => onu.onu_id));
-			for (const [onuId, row] of rows) {
-				if (!nextIds.has(onuId)) {
+		update(nextOnus, offline, pinning, switchPorts, configuredSerials) {
+			offlineBody.replaceChildren(
+				...(offline ?? []).map((onu) => (
+					<tr>
+						<td title={`${_("Last ONU ID")}: ${onu.last_onu_id}`}>—</td>
+						<td>{text(onu.vendor)}</td>
+						<td>{text(onu.model)}</td>
+						<td>
+							<code>{onu.serial_number}</code>
+						</td>
+						<td>
+							<Badge tone="warning">{_("Offline")}</Badge>
+						</td>
+						<td>{formatAge(onu.offline_seconds)}</td>
+						<td>{formatFirmware(onu.firmware_version).display}</td>
+						<td colSpan={6}>—</td>
+					</tr>
+				)),
+			);
+			const nextSerials = new Set(nextOnus.map((onu) => onu.serial_number));
+			for (const [serial, row] of rows) {
+				if (!nextSerials.has(serial)) {
 					row.element.remove();
-					rows.delete(onuId);
+					rows.delete(serial);
 				}
 			}
 
-			if (nextOnus.length === 0) {
+			if (nextOnus.length === 0 && !offline?.length) {
 				if (!showingEmpty) body.append(emptyRow);
 				showingEmpty = true;
 				return;
@@ -484,10 +511,10 @@ function createOnuTable(
 			}
 
 			for (const [index, onu] of nextOnus.entries()) {
-				let row = rows.get(onu.onu_id);
+				let row = rows.get(onu.serial_number);
 				if (!row) {
 					row = createOnuRow(onu, platform, onSaved);
-					rows.set(onu.onu_id, row);
+					rows.set(onu.serial_number, row);
 				}
 				row.update(onu, pinning, switchPorts, configuredSerials.has(onu.serial_number.toUpperCase()));
 				const current = body.children.item(index);
@@ -630,7 +657,13 @@ function createStatusView(
 		const configuredSerials = new Set(
 			(status.provisioning?.devices ?? []).map((device) => device.optical_sn.toUpperCase()),
 		);
-		onuTable.update(status.sub_gateways ?? [], status.onu_pinning, status.switch_ports ?? [], configuredSerials);
+		onuTable.update(
+			status.sub_gateways ?? [],
+			status.recent_offline_onus,
+			status.onu_pinning,
+			status.switch_ports ?? [],
+			configuredSerials,
+		);
 		const lookups: PortLookups = {
 			// Map keeps the last duplicate key; switch_ports.port and
 			// sub_gateways.onu_id are unique per backend contract, so this
@@ -721,12 +754,29 @@ export const main = view.extend({
 		}
 		pageView = createStatusView(data.status, data.devices, data.platform);
 		pageRoot = pageView.element;
+		const interval = data.platform.platform_id === "zte-g7615av5" ? 2 : 10;
+		let devices = data.devices;
+		let refreshingDevices = false;
+		let lastDevicesRefresh = Date.now();
+		lastSuccess = Date.now();
 		poll.add(async () => {
 			if (refreshing || isPageHidden() || !pageRoot?.isConnected || !pageView) return;
 			const activeView = pageView;
 			refreshing = true;
 			try {
-				const [status, devices] = await Promise.all([getStatus(), getNetworkDevices().catch(() => ({}))]);
+				if (!refreshingDevices && Date.now() - lastDevicesRefresh >= 10000) {
+					refreshingDevices = true;
+					lastDevicesRefresh = Date.now();
+					void getNetworkDevices()
+						.then((result) => {
+							devices = result;
+						})
+						.catch(() => {})
+						.finally(() => {
+							refreshingDevices = false;
+						});
+				}
+				const status = await getStatus();
 				if (pageView === activeView && activeView.element.isConnected) activeView.update(status, devices);
 				lastSuccess = Date.now();
 				activeView.setStale(false);
@@ -736,7 +786,7 @@ export const main = view.extend({
 			} finally {
 				refreshing = false;
 			}
-		}, 10);
+		}, interval);
 		return pageRoot;
 	},
 	handleSaveApply: null,

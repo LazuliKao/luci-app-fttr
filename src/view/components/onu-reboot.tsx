@@ -17,6 +17,7 @@ type RebootReply = { status: RebootStatus; error?: string };
 
 function validTarget(onu: SubGateway): boolean {
 	return (
+		!onu.optical_loss_pending &&
 		onu.identity_current &&
 		onu.identity != null &&
 		onu.serial_number.trim().length > 0 &&

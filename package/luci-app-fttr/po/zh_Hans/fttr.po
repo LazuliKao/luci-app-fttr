@@ -3355,6 +3355,12 @@ msgstr "默认关闭。重启后每隔 30 秒记录一次接收寄存器快照�
 msgid "Offline"
 msgstr "离线"
 
+msgid "Last ONU ID"
+msgstr "上次 ONU ID"
+
+msgid "Optical loss pending"
+msgstr "光失联待确认"
+
 msgid "Offline or stale"
 msgstr "离线或过期"
 

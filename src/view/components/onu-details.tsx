@@ -382,7 +382,14 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 		{
 			title: _("Optical & link status"),
 			rows: [
-				[_("Registration"), <RegistrationBadge state={initial.state} phase={initial.business_status?.phase} />],
+				[
+					_("Registration"),
+					<RegistrationBadge
+						state={initial.state}
+						phase={initial.business_status?.phase}
+						loss={initial.optical_loss_pending}
+					/>,
+				],
 				[_("Business"), <BusinessBadge status={initial.business_status} />],
 				[
 					_("PON mode"),

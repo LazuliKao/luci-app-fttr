@@ -60,6 +60,7 @@ export const REGISTRATION_STATE_LABELS = {
 export function getRegistrationBadgeSpec(
 	state?: string,
 	phase?: BusinessStatus["phase"],
+	loss?: SubGateway["optical_loss_pending"],
 ): {
 	tone: BadgeTone;
 	label: string;
@@ -70,6 +71,13 @@ export function getRegistrationBadgeSpec(
 	}
 	if (state === "o5_operation" && phase === "offline") {
 		return { tone: "warning", label: _("Offline"), title: state };
+	}
+	if (state === "o5_operation" && (loss?.losi || loss?.lofi)) {
+		return {
+			tone: "warning",
+			label: _("Optical loss pending"),
+			title: [loss.losi && "LOSi", loss.lofi && "LOFi"].filter(Boolean).join(" / "),
+		};
 	}
 	if (state === "o5_operation") {
 		return {
@@ -86,8 +94,12 @@ export function getRegistrationBadgeSpec(
 	};
 }
 
-export function RegistrationBadge(props: { state?: string; phase?: BusinessStatus["phase"] }): HTMLElement {
-	const spec = getRegistrationBadgeSpec(props.state, props.phase);
+export function RegistrationBadge(props: {
+	state?: string;
+	phase?: BusinessStatus["phase"];
+	loss?: SubGateway["optical_loss_pending"];
+}): HTMLElement {
+	const spec = getRegistrationBadgeSpec(props.state, props.phase, props.loss);
 	return (
 		<Badge tone={spec.tone} title={spec.title}>
 			{spec.label}
