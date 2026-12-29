@@ -323,7 +323,7 @@ export function createControllerPanel(
 	}
 
 	return (
-		<div class="cbi-section fttr-panel-controller">
+		<div class="cbi-section">
 			<h3 style="margin-bottom:12px">{_("Controller hardware")}</h3>
 			{cards.length ? (
 				<div class="fttr-grid-3">{cards}</div>

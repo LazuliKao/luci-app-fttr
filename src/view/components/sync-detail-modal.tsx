@@ -17,6 +17,7 @@ const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | 
 	verified: { label: _("Verified"), type: "success" },
 	online: { label: _("Online"), type: "success" },
 	completed: { label: _("Completed"), type: "success" },
+	finished: { label: _("Finished"), type: "success" },
 	applied: { label: _("Applied"), type: "success" },
 	waiting_inform: { label: _("Waiting Inform"), type: "warning" },
 	waiting_transport: { label: _("Waiting transport"), type: "warning" },
@@ -49,6 +50,7 @@ const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | 
 	stale: { label: _("Stale"), type: "warning" },
 	error: { label: _("Error"), type: "danger" },
 	deleted: { label: _("Deleted"), type: "neutral" },
+	none: { label: _("None"), type: "neutral" },
 	active: { label: _("Active"), type: "success" },
 	listening: { label: _("Listening"), type: "info" },
 	waiting: { label: _("Waiting"), type: "warning" },
@@ -64,7 +66,18 @@ const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | 
 	cleanup_failed: { label: _("Cleanup failed"), type: "danger" },
 	not_applicable: { label: _("Not applicable"), type: "neutral" },
 	unavailable: { label: _("Unavailable"), type: "neutral" },
+	explicit_apply_required: { label: _("Explicit apply required"), type: "warning" },
 };
+
+const MODE_I18N: Record<string, string> = {
+	plan: _("Plan"),
+	apply: _("Apply"),
+};
+
+function formatEnumLabel(value?: string): string {
+	if (!value) return "—";
+	return STATE_I18N[value]?.label || MODE_I18N[value] || text(value);
+}
 
 export function renderStateBadge(value?: string, customTitle?: string): HTMLElement {
 	if (!value) return <span class="fttr-badge fttr-badge-neutral">—</span>;
@@ -166,6 +179,189 @@ function formatItemType(serviceType: string, kind: string): string {
 	}
 }
 
+function buildLifecycleItems(op: DeviceSync["provisioning"]): ItemRow[] {
+	return [
+		...Object.entries(op.wan_lifecycle ?? {}).map(([id, item]) => ({
+			...item,
+			id: `WAN ${id}`,
+			kind: "wan_activation",
+			service_type: "wan",
+		})),
+		...Object.entries(op.wifi_lifecycle ?? {}).map(([id, item]) => ({
+			...item,
+			id: `WLAN ${id}`,
+			kind: "ssid",
+			service_type: "wifi",
+		})),
+	];
+}
+
+function openResetConfirmModal(device: DeviceSync, reset: (device: DeviceSync) => Promise<void>): void {
+	const label = device.name || device.optical_sn;
+	L.ui.showModal(
+		_("Reset synchronization state"),
+		<div>
+			{[
+				<p>{_("Are you sure you want to reset the synchronization state for %s?").format(label)}</p>,
+				<p>
+					{_(
+						"Clear old tasks and managed-object records after a device factory reset. The next preview or apply reads the device again.",
+					)}
+				</p>,
+				<div class="right">
+					<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
+						{_("Cancel")}
+					</button>{" "}
+					<button
+						type="button"
+						class="cbi-button cbi-button-negative"
+						onclick={() => {
+							L.ui.hideModal();
+							return reset(device);
+						}}
+					>
+						{_("Confirm")}
+					</button>
+				</div>,
+			]}
+		</div>,
+	);
+}
+
+function renderSyncOverviewCard(device: DeviceSync): HTMLElement {
+	const op = device.provisioning;
+	const revisionText = op.revision ? String(op.revision) : "";
+	const revisionShort = revisionText.length > 12 ? `${revisionText.slice(0, 12)}…` : revisionText || "—";
+
+	return (
+		<div class="fttr-card">
+			<div class="fttr-card-header">
+				<h4 class="fttr-card-title">{_("Synchronization overview")}</h4>
+				<div class="fttr-card-badges">
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">{_("Synchronization")}</span>
+						{renderStateBadge(op.state)}
+					</span>
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">Wi-Fi</span>
+						{renderStateBadge(device.wifi_sync)}
+					</span>
+					{op.outcome ? (
+						<span class="fttr-status-pill">
+							<span class="fttr-pill-label">{_("Outcome")}</span>
+							{renderStateBadge(op.outcome)}
+						</span>
+					) : null}
+				</div>
+			</div>
+			<div class="fttr-card-body">
+				<div class="fttr-overview-grid">
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Operation")}</span>
+						<span class="fttr-metric-value">
+							<strong>{text(op.operation_id)}</strong>
+							{op.mode ? ` (${formatEnumLabel(op.mode)})` : ""}
+						</span>
+					</div>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Started")}</span>
+						<span class="fttr-metric-value">{date(op.started_at)}</span>
+					</div>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Revision")}</span>
+						<code class="fttr-metric-value" title={revisionText || undefined}>
+							{revisionShort}
+						</code>
+					</div>
+					{op.phase ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Phase")}</span>
+							<span class="fttr-metric-value" title={op.phase}>
+								{formatEnumLabel(op.phase)}
+							</span>
+						</div>
+					) : null}
+					{op.recovery_state ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Recovery")}</span>
+							<span class="fttr-metric-value">{renderStateBadge(op.recovery_state)}</span>
+						</div>
+					) : null}
+					{op.automatic_write_admission ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Automatic writes")}</span>
+							<span class="fttr-metric-value" title={op.automatic_write_admission}>
+								{formatEnumLabel(op.automatic_write_admission)}
+							</span>
+						</div>
+					) : null}
+					{op.error_stage ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Failed stage")}</span>
+							<span class="fttr-metric-value">{text(op.error_stage)}</span>
+						</div>
+					) : null}
+					{op.manual_action ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Manual action")}</span>
+							<span class="fttr-metric-value">{text(op.manual_action)}</span>
+						</div>
+					) : null}
+					{op.publication_state ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Publication")}</span>
+							<span class="fttr-metric-value">{renderStateBadge(op.publication_state)}</span>
+						</div>
+					) : null}
+					{op.remote_execution_state ? (
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Remote execution")}</span>
+							<span class="fttr-metric-value">{renderStateBadge(op.remote_execution_state)}</span>
+						</div>
+					) : null}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function renderCwmpContractCard(op: DeviceSync["provisioning"]): HTMLElement | null {
+	if (!op.cwmp_contract) return null;
+	return (
+		<div class="fttr-card">
+			<div class="fttr-card-header">
+				<h4 class="fttr-card-title">{_("CWMP contract")}</h4>
+				<div class="fttr-card-badges">{renderStateBadge(op.cwmp_contract.state)}</div>
+			</div>
+			<div class="fttr-card-body">
+				<div class="fttr-overview-grid">
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Contract")}</span>
+						<span class="fttr-metric-value">
+							<span>{text(op.cwmp_contract.requested)}</span> →{" "}
+							<code>{text(op.cwmp_contract.contract)}</code>
+						</span>
+					</div>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">WAN</span>
+						<span class="fttr-metric-value">{renderStateBadge(op.cwmp_contract.capabilities?.wan)}</span>
+					</div>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">WLAN</span>
+						<span class="fttr-metric-value">{renderStateBadge(op.cwmp_contract.capabilities?.wlan)}</span>
+					</div>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Bindings")}</span>
+						<span class="fttr-metric-value">
+							{renderStateBadge(op.cwmp_contract.capabilities?.binding)}
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
+
 export function itemTable(items: ItemRow[]): HTMLElement {
 	return (
 		<div class="table-wrapper">
@@ -227,7 +423,7 @@ export function itemTable(items: ItemRow[]): HTMLElement {
 						))
 					) : (
 						<tr>
-							<td colSpan={6} style="text-align:center;color:var(--fttr-muted);padding:1em">
+							<td colSpan={6} class="fttr-empty-cell">
 								{_("No desired items configured.")}
 							</td>
 						</tr>
@@ -254,75 +450,94 @@ export function mqttBridgeDeviceCard(bridge: DeviceSync["mqtt_bridge"]): HTMLEle
 	if (bridge.state === "not_applicable" && !bridge.rule_installed && !bridge.telemetry_verified) {
 		return null;
 	}
+
+	const badges = (
+		<div class="fttr-card-badges">
+			{renderStateBadge(bridge.state)}
+			<span class={`fttr-badge ${bridge.rule_installed ? "fttr-badge-info" : "fttr-badge-neutral"}`}>
+				{bridge.rule_installed ? _("Rule installed") : _("No redirect rule")}
+			</span>
+			<span class={`fttr-badge ${bridge.telemetry_verified ? "fttr-badge-success" : "fttr-badge-warning"}`}>
+				{bridge.telemetry_verified ? _("Telemetry verified") : _("Telemetry unverified")}
+			</span>
+		</div>
+	);
+
+	const body = (
+		<div class="fttr-card-body">
+			<div class="fttr-grid-3">
+				<div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Address origin")}</span>
+						<span>{renderOriginLabel(bridge.address_origin)}</span>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Access mode")}</span>
+						<code>{text(bridge.mode)}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Optical port")}</span>
+						<code>{text(bridge.interface)}</code>
+					</div>
+				</div>
+				<div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Client MAC")}</span>
+						<code>{text(bridge.client_mac)}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Client IPv4")}</span>
+						<code>{text(bridge.client_ip)}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Target broker")}</span>
+						<code style="font-size:80%">{text(bridge.target_broker)}</code>
+					</div>
+				</div>
+				<div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Identity source")}</span>
+						<code>{text(bridge.binding_source)}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Address evidence")}</span>
+						<code>{text(bridge.evidence_source)}</code>
+					</div>
+					<div class="fttr-kv-row">
+						<span class="fttr-kv-label">{_("Evidence / Telemetry")}</span>
+						<span style="font-size:85%">
+							{date(bridge.evidence_updated_at)} / {date(bridge.mqtt_last_seen)}
+						</span>
+					</div>
+				</div>
+			</div>
+			{bridge.reason ? <div class="fttr-card-note">{bridge.reason}</div> : null}
+		</div>
+	);
+
+	const isInactive = bridge.state === "disabled" && !bridge.rule_installed && !bridge.telemetry_verified;
+	if (isInactive) {
+		return (
+			<details class="fttr-card fttr-card-collapsible">
+				<summary>
+					<span class="fttr-collapsible-title">
+						{_("Bridge-mode MQTT access")}
+						<span class="fttr-collapsible-hint">{_("Click to expand details")}</span>
+					</span>
+					{badges}
+				</summary>
+				{body}
+			</details>
+		);
+	}
+
 	return (
-		<div style="margin-top:1em">
-			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.5em">
-				<h4 style="margin:0">{_("Bridge-mode MQTT access")}</h4>
-				<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-					{renderStateBadge(bridge.state)}
-					<span class={`fttr-badge ${bridge.rule_installed ? "fttr-badge-info" : "fttr-badge-neutral"}`}>
-						{bridge.rule_installed ? _("Rule installed") : _("No redirect rule")}
-					</span>
-					<span
-						class={`fttr-badge ${bridge.telemetry_verified ? "fttr-badge-success" : "fttr-badge-warning"}`}
-					>
-						{bridge.telemetry_verified ? _("Telemetry verified") : _("Telemetry unverified")}
-					</span>
-				</div>
+		<div class="fttr-card">
+			<div class="fttr-card-header">
+				<h4 class="fttr-card-title">{_("Bridge-mode MQTT access")}</h4>
+				{badges}
 			</div>
-			<div class="fttr-card">
-				<div class="fttr-grid-3">
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Address origin")}</span>
-							<span>{renderOriginLabel(bridge.address_origin)}</span>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Access mode")}</span>
-							<code>{text(bridge.mode)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Optical port")}</span>
-							<code>{text(bridge.interface)}</code>
-						</div>
-					</div>
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Client MAC")}</span>
-							<code>{text(bridge.client_mac)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Client IPv4")}</span>
-							<code>{text(bridge.client_ip)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Target broker")}</span>
-							<code style="font-size:80%">{text(bridge.target_broker)}</code>
-						</div>
-					</div>
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Identity source")}</span>
-							<code>{text(bridge.binding_source)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Address evidence")}</span>
-							<code>{text(bridge.evidence_source)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Evidence / Telemetry")}</span>
-							<span style="font-size:85%">
-								{date(bridge.evidence_updated_at)} / {date(bridge.mqtt_last_seen)}
-							</span>
-						</div>
-					</div>
-				</div>
-				{bridge.reason ? (
-					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px;overflow-wrap:anywhere">
-						{bridge.reason}
-					</div>
-				) : null}
-			</div>
+			{body}
 		</div>
 	);
 }
@@ -330,36 +545,34 @@ export function mqttBridgeDeviceCard(bridge: DeviceSync["mqtt_bridge"]): HTMLEle
 export function smartlinkDeviceCard(sl: DeviceSync["smartlink"]): HTMLElement | null {
 	if (!sl || sl.state === "not_applicable") return null;
 	return (
-		<div style="margin-top:1em">
-			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.5em">
-				<h4 style="margin:0">{_("SmartLink transport")}</h4>
-				<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+		<div class="fttr-card">
+			<div class="fttr-card-header">
+				<h4 class="fttr-card-title">{_("SmartLink transport")}</h4>
+				<div class="fttr-card-badges">
 					{renderStateBadge(sl.state)}
 					<span class={`fttr-badge ${sl.optical_online ? "fttr-badge-success" : "fttr-badge-warning"}`}>
 						{sl.optical_online ? _("Optical O5") : _("Optical offline")}
 					</span>
 				</div>
 			</div>
-			<div class="fttr-card">
-				<div class="fttr-grid-3">
-					<div class="fttr-kv-row">
-						<span class="fttr-kv-label">{_("Session generation")}</span>
-						<code>{sl.generation != null ? String(sl.generation) : "—"}</code>
+			<div class="fttr-card-body">
+				<div class="fttr-overview-grid">
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Session generation")}</span>
+						<code class="fttr-metric-value">{sl.generation != null ? String(sl.generation) : "—"}</code>
 					</div>
-					<div class="fttr-kv-row">
-						<span class="fttr-kv-label">{_("Heartbeat age")}</span>
-						<code>{sl.heartbeat_age_seconds != null ? `${sl.heartbeat_age_seconds}s` : "—"}</code>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Heartbeat age")}</span>
+						<code class="fttr-metric-value">
+							{sl.heartbeat_age_seconds != null ? `${sl.heartbeat_age_seconds}s` : "—"}
+						</code>
 					</div>
-					<div class="fttr-kv-row">
-						<span class="fttr-kv-label">{_("Peer device ID")}</span>
-						<code>{text(sl.peer_device_id)}</code>
+					<div class="fttr-metric">
+						<span class="fttr-metric-label">{_("Peer device ID")}</span>
+						<code class="fttr-metric-value">{text(sl.peer_device_id)}</code>
 					</div>
 				</div>
-				{sl.reason ? (
-					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px;overflow-wrap:anywhere">
-						{sl.reason}
-					</div>
-				) : null}
+				{sl.reason ? <div class="fttr-card-note">{sl.reason}</div> : null}
 			</div>
 		</div>
 	);
@@ -377,108 +590,109 @@ export function bootstrapCard(
 	if (!("inflight" in bootstrap)) {
 		return (
 			<div class="fttr-card">
-				<h4>{_("ACS bootstrap")}</h4>
-				{renderStateBadge(bootstrap.state)}
-				<p>{bootstrap.reason}</p>
+				<div class="fttr-card-header">
+					<h4 class="fttr-card-title">{_("ACS bootstrap")}</h4>
+					<div class="fttr-card-badges">{renderStateBadge(bootstrap.state)}</div>
+				</div>
+				<div class="fttr-card-body">
+					<p style="margin:0">{bootstrap.reason}</p>
+				</div>
 			</div>
 		);
 	}
 	return (
-		<div style="margin-top:1.2em">
-			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.5em">
-				<h4 style="margin:0">{_("ACS bootstrap")}</h4>
-				<div style="display:flex;align-items:center;gap:6px">
-					{renderStateBadge(bootstrap.state)}
-					{bootstrap.inflight ? (
-						<span class="fttr-badge fttr-badge-info">{_("Command in progress")}</span>
-					) : null}
-				</div>
-			</div>
-
+		<div>
 			<div class="fttr-card">
-				<div class="fttr-grid-3">
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Method")}</span>
-							<code>{text(bootstrap.method)}</code>
+				<div class="fttr-card-header">
+					<h4 class="fttr-card-title">{_("ACS bootstrap")}</h4>
+					<div class="fttr-card-badges">
+						{renderStateBadge(bootstrap.state)}
+						{bootstrap.inflight ? (
+							<span class="fttr-badge fttr-badge-info">{_("Command in progress")}</span>
+						) : null}
+					</div>
+				</div>
+
+				<div class="fttr-card-body">
+					<div class="fttr-grid-3">
+						<div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Method")}</span>
+								<code>{text(bootstrap.method)}</code>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Attempts")}</span>
+								<span>{text(bootstrap.attempts)}</span>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Identity source")}</span>
+								<span>{text(bootstrap.binding_source)}</span>
+							</div>
 						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Attempts")}</span>
-							<span>{text(bootstrap.attempts)}</span>
+						<div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Management VLAN")}</span>
+								<span>
+									{bootstrap.desired?.vlan !== undefined
+										? `VLAN ${bootstrap.desired.vlan} (Prio ${bootstrap.desired.priority ?? 0})`
+										: "—"}
+								</span>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("ACS URL")}</span>
+								<code style="font-size:80%">{text(bootstrap.desired?.acs_url)}</code>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Local ACS listener")}</span>
+								<code style="font-size:80%">
+									{bootstrap.listener?.listen
+										? `${bootstrap.listener.listen}${bootstrap.listener.path || ""}`
+										: "—"}
+								</code>
+							</div>
 						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Identity source")}</span>
-							<span>{text(bootstrap.binding_source)}</span>
+						<div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Last telemetry")}</span>
+								<span style="font-size:85%">{date(bootstrap.mqtt_last_seen)}</span>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Last Inform")}</span>
+								<span style="font-size:85%">{date(bootstrap.last_inform)}</span>
+							</div>
+							<div class="fttr-kv-row">
+								<span class="fttr-kv-label">{_("Settings verified")}</span>
+								<span style="font-size:85%">{date(bootstrap.settings_verified_at)}</span>
+							</div>
 						</div>
 					</div>
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Management VLAN")}</span>
-							<span>
-								{bootstrap.desired?.vlan !== undefined
-									? `VLAN ${bootstrap.desired.vlan} (Prio ${bootstrap.desired.priority ?? 0})`
-									: "—"}
+
+					{bootstrap.mqtt_target ? (
+						<div class="fttr-card-note">
+							<span>{_("MQTT target")}:</span> <code>{bootstrap.mqtt_target}</code>
+						</div>
+					) : null}
+
+					{bootstrap.reason ? <div class="fttr-card-note fttr-card-note-warn">{bootstrap.reason}</div> : null}
+
+					{bootstrap.state === "awaiting_apply" ? (
+						<div class="fttr-apply-banner">
+							<button
+								type="button"
+								class="cbi-button cbi-button-positive"
+								disabled={managementApplyDisabled}
+								onclick={applyManagement}
+							>
+								{_("Authorize and apply management settings")}
+							</button>
+							<span class="fttr-apply-hint">
+								{_(
+									"Authorizes recovery of the child ACS settings after management drift or service restart. Business synchronization uses its own transport readiness.",
+								)}
 							</span>
 						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("ACS URL")}</span>
-							<code style="font-size:80%">{text(bootstrap.desired?.acs_url)}</code>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Local ACS listener")}</span>
-							<code style="font-size:80%">
-								{bootstrap.listener?.listen
-									? `${bootstrap.listener.listen}${bootstrap.listener.path || ""}`
-									: "—"}
-							</code>
-						</div>
-					</div>
-					<div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Last telemetry")}</span>
-							<span style="font-size:85%">{date(bootstrap.mqtt_last_seen)}</span>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Last Inform")}</span>
-							<span style="font-size:85%">{date(bootstrap.last_inform)}</span>
-						</div>
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Settings verified")}</span>
-							<span style="font-size:85%">{date(bootstrap.settings_verified_at)}</span>
-						</div>
-					</div>
+					) : null}
 				</div>
-
-				{bootstrap.mqtt_target ? (
-					<div style="font-size:85%;color:var(--fttr-muted);margin-top:6px;border-top:1px dashed var(--fttr-border);padding-top:6px">
-						<span style="color:var(--fttr-muted)">{_("MQTT target")}:</span>{" "}
-						<code>{bootstrap.mqtt_target}</code>
-					</div>
-				) : null}
-
-				{bootstrap.reason ? (
-					<div style="font-size:85%;color:var(--fttr-warn);margin-top:6px;overflow-wrap:anywhere">
-						{bootstrap.reason}
-					</div>
-				) : null}
-
-				{bootstrap.state === "awaiting_apply" ? (
-					<div style="margin-top:10px;padding:8px;background:var(--fttr-warning-bg);border-radius:var(--fttr-radius-ctl);border:1px solid var(--fttr-warning-border)">
-						<button
-							type="button"
-							class="cbi-button cbi-button-positive"
-							disabled={managementApplyDisabled}
-							onclick={applyManagement}
-						>
-							{_("Authorize and apply management settings")}
-						</button>{" "}
-						<span style="font-size:85%;color:var(--fttr-muted)">
-							{_(
-								"Authorizes recovery of the child ACS settings after management drift or service restart. Business synchronization uses its own transport readiness.",
-							)}
-						</span>
-					</div>
-				) : null}
 			</div>
 
 			{[
@@ -490,16 +704,12 @@ export function bootstrapCard(
 			]
 				.filter(Boolean)
 				.map((message) => (
-					<div class="alert-message warning" style="overflow-wrap:anywhere;margin-top:8px">
-						{message}
-					</div>
+					<div class="alert-message warning fttr-alert-inline">{message}</div>
 				))}
 
 			{bootstrap.manual_steps?.length ? (
-				<details style="margin-top:8px">
-					<summary style="cursor:pointer;user-select:none;font-weight:600">
-						{_("Management setup / reachability guidance")}
-					</summary>
+				<details class="fttr-guidance-details">
+					<summary>{_("Management setup / reachability guidance")}</summary>
 					<div style="padding:6px 0">
 						{bootstrap.manual_steps.map((step, index) => (
 							<p style="margin:4px 0;font-size:90%">
@@ -527,65 +737,7 @@ export function deviceCard(
 	const op = device.provisioning;
 	const businessEnabled = device.provisioning_adapter !== "none";
 	const operationActive = !["completed", "not_started", "interrupted", "disabled"].includes(op.state);
-	const lifecycle = [
-		...Object.entries(op.wan_lifecycle ?? {}).map(([id, item]) => ({
-			...item,
-			id: `WAN ${id}`,
-			kind: "wan_activation",
-			service_type: "wan",
-		})),
-		...Object.entries(op.wifi_lifecycle ?? {}).map(([id, item]) => ({
-			...item,
-			id: `WLAN ${id}`,
-			kind: "ssid",
-			service_type: "wifi",
-		})),
-	];
-	const recovery: Array<[string, HTMLElement | string]> = [];
-	if (op.phase) recovery.push([_("Phase"), text(op.phase)]);
-	if (op.outcome) recovery.push([_("Outcome"), renderStateBadge(op.outcome)]);
-	if (op.recovery_state) recovery.push([_("Recovery"), renderStateBadge(op.recovery_state)]);
-	if (op.error_stage) recovery.push([_("Failed stage"), text(op.error_stage)]);
-	if (op.manual_action) recovery.push([_("Manual action"), text(op.manual_action)]);
-	if (op.publication_state) recovery.push([_("Publication"), renderStateBadge(op.publication_state)]);
-	if (op.remote_execution_state) {
-		recovery.push([_("Remote execution"), renderStateBadge(op.remote_execution_state)]);
-	}
-	if (op.automatic_write_admission) {
-		recovery.push([_("Automatic writes"), text(op.automatic_write_admission)]);
-	}
-
-	const confirmReset = () => {
-		const label = device.name || device.optical_sn;
-		L.ui.showModal(
-			_("Reset synchronization state"),
-			<div>
-				{[
-					<p>{_("Are you sure you want to reset the synchronization state for %s?").format(label)}</p>,
-					<p>
-						{_(
-							"Clear old tasks and managed-object records after a device factory reset. The next preview or apply reads the device again.",
-						)}
-					</p>,
-					<div class="right">
-						<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
-							{_("Cancel")}
-						</button>{" "}
-						<button
-							type="button"
-							class="cbi-button cbi-button-negative"
-							onclick={() => {
-								L.ui.hideModal();
-								return reset(device);
-							}}
-						>
-							{_("Confirm")}
-						</button>
-					</div>,
-				]}
-			</div>,
-		);
-	};
+	const lifecycle = buildLifecycleItems(op);
 
 	return (
 		<div class="cbi-section fttr-device-card">
@@ -595,12 +747,12 @@ export function deviceCard(
 					<div class="fttr-card-meta-tags">
 						{device.group_name ? (
 							<span class="fttr-badge fttr-badge-neutral" title={_("Group")}>
-								{device.group_name}
+								{_("Group")}: {device.group_name}
 							</span>
 						) : null}
 						{device.template_name ? (
 							<span class="fttr-badge fttr-badge-neutral" title={_("Template")}>
-								{device.template_name}
+								{_("Template")}: {device.template_name}
 							</span>
 						) : null}
 						<span class="fttr-badge fttr-badge-neutral" title={_("OMCI adapter")}>
@@ -629,9 +781,9 @@ export function deviceCard(
 						</button>
 						<button
 							type="button"
-							class="cbi-button cbi-button-positive"
+							class="cbi-button cbi-button-negative"
 							disabled={busy}
-							onclick={confirmReset}
+							onclick={() => openResetConfirmModal(device, reset)}
 						>
 							{_("Reset synchronization state")}
 						</button>
@@ -641,8 +793,8 @@ export function deviceCard(
 
 			<section class="fttr-device-status-strip" aria-label={_("Transport observations")}>
 				<div class="fttr-status-pill-group">
-					<span>
-						<span class="fttr-pill-label">CWMP:</span>{" "}
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">CWMP:</span>
 						{renderStateBadge(
 							device.management?.state,
 							device.management?.state !== "disabled" && device.management?.last_inform
@@ -654,8 +806,9 @@ export function deviceCard(
 								: undefined,
 						)}
 					</span>
-					<span>
-						<span class="fttr-pill-label">MQTT:</span> {renderStateBadge(device.mqtt?.state)}
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">MQTT:</span>
+						{renderStateBadge(device.mqtt?.state)}
 					</span>
 				</div>
 				{renderAcsWake(device.management?.acs_wake)}
@@ -675,100 +828,33 @@ export function deviceCard(
 			) : null}
 
 			<section aria-label={_("Business provisioning")}>
-				<h4 style="margin-top:1.2em">{_("Business provisioning")}</h4>
-				<div class="fttr-device-status-strip">
-					<div class="fttr-status-pill-group">
-						<span>
-							<span class="fttr-pill-label">{_("Synchronization")}:</span> {renderStateBadge(op.state)}
-						</span>
-						<span>
-							<span class="fttr-pill-label">Wi-Fi:</span> {renderStateBadge(device.wifi_sync)}
-						</span>
-					</div>
-					<div class="fttr-status-op-info">
-						<span>
-							{_("Operation")}: <strong>{text(op.operation_id)}</strong> ({text(op.mode)})
-						</span>
-						<span>·</span>
-						<span>
-							{_("Started")}: {date(op.started_at)}
-						</span>
-						<span>·</span>
-						<span>
-							{_("Revision")}: <code>{text(op.revision)}</code>
-						</span>
-					</div>
-				</div>
+				{renderSyncOverviewCard(device)}
 
 				{op.reconcile_reason ? (
-					<div class="alert-message info" style="margin:8px 0;font-size:85%">
-						{op.reconcile_reason}
-					</div>
+					<div class="alert-message info fttr-alert-inline">{op.reconcile_reason}</div>
 				) : null}
 
 				{op.operation_error || op.error ? (
-					<div class="alert-message danger" style="margin:8px 0;font-size:85%;overflow-wrap:anywhere">
-						{op.operation_error || op.error}
-					</div>
-				) : null}
-
-				{recovery.length ? (
-					<div class="fttr-card" style="margin:8px 0">
-						<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:90%">
-							{recovery.map(([label, value]) => (
-								<span>
-									<span style="color:var(--fttr-muted)">{label}:</span> {value}
-								</span>
-							))}
-						</div>
-					</div>
+					<div class="alert-message danger fttr-alert-inline">{op.operation_error || op.error}</div>
 				) : null}
 
 				{itemTable(op.items ?? [])}
+				{renderCwmpContractCard(op)}
 
-				{op.cwmp_contract ? (
-					<div style="margin-top:1.2em">
-						<h4 style="margin-bottom:0.5em">{_("CWMP contract")}</h4>
-						<div class="fttr-card">
-							<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-								<div>
-									<span>{text(op.cwmp_contract.requested)}</span> →{" "}
-									<code>{text(op.cwmp_contract.contract)}</code>
-								</div>
-								<div>{renderStateBadge(op.cwmp_contract.state)}</div>
-							</div>
-							<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:90%">
-								<span>
-									<span style="color:var(--fttr-muted)">WAN:</span>{" "}
-									{renderStateBadge(op.cwmp_contract.capabilities?.wan)}
-								</span>
-								<span>
-									<span style="color:var(--fttr-muted)">WLAN:</span>{" "}
-									{renderStateBadge(op.cwmp_contract.capabilities?.wlan)}
-								</span>
-								<span>
-									<span style="color:var(--fttr-muted)">{_("Bindings")}:</span>{" "}
-									{renderStateBadge(op.cwmp_contract.capabilities?.binding)}
+				{op.bearers ? (
+					<div class="fttr-card">
+						<div class="fttr-card-header">
+							<h4 class="fttr-card-title">{_("OpenWrt OMCI bearers")}</h4>
+							<div class="fttr-card-badges">
+								{renderStateBadge(op.bearers.status)}
+								<span
+									class={`fttr-badge ${op.bearers.verified ? "fttr-badge-success" : "fttr-badge-warning"}`}
+								>
+									{op.bearers.verified ? _("Verified") : _("Pending")}
 								</span>
 							</div>
 						</div>
-					</div>
-				) : null}
-
-				{op.bearers ? (
-					<div style="margin-top:1.2em">
-						<h4 style="margin-bottom:0.5em">{_("OpenWrt OMCI bearers")}</h4>
-						<div class="fttr-card" style="font-size:90%">
-							<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px">
-								<span>
-									<span style="color:var(--fttr-muted)">{_("Status")}:</span>{" "}
-									{renderStateBadge(op.bearers.status)}
-								</span>
-								<span>
-									<span style="color:var(--fttr-muted)">{_("Verified")}:</span>{" "}
-									{op.bearers.verified ? _("Yes") : _("No")}
-								</span>
-							</div>
+						<div class="fttr-card-body">
 							{op.bearers.bearers.length ? (
 								<table class="table">
 									<thead>
@@ -802,9 +888,11 @@ export function deviceCard(
 				) : null}
 
 				{lifecycle.length ? (
-					<div style="margin-top:1.2em">
-						<h4 style="margin-bottom:0.5em">{_("WAN / WLAN lifecycle results")}</h4>
-						{itemTable(lifecycle)}
+					<div class="fttr-card">
+						<div class="fttr-card-header">
+							<h4 class="fttr-card-title">{_("WAN / WLAN lifecycle results")}</h4>
+						</div>
+						<div class="fttr-card-body">{itemTable(lifecycle)}</div>
 					</div>
 				) : null}
 
@@ -813,7 +901,7 @@ export function deviceCard(
 						{_("Managed objects and lifecycle intent")}
 					</summary>
 					<div style="padding:8px 0">
-						<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:85%;background:var(--fttr-inset);padding:8px;border-radius:4px;max-height:240px;overflow-y:auto">
+						<pre class="fttr-json-pre">
 							{JSON.stringify(
 								{
 									wan_objects: op.wan_objects ?? {},
@@ -840,11 +928,17 @@ export function deviceCard(
 
 type SyncTab = "provisioning" | "transport" | "objects";
 
+function transportCardPriority(state?: string): number {
+	if (!state || state === "disabled" || state === "not_applicable") return 2;
+	if (state === "online" || state === "active" || state === "ready" || state === "verified") return 0;
+	return 1;
+}
+
 export function showSyncDetailModal(
 	device: DeviceSync,
 	reset: (device: DeviceSync) => Promise<void>,
 	applyDevice: (device: DeviceSync) => Promise<void>,
-	showMib: (device: DeviceSync) => Promise<void>,
+	_showMib: (device: DeviceSync) => Promise<void>,
 	applyManagement: () => Promise<void>,
 	managementApplyDisabled: boolean,
 	provisioningEnabled: boolean,
@@ -853,65 +947,7 @@ export function showSyncDetailModal(
 	const op = device.provisioning;
 	const businessEnabled = device.provisioning_adapter !== "none";
 	const operationActive = !["completed", "not_started", "interrupted", "disabled"].includes(op.state);
-	const lifecycle = [
-		...Object.entries(op.wan_lifecycle ?? {}).map(([id, item]) => ({
-			...item,
-			id: `WAN ${id}`,
-			kind: "wan_activation",
-			service_type: "wan",
-		})),
-		...Object.entries(op.wifi_lifecycle ?? {}).map(([id, item]) => ({
-			...item,
-			id: `WLAN ${id}`,
-			kind: "ssid",
-			service_type: "wifi",
-		})),
-	];
-	const recovery: Array<[string, HTMLElement | string]> = [];
-	if (op.phase) recovery.push([_("Phase"), text(op.phase)]);
-	if (op.outcome) recovery.push([_("Outcome"), renderStateBadge(op.outcome)]);
-	if (op.recovery_state) recovery.push([_("Recovery"), renderStateBadge(op.recovery_state)]);
-	if (op.error_stage) recovery.push([_("Failed stage"), text(op.error_stage)]);
-	if (op.manual_action) recovery.push([_("Manual action"), text(op.manual_action)]);
-	if (op.publication_state) recovery.push([_("Publication"), renderStateBadge(op.publication_state)]);
-	if (op.remote_execution_state) {
-		recovery.push([_("Remote execution"), renderStateBadge(op.remote_execution_state)]);
-	}
-	if (op.automatic_write_admission) {
-		recovery.push([_("Automatic writes"), text(op.automatic_write_admission)]);
-	}
-
-	const confirmReset = () => {
-		const label = device.name || device.optical_sn;
-		L.ui.showModal(
-			_("Reset synchronization state"),
-			<div>
-				{[
-					<p>{_("Are you sure you want to reset the synchronization state for %s?").format(label)}</p>,
-					<p>
-						{_(
-							"Clear old tasks and managed-object records after a device factory reset. The next preview or apply reads the device again.",
-						)}
-					</p>,
-					<div class="right">
-						<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
-							{_("Cancel")}
-						</button>{" "}
-						<button
-							type="button"
-							class="cbi-button cbi-button-negative"
-							onclick={() => {
-								L.ui.hideModal();
-								return reset(device);
-							}}
-						>
-							{_("Confirm")}
-						</button>
-					</div>,
-				]}
-			</div>,
-		);
-	};
+	const lifecycle = buildLifecycleItems(op);
 
 	const tabs: readonly TabItem<SyncTab>[] = [
 		{ id: "provisioning", label: _("Business Provisioning & Items") },
@@ -936,132 +972,83 @@ export function showSyncDetailModal(
 		panelObjects.style.display = activeTab === "objects" ? "block" : "none";
 	};
 
-	const tabBar = createTabMenu(tabs, activeTab, selectTab, tabItems, "margin-top:6px;margin-bottom:12px");
+	const tabBar = createTabMenu(tabs, activeTab, selectTab, tabItems, "margin-top:4px;margin-bottom:8px");
 
 	// Provisioning Panel
 	panelProvisioning.replaceChildren(
 		<div>
-			<div class="fttr-device-status-strip">
-				<div class="fttr-status-pill-group">
-					<span>
-						<span class="fttr-pill-label">{_("Synchronization")}:</span> {renderStateBadge(op.state)}
-					</span>
-					<span>
-						<span class="fttr-pill-label">Wi-Fi:</span> {renderStateBadge(device.wifi_sync)}
-					</span>
-				</div>
-				<div class="fttr-status-op-info">
-					<span>
-						{_("Operation")}: <strong>{text(op.operation_id)}</strong> ({text(op.mode)})
-					</span>
-					<span>·</span>
-					<span>
-						{_("Started")}: {date(op.started_at)}
-					</span>
-					<span>·</span>
-					<span>
-						{_("Revision")}: <code>{text(op.revision)}</code>
-					</span>
-				</div>
-			</div>
+			{renderSyncOverviewCard(device)}
 
 			{device.omci_auth ? <OmciAuthDiagnostic auth={device.omci_auth} compact /> : null}
-			{op.reconcile_reason ? (
-				<div class="alert-message info" style="margin:8px 0;font-size:85%">
-					{op.reconcile_reason}
-				</div>
-			) : null}
+			{op.reconcile_reason ? <div class="alert-message info fttr-alert-inline">{op.reconcile_reason}</div> : null}
 			{op.operation_error || op.error ? (
-				<div class="alert-message danger" style="margin:8px 0;font-size:85%;overflow-wrap:anywhere">
-					{op.operation_error || op.error}
-				</div>
+				<div class="alert-message danger fttr-alert-inline">{op.operation_error || op.error}</div>
 			) : null}
 
-			{recovery.length ? (
-				<div class="fttr-card" style="margin:8px 0">
-					<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:90%">
-						{recovery.map(([label, val]) => (
-							<span>
-								<span style="color:var(--fttr-muted)">{label}:</span> {val}
-							</span>
-						))}
+			<div class="fttr-card">
+				<div class="fttr-card-header">
+					<h4 class="fttr-card-title">{_("Configuration Items")}</h4>
+					<div class="fttr-card-badges">
+						<span class="fttr-badge fttr-badge-neutral">{(op.items ?? []).length}</span>
 					</div>
 				</div>
-			) : null}
-
-			<div style="margin-top:10px">
-				<h4 style="margin-bottom:6px">{_("Configuration Items")}</h4>
-				{itemTable(op.items ?? [])}
+				<div class="fttr-card-body">{itemTable(op.items ?? [])}</div>
 			</div>
 
-			{op.cwmp_contract ? (
-				<div style="margin-top:1.2em">
-					<h4 style="margin-bottom:0.5em">{_("CWMP contract")}</h4>
-					<div class="fttr-card">
-						<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-							<div>
-								<span>{text(op.cwmp_contract.requested)}</span> →{" "}
-								<code>{text(op.cwmp_contract.contract)}</code>
-							</div>
-							<div>{renderStateBadge(op.cwmp_contract.state)}</div>
-						</div>
-						<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:6px;font-size:90%">
-							<span>
-								<span style="color:var(--fttr-muted)">WAN:</span>{" "}
-								{renderStateBadge(op.cwmp_contract.capabilities?.wan)}
-							</span>
-							<span>
-								<span style="color:var(--fttr-muted)">WLAN:</span>{" "}
-								{renderStateBadge(op.cwmp_contract.capabilities?.wlan)}
-							</span>
-							<span>
-								<span style="color:var(--fttr-muted)">{_("Bindings")}:</span>{" "}
-								{renderStateBadge(op.cwmp_contract.capabilities?.binding)}
-							</span>
-						</div>
-					</div>
-				</div>
-			) : null}
+			{renderCwmpContractCard(op)}
 
 			{lifecycle.length ? (
-				<div style="margin-top:1.2em">
-					<h4 style="margin-bottom:0.5em">{_("WAN / WLAN lifecycle results")}</h4>
-					{itemTable(lifecycle)}
+				<div class="fttr-card">
+					<div class="fttr-card-header">
+						<h4 class="fttr-card-title">{_("WAN / WLAN lifecycle results")}</h4>
+					</div>
+					<div class="fttr-card-body">{itemTable(lifecycle)}</div>
 				</div>
 			) : null}
 		</div>,
 	);
 
-	// Transport Panel
+	// Transport Panel (sorted by active status: online/active first, disabled last)
 	const acsCard =
 		device.bootstrap_adapter !== "none"
 			? bootstrapCard(device.acs_bootstrap, applyManagement, managementApplyDisabled)
 			: null;
 	const mqttCard = mqttBridgeDeviceCard(device.mqtt_bridge);
 	const smartlinkCard = smartlinkDeviceCard(device.smartlink);
-	const hasTransportCards = Boolean(acsCard || mqttCard || smartlinkCard);
+
+	const transportEntries: Array<{ priority: number; node: HTMLElement }> = [];
+	if (smartlinkCard) {
+		transportEntries.push({ priority: transportCardPriority(device.smartlink?.state), node: smartlinkCard });
+	}
+	if (acsCard) {
+		transportEntries.push({ priority: transportCardPriority(device.acs_bootstrap?.state), node: acsCard });
+	}
+	if (mqttCard) {
+		transportEntries.push({ priority: transportCardPriority(device.mqtt_bridge?.state), node: mqttCard });
+	}
+	transportEntries.sort((a, b) => a.priority - b.priority);
 
 	panelTransport.replaceChildren(
 		<div>
 			<section class="fttr-device-status-strip" aria-label={_("Transport observations")}>
 				<div class="fttr-status-pill-group">
-					<span>
-						<span class="fttr-pill-label">CWMP:</span> {renderStateBadge(device.management?.state)}
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">CWMP:</span>
+						{renderStateBadge(device.management?.state)}
 					</span>
-					<span>
-						<span class="fttr-pill-label">MQTT:</span> {renderStateBadge(device.mqtt?.state)}
+					<span class="fttr-status-pill">
+						<span class="fttr-pill-label">MQTT:</span>
+						{renderStateBadge(device.mqtt?.state)}
 					</span>
 				</div>
 				{renderAcsWake(device.management?.acs_wake)}
 				{device.omci_auth ? <OmciAuthDiagnostic auth={device.omci_auth} compact /> : null}
 			</section>
 
-			{acsCard}
-			{mqttCard}
-			{smartlinkCard}
+			{transportEntries.map((entry) => entry.node)}
 
-			{!hasTransportCards ? (
-				<div class="alert-message info" style="margin-top:12px">
+			{!transportEntries.length ? (
+				<div class="alert-message info fttr-alert-inline">
 					{_("No additional ACS or MQTT transport redirect rules configured for this sub-gateway.")}
 				</div>
 			) : null}
@@ -1069,28 +1056,85 @@ export function showSyncDetailModal(
 	);
 
 	// Objects Panel
+	const wanObjects = op.wan_objects ?? {};
+	const wifiObjects = op.wifi_objects ?? {};
+	const wanCount = Object.keys(wanObjects).length;
+	const wifiOwnedCount = Array.isArray((wifiObjects as { owned?: unknown[] }).owned)
+		? ((wifiObjects as { owned?: unknown[] }).owned?.length ?? 0)
+		: 0;
+	const wifiPending = (wifiObjects as { pending?: unknown }).pending;
+	const rawJson = JSON.stringify(
+		{
+			wan_objects: wanObjects,
+			wifi_objects: wifiObjects,
+			...(op.preflight ? { preflight: op.preflight } : {}),
+			...(op.checklist ? { checklist: op.checklist } : {}),
+		},
+		null,
+		2,
+	);
+
+	const copyBtn = (
+		<button
+			type="button"
+			class="cbi-button"
+			onclick={() => {
+				const original = copyBtn.textContent;
+				if (navigator.clipboard?.writeText) {
+					navigator.clipboard.writeText(rawJson).then(() => {
+						copyBtn.textContent = _("Copied");
+						window.setTimeout(() => {
+							copyBtn.textContent = original;
+						}, 1500);
+					});
+				}
+			}}
+		>
+			{_("Copy JSON")}
+		</button>
+	);
+
 	panelObjects.replaceChildren(
 		<div>
-			<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:90%;margin-bottom:8px">
-				<span>
-					<span style="color:var(--fttr-muted)">{_("Wi-Fi cleanup policy")}:</span> {text(op.wifi_cleanup)}
-				</span>
-				<span>
-					<span style="color:var(--fttr-muted)">{_("Wi-Fi stage")}:</span> {text(op.wifi_stage)}
-				</span>
+			<div class="fttr-card">
+				<div class="fttr-card-header">
+					<h4 class="fttr-card-title">{_("Objects summary")}</h4>
+				</div>
+				<div class="fttr-card-body">
+					<div class="fttr-overview-grid">
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Wi-Fi cleanup policy")}</span>
+							<span class="fttr-metric-value">{text(op.wifi_cleanup)}</span>
+						</div>
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Wi-Fi stage")}</span>
+							<span class="fttr-metric-value">{text(op.wifi_stage)}</span>
+						</div>
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("WAN objects")}</span>
+							<span class="fttr-metric-value">{String(wanCount)}</span>
+						</div>
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Owned Wi-Fi")}</span>
+							<span class="fttr-metric-value">{String(wifiOwnedCount)}</span>
+						</div>
+						<div class="fttr-metric">
+							<span class="fttr-metric-label">{_("Pending Wi-Fi")}</span>
+							<span class="fttr-metric-value">{wifiPending ? text(String(wifiPending)) : "—"}</span>
+						</div>
+					</div>
+				</div>
 			</div>
-			<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:85%;background:var(--fttr-inset);padding:10px;border-radius:6px;max-height:300px;overflow-y:auto">
-				{JSON.stringify(
-					{
-						wan_objects: op.wan_objects ?? {},
-						wifi_objects: op.wifi_objects ?? {},
-						...(op.preflight ? { preflight: op.preflight } : {}),
-						...(op.checklist ? { checklist: op.checklist } : {}),
-					},
-					null,
-					2,
-				)}
-			</pre>
+
+			<div class="fttr-card">
+				<div class="fttr-card-header">
+					<h4 class="fttr-card-title">{_("Raw state JSON")}</h4>
+					<div class="fttr-card-badges">{copyBtn}</div>
+				</div>
+				<div class="fttr-card-body">
+					<pre class="fttr-json-pre">{rawJson}</pre>
+				</div>
+			</div>
 		</div>,
 	);
 
@@ -1099,23 +1143,30 @@ export function showSyncDetailModal(
 			<div class="sync-detail-modal">
 				<ViewStyle styles={[tokensCss, badgeCss, onuDetailsCss, modalCss]} />
 				<div class="modal-header-strip">
-					<div>
-						<h3 style="margin:0;font-size:16px">{device.name || device.optical_sn}</h3>
-						<div class="modal-meta-tags">
-							{device.group_name ? (
+					<div class="modal-meta-tags">
+						{device.group_name ? (
+							<span class="modal-meta-item">
+								<span class="modal-meta-label">{_("Group")}:</span>
 								<span class="fttr-badge fttr-badge-neutral">{device.group_name}</span>
-							) : null}
-							{device.template_name ? (
-								<span class="fttr-badge fttr-badge-neutral">{device.template_name}</span>
-							) : null}
-							<span class="fttr-badge fttr-badge-neutral">OMCI: {device.omci_adapter}</span>
-							<span class="fttr-badge fttr-badge-neutral">
-								Provisioning: {device.provisioning_adapter}
 							</span>
-						</div>
+						) : null}
+						{device.template_name ? (
+							<span class="modal-meta-item">
+								<span class="modal-meta-label">{_("Template")}:</span>
+								<span class="fttr-badge fttr-badge-neutral">{device.template_name}</span>
+							</span>
+						) : null}
+						<span class="modal-meta-item">
+							<span class="modal-meta-label">OMCI:</span>
+							<span class="fttr-badge fttr-badge-neutral">{device.omci_adapter}</span>
+						</span>
+						<span class="modal-meta-item">
+							<span class="modal-meta-label">Provisioning:</span>
+							<span class="fttr-badge fttr-badge-neutral">{device.provisioning_adapter}</span>
+						</span>
 					</div>
-					<div style="display:flex;gap:6px">
-						{L.hasViewPermission() ? (
+					{L.hasViewPermission() ? (
+						<div class="modal-header-actions">
 							<button
 								type="button"
 								class="cbi-button cbi-button-positive"
@@ -1127,8 +1178,8 @@ export function showSyncDetailModal(
 							>
 								{_("Sync now")}
 							</button>
-						) : null}
-					</div>
+						</div>
+					) : null}
 				</div>
 
 				{tabBar}
@@ -1137,15 +1188,23 @@ export function showSyncDetailModal(
 				{panelObjects}
 			</div>
 
-			<div class="right" style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
-				{L.hasViewPermission() ? (
-					<button type="button" class="cbi-button cbi-button-negative" onclick={confirmReset}>
-						{_("Reset synchronization state")}
+			<div class="modal-footer">
+				<div>
+					{L.hasViewPermission() ? (
+						<button
+							type="button"
+							class="cbi-button cbi-button-negative"
+							onclick={() => openResetConfirmModal(device, reset)}
+						>
+							{_("Reset synchronization state")}
+						</button>
+					) : null}
+				</div>
+				<div class="modal-footer-actions">
+					<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
+						{_("Close")}
 					</button>
-				) : null}
-				<button type="button" class="cbi-button" onclick={() => L.ui.hideModal()}>
-					{_("Close")}
-				</button>
+				</div>
 			</div>
 		</>
 	);

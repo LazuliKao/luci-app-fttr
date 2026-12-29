@@ -22,6 +22,10 @@ const TOPOLOGY_ICON_MAP = {
 	fullscreenEnter: "full-screen-maximize-20-regular",
 	fullscreenExit: "full-screen-minimize-20-regular",
 	refresh: "arrow-clockwise-20-regular",
+	scan: "network-check-20-regular",
+	copy: "copy-20-regular",
+	check: "checkmark-20-regular",
+	chevronRight: "chevron-right-20-regular",
 	pan: "arrow-move-20-regular",
 	clear: "dismiss-20-regular",
 };

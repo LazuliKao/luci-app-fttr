@@ -1,6 +1,96 @@
 @use "styles/shared" as *;
 
 .fttr-sync {
+	.fttr-section-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 8px 12px;
+		margin-bottom: 12px;
+
+		h3 {
+			margin: 0;
+		}
+	}
+
+	.fttr-section-header-badges {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.fttr-section-disabled {
+		opacity: 0.72;
+
+		.fttr-section-header {
+			margin-bottom: 6px;
+		}
+	}
+
+	.fttr-section-reason {
+		font-size: 12px;
+		color: var(--fttr-muted);
+		overflow-wrap: anywhere;
+		margin: 0 0 10px;
+	}
+
+	.fttr-metric-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+		gap: 10px;
+		margin-bottom: 10px;
+	}
+
+	.fttr-metric-item {
+		background: var(--fttr-inset);
+		border: 1px solid var(--fttr-border);
+		border-radius: var(--fttr-radius-ctl);
+		padding: 8px 12px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.fttr-metric-label {
+		font-size: 12px;
+		color: var(--fttr-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.fttr-metric-value {
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--fttr-text);
+		overflow-wrap: anywhere;
+
+		code {
+			font-size: 12px;
+		}
+	}
+
+	.fttr-note {
+		font-size: 12px;
+		color: var(--fttr-muted);
+		margin: 8px 0 0;
+		line-height: 1.5;
+	}
+
+	.fttr-section-footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid var(--fttr-border);
+	}
+
 	.fttr-grid-2 {
 		@include fttr-grid(280px, 14px);
 	}
@@ -212,6 +302,10 @@
 		tr.fttr-selected-row {
 			background-color: var(--fttr-accent-soft);
 		}
+
+		tr.fttr-offline-row {
+			opacity: 0.6;
+		}
 	}
 
 	.table th {
@@ -221,5 +315,19 @@
 
 	.table td {
 		vertical-align: middle;
+	}
+
+	.cbi-button-link {
+		background: none;
+		border: none;
+		padding: 0;
+		color: var(--fttr-accent, var(--fttr-text));
+		font: inherit;
+		cursor: pointer;
+		text-align: left;
+
+		&:hover {
+			text-decoration: underline;
+		}
 	}
 }

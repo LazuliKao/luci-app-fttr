@@ -11,12 +11,14 @@ import tokensCss from "./styles/tokens.scss?inline";
 import {
 	countFilteredNodes,
 	createTopologyGraph,
+	effectiveBackground,
 	type GraphFilter,
+	luminance,
 	readPalette,
 	type StatusFilter,
 } from "./topology/graph";
 import { TOPOLOGY_ICONS, type TopologyIconName } from "./topology/icons";
-import { CONTROLLER_ID, clientKey, counts, type Selection } from "./topology/model";
+import { CLIENT_EXPANDED_LIMIT, CONTROLLER_ID, clientKey, counts, type Selection } from "./topology/model";
 import { badge, relationText, renderDetails } from "./topology/presentation";
 import { errorText, TopologyStore } from "./topology/store";
 import topologyCss from "./topology/style.scss?inline";
@@ -48,9 +50,10 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		id: initial.snapshot?.nodes.find((n) => n.detail.kind === "controller")?.id ?? CONTROLLER_ID,
 	};
 	let panMode = false;
-	let minimapEnabled = typeof window !== "undefined" ? window.innerWidth >= 640 : true;
+	let minimapEnabled = false;
 	let panelCollapsed = false;
 	let fullscreen = false;
+	let searchPopoverOpen = false;
 	let filter: GraphFilter = { query: "", status: "all" };
 	let panelKey = "";
 	let panelSelection = "";
@@ -112,6 +115,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			aria-label={_("Clear filter")}
 			onclick={() => {
 				searchInput.value = "";
+				searchPopoverOpen = false;
 				filter = { ...filter, query: "" };
 				render();
 			}}
@@ -126,8 +130,16 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			class="topo-search"
 			aria-label={_("Filter devices by name, serial, MAC or IP")}
 			placeholder={_("Filter by name, serial, MAC or IP…")}
+			onfocus={() => {
+				if (filter.query.trim()) {
+					searchPopoverOpen = true;
+					renderGlobalResults();
+				}
+			}}
 			oninput={(event: Event) => {
-				filter = { ...filter, query: (event.target as HTMLInputElement).value };
+				const value = (event.target as HTMLInputElement).value;
+				filter = { ...filter, query: value };
+				searchPopoverOpen = Boolean(value.trim());
 				render();
 			}}
 		/>
@@ -169,7 +181,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		<button
 			type="button"
 			class="topo-tool-btn"
-			aria-pressed={String(minimapEnabled)}
+			aria-pressed="false"
 			title={_("Toggle minimap")}
 			aria-label={_("Toggle minimap")}
 			onclick={() => {
@@ -224,7 +236,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			title={_("Send ARP probes through FTTR LAN bridges, then refresh learned clients")}
 			onclick={() => void scanClients()}
 		>
-			{iconEl("zoomIn")}
+			{iconEl("scan")}
 			{scanLabel}
 		</button>
 	) as HTMLButtonElement;
@@ -256,14 +268,33 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			{text ? <span>{text}</span> : null}
 		</button>
 	);
+	const controlsShell = (
+		<div class="topo-controls-shell">
+			<div class="topo-controls-bar">
+				<label class="topo-device-picker" htmlFor="fttr-topology-device">
+					<span>{_("Device")}</span>
+					{deviceSelect}
+				</label>
+				<div class="topo-filter-bar">
+					<div class="topo-search-wrap">
+						{searchInput}
+						{searchClear}
+					</div>
+					{matchBadge}
+					{statusPills}
+				</div>
+			</div>
+			{searchResults}
+		</div>
+	);
 	const workspace = (
 		<div class="topo-workspace">
 			<section class="topo-stage" aria-label={_("FTTR topology graph")}>
 				<div class="topo-stage-header">
-					<span class="topo-stage-heading">
-						{_("Network overview")} · {liveState}
+					<div class="topo-stage-status">
+						{liveState}
 						{updated}
-					</span>
+					</div>
 					<div class="topo-toolbar" role="toolbar" aria-label={_("Topology controls")}>
 						<div class="topo-tool-group">
 							{tool(_("Zoom out"), "zoomOut", () => graph.zoom(1 / 1.2))}
@@ -274,9 +305,11 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 							{tool(_("Fit topology to view"), "zoomFit", () => graph.fit(), _("Fit"))}
 							{tool(_("Center selected device"), "locate", focusSelection)}
 						</div>
-						{minimapToggle}
-						{panelToggle}
-						{fullscreenToggle}
+						<div class="topo-tool-group">
+							{minimapToggle}
+							{panelToggle}
+							{fullscreenToggle}
+						</div>
 						{scanButton}
 						{refreshButton}
 					</div>
@@ -348,21 +381,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 				actions={countsNode}
 			/>
 			{notices}
-			<div class="topo-controls-bar">
-				<label class="topo-device-picker" htmlFor="fttr-topology-device">
-					<span>{_("Device")}</span>
-					{deviceSelect}
-				</label>
-				<div class="topo-filter-bar">
-					<div class="topo-search-wrap">
-						{searchInput}
-						{searchClear}
-					</div>
-					{matchBadge}
-					{statusPills}
-				</div>
-			</div>
-			{searchResults}
+			{controlsShell}
 			{workspace}
 			<footer class="topo-footer">
 				<span>
@@ -374,6 +393,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			</footer>
 		</div>
 	);
+	const onOutsidePointer = (event: PointerEvent) => {
+		if (!searchPopoverOpen) return;
+		const target = event.target as Node | null;
+		if (target && controlsShell.contains(target)) return;
+		searchPopoverOpen = false;
+		searchResults.hidden = true;
+	};
+	document.addEventListener("pointerdown", onOutsidePointer);
 	// A single refresh emits several store changes (start, snapshot, per-node
 	// clients, finish). Coalesce them into one render per frame instead of
 	// rebuilding the panel and graph on every emit.
@@ -390,9 +417,29 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	let scanNotice = "";
 	let clientQueryParent = "";
 	let clientQuery = "";
-	const graph = createTopologyGraph(viewport, select, (scale) => {
-		zoomLevel.textContent = `${Math.round(scale * 100)}%`;
-	});
+	const expandedNodes = new Set<string>();
+	function toggleNodeExpanded(nodeId: string) {
+		if (dead) return;
+		if (expandedNodes.has(nodeId)) {
+			expandedNodes.delete(nodeId);
+		} else {
+			expandedNodes.add(nodeId);
+			const group = store.clients.get(nodeId);
+			if (group && group.clients.length < CLIENT_EXPANDED_LIMIT && group.result?.next_cursor) {
+				void store.loadClients(nodeId, true);
+			}
+		}
+		render();
+	}
+	const graph = createTopologyGraph(
+		viewport,
+		select,
+		(scale) => {
+			zoomLevel.textContent = `${Math.round(scale * 100)}%`;
+		},
+		undefined,
+		toggleNodeExpanded,
+	);
 	function updatePanelVisibility() {
 		panelToggle.setAttribute("aria-pressed", String(!panelCollapsed));
 		workspace.classList.toggle("is-panel-collapsed", panelCollapsed);
@@ -404,13 +451,14 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 
 	function renderGlobalResults() {
 		const query = filter.query.trim();
-		searchResults.hidden = !query;
+		searchResults.hidden = !query || !searchPopoverOpen;
 		if (!query || !store.snapshot) {
 			resultKey = "";
 			resultLimit = 25;
 			searchResults.replaceChildren();
 			return;
 		}
+		if (!searchPopoverOpen) return;
 		if (!store.searchInventory) void store.scanClients();
 		const inventory = store.searchInventory;
 		if (searchResults.dataset.query !== query) resultLimit = 25;
@@ -427,40 +475,45 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const active = searchResults.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null;
 		const matches = inventory?.loading ? [] : store.searchMatches(query);
 		searchResults.replaceChildren(
-			<p class="topo-muted" role="status">
+			<p class="topo-muted topo-results-summary" role="status">
 				{inventory?.loading
 					? _("Searching terminal observations…")
 					: _("Matching terminals: %d").format(matches.length)}
 				{inventory?.failed ? ` · ${_("Some gateway inventories could not be searched.")}` : ""}
 			</p>,
-			...matches.slice(0, resultLimit).map(({ node, client }) => {
-				const id = clientKey(node.id, client);
-				return (
-					<button
-						type="button"
-						class="topo-list-client"
-						data-focus-key={id}
-						onclick={() => {
-							panelCollapsed = false;
-							updatePanelVisibility();
-							select({ kind: "client", parent: node.id, id });
-							focusSelection();
-							panel.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
-						}}
-					>
-						<strong>{client.hostname ?? client.mac}</strong>
-						<small>{client.addresses.join(", ") || client.mac}</small>
-						<span>
-							{node.label} · {relationText(client)}
-						</span>
-					</button>
-				);
-			}),
+			<div class="topo-results-list">
+				{matches.slice(0, resultLimit).map(({ node, client }) => {
+					const id = clientKey(node.id, client);
+					return (
+						<button
+							type="button"
+							class="topo-list-client"
+							data-focus-key={id}
+							onclick={() => {
+								searchPopoverOpen = false;
+								searchResults.hidden = true;
+								panelCollapsed = false;
+								updatePanelVisibility();
+								select({ kind: "client", parent: node.id, id });
+								focusSelection();
+								panel.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+							}}
+						>
+							<div class="topo-list-client-head">
+								<strong>{client.hostname ?? client.mac}</strong>
+								<span class="topo-list-status">{relationText(client)}</span>
+							</div>
+							<small class="topo-mono">{client.addresses.join(", ") || client.mac}</small>
+							<span class="topo-list-time">{node.label}</span>
+						</button>
+					);
+				})}
+			</div>,
 			...(matches.length > resultLimit
 				? [
 						<button
 							type="button"
-							class="cbi-button"
+							class="cbi-button topo-more-btn"
 							data-focus-key="more-results"
 							onclick={() => {
 								resultLimit += 25;
@@ -523,7 +576,6 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			detailState?.error,
 		]);
 		if (panelKey === nextKey) {
-			// Loading no longer rebuilds the panel, so sync the button locally.
 			const moreButton = panel.querySelector<HTMLButtonElement>('[data-focus-key="more-clients"]');
 			if (moreButton) moreButton.disabled = Boolean(clientState?.loading);
 			return;
@@ -540,9 +592,19 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const focused = active?.dataset.focusKey;
 		const caret = active instanceof HTMLInputElement ? [active.selectionStart, active.selectionEnd] : [];
 		panel.replaceChildren(
-			renderDetails(store, selected, select, clientQuery, (value) => {
-				clientQuery = value;
-			}),
+			renderDetails(
+				store,
+				selected,
+				select,
+				clientQuery,
+				(value) => {
+					clientQuery = value;
+				},
+				() => {
+					panelCollapsed = true;
+					updatePanelVisibility();
+				},
+			),
 		);
 		[...panel.querySelectorAll<HTMLDetailsElement>("details")].forEach((detail, index) => {
 			if (open[index]) detail.open = true;
@@ -572,7 +634,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const stateLabel = store.error ? (snapshot ? _("Stale snapshot") : _("Unavailable")) : _("Snapshot");
 		if (liveState.dataset.state !== stateLabel) {
 			liveState.dataset.state = stateLabel;
-			liveState.replaceChildren(badge(stateLabel, store.error ? "warning" : "info"));
+			liveState.replaceChildren(badge(stateLabel, store.error ? "warning" : "neutral"));
 		}
 		const age =
 			snapshot && store.lastSuccess
@@ -599,17 +661,23 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		if (snapshot) {
 			const count = counts(snapshot);
 			countsNode.replaceChildren(
-				...[
-					[count.registered, _("O5 registered")],
-					[count.known, _("Known ONUs")],
-					[count.boundOnly, _("Binding only")],
-				].map(([value, label]) => (
+				...(
+					[
+						[count.registered, _("O5 registered"), "success"],
+						[count.known, _("Known ONUs"), "info"],
+						[count.boundOnly, _("Binding only"), "neutral"],
+					] as const
+				).map(([value, label, tone]) => (
 					<span class="topo-count">
-						<strong>{value}</strong>
-						{label}
+						<span class={`topo-dot topo-${tone}`} aria-hidden="true" />
+						<strong class="topo-mono">{value}</strong>
+						<span>{label}</span>
 					</span>
 				)),
 			);
+			for (const id of expandedNodes) {
+				if (!snapshot.nodes.some((n) => n.id === id)) expandedNodes.delete(id);
+			}
 			if (!snapshot.nodes.some((n) => n.id === (selected.kind === "node" ? selected.id : selected.parent)))
 				selected = {
 					kind: "node",
@@ -650,7 +718,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 			} else {
 				matchBadge.hidden = true;
 			}
-			graph.update(snapshot, store.clients, selected, filter);
+			graph.update(snapshot, store.clients, selected, filter, expandedNodes);
 		}
 		renderGlobalResults();
 		notices.replaceChildren(...messages.map((message) => <p>{message}</p>));
@@ -691,25 +759,16 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 	};
 	function updateTheme() {
 		if (dead) return;
-		const parent = element.parentElement;
-		if (!parent) return;
-		let current: Element | null = parent;
-		let background = "";
-		while (current) {
-			const color = getComputedStyle(current).backgroundColor;
-			if (color && color !== "transparent" && color !== "rgba(0, 0, 0, 0)") {
-				background = color;
-				break;
-			}
-			current = current.parentElement;
-		}
-		if (background) element.style.setProperty("--topo-bg", background);
-		element.style.setProperty("--topo-text", getComputedStyle(parent).color);
-		const channels = background
-			.match(/[\d.]+/g)
-			?.slice(0, 3)
-			.map(Number);
-		element.dataset.dark = String(channels ? channels.reduce((sum, value) => sum + value, 0) / 3 < 128 : false);
+		const bg = effectiveBackground(element);
+		const root = document.documentElement;
+		const hinted =
+			root.getAttribute("data-darkmode") === "true" ||
+			root.getAttribute("data-argon-mode") === "dark" ||
+			root.getAttribute("data-theme") === "dark" ||
+			document.body?.getAttribute("data-darkmode") === "true" ||
+			document.body?.getAttribute("data-theme") === "dark" ||
+			document.body?.classList.contains("dark-mode") === true;
+		element.dataset.dark = String(bg ? luminance(bg) < 0.35 : hinted);
 		graph.setPalette(readPalette(element));
 	}
 	const themeChanged = () => {
@@ -746,6 +805,11 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		const target = event.target as HTMLElement | null;
 		const inField = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT";
 		if (event.key === "Escape") {
+			if (searchPopoverOpen) {
+				searchPopoverOpen = false;
+				searchResults.hidden = true;
+				return;
+			}
 			if (target === searchInput && filter.query) {
 				searchInput.value = "";
 				filter = { ...filter, query: "" };
@@ -796,6 +860,7 @@ function createTopologyPage(initial: LoadResult): TopologyPage {
 		scheme?.removeEventListener("change", themeChanged);
 		cancelAnimationFrame(themeFrame);
 		if (renderFrame) cancelAnimationFrame(renderFrame);
+		document.removeEventListener("pointerdown", onOutsidePointer);
 		window.removeEventListener("keydown", onKeyDown);
 		document.removeEventListener("fullscreenchange", onFullscreenChange);
 		window.removeEventListener("pagehide", destroy);

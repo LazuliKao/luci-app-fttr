@@ -6,7 +6,7 @@ import { fttrValidators } from "../src/api/client";
 import { createFttrClient } from "../src/api/generated/luci-client";
 import { TopologyReplySchema, TopologyClientsReplySchema } from "../src/api/generated/schemas";
 import type { TopologyClient, TopologyClientsReply, TopologyNode, TopologyNodeReply, TopologyReply } from "../src/api/generated/types";
-import { addressSummary, CLIENT_PREVIEW_LIMIT, clientKey, counts, filterClients, layout, linkFor, measurementAge, nodeAddresses, observedCount } from "../src/view/topology/model";
+import { addressSummary, CLIENT_EXPANDED_LIMIT, CLIENT_PREVIEW_LIMIT, clientDisplayLimit, clientKey, counts, filterClients, hasNodeOverflowFooter, isNodeExpandable, layout, linkFor, measurementAge, nodeAddresses, observedCount } from "../src/view/topology/model";
 import { type TopologyApi, TopologyStore } from "../src/view/topology/store";
 
 // Synthetic identities and documentation addresses only.
@@ -114,11 +114,19 @@ test("three-column layout keeps local AP objects on the controller and bounds pr
 	assert.equal(result.positions.find((p) => p.id === clientKey("controller", associated))?.parent, "controller");
 	assert.notEqual(clientKey("controller", associated), clientKey(ONU, associated));
 	for (const node of result.positions) { assert.ok(node.x >= 0); assert.ok(node.y >= 0); assert.ok(node.x + node.width <= result.width); }
+	const expandedResult = layout(data, groups, new Set([ONU]));
+	assert.equal(expandedResult.positions.filter((p) => p.parent === ONU).length, 12);
+	const many = new Map([[ONU, { clients: Array.from({ length: 30 }, (_, i) => client({ id: `many-${i}` })) }]]);
+	assert.equal(clientDisplayLimit(ONU, new Set([ONU])), CLIENT_EXPANDED_LIMIT);
+	assert.equal(layout(data, many, new Set([ONU])).positions.filter((p) => p.parent === ONU).length, CLIENT_EXPANDED_LIMIT);
+	assert.equal(isNodeExpandable(many.get(ONU)), true);
+	assert.equal(hasNodeOverflowFooter(many.get(ONU), true), true);
 });
 
 test("observed count prefers reported totals over the preview page", () => {
-	const groups = new Map([[ONU, { clients: [client(), client({ id: "second" })], result: { associated_client_count: 1, learned_host_count: 2 } }]]);
-	assert.equal(observedCount(groups.get(ONU)), 3);
+	const list = Array.from({ length: CLIENT_PREVIEW_LIMIT + 1 }, (_, i) => client({ id: `c-${i}` }));
+	const groups = new Map([[ONU, { clients: list, result: { associated_client_count: 1, learned_host_count: 8 } }]]);
+	assert.equal(observedCount(groups.get(ONU)), 9);
 	const data = snapshot();
 	assert.equal(layout(data, groups).positions.filter((p) => p.parent === ONU).length, CLIENT_PREVIEW_LIMIT);
 });

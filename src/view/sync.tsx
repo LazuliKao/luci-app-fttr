@@ -29,28 +29,53 @@ function renderOriginLabel(origin?: string): string {
 	}
 }
 
+function renderStateLabel(state?: string): string {
+	switch (state) {
+		case "comparing":
+			return _("Comparing");
+		default:
+			return text(state);
+	}
+}
+
+function renderReasonLabel(reason?: string): string {
+	if (!reason) return "";
+	if (reason === "Disabled by configuration") return _("Disabled by configuration");
+	return reason;
+}
+
+function MetricItem(props: { label: string; children: unknown }): HTMLElement {
+	return (
+		<div class="fttr-metric-item">
+			<span class="fttr-metric-label">{props.label}</span>
+			<div class="fttr-metric-value">{props.children}</div>
+		</div>
+	);
+}
+
 function smartlinkGlobalCard(sl: NonNullable<SyncStatus["smartlink"]>): HTMLElement {
 	return (
-		<div>
-			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px">
-				<span>
-					<span class="fttr-pill-label">{_("Switch")}:</span>{" "}
-					<span class={`fttr-badge ${sl.enabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
-						{sl.enabled ? _("Enabled") : _("Disabled")}
-					</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("State")}:</span> {renderStateBadge(sl.state)}
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Port")}:</span> <code>{sl.port}</code>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Capability")}:</span> <code>{sl.capability}</code>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Active sessions")}:</span> <strong>{sl.active_sessions}</strong>
-				</span>
+		<div class={sl.enabled ? undefined : "fttr-section-disabled"}>
+			<div class="fttr-section-header">
+				<h3>{_("SmartLink (HWTC)")}</h3>
+				<div class="fttr-section-header-badges">
+					{sl.enabled ? (
+						renderStateBadge(sl.state)
+					) : (
+						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
+					)}
+				</div>
+			</div>
+			<div class="fttr-metric-grid">
+				<MetricItem label={_("Port")}>
+					<code>{sl.port}</code>
+				</MetricItem>
+				<MetricItem label={_("Capability")}>
+					<code>{sl.capability}</code>
+				</MetricItem>
+				<MetricItem label={_("Active sessions")}>
+					<strong>{sl.active_sessions}</strong>
+				</MetricItem>
 			</div>
 			{sl.error ? <p class="alert-message warning">{sl.error}</p> : null}
 		</div>
@@ -70,40 +95,42 @@ export function mqttBridgeGlobalCard(
 		return matched?.name || rule.device || rule.optical_sn || "—";
 	};
 	return (
-		<div>
-			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px">
-				<span>
-					<span class="fttr-pill-label">{_("Switch")}:</span>{" "}
-					<span class={`fttr-badge ${mb.enabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
-						{mb.enabled ? _("Enabled") : _("Disabled")}
-					</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("State")}:</span> {renderStateBadge(mb.state)}
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("LAN origin")}:</span>{" "}
-					<span>{renderOriginLabel(mb.lan_origin)}</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Active rules")}:</span> <strong>{mb.active_rules}</strong>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Broker")}:</span> <code>{text(mb.broker_listen)}</code>
-				</span>
-				{mb.upstream_gateway ? (
-					<span>
-						<span class="fttr-pill-label">{_("Upstream gateway")}:</span> <code>{mb.upstream_gateway}</code>
-					</span>
-				) : null}
+		<div class={mb.enabled ? undefined : "fttr-section-disabled"}>
+			<div class="fttr-section-header">
+				<h3>{_("Bridge-mode MQTT access")}</h3>
+				<div class="fttr-section-header-badges">
+					{mb.enabled ? (
+						renderStateBadge(mb.state)
+					) : (
+						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
+					)}
+				</div>
 			</div>
 			{mb.error ? (
-				<div class="alert-message danger" style="margin-top:6px;overflow-wrap:anywhere">
+				<div class="alert-message danger" style="margin-bottom:10px;overflow-wrap:anywhere">
 					{mb.error}
 				</div>
 			) : mb.reason ? (
-				<div style="font-size:85%;color:var(--fttr-muted);overflow-wrap:anywhere">{mb.reason}</div>
+				<p class="fttr-section-reason">{renderReasonLabel(mb.reason)}</p>
 			) : null}
+			<div class="fttr-metric-grid">
+				<MetricItem label={_("LAN origin")}>
+					<span>{renderOriginLabel(mb.lan_origin)}</span>
+				</MetricItem>
+				<MetricItem label={_("Broker")}>
+					<code>{text(mb.broker_listen)}</code>
+				</MetricItem>
+				{mb.enabled || mb.active_rules > 0 ? (
+					<MetricItem label={_("Active rules")}>
+						<strong>{mb.active_rules}</strong>
+					</MetricItem>
+				) : null}
+				{mb.upstream_gateway ? (
+					<MetricItem label={_("Upstream gateway")}>
+						<code>{mb.upstream_gateway}</code>
+					</MetricItem>
+				) : null}
+			</div>
 			{rules.length ? (
 				<div style="margin-top:10px">
 					<div class="table-wrapper">
@@ -214,44 +241,48 @@ export function acsBridgeGlobalCard(
 		return matched?.name || rule.device || rule.optical_sn || null;
 	};
 	return (
-		<div>
-			<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px">
-				<span>
-					<span class="fttr-pill-label">{_("Switch")}:</span>{" "}
-					<span class={`fttr-badge ${ab.enabled ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
-						{ab.enabled ? _("Enabled") : _("Disabled")}
-					</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("State")}:</span> {renderStateBadge(ab.state)}
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("LAN origin")}:</span>{" "}
+		<div class={ab.enabled ? undefined : "fttr-section-disabled"}>
+			<div class="fttr-section-header">
+				<h3>{_("Arbitrary-IP ACS hijack & redirect")}</h3>
+				<div class="fttr-section-header-badges">
+					{ab.enabled ? (
+						renderStateBadge(ab.state)
+					) : (
+						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
+					)}
+				</div>
+			</div>
+			{ab.error ? (
+				<div class="alert-message danger" style="margin-bottom:10px;overflow-wrap:anywhere">
+					{ab.error}
+				</div>
+			) : ab.reason ? (
+				<p class="fttr-section-reason">{renderReasonLabel(ab.reason)}</p>
+			) : null}
+			<div class="fttr-metric-grid">
+				<MetricItem label={_("LAN origin")}>
 					<span>{renderOriginLabel(ab.lan_origin)}</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("CWMP path matching")}:</span>{" "}
-					{renderAcsPathModeBadge(ab.path_mode)}
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Management gateway (Option 3)")}:</span>{" "}
+				</MetricItem>
+				<MetricItem label={_("CWMP path matching")}>{renderAcsPathModeBadge(ab.path_mode)}</MetricItem>
+				<MetricItem label={_("Management gateway (Option 3)")}>
 					<span class={`fttr-badge ${ab.management_gateway ? "fttr-badge-success" : "fttr-badge-neutral"}`}>
 						{ab.management_gateway ? _("Enabled") : _("Disabled")}
 					</span>
-				</span>
-				<span>
-					<span class="fttr-pill-label">{_("Active rules")}:</span> <strong>{ab.active_rules}</strong>
-				</span>
+				</MetricItem>
+				{ab.enabled || ab.active_rules > 0 ? (
+					<MetricItem label={_("Active rules")}>
+						<strong>{ab.active_rules}</strong>
+					</MetricItem>
+				) : null}
 				{ab.lan_listen ? (
-					<span>
-						<span class="fttr-pill-label">{_("LAN ACS listener")}:</span> <code>{ab.lan_listen}</code>
-					</span>
+					<MetricItem label={_("LAN ACS listener")}>
+						<code>{ab.lan_listen}</code>
+					</MetricItem>
 				) : null}
 				{ab.management_listen ? (
-					<span>
-						<span class="fttr-pill-label">{_("Management ACS listener")}:</span>{" "}
+					<MetricItem label={_("Management ACS listener")}>
 						<code>{ab.management_listen}</code>
-					</span>
+					</MetricItem>
 				) : null}
 			</div>
 			{(ab.accepted_paths ?? []).length ? (
@@ -507,17 +538,30 @@ function OverviewDevicesTable(
 							const operationActive = !["completed", "not_started", "interrupted", "disabled"].includes(
 								op.state,
 							);
+							const isOnline =
+								device.management?.optical_online ??
+								device.mqtt?.optical_online ??
+								device.smartlink?.optical_online ??
+								false;
 							return (
-								<tr>
+								<tr class={isOnline ? undefined : "fttr-offline-row"}>
 									<td>
-										<button
-											type="button"
-											class="cbi-button-link"
-											style="font-weight:600"
-											onclick={() => onOpenModal(device)}
-										>
-											{device.name || device.optical_sn}
-										</button>
+										<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+											<button
+												type="button"
+												class="cbi-button-link"
+												style="font-weight:600"
+												onclick={() => onOpenModal(device)}
+											>
+												{device.name || device.optical_sn}
+											</button>
+											<span
+												class={`fttr-badge ${isOnline ? "fttr-badge-success" : "fttr-badge-neutral"}`}
+												style="font-size:75%"
+											>
+												{isOnline ? _("Online") : _("Offline")}
+											</span>
+										</div>
 										{device.name && device.optical_sn !== device.name ? (
 											<div style="font-size:80%;color:var(--fttr-muted)">
 												<code>{device.optical_sn}</code>
@@ -566,40 +610,44 @@ function OverviewDevicesTable(
 										</div>
 									</td>
 									<td>
-										<div style="display:flex;gap:6px;flex-wrap:wrap">
-											<button
-												type="button"
-												class="cbi-button cbi-button-action"
-												style="padding:2px 8px;font-size:85%"
-												onclick={() => onOpenModal(device)}
-											>
-												{_("Details")}
-											</button>
-											<button
-												type="button"
-												class="cbi-button cbi-button-action"
-												style="padding:2px 8px;font-size:85%"
-												onclick={() => showMib(device)}
-											>
-												{_("View MIB")}
-											</button>
-											{L.hasViewPermission() ? (
+										{isOnline ? (
+											<div style="display:flex;gap:6px;flex-wrap:wrap">
 												<button
 													type="button"
-													class="cbi-button cbi-button-positive"
+													class="cbi-button cbi-button-action"
 													style="padding:2px 8px;font-size:85%"
-													disabled={
-														busy ||
-														operationActive ||
-														!provisioningEnabled ||
-														!businessEnabled
-													}
-													onclick={() => applyDevice(device)}
+													onclick={() => onOpenModal(device)}
 												>
-													{_("Sync")}
+													{_("Details")}
 												</button>
-											) : null}
-										</div>
+												<button
+													type="button"
+													class="cbi-button cbi-button-action"
+													style="padding:2px 8px;font-size:85%"
+													onclick={() => showMib(device)}
+												>
+													{_("View MIB")}
+												</button>
+												{L.hasViewPermission() ? (
+													<button
+														type="button"
+														class="cbi-button cbi-button-positive"
+														style="padding:2px 8px;font-size:85%"
+														disabled={
+															busy ||
+															operationActive ||
+															!provisioningEnabled ||
+															!businessEnabled
+														}
+														onclick={() => applyDevice(device)}
+													>
+														{_("Sync")}
+													</button>
+												) : null}
+											</div>
+										) : (
+											<span style="font-size:80%;color:var(--fttr-muted)">—</span>
+										)}
 									</td>
 								</tr>
 							);
@@ -791,34 +839,19 @@ export const main = L.view.extend({
 
 		const managementPanel = (
 			<div class="cbi-section">
-				<h3>{_("Isolated TR069 management network")}</h3>
 				{managementContent}
-				<p style="margin-top:10px">
-					{managementPlan} {managementApply}
-				</p>
+				<div class="fttr-section-footer">
+					{managementPlan}
+					{managementApply}
+				</div>
 			</div>
 		);
 
-		const mqttBridgePanel = (
-			<div class="cbi-section">
-				<h3>{_("Bridge-mode MQTT access")}</h3>
-				{mqttBridgeContent}
-			</div>
-		);
+		const mqttBridgePanel = <div class="cbi-section">{mqttBridgeContent}</div>;
 
-		const acsBridgePanel = (
-			<div class="cbi-section">
-				<h3>{_("Arbitrary-IP ACS hijack & redirect")}</h3>
-				{acsBridgeContent}
-			</div>
-		);
+		const acsBridgePanel = <div class="cbi-section">{acsBridgeContent}</div>;
 
-		const smartlinkPanel = (
-			<div class="cbi-section">
-				<h3>{_("SmartLink (HWTC)")}</h3>
-				{smartlinkContent}
-			</div>
-		);
+		const smartlinkPanel = <div class="cbi-section">{smartlinkContent}</div>;
 
 		const manual = (
 			<div class="cbi-section">
@@ -1036,80 +1069,66 @@ export const main = L.view.extend({
 
 			managementContent.replaceChildren(
 				<div>
-					<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:10px">
-						<span>
-							<span class="fttr-pill-label">{_("State")}:</span> {renderStateBadge(host?.state)}
-						</span>
-						<span>
-							<span class="fttr-pill-label">{_("Desired version")}:</span>{" "}
-							<code>{text(host?.desired_version)}</code>
-						</span>
-						<span>
-							<span class="fttr-pill-label">{_("Applied version")}:</span>{" "}
-							<code>{text(host?.applied_version)}</code>
-						</span>
-						{host?.desired_version || host?.applied_version ? (
-							<span>
-								{isSync ? (
+					<div class="fttr-section-header">
+						<h3>{_("Isolated TR069 management network")}</h3>
+						<div class="fttr-section-header-badges">
+							{host?.state && host.state !== "comparing" ? (
+								renderStateBadge(host.state)
+							) : host?.state === "comparing" ? (
+								<span class="fttr-badge fttr-badge-neutral">{renderStateLabel(host.state)}</span>
+							) : null}
+							{host?.desired_version || host?.applied_version ? (
+								isSync ? (
 									<span class="fttr-badge fttr-badge-success">{_("Synchronized")}</span>
 								) : (
 									<span class="fttr-badge fttr-badge-warning">{_("Pending apply")}</span>
-								)}
-							</span>
-						) : null}
-						{host?.next_retry_at ? (
+								)
+							) : null}
+						</div>
+					</div>
+
+					<div class="fttr-metric-grid">
+						{isSync ? (
+							<MetricItem label={_("Configuration version")}>
+								<code>{text(host?.applied_version)}</code>
+							</MetricItem>
+						) : (
+							<>
+								<MetricItem label={_("Desired version")}>
+									<code>{text(host?.desired_version)}</code>
+								</MetricItem>
+								<MetricItem label={_("Applied version")}>
+									<code>{text(host?.applied_version)}</code>
+								</MetricItem>
+							</>
+						)}
+						<MetricItem label={_("Management interface")}>
+							<code>{configuration ? "br-tr069" : "—"}</code>
+						</MetricItem>
+						<MetricItem label={_("Management VLAN")}>
 							<span>
-								<span class="fttr-pill-label">{_("Next retry")}:</span> {date(host.next_retry_at)}
+								VLAN {text(configuration?.vlan.join(", "))} (Prio {text(configuration?.priority)})
 							</span>
-						) : null}
-					</div>
-
-					<div class="fttr-grid-3">
-						<div class="fttr-card">
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("Management interface")}</span>
-								<code>{configuration ? "br-tr069" : "—"}</code>
-							</div>
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("Management VLAN")}</span>
-								<span>
-									VLAN {text(configuration?.vlan.join(", "))} (Prio {text(configuration?.priority)})
-								</span>
-							</div>
-						</div>
-						<div class="fttr-card">
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("Service IP / Netmask")}</span>
-								<code>{text(configuration?.address)}</code>
-							</div>
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("DHCP service")}</span>
-								<span>
-									{configuration === null ? (
-										"—"
-									) : configuration.dhcp_enabled ? (
-										<span class="fttr-badge fttr-badge-success">{_("Enabled")}</span>
-									) : (
-										<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
-									)}
-								</span>
-							</div>
-						</div>
-						<div class="fttr-card">
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("ACS URL")}</span>
-								<code style="font-size:80%">{text(configuration?.acs_url)}</code>
-							</div>
-							<div class="fttr-kv-row">
-								<span class="fttr-kv-label">{_("Mode")}</span>
-								<span>{text(configuration?.mode)}</span>
-							</div>
-						</div>
-					</div>
-
-					<div class="fttr-card" style="margin-top:10px">
-						<div class="fttr-kv-row">
-							<span class="fttr-kv-label">{_("Management DNS desired / applied")}</span>
+						</MetricItem>
+						<MetricItem label={_("Service IP / Netmask")}>
+							<code>{text(configuration?.address)}</code>
+						</MetricItem>
+						<MetricItem label={_("DHCP service")}>
+							{configuration === null ? (
+								"—"
+							) : configuration.dhcp_enabled ? (
+								<span class="fttr-badge fttr-badge-success">{_("Enabled")}</span>
+							) : (
+								<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
+							)}
+						</MetricItem>
+						<MetricItem label={_("ACS URL")}>
+							<code>{text(configuration?.acs_url)}</code>
+						</MetricItem>
+						<MetricItem label={_("Mode")}>
+							<span>{text(configuration?.mode)}</span>
+						</MetricItem>
+						<MetricItem label={_("Management DNS desired / applied")}>
 							<span>
 								{[host?.desired?.dns_redirect, host?.applied?.dns_redirect]
 									.map((dns) =>
@@ -1122,13 +1141,22 @@ export const main = L.view.extend({
 									)
 									.join(" / ")}
 							</span>
-						</div>
-						<div>
-							{_(
-								"Configuration status only; clients may need to renew DHCP leases. Verify DNS and CWMP separately.",
-							)}
-						</div>
+						</MetricItem>
+						{host?.next_retry_at ? (
+							<MetricItem label={_("Next retry")}>
+								<span>{date(host.next_retry_at)}</span>
+							</MetricItem>
+						) : null}
 					</div>
+
+					<p class="fttr-note">
+						{_(
+							"Configuration status only; clients may need to renew DHCP leases. Verify DNS and CWMP separately.",
+						)}{" "}
+						{_(
+							"Saving in manual mode does not create interfaces, change firewall rules or configure child devices. Apply explicitly to authorize the current management configuration.",
+						)}
+					</p>
 
 					{planChanges.length ? (
 						<div style="margin-top:10px">
@@ -1168,13 +1196,7 @@ export const main = L.view.extend({
 						</div>
 					) : null}
 
-					<p style="font-size:85%;color:var(--fttr-muted);margin-top:8px;margin-bottom:8px">
-						{_(
-							"Saving in manual mode does not create interfaces, change firewall rules or configure child devices. Apply explicitly to authorize the current management configuration.",
-						)}
-					</p>
-
-					<details style="margin-top:6px;margin-bottom:10px">
+					<details style="margin-top:10px">
 						<summary style="cursor:pointer;user-select:none;font-size:85%;color:var(--fttr-muted)">
 							{_("Advanced diagnostics / Raw configuration (JSON)")}
 						</summary>
