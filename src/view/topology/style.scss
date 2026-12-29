@@ -1,21 +1,22 @@
 .fttr-topology {
-	--topo-bg: var(--fttr-inset, #f6f9fc);
-	--topo-text: var(--fttr-text, #32325d);
-	--topo-border: var(--fttr-border, #dee2e6);
-	--topo-muted: var(--fttr-muted, #626f80);
-	--topo-card: var(--fttr-surface, #ffffff);
-	--topo-blue: var(--fttr-accent, #5e72e4);
-	--topo-green: var(--fttr-good, #2dce89);
-	--topo-amber: var(--fttr-warn, #fb6340);
-	--topo-red: var(--fttr-danger, #f5365c);
+	--topo-bg: var(--fttr-inset);
+	--topo-surface: var(--fttr-surface);
+	--topo-surface-2: var(--fttr-surface-2);
+	--topo-text: var(--fttr-text);
+	--topo-muted: var(--fttr-muted);
+	--topo-border: var(--fttr-border);
+	--topo-border-2: var(--fttr-border-2);
+	--topo-border-soft: var(--fttr-border-soft);
+	--topo-accent: var(--fttr-accent);
+	--topo-good: var(--fttr-good);
+	--topo-warn: var(--fttr-warn);
+	--topo-danger: var(--fttr-danger);
+	--topo-line-subtle: color-mix(in srgb, var(--topo-border) 72%, transparent);
+	--topo-edge: color-mix(in srgb, var(--topo-accent) 72%, transparent);
+	--topo-edge-offline: color-mix(in srgb, var(--topo-accent) 38%, transparent);
+	--topo-radius: var(--fttr-radius);
+	--topo-radius-ctl: var(--fttr-radius-ctl);
 	color: var(--topo-text);
-
-	&[data-dark="true"] {
-		--topo-blue: var(--fttr-accent, #75adff);
-		--topo-green: var(--fttr-good, #2dce89);
-		--topo-amber: var(--fttr-warn, #fb6340);
-		--topo-red: var(--fttr-danger, #f5365c);
-	}
 
 	*,
 	& *::before,
@@ -34,34 +35,117 @@
 
 	summary {
 		cursor: pointer;
-		line-height: 22px;
+		line-height: 20px;
+		list-style: none;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
 	}
 
 	button:focus-visible,
 	summary:focus-visible,
 	input:focus-visible,
-	.topo-viewport:focus-visible {
-		outline: 3px solid var(--topo-blue);
-		outline-offset: 2px;
+	select:focus-visible {
+		outline: 2px solid var(--topo-accent);
+		outline-offset: 1px;
 	}
 
+	.topo-mono {
+		font-family: var(--fttr-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.topo-inline-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		flex: 0 0 14px;
+	}
+
+	.topo-inline-icon svg {
+		width: 14px;
+		height: 14px;
+		display: block;
+	}
+	.topo-chevron {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		flex: 0 0 14px;
+		color: var(--topo-muted);
+		transition: transform 0.14s ease;
+	}
+
+	.topo-chevron svg {
+		width: 14px;
+		height: 14px;
+		display: block;
+	}
+
+	.topo-btn-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		flex: 0 0 14px;
+	}
+
+	.topo-btn-icon svg {
+		width: 14px;
+		height: 14px;
+		display: block;
+	}
+
+	.topo-device-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		flex: 0 0 22px;
+		color: var(--topo-muted);
+	}
+
+	.topo-device-icon svg {
+		width: 20px;
+		height: 20px;
+		display: block;
+	}
+
+	.topo-device-icon.is-client {
+		width: 18px;
+		height: 18px;
+		flex-basis: 18px;
+	}
+
+	.topo-device-icon.is-client svg {
+		width: 18px;
+		height: 18px;
+		display: block;
+	}
+
+	details[open] > summary > .topo-chevron {
+		transform: rotate(90deg);
+	}
+
+	/* Header & compact summary metrics */
 	.topo-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 16px;
-		margin-bottom: 16px;
+		gap: 10px 16px;
+		margin: 6px 0 12px;
 	}
 
 	.topo-header h2 {
-		margin: 0 0 6px;
-	}
-
-	.topo-subtitle {
-		margin: 0;
-		font-size: 12px;
-		color: var(--topo-muted);
+		margin: 0 0 4px;
 	}
 
 	.topo-counts,
@@ -70,37 +154,51 @@
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 6px;
 	}
 
 	.topo-count {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
 		border: 1px solid var(--topo-border);
-		border-radius: 8px;
-		padding: 8px 14px;
-		background: var(--topo-card);
+		border-radius: var(--topo-radius-ctl);
+		padding: 5px 10px;
+		background: var(--topo-surface);
 		font-size: 12px;
+		line-height: 1.2;
 		color: var(--topo-muted);
 	}
 
 	.topo-count strong {
 		color: var(--topo-text);
-		font-size: 20px;
-		margin-right: 8px;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1;
+	}
+
+	.topo-notices {
+		border: 1px solid var(--fttr-warning-border);
+		border-left: 3px solid var(--topo-warn);
+		border-radius: var(--topo-radius-ctl);
+		padding: 8px 12px;
+		margin-bottom: 10px;
+		background: var(--fttr-warning-bg);
+		font-size: 12px;
 	}
 
 	.topo-notices:empty {
 		display: none;
 	}
 
-	.topo-notices {
-		border-left: 3px solid var(--topo-amber);
-		padding: 8px 12px;
-		margin-bottom: 12px;
-		background: color-mix(in srgb, var(--topo-amber) 7%, var(--topo-bg));
+	.topo-notices p {
+		margin: 3px 0;
 	}
 
-	.topo-notices p {
-		margin: 4px 0;
+	/* Controls bar + floating global search popover */
+	.topo-controls-shell {
+		position: relative;
+		z-index: 10;
 	}
 
 	.topo-controls-bar {
@@ -108,12 +206,12 @@
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: 10px;
-		padding: 10px 14px;
+		gap: 8px 12px;
+		padding: 8px 12px;
 		border: 1px solid var(--topo-border);
 		border-bottom: 0;
-		border-radius: 12px 12px 0 0;
-		background: var(--topo-card);
+		border-radius: var(--topo-radius) var(--topo-radius) 0 0;
+		background: var(--topo-surface);
 	}
 
 	.topo-device-picker {
@@ -121,6 +219,7 @@
 		gap: 8px;
 		align-items: center;
 		font-size: 12px;
+		color: var(--topo-muted);
 		margin: 0;
 	}
 
@@ -134,6 +233,10 @@
 		line-height: 28px;
 		font-size: 12px;
 		vertical-align: middle;
+		background-color: var(--topo-bg);
+		color: var(--topo-text);
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
 	}
 
 	.topo-filter-bar {
@@ -159,7 +262,7 @@
 		line-height: 28px;
 		font-size: 12px;
 		border: 1px solid var(--topo-border);
-		border-radius: 7px;
+		border-radius: var(--topo-radius-ctl);
 		background: var(--topo-bg);
 		color: var(--topo-text);
 	}
@@ -170,15 +273,14 @@
 		width: 20px;
 		height: 20px;
 		border: 0;
-		border-radius: 4px;
+		border-radius: var(--topo-radius-ctl);
 		background: transparent;
 		color: var(--topo-muted);
 		cursor: pointer;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 13px;
-		line-height: 1;
+		padding: 0;
 	}
 
 	.topo-search-clear:hover {
@@ -186,14 +288,20 @@
 		background: color-mix(in srgb, var(--topo-text) 8%, transparent);
 	}
 
+	.topo-search-clear .topo-btn-icon,
+	.topo-search-clear .topo-btn-icon svg {
+		width: 13px;
+		height: 13px;
+	}
+
 	.topo-match-count {
-		font:
-			11px ui-monospace,
-			monospace;
-		color: var(--topo-blue);
+		font-family: var(--fttr-mono);
+		font-size: 11px;
+		color: var(--topo-text);
 		padding: 2px 7px;
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--topo-blue) 12%, transparent);
+		border-radius: var(--topo-radius-ctl);
+		border: 1px solid var(--topo-border-2);
+		background: var(--topo-bg);
 	}
 
 	.topo-filter-pills {
@@ -203,7 +311,7 @@
 		margin: 0;
 		padding: 2px;
 		border: 1px solid var(--topo-border);
-		border-radius: 8px;
+		border-radius: var(--topo-radius-ctl);
 		background: var(--topo-bg);
 	}
 
@@ -211,14 +319,14 @@
 		border: 0;
 		background: transparent;
 		color: var(--topo-muted);
-		font-size: 11px;
+		font-size: 11.5px;
 		height: 24px;
 		padding: 0 10px;
-		border-radius: 6px;
+		border-radius: max(2px, calc(var(--topo-radius-ctl) - 1px));
 		cursor: pointer;
 		transition:
-			background-color 0.12s,
-			color 0.12s;
+			background-color 0.12s ease,
+			color 0.12s ease;
 	}
 
 	.topo-filter-pill:hover {
@@ -226,18 +334,53 @@
 	}
 
 	.topo-filter-pill.is-active {
-		background: color-mix(in srgb, var(--topo-blue) 14%, transparent);
-		color: var(--topo-blue);
+		background: var(--topo-surface);
+		color: var(--topo-text);
 		font-weight: 600;
+		box-shadow: 0 1px 2px color-mix(in srgb, var(--topo-text) 10%, transparent);
 	}
 
-	.topo-workspace {
-		--topo-stage-h: clamp(440px, calc(100vh - 320px), 920px);
+	.topo-global-results {
+		position: absolute;
+		top: 100%;
+		left: 0;
+		right: 0;
+		z-index: 20;
+		display: flex;
+		flex-direction: column;
+		max-height: min(26rem, 48vh);
+		border: 1px solid var(--topo-border-2);
+		border-radius: 0 0 var(--topo-radius) var(--topo-radius);
+		background: var(--topo-surface);
+		box-shadow: var(--fttr-shadow);
+		overflow: hidden;
+	}
+
+	.topo-results-summary {
+		margin: 0;
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--topo-line-subtle);
+		font-size: 11.5px;
+	}
+
+	.topo-results-list {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 8px 12px;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 350px;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 6px;
+	}
+
+	/* Main split workspace */
+	.topo-workspace {
+		--topo-stage-h: clamp(460px, calc(100vh - 280px), 920px);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 360px;
 		height: var(--topo-stage-h);
 		border: 1px solid var(--topo-border);
-		border-radius: 0 0 12px 12px;
+		border-radius: 0 0 var(--topo-radius) var(--topo-radius);
 		overflow: hidden;
 		background: var(--topo-bg);
 	}
@@ -261,43 +404,47 @@
 
 	.topo-stage {
 		min-width: 0;
+		min-height: 0;
 		display: flex;
 		flex-direction: column;
+		background: var(--topo-bg);
 	}
 
 	.topo-stage-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 10px;
-		padding: 10px 14px;
+		gap: 8px 12px;
+		padding: 7px 12px;
 		border-bottom: 1px solid var(--topo-border);
+		background: var(--topo-surface);
 		flex-wrap: wrap;
+		flex-shrink: 0;
 	}
-
-	.topo-stage-heading {
-		font-size: 13px;
-		font-weight: 600;
+	.topo-stage-status {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
 	}
 
 	.topo-sampled {
-		margin-left: 10px;
-		font-size: 11px;
-		font-weight: normal;
+		font-size: 11.5px;
 		color: var(--topo-muted);
+		white-space: nowrap;
 	}
 
 	.topo-sampled[data-stale="true"] {
-		color: var(--topo-amber);
+		color: var(--topo-warn);
 	}
 
 	.topo-tool-group {
 		display: inline-flex;
 		align-items: center;
 		border: 1px solid var(--topo-border);
-		border-radius: 7px;
+		border-radius: var(--topo-radius-ctl);
 		overflow: hidden;
-		background: var(--topo-card);
+		background: var(--topo-surface);
 	}
 
 	.topo-tool-btn {
@@ -306,8 +453,8 @@
 		padding: 0 9px;
 		margin: 0;
 		border: 1px solid var(--topo-border);
-		border-radius: 7px;
-		background: var(--topo-card);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-surface);
 		color: var(--topo-text);
 		font-size: 12px;
 		line-height: 1;
@@ -317,9 +464,18 @@
 		gap: 5px;
 		cursor: pointer;
 		transition:
-			background-color 0.12s,
-			border-color 0.12s,
-			color 0.12s;
+			background-color 0.12s ease,
+			border-color 0.12s ease,
+			color 0.12s ease;
+	}
+
+	.topo-tool-btn.is-icon {
+		padding: 0 6px;
+	}
+
+	.topo-tool-btn:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 
 	.topo-tool-group .topo-tool-btn {
@@ -332,57 +488,43 @@
 		border-right: 0;
 	}
 
-	.topo-tool-btn.is-icon {
-		padding: 0 6px;
-	}
-
-	.topo-btn-icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 15px;
-		height: 15px;
-		flex: 0 0 15px;
-	}
-
-	.topo-btn-icon svg {
-		width: 15px;
-		height: 15px;
-		display: block;
-	}
-
 	.topo-tool-btn:hover:not(:disabled) {
-		border-color: var(--topo-blue);
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 7%, var(--topo-card));
+		background: color-mix(in srgb, var(--topo-text) 6%, var(--topo-surface));
+		color: var(--topo-text);
 	}
 
-	.topo-tool-btn:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
+	.topo-tool-btn:not(.topo-tool-group .topo-tool-btn):hover:not(:disabled) {
+		border-color: var(--topo-border-2);
 	}
 
 	.topo-tool-btn.is-primary {
-		border-color: color-mix(in srgb, var(--topo-blue) 45%, transparent);
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 10%, var(--topo-card));
+		border-color: color-mix(in srgb, var(--topo-accent) 42%, var(--topo-border));
+		color: var(--topo-accent);
+		background: var(--topo-surface);
+		font-weight: 500;
+	}
+
+	.topo-tool-btn.is-primary:hover:not(:disabled) {
+		border-color: var(--topo-accent);
+		background: color-mix(in srgb, var(--topo-accent) 8%, var(--topo-surface));
+		color: var(--topo-accent);
 	}
 
 	.topo-tool-btn[aria-pressed="true"] {
-		border-color: var(--topo-blue);
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 12%, var(--topo-card));
+		background: var(--topo-bg);
+		color: var(--topo-text);
 		font-weight: 600;
+		box-shadow: inset 0 1px 2px color-mix(in srgb, var(--topo-text) 8%, transparent);
 	}
 
 	.topo-zoom-btn {
 		min-width: 48px;
-		font:
-			11px ui-monospace,
-			monospace;
+		font-family: var(--fttr-mono);
+		font-size: 11px;
 		color: var(--topo-muted);
 	}
 
+	/* Canvas & graph nodes */
 	.topo-viewport-wrap {
 		position: relative;
 		flex: 1;
@@ -400,9 +542,22 @@
 		touch-action: none;
 		user-select: none;
 		-webkit-user-select: none;
-		background-color: color-mix(in srgb, var(--topo-bg) 96%, var(--topo-text));
-		background-image: radial-gradient(var(--topo-border) 1px, transparent 1px);
-		background-size: 24px 24px;
+		background-color: var(--topo-bg);
+		background-image: radial-gradient(
+			color-mix(in srgb, var(--topo-border-2) 60%, transparent) 1px,
+			transparent 1px
+		);
+		background-size: 22px 22px;
+	}
+
+	.topo-viewport:focus-visible {
+		outline: 2px solid var(--topo-accent);
+		outline-offset: 1px;
+	}
+
+	.topo-viewport.is-panning {
+		/* biome-ignore lint/complexity/noImportantStyles: G6 sets the viewport cursor inline while rendering. */
+		cursor: grabbing !important;
 	}
 
 	.topo-graph-card {
@@ -411,90 +566,93 @@
 		text-align: left;
 		padding: 0;
 		border: 1px solid var(--topo-border);
-		border-radius: 12px;
-		background: var(--topo-card);
+		border-radius: 8px;
+		background: var(--topo-surface);
 		color: var(--topo-text);
-		box-shadow: 0 4px 14px #0000000b;
+		box-shadow: 0 1px 3px color-mix(in srgb, var(--topo-text) 6%, transparent);
 		cursor: pointer;
 		user-select: none;
 		-webkit-user-select: none;
 		overflow: hidden;
 		transition:
-			border-color 0.12s,
-			box-shadow 0.12s,
-			opacity 0.15s,
-			filter 0.15s;
+			border-color 0.12s ease,
+			box-shadow 0.12s ease,
+			opacity 0.14s ease,
+			filter 0.14s ease;
 	}
 
-	.topo-viewport.is-panning {
-		/* biome-ignore lint/complexity/noImportantStyles: G6 sets the viewport cursor inline while rendering. */
-		cursor: grabbing !important;
+	.topo-graph-card:hover {
+		border-color: var(--topo-border-2);
+		box-shadow: 0 3px 10px color-mix(in srgb, var(--topo-text) 9%, transparent);
 	}
 
 	.topo-viewport.is-panning .topo-graph-card {
 		cursor: grabbing;
 	}
 
-	.topo-graph-card:hover {
-		border-color: var(--topo-blue);
-		box-shadow: 0 8px 22px #00000018;
-	}
-
-	.topo-graph-card.is-selected {
-		border: 2px solid var(--topo-blue);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--topo-blue) 20%, transparent);
-	}
-
-	.topo-graph-card.is-dimmed {
-		opacity: 0.28;
-		filter: grayscale(0.35);
-	}
-
 	.topo-graph-card.is-controller {
-		border-top: 3px solid var(--topo-blue);
+		border-color: var(--topo-border-2);
 	}
 
 	.topo-graph-card.is-onu.topo-neutral {
 		border-style: dashed;
 	}
 
-	.topo-card-content {
-		padding: 12px 14px;
+	.topo-graph-card.topo-warning {
+		box-shadow: inset 3px 0 0 var(--topo-warn);
+	}
+
+	.topo-graph-card.topo-danger {
+		box-shadow: inset 3px 0 0 var(--topo-danger);
+	}
+
+	.topo-graph-card.is-selected {
+		border-color: var(--topo-accent);
+		box-shadow: inset 0 0 0 1px var(--topo-accent);
+	}
+
+	.topo-graph-card.is-selected.topo-warning {
+		box-shadow:
+			inset 3px 0 0 var(--topo-warn),
+			inset 0 0 0 1px var(--topo-accent);
+	}
+
+	.topo-graph-card.is-selected.topo-danger {
+		box-shadow:
+			inset 3px 0 0 var(--topo-danger),
+			inset 0 0 0 1px var(--topo-accent);
+	}
+
+	.topo-graph-card.is-dimmed {
+		opacity: 0.28;
+		filter: grayscale(0.4);
+	}
+
+	.topo-card-body {
+		display: flex;
+		flex-direction: column;
 		width: 100%;
 		height: 100%;
 	}
 
-	.topo-graph-card::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		border-radius: inherit;
-		background: linear-gradient(135deg, color-mix(in srgb, var(--topo-blue) 4%, transparent), transparent 55%);
+	.topo-card-main {
+		flex: 1;
+		min-height: 0;
+		padding: 10px 12px;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 4px;
 	}
 
 	.topo-card-head {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 8px;
 	}
 
-	.topo-device-icon {
-		display: inline-flex;
-		flex: 0 0 38px;
-		height: 38px;
-		align-items: center;
-		justify-content: center;
-		border-radius: 9px;
-		border: 1px solid color-mix(in srgb, var(--topo-blue) 28%, transparent);
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 9%, var(--topo-bg));
-	}
-
-	.topo-device-icon svg {
-		width: 22px;
-		height: 22px;
-		display: block;
+	.topo-graph-card.is-controller .topo-device-icon {
+		color: var(--topo-text);
 	}
 
 	.topo-card-title {
@@ -507,70 +665,63 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		font-size: 14px;
-		line-height: 21px;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 18px;
 	}
 
 	.topo-card-title small {
 		display: block;
-		font-size: 12px;
-		line-height: 18px;
+		font-size: 11px;
+		line-height: 15px;
 		color: var(--topo-muted);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.topo-dot {
-		width: 8px;
-		height: 8px;
-		flex: 0 0 8px;
-		border-radius: 50%;
-		background: var(--topo-muted);
-	}
-
-	.topo-dot.topo-success {
-		background: var(--topo-green);
-	}
-
-	.topo-dot.topo-info {
-		background: var(--topo-blue);
-	}
-
-	.topo-dot.topo-warning {
-		background: var(--topo-amber);
-	}
-
-	.topo-dot.topo-danger {
-		background: var(--topo-red);
-	}
-
 	.topo-card-address {
-		font:
-			11px / 20px ui-monospace,
-			monospace;
+		font-size: 11px;
+		line-height: 16px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		margin: 3px 0 5px;
 		color: var(--topo-muted);
 	}
 
 	.topo-card-metric {
-		border-top: 1px solid var(--topo-border);
+		border-top: 1px solid var(--topo-line-subtle);
 		padding-top: 6px;
 		display: flex;
 		align-items: center;
-		gap: 7px;
-		font-size: 12px;
+		gap: 6px;
+		font-size: 11.5px;
+	}
+
+	.topo-metric-label {
+		color: var(--topo-muted);
+		white-space: nowrap;
 	}
 
 	.topo-card-metric strong {
-		color: var(--topo-blue);
-		font:
-			600 14px ui-monospace,
-			monospace;
+		color: var(--topo-text);
+		font-size: 13px;
+		font-weight: 600;
 		white-space: nowrap;
+	}
+
+	.topo-card-metric strong.is-alert,
+	.topo-measure-value.is-alert {
+		color: var(--topo-danger);
+	}
+
+	.topo-card-state-sub {
+		margin-left: auto;
+		font-size: 11px;
+		color: var(--topo-muted);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.topo-card-foot {
@@ -579,7 +730,7 @@
 		gap: 8px;
 		color: var(--topo-muted);
 		font-size: 11px;
-		margin-top: 5px;
+		line-height: 15px;
 	}
 
 	.topo-card-foot span {
@@ -588,50 +739,168 @@
 		text-overflow: ellipsis;
 	}
 
-	.topo-card-note {
+	.topo-card-overflow {
+		flex: 0 0 24px;
+		height: 24px;
+		min-height: 0;
+		width: 100%;
+		margin: 0;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 0 12px;
+		font: inherit;
 		font-size: 11px;
+		line-height: 1;
+		text-align: left;
 		color: var(--topo-muted);
-		display: block;
-		margin-top: 5px;
+		border: 0;
+		border-top: 1px solid var(--topo-line-subtle);
+		border-radius: 0;
+		background: var(--topo-bg);
+		box-shadow: none;
 	}
 
-	.topo-card-overflow {
-		position: absolute;
-		right: 10px;
-		top: 6px;
-		font-size: 10px;
-		line-height: 15px;
-		padding: 1px 6px;
-		border-radius: 999px;
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 11%, var(--topo-card));
-		border: 1px solid color-mix(in srgb, var(--topo-blue) 28%, transparent);
-		pointer-events: none;
+	.topo-card-overflow-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	:where(.topo-card-overflow-label) > span:last-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.topo-overflow-chevron {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 12px;
+		height: 12px;
+		flex: 0 0 12px;
+		color: var(--topo-muted);
+		transition: transform 0.14s ease;
+	}
+
+	:where(.topo-overflow-chevron) svg {
+		width: 12px;
+		height: 12px;
+		display: block;
+	}
+
+	.topo-card-overflow-count {
+		font-family: var(--fttr-mono);
+		font-variant-numeric: tabular-nums;
+		color: var(--topo-text);
+		font-weight: 500;
+		flex-shrink: 0;
 	}
 
 	.topo-card-overflow.is-warn {
-		background: transparent;
-		border: 0;
-		padding: 0;
+		color: var(--topo-warn);
+		background: var(--fttr-warning-bg);
+	}
+
+	.topo-card-overflow.is-interactive {
+		cursor: pointer;
+		transition:
+			background-color 0.12s ease,
+			color 0.12s ease;
+	}
+
+	.topo-card-overflow.is-interactive:hover {
+		background: color-mix(in srgb, var(--topo-text) 6%, var(--topo-bg));
+		color: var(--topo-text);
+	}
+
+	.topo-card-overflow.is-interactive:focus-visible {
+		outline: 2px solid var(--topo-accent);
+		outline-offset: -2px;
+	}
+
+	.topo-card-overflow.is-expanded .topo-overflow-chevron {
+		transform: rotate(90deg);
 	}
 
 	.topo-client-content {
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		padding: 8px 12px;
+		gap: 8px;
+		padding: 4px 10px;
+		height: 100%;
 	}
 
-	.topo-client-content .topo-device-icon {
-		height: 34px;
-		flex-basis: 34px;
+	:where(.topo-client-content) .topo-card-title strong {
+		font-size: 12px;
+		line-height: 16px;
 	}
 
-	.topo-client-content .topo-device-icon svg {
-		width: 18px;
-		height: 18px;
+	:where(.topo-client-content) .topo-card-title small {
+		font-size: 11px;
+		line-height: 15px;
 	}
 
+	/* Dots & chips — neutral info decoupled from theme accent */
+	.topo-dot {
+		width: 7px;
+		height: 7px;
+		flex: 0 0 7px;
+		border-radius: 50%;
+		background: var(--topo-muted);
+	}
+	.topo-dot.topo-success {
+		background: var(--topo-good);
+	}
+	.topo-dot.topo-info {
+		background: color-mix(in srgb, var(--topo-text) 55%, transparent);
+	}
+	.topo-dot.topo-warning {
+		background: var(--topo-warn);
+	}
+	.topo-dot.topo-danger {
+		background: var(--topo-danger);
+	}
+
+	.topo-chip {
+		display: inline-flex;
+		align-items: center;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+		padding: 1px 6px;
+		font-size: 11px;
+		line-height: 16px;
+		white-space: nowrap;
+		font-weight: 500;
+		flex-shrink: 0;
+		background: var(--topo-bg);
+		color: var(--topo-muted);
+	}
+	.topo-chip.topo-info {
+		color: var(--topo-text);
+		border-color: var(--topo-border-2);
+		background: var(--topo-bg);
+	}
+	.topo-chip.topo-success {
+		color: var(--fttr-success-color);
+		border-color: var(--fttr-success-border);
+		background: var(--fttr-success-bg);
+	}
+	.topo-chip.topo-warning {
+		color: var(--fttr-warning-color);
+		border-color: var(--fttr-warning-border);
+		background: var(--fttr-warning-bg);
+	}
+	.topo-chip.topo-danger {
+		color: var(--fttr-danger-color);
+		border-color: var(--fttr-danger-border);
+		background: var(--fttr-danger-bg);
+	}
+
+	/* Overlays, legend & coarse touch button */
 	.topo-overlay {
 		position: absolute;
 		inset: 0;
@@ -650,9 +919,8 @@
 		left: 10px;
 		top: 10px;
 		z-index: 4;
-		box-sizing: border-box;
-		width: 40px;
-		height: 40px;
+		width: 38px;
+		height: 38px;
 		min-width: 0;
 		min-height: 0;
 		margin: 0;
@@ -661,69 +929,59 @@
 		justify-content: center;
 		border: 1px solid var(--topo-border);
 		border-radius: 50%;
-		background: var(--topo-card);
+		background: var(--topo-surface);
 		color: var(--topo-text);
 		cursor: pointer;
-		font-size: 18px;
-		line-height: 1;
-		box-shadow: 0 2px 8px #00000026;
-		transition:
-			background-color 0.12s,
-			border-color 0.12s,
-			color 0.12s;
+		box-shadow: 0 2px 8px color-mix(in srgb, var(--topo-text) 14%, transparent);
 	}
-
 	.topo-pan-toggle[aria-pressed="true"] {
-		border-color: var(--topo-blue);
-		color: var(--topo-blue);
-		background: color-mix(in srgb, var(--topo-blue) 12%, var(--topo-card));
+		border-color: var(--topo-accent);
+		color: var(--topo-accent);
+		background: color-mix(in srgb, var(--topo-accent) 10%, var(--topo-surface));
 	}
-
-	.topo-pan-toggle .topo-btn-icon {
-		width: 20px;
-		height: 20px;
-		flex: 0 0 20px;
-	}
-
+	.topo-pan-toggle .topo-btn-icon,
 	.topo-pan-toggle .topo-btn-icon svg {
-		width: 20px;
-		height: 20px;
+		width: 18px;
+		height: 18px;
+		flex: 0 0 18px;
 	}
 
 	.topo-legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px 16px;
-		padding: 10px 16px;
+		align-items: center;
+		gap: 6px 16px;
+		padding: 7px 14px;
 		font-size: 11px;
 		color: var(--topo-muted);
+		background: var(--topo-surface);
 		border-top: 1px solid var(--topo-border);
+		flex-shrink: 0;
 	}
-
 	.topo-legend i {
-		width: 22px;
+		width: 20px;
 		display: inline-block;
 		vertical-align: middle;
-		border-top: 2px solid var(--topo-blue);
+		border-top: 1.5px solid var(--topo-edge);
 		margin-right: 6px;
 	}
-
-	.topo-legend i.is-learned {
-		border-top-style: dashed;
-		border-color: var(--topo-muted);
-	}
-
 	.topo-legend i.is-associated {
 		border-top-style: dotted;
-		border-color: var(--topo-green);
+		border-color: var(--topo-good);
+	}
+	.topo-legend i.is-learned {
+		border-top-style: dashed;
+		border-color: var(--topo-edge-offline);
 	}
 
+	/* Right-hand inspector panel — 3-tier surface hierarchy */
 	.topo-panel {
 		border-left: 1px solid var(--topo-border);
 		height: 100%;
+		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		background: var(--topo-card);
+		background: var(--topo-bg);
 		scrollbar-gutter: stable;
 	}
 
@@ -731,77 +989,103 @@
 		display: none;
 	}
 
+	.topo-panel-inner {
+		padding-bottom: 12px;
+	}
+
 	.topo-panel-title {
-		padding: 20px;
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		padding: 12px 14px;
 		display: flex;
 		align-items: flex-start;
 		gap: 8px;
 		justify-content: space-between;
+		background: var(--topo-surface);
 		border-bottom: 1px solid var(--topo-border);
+	}
+
+	.topo-panel-title-main {
+		min-width: 0;
+		flex: 1;
+	}
+
+	.topo-panel-eyebrow {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-bottom: 2px;
+	}
+
+	.topo-panel-eyebrow small {
+		color: var(--topo-muted);
+		font-size: 11px;
+		line-height: 15px;
 	}
 
 	.topo-panel-title h3 {
-		margin: 5px 0 0;
-		font-size: 16px;
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.3;
 		overflow-wrap: anywhere;
 	}
 
-	.topo-panel-title small {
+	.topo-panel-title-actions {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		flex-shrink: 0;
+	}
+
+	.topo-panel-close {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--topo-radius-ctl);
+		background: transparent;
 		color: var(--topo-muted);
-		font-size: 11px;
+		cursor: pointer;
 	}
 
-	.topo-chip {
-		display: inline-block;
-		border: 1px solid var(--topo-border);
-		border-radius: 5px;
-		padding: 2px 6px;
-		font-size: 11px;
-		line-height: 16px;
-		white-space: nowrap;
-		font-weight: 500;
-	}
-
-	.topo-card-metric .topo-chip {
-		margin-left: auto;
-		max-width: 120px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.topo-chip.topo-info {
-		color: var(--topo-blue);
-		border-color: color-mix(in srgb, var(--topo-blue) 30%, transparent);
-		background: color-mix(in srgb, var(--topo-blue) 7%, transparent);
-	}
-
-	.topo-chip.topo-success {
-		color: var(--topo-green);
-		border-color: color-mix(in srgb, var(--topo-green) 30%, transparent);
-		background: color-mix(in srgb, var(--topo-green) 7%, transparent);
-	}
-
-	.topo-chip.topo-warning {
-		color: var(--topo-amber);
-		border-color: color-mix(in srgb, var(--topo-amber) 30%, transparent);
-		background: color-mix(in srgb, var(--topo-amber) 7%, transparent);
-	}
-
-	.topo-chip.topo-danger {
-		color: var(--topo-red);
-		border-color: color-mix(in srgb, var(--topo-red) 30%, transparent);
-		background: color-mix(in srgb, var(--topo-red) 7%, transparent);
+	.topo-panel-close:hover {
+		color: var(--topo-text);
+		background: color-mix(in srgb, var(--topo-text) 8%, transparent);
 	}
 
 	.topo-detail-section {
-		padding: 17px 20px;
-		border-bottom: 1px solid var(--topo-border);
+		margin: 10px;
+		padding: 12px 14px;
+		border-radius: 8px;
+		border: 1px solid var(--topo-border);
+		background: var(--topo-surface);
+	}
+
+	.topo-detail-section.is-alert-section {
+		border-color: var(--fttr-warning-border);
+		background: var(--fttr-warning-bg);
 	}
 
 	.topo-detail-section h4 {
-		font-size: 12px;
-		margin: 0 0 13px;
-		font-weight: 650;
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--topo-muted);
+		margin: 0 0 8px;
+		padding-bottom: 6px;
+		border-bottom: 1px solid var(--topo-line-subtle);
+	}
+
+	.topo-subheading {
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--topo-muted);
+		margin: 10px 0 4px;
 	}
 
 	dl {
@@ -810,184 +1094,390 @@
 
 	.topo-detail-row {
 		display: grid;
-		grid-template-columns: minmax(90px, 0.9fr) minmax(0, 1.1fr);
-		gap: 10px;
+		grid-template-columns: 88px minmax(0, 1fr);
+		gap: 8px;
 		font-size: 12px;
-		line-height: 20px;
-		margin: 7px 0;
+		line-height: 1.45;
+		padding: 5px 0;
+		border-bottom: 1px dashed var(--topo-line-subtle);
 		align-items: start;
 	}
 
+	.topo-detail-row:last-child {
+		border-bottom: 0;
+		padding-bottom: 0;
+	}
 	.topo-detail-row dt {
 		color: var(--topo-muted);
 		font-weight: normal;
+		font-size: 11.5px;
 	}
-
 	.topo-detail-row dd {
 		margin: 0;
 		text-align: right;
 		overflow-wrap: anywhere;
+		color: var(--topo-text);
+	}
+	.topo-detail-row .topo-chip {
+		white-space: normal;
+		text-align: left;
 	}
 
-	.topo-address-more {
-		margin-top: 5px;
+	.topo-copy-wrap {
+		display: inline-flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 5px;
+		max-width: 100%;
+		min-width: 0;
+	}
+
+	.topo-copy-wrap > span {
+		overflow-wrap: anywhere;
+	}
+
+	.topo-copy-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--topo-radius-ctl);
+		background: transparent;
+		color: var(--topo-muted);
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.topo-copy-btn:hover {
+		color: var(--topo-text);
+		background: color-mix(in srgb, var(--topo-text) 8%, transparent);
+	}
+	.topo-copy-btn.is-copied {
+		color: var(--topo-good);
+	}
+
+	.topo-address-cell {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 4px;
 	}
 
 	.topo-address-more summary {
-		color: var(--topo-blue);
-		font-size: 10px;
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		padding: 1px 6px;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-bg);
+		color: var(--topo-muted);
+		font-size: 11px;
+		font-family: var(--fttr-mono);
 		line-height: 16px;
 	}
 
 	.topo-address-list {
 		margin-top: 6px;
-		text-align: left;
-		font:
-			11px / 17px ui-monospace,
-			monospace;
-		overflow-wrap: anywhere;
-	}
-
-	.topo-detail-row .topo-chip {
-		white-space: normal;
+		padding: 6px 8px;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-bg);
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		text-align: right;
 	}
 
 	.topo-measure {
-		font-family: ui-monospace, monospace;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 2px;
 	}
 
-	.topo-measure small {
+	.topo-measure-meta {
 		display: block;
 		color: var(--topo-muted);
-		font: 9px / 14px inherit;
+		font-size: 11px;
+		line-height: 1.35;
+		font-family: var(--fttr-mono);
 		overflow-wrap: anywhere;
+	}
+
+	.topo-disclosure {
+		margin-top: 8px;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-bg);
+		overflow: hidden;
+	}
+
+	.topo-disclosure > summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 7px 10px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--topo-text);
+	}
+
+	.topo-summary-extra {
+		margin-left: auto;
+		font-family: var(--fttr-mono);
+		font-size: 11px;
+		color: var(--topo-muted);
+	}
+
+	.topo-disclosure-body {
+		padding: 8px 10px;
+		border-top: 1px solid var(--topo-line-subtle);
+	}
+
+	.topo-note {
+		margin: 8px 0 0;
+		font-size: 11px;
+		line-height: 1.45;
+		color: var(--topo-muted);
 	}
 
 	.topo-muted {
 		font-size: 12px;
-		line-height: 19px;
+		line-height: 1.45;
 		color: var(--topo-muted);
 	}
 
 	.topo-inset {
-		padding: 10px;
+		padding: 8px 10px;
 		border: 1px solid var(--topo-border);
-		border-radius: 7px;
-		margin: 8px 0;
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-bg);
+		margin: 6px 0;
 		font-size: 12px;
 		overflow-wrap: anywhere;
 	}
-
+	.topo-inset:first-child {
+		margin-top: 0;
+	}
+	.topo-inset:last-child {
+		margin-bottom: 0;
+	}
 	.topo-inset p {
-		margin: 4px 0;
+		margin: 4px 0 0;
+		font-size: 11.5px;
+	}
+	.topo-inset-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 2px;
 	}
 
 	.topo-client-search {
 		width: 100%;
+		height: 30px;
+		margin: 8px 0;
+		padding: 0 10px;
+		font-size: 12px;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--topo-bg);
+		color: var(--topo-text);
 	}
 
-	.topo-global-results {
-		max-height: min(25rem, 42vh);
-		overflow: auto;
-		border: 1px solid var(--topo-border);
-		border-radius: 7px;
-		padding: 0 12px 8px;
-		margin-bottom: 12px;
+	.topo-client-results {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		margin-top: 6px;
 	}
 
 	.topo-list-client {
 		width: 100%;
-		padding: 10px 12px;
-		margin: 8px 0;
+		padding: 8px 10px;
 		border: 1px solid var(--topo-border);
-		border-radius: 7px;
+		border-radius: var(--topo-radius-ctl);
 		text-align: left;
 		background: var(--topo-bg);
 		color: var(--topo-text);
 		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		transition:
+			border-color 0.12s ease,
+			background-color 0.12s ease;
 	}
-
+	.topo-list-client:hover {
+		border-color: var(--topo-border-2);
+	}
 	.topo-list-client.is-selected {
-		border-color: var(--topo-blue);
+		border-color: var(--topo-accent);
+		background: var(--topo-surface);
+		box-shadow: inset 3px 0 0 var(--topo-accent);
 	}
-
-	.topo-list-client strong,
-	.topo-list-client small,
-	.topo-list-client span {
-		display: block;
-		overflow-wrap: anywhere;
+	.topo-list-client-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.topo-list-client strong {
 		font-size: 12px;
-		line-height: 19px;
+		font-weight: 600;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
 	}
-
-	.topo-list-client small,
-	.topo-list-client span {
+	.topo-list-client small {
 		color: var(--topo-muted);
 		font-size: 11px;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+	}
+	.topo-list-status {
+		font-size: 11px;
+		color: var(--topo-muted);
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+	.topo-list-time {
+		font-size: 11px;
+		color: var(--topo-muted);
+		font-family: var(--fttr-mono);
+	}
+
+	.topo-more-btn {
+		margin-top: 8px;
+		width: 100%;
 	}
 
 	.topo-error {
-		color: var(--topo-amber);
-		padding: 0 20px;
+		color: var(--topo-warn);
+		padding: 8px 12px;
 		font-size: 12px;
 		overflow-wrap: anywhere;
 	}
-
 	.topo-detail-section .topo-error {
 		padding: 0;
+		margin: 4px 0;
+	}
+	.topo-error-box {
+		margin-top: 8px;
+		padding: 8px 10px;
+		border: 1px solid var(--fttr-warning-border);
+		border-radius: var(--topo-radius-ctl);
+		background: var(--fttr-warning-bg);
+		font-size: 12px;
+	}
+	.topo-error-box p {
+		margin: 0 0 6px;
 	}
 
 	.topo-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
 		border: 0;
 		background: none;
-		color: var(--topo-blue);
-		padding: 16px 20px 0;
+		color: var(--topo-accent);
+		font-size: 12px;
+		font-weight: 500;
+		padding: 10px 14px 2px;
 		cursor: pointer;
 		text-align: left;
 	}
 
 	.topo-empty {
-		padding: 32px 20px;
+		padding: 24px 16px;
+		color: var(--topo-muted);
+		font-size: 12px;
+	}
+	.topo-sources {
+		margin: 10px;
+		border: 1px solid var(--topo-border);
+		border-radius: 8px;
+		background: var(--topo-surface);
+		overflow: hidden;
+		font-size: 11.5px;
+	}
+	.topo-sources > summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 10px 14px;
+		font-weight: 500;
 		color: var(--topo-muted);
 	}
-
-	.topo-sources {
-		margin: 16px 20px;
-		font-size: 11px;
+	.topo-address-more summary:hover {
+		color: var(--topo-text);
+		border-color: var(--topo-border-2);
 	}
-
+	.topo-disclosure > summary:hover {
+		background: color-mix(in srgb, var(--topo-text) 4%, transparent);
+	}
+	.topo-sources > summary:hover {
+		color: var(--topo-text);
+	}
+	.topo-sources-list {
+		border-top: 1px solid var(--topo-line-subtle);
+		padding: 4px 14px 8px;
+	}
 	.topo-source {
-		padding: 10px 0;
-		border-bottom: 1px solid var(--topo-border);
+		padding: 7px 0;
+		border-bottom: 1px dashed var(--topo-line-subtle);
 		overflow-wrap: anywhere;
 	}
-
-	.topo-source .topo-chip {
-		float: right;
+	.topo-source:last-child {
+		border-bottom: 0;
 	}
-
+	.topo-source-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
 	.topo-source small {
 		display: block;
 		color: var(--topo-muted);
-		margin-top: 4px;
+		margin-top: 2px;
+		font-size: 11px;
 	}
 
-	.topo-client-content .topo-card-title small {
-		line-height: 16px;
+	.table-wrapper {
+		overflow-x: auto;
+		margin: 4px 0 8px;
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
+	}
+	.topo-disclosure-body table.table {
+		font-size: 11px;
+	}
+	.topo-disclosure-body table.table th,
+	.topo-disclosure-body table.table td {
+		padding: 5px 7px;
+		white-space: nowrap;
 	}
 
 	pre {
 		max-width: 100%;
-		max-height: 300px;
+		max-height: 260px;
 		overflow: auto;
-		font-size: 10px;
+		font-size: 11px;
+		font-family: var(--fttr-mono);
 		background: var(--topo-bg);
 		color: var(--topo-text);
+		border: 1px solid var(--topo-border);
+		border-radius: var(--topo-radius-ctl);
 		padding: 8px;
+		margin: 0;
 	}
 
 	.topo-footer {
-		padding: 10px 0;
+		padding: 8px 0;
 		color: var(--topo-muted);
 		font-size: 11px;
 		display: flex;
@@ -998,18 +1488,17 @@
 
 	@media (min-width: 1700px) {
 		.topo-workspace {
-			grid-template-columns: minmax(0, 1fr) 390px;
+			grid-template-columns: minmax(0, 1fr) 400px;
 		}
 	}
 
 	@media (max-width: 1100px) {
 		.topo-workspace {
-			grid-template-columns: minmax(0, 1fr) 310px;
+			grid-template-columns: minmax(0, 1fr) 320px;
 		}
-
-		.topo-detail-section,
-		.topo-panel-title {
-			padding: 16px;
+		.topo-detail-section {
+			margin: 8px;
+			padding: 10px 12px;
 		}
 	}
 
@@ -1018,7 +1507,6 @@
 			grid-template-columns: minmax(0, 1fr);
 			height: auto;
 		}
-
 		.topo-panel {
 			height: auto;
 			max-height: none;
@@ -1027,29 +1515,24 @@
 			border-left: 0;
 			border-top: 1px solid var(--topo-border);
 		}
-
 		.topo-viewport-wrap {
-			min-height: 460px;
+			min-height: 440px;
 		}
 	}
 
 	@media (max-width: 480px) {
 		.topo-count {
-			padding: 6px 9px;
+			padding: 4px 8px;
 		}
-
 		.topo-count strong {
-			font-size: 17px;
+			font-size: 14px;
 		}
-
 		.topo-viewport-wrap {
-			min-height: 380px;
+			min-height: 360px;
 		}
-
 		.topo-toolbar {
 			gap: 4px;
 		}
-
 		.topo-search {
 			min-width: 0;
 			width: 100%;
@@ -1060,19 +1543,16 @@
 		.topo-pan-toggle {
 			display: inline-flex;
 		}
-
 		.topo-viewport:not(.is-pan-mode),
 		.topo-viewport:not(.is-pan-mode) * {
 			/* biome-ignore lint/complexity/noImportantStyles: Override G6's inline touch-action so the page can scroll. */
 			touch-action: pan-y !important;
 		}
-
 		.topo-viewport.is-pan-mode,
 		.topo-viewport.is-pan-mode * {
 			/* biome-ignore lint/complexity/noImportantStyles: Keep panning enabled over G6's inline canvas and node styles. */
 			touch-action: none !important;
 		}
-
 		pre {
 			max-height: none;
 		}

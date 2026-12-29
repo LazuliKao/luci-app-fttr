@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// G6-backed FTTR topology canvas: renders rich HTML device cards inside an
-// interactive AntV G6 viewport with optical link labels, hover neighbor
-// highlighting, minimap navigation, and theme-synchronized palettes.
+// G6-backed FTTR topology canvas: renders clean HTML device cards inside an
+// interactive AntV G6 viewport with theme-synchronized CSS variable palettes,
+// subtle hover highlighting, and optional minimap navigation.
 
 import { HoverActivate } from "@antv/g6/esm/behaviors/hover-activate";
 import { ZoomCanvas } from "@antv/g6/esm/behaviors/zoom-canvas";
@@ -22,16 +22,18 @@ import { GetEdgeActualEnds } from "@antv/g6/esm/transforms/get-edge-actual-ends"
 import { UpdateRelatedEdge } from "@antv/g6/esm/transforms/update-related-edge";
 import type { ElementType, IElementEvent } from "@antv/g6/esm/types";
 import type { TopologyClient, TopologyNode, TopologyReply } from "../../api/generated/types";
+import { TOPOLOGY_ICONS } from "./icons";
 import {
-	CLIENT_PREVIEW_LIMIT,
+	clientDisplayLimit,
 	clientKey,
+	hasNodeOverflowFooter,
 	layout,
 	linkFor,
 	nodeAddresses,
 	observedCount,
 	type Selection,
 } from "./model";
-import { badge, clientCard, nodeCard, nodeTone, num, type Tone } from "./presentation";
+import { clientCard, nodeCard, nodeTone, type Tone } from "./presentation";
 import type { ClientState } from "./store";
 
 // Register only the minimal G6 ESM extensions required by the FTTR topology view.
@@ -57,6 +59,7 @@ function ensureRegistered() {
 
 export interface TopologyPalette {
 	dark: boolean;
+	backdrop: string;
 	nodeFill: string;
 	nodeStroke: string;
 	text: string;
@@ -69,41 +72,10 @@ export interface TopologyPalette {
 	danger: string;
 	info: string;
 	neutral: string;
+	mono: string;
 }
 
-const LIGHT: TopologyPalette = {
-	dark: false,
-	nodeFill: "#f7f8fa",
-	nodeStroke: "#d0d7de",
-	text: "#1f2328",
-	muted: "#656d76",
-	edge: "#8c959f",
-	selected: "#2876df",
-	labelBackground: "rgba(255, 255, 255, 0.92)",
-	success: "#158353",
-	warning: "#a96908",
-	danger: "#b42318",
-	info: "#2876df",
-	neutral: "#6e7781",
-};
-
-const DARK: TopologyPalette = {
-	dark: true,
-	nodeFill: "#1f242c",
-	nodeStroke: "#3b434f",
-	text: "#e6edf3",
-	muted: "#9198a1",
-	edge: "#656d76",
-	selected: "#75adff",
-	labelBackground: "rgba(22, 27, 34, 0.9)",
-	success: "#51d9a2",
-	warning: "#eab969",
-	danger: "#ff8078",
-	info: "#75adff",
-	neutral: "#8b949e",
-};
-
-function parseColor(value: string): [number, number, number, number] | null {
+export function parseColor(value: string): [number, number, number, number] | null {
 	const match = value.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/i);
 	if (!match) return null;
 	let alpha = match[4] === undefined ? 1 : Number.parseFloat(match[4]);
@@ -111,7 +83,13 @@ function parseColor(value: string): [number, number, number, number] | null {
 	return [Number(match[1]), Number(match[2]), Number(match[3]), alpha];
 }
 
-function luminance([r, g, b]: [number, number, number, number]): number {
+function withAlpha(color: string, alpha: number): string {
+	const parsed = parseColor(color);
+	if (!parsed) return color;
+	return `rgba(${parsed[0]}, ${parsed[1]}, ${parsed[2]}, ${alpha})`;
+}
+
+export function luminance([r, g, b]: [number, number, number, number]): number {
 	const channel = (value: number) => {
 		const c = value / 255;
 		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -119,7 +97,7 @@ function luminance([r, g, b]: [number, number, number, number]): number {
 	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 }
 
-function effectiveBackground(element: Element): [number, number, number, number] | null {
+export function effectiveBackground(element: Element): [number, number, number, number] | null {
 	let current: Element | null = element;
 	while (current) {
 		const color = parseColor(getComputedStyle(current).backgroundColor);
@@ -129,19 +107,88 @@ function effectiveBackground(element: Element): [number, number, number, number]
 	return null;
 }
 
+function normalizeCanvasColor(computed: string, fallback: string): string {
+	if (!computed || computed === "transparent") return fallback;
+	const parsed = parseColor(computed);
+	if (parsed) return parsed[3] <= 0.01 ? fallback : computed;
+	if (typeof document === "undefined") return computed;
+	const canvas = document.createElement("canvas");
+	canvas.width = 1;
+	canvas.height = 1;
+	const ctx = canvas.getContext("2d");
+	if (!ctx) return computed;
+	ctx.clearRect(0, 0, 1, 1);
+	ctx.fillStyle = computed;
+	ctx.fillRect(0, 0, 1, 1);
+	const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data;
+	return a === 0 ? fallback : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+}
+
+function resolveCssColor(
+	host: Element,
+	expression: string,
+	property: "color" | "backgroundColor",
+	fallback: string,
+): string {
+	const probe = (<span style="display:none" />) as HTMLElement;
+	probe.style[property] = expression;
+	host.appendChild(probe);
+	const computed = getComputedStyle(probe)[property];
+	probe.remove();
+	return normalizeCanvasColor(computed, fallback);
+}
+
 export function readPalette(element: Element): TopologyPalette {
 	const root = document.documentElement;
 	const background = effectiveBackground(element);
 	const hinted =
 		root.getAttribute("data-darkmode") === "true" ||
+		root.getAttribute("data-argon-mode") === "dark" ||
 		root.getAttribute("data-theme") === "dark" ||
 		document.body?.getAttribute("data-darkmode") === "true" ||
-		document.body?.getAttribute("data-theme") === "dark";
-	const isDark = background ? luminance(background) < 0.35 : hinted;
-	const base = isDark ? DARK : LIGHT;
-	const color = parseColor(getComputedStyle(element).color);
-	const text = color && luminance(color) > 0.5 === isDark ? getComputedStyle(element).color : base.text;
-	return { ...base, text };
+		document.body?.getAttribute("data-theme") === "dark" ||
+		document.body?.classList.contains("dark-mode") === true;
+	const rawTextColor = getComputedStyle(element).color;
+	const textColor =
+		rawTextColor && rawTextColor !== "currentColor"
+			? rawTextColor
+			: hinted
+				? "rgba(255, 255, 255, 0.85)"
+				: "rgba(0, 0, 0, 0.85)";
+	const backdropFallback = background
+		? `rgba(${background[0]}, ${background[1]}, ${background[2]}, ${background[3]})`
+		: textColor;
+	const backdrop = resolveCssColor(element, "var(--fttr-inset)", "backgroundColor", backdropFallback);
+	const backdropParsed = parseColor(backdrop) ?? background;
+	const isDark = backdropParsed ? luminance(backdropParsed) < 0.35 : hinted;
+	const nodeFill = resolveCssColor(element, "var(--fttr-surface)", "backgroundColor", backdrop);
+	const text = resolveCssColor(element, "var(--fttr-text)", "color", textColor);
+	const baseBorder = resolveCssColor(element, "var(--fttr-border)", "color", withAlpha(text, 0.2));
+	const nodeStroke = resolveCssColor(element, "var(--fttr-border-2)", "color", baseBorder);
+	const muted = resolveCssColor(element, "var(--fttr-muted)", "color", withAlpha(text, 0.65));
+	const selected = resolveCssColor(element, "var(--fttr-accent)", "color", text);
+	const edge = withAlpha(selected, isDark ? 0.85 : 0.72);
+	const success = resolveCssColor(element, "var(--fttr-good)", "color", text);
+	const warning = resolveCssColor(element, "var(--fttr-warn)", "color", text);
+	const danger = resolveCssColor(element, "var(--fttr-danger)", "color", text);
+	const mono = getComputedStyle(element).getPropertyValue("--fttr-mono").trim() || "ui-monospace, monospace";
+	return {
+		dark: isDark,
+		backdrop,
+		nodeFill,
+		nodeStroke,
+		text,
+		muted,
+		edge,
+		selected,
+		labelBackground: withAlpha(nodeFill, 0.94),
+		success,
+		warning,
+		danger,
+		info: muted,
+		neutral: muted,
+		mono,
+	};
 }
 
 export function samePalette(a: TopologyPalette, b: TopologyPalette): boolean {
@@ -208,35 +255,47 @@ function buildNodeElement(
 	clientState: ClientState | undefined,
 	selected: boolean,
 	dimmed: boolean,
+	expanded: boolean,
 ): HTMLElement {
 	const tone: Tone = node ? nodeTone(node, snapshot) : "neutral";
 	const kindClass = node?.detail.kind === "controller" ? "is-controller" : client ? "is-client" : "is-onu";
-	const card = (
+	const overflowFooter = (() => {
+		if (!node || !hasNodeOverflowFooter(clientState, expanded)) return null;
+		if (clientState?.error) {
+			return <div class="topo-card-overflow is-warn">{_("Objects unavailable")}</div>;
+		}
+		const total = observedCount(clientState);
+		const limit = clientDisplayLimit(node.id, expanded ? new Set([node.id]) : undefined);
+		const shown = Math.min(clientState?.clients.length ?? 0, limit);
+		const chevron = <span class="topo-overflow-chevron" aria-hidden="true" />;
+		chevron.innerHTML = TOPOLOGY_ICONS.chevronRight;
+		return (
+			<button
+				type="button"
+				class={`topo-card-overflow is-interactive ${expanded ? "is-expanded" : ""}`}
+				data-topo-expand={node.id}
+				aria-expanded={String(expanded)}
+				title={expanded ? _("Show fewer clients on canvas") : _("Show more clients on canvas")}
+			>
+				<span class="topo-card-overflow-label">
+					{chevron}
+					<span>{expanded ? _("Collapse clients") : _("Expand clients")}</span>
+				</span>
+				<span class="topo-card-overflow-count">
+					{`${shown}/${total}${clientState?.result?.next_cursor ? "+" : ""}`}
+				</span>
+			</button>
+		);
+	})();
+	return (
 		<div
 			class={`topo-graph-card topo-${tone} ${kindClass} ${selected ? "is-selected" : ""} ${dimmed ? "is-dimmed" : ""}`}
 			data-topo-id={id}
 			style="width:100%;height:100%"
 		>
-			{node ? nodeCard(node, snapshot) : client ? clientCard(client.client) : null}
+			{node ? nodeCard(node, snapshot, overflowFooter) : client ? clientCard(client.client) : null}
 		</div>
 	);
-	if (node) {
-		const total = observedCount(clientState);
-		const overflow = Boolean(
-			clientState && (clientState.clients.length > CLIENT_PREVIEW_LIMIT || clientState.result?.next_cursor),
-		);
-		if (total > 0 && overflow) {
-			card.append(
-				<div class="topo-card-overflow">
-					{_("View all observed objects")} · {total}
-					{clientState?.result?.next_cursor ? "+" : ""}
-				</div>,
-			);
-		} else if (clientState?.error) {
-			card.append(<div class="topo-card-overflow is-warn">{badge(_("Objects unavailable"), "warning")}</div>);
-		}
-	}
-	return card;
 }
 
 export interface TopologyGraph {
@@ -245,6 +304,7 @@ export interface TopologyGraph {
 		clients: ReadonlyMap<string, ClientState>,
 		selected: Selection,
 		filter?: GraphFilter,
+		expanded?: ReadonlySet<string>,
 	): void;
 	setPalette(palette: TopologyPalette): void;
 	setMinimap(enabled: boolean): void;
@@ -261,6 +321,7 @@ export function createTopologyGraph(
 	onSelect: (selection: Selection) => void,
 	onScale?: (scale: number) => void,
 	initialPalette?: TopologyPalette,
+	onToggleExpand?: (nodeId: string) => void,
 ): TopologyGraph {
 	ensureRegistered();
 
@@ -270,7 +331,7 @@ export function createTopologyGraph(
 	let fitting = false;
 	let userAdjusted = false;
 	let panEnabled = false;
-	let minimapEnabled = (container.clientWidth || 800) >= 640;
+	let minimapEnabled = false;
 	let lastWidth = 0;
 	let lastHeight = 0;
 	let lastSignature = "";
@@ -278,6 +339,7 @@ export function createTopologyGraph(
 	let lastClients: ReadonlyMap<string, ClientState> = new Map();
 	let lastSelected: Selection = { kind: "node", id: "" };
 	let lastFilter: GraphFilter = { query: "", status: "all" };
+	let lastExpanded: ReadonlySet<string> = new Set();
 	let selectionLookup = new Map<string, Selection>();
 	let toneLookup = new Map<string, Tone>();
 	let queue: Promise<void> = Promise.resolve();
@@ -289,24 +351,24 @@ export function createTopologyGraph(
 		type: "minimap",
 		key: "minimap",
 		className: "topo-minimap",
-		size: [156, 96] as [number, number],
+		size: [144, 88] as [number, number],
 		padding: 8,
 		position: "right-bottom" as const,
 		containerStyle: {
 			left: "auto",
 			top: "auto",
-			right: "12px",
-			bottom: "12px",
-			background: palette.dark ? "rgba(24, 28, 35, 0.78)" : "rgba(255, 255, 255, 0.82)",
+			right: "10px",
+			bottom: "10px",
+			background: withAlpha(palette.nodeFill, 0.9),
 			backdropFilter: "blur(8px)",
 			border: `1px solid ${palette.nodeStroke}`,
-			borderRadius: "8px",
-			boxShadow: "0 4px 14px rgba(0, 0, 0, 0.14)",
+			borderRadius: "6px",
+			boxShadow: `0 2px 10px ${withAlpha(palette.text, palette.dark ? 0.28 : 0.08)}`,
 			overflow: "hidden",
 		},
 		maskStyle: {
 			border: `1px solid ${palette.selected}`,
-			background: palette.dark ? "rgba(117, 173, 255, 0.12)" : "rgba(40, 118, 223, 0.1)",
+			background: withAlpha(palette.selected, 0.12),
 		},
 		shape: (
 			id: string,
@@ -318,13 +380,37 @@ export function createTopologyGraph(
 				style: Record<string, unknown>;
 			};
 			const tone = toneLookup.get(id) ?? "neutral";
-			rect.style.opacity = 0.92;
+			rect.style.opacity = 0.9;
 			rect.style.fill = palette[tone];
 			rect.style.fillOpacity = 0.22;
 			rect.style.stroke = palette[tone];
-			rect.style.lineWidth = 1.5;
-			rect.style.radius = 5;
+			rect.style.lineWidth = 1;
+			rect.style.radius = 4;
 			return rect;
+		},
+	});
+
+	const edgeStateOptions = () => ({
+		state: {
+			active: {
+				stroke: palette.selected,
+				strokeOpacity: 1,
+				lineWidth: 2.5,
+				zIndex: 4,
+			},
+			inactive: {
+				stroke: palette.edge,
+				strokeOpacity: palette.dark ? 0.5 : 0.4,
+				labelOpacity: 0.65,
+				opacity: 1,
+			},
+		},
+	});
+
+	const nodeStateOptions = () => ({
+		state: {
+			active: { zIndex: 3 },
+			inactive: { opacity: palette.dark ? 0.7 : 0.6 },
 		},
 	});
 
@@ -334,27 +420,10 @@ export function createTopologyGraph(
 		height,
 		theme: palette.dark ? "dark" : "light",
 		animation: false,
-		padding: 28,
+		padding: 24,
 		zoomRange: [0.15, 2.5],
-		edge: {
-			state: {
-				active: {
-					stroke: palette.selected,
-					strokeOpacity: 1,
-					lineWidth: 3.2,
-					zIndex: 4,
-				},
-				inactive: {
-					opacity: 0.75,
-				},
-			},
-		},
-		node: {
-			state: {
-				active: { zIndex: 3 },
-				inactive: { opacity: 0.75 },
-			},
-		},
+		edge: edgeStateOptions(),
+		node: nodeStateOptions(),
 		behaviors: [
 			{
 				type: "zoom-canvas",
@@ -413,6 +482,7 @@ export function createTopologyGraph(
 	};
 	const onPointerMove = (event: PointerEvent) => {
 		if (event.pointerType === "touch") return;
+		if (!activePointers.has(event.pointerId)) return;
 		const prev = activePointers.get(event.pointerId);
 		if (!prev) return;
 		const dx = event.clientX - prev.x;
@@ -458,7 +528,6 @@ export function createTopologyGraph(
 	let pinchRafId = 0;
 	let pendingPinchRatio = 1;
 	let pendingPinchOrigin: [number, number] | null = null;
-
 	const cancelPinchRaf = () => {
 		if (pinchRafId) {
 			cancelAnimationFrame(pinchRafId);
@@ -588,12 +657,19 @@ export function createTopologyGraph(
 		event.stopPropagation();
 	};
 	const onCardClick = (event: MouseEvent) => {
+		const expandBtn = (event.target as Element | null)?.closest<HTMLElement>("[data-topo-expand]");
+		if (expandBtn?.dataset.topoExpand) {
+			event.stopPropagation();
+			onToggleExpand?.(expandBtn.dataset.topoExpand);
+			return;
+		}
 		const card = (event.target as Element | null)?.closest<HTMLElement>("[data-topo-id]");
 		if (!card?.dataset.topoId) return;
 		const target = selectionLookup.get(card.dataset.topoId);
 		if (target) onSelect(target);
 	};
 	const onCardDblClick = (event: MouseEvent) => {
+		if ((event.target as Element | null)?.closest("[data-topo-expand]")) return;
 		const card = (event.target as Element | null)?.closest<HTMLElement>("[data-topo-id]");
 		const id = card?.dataset.topoId;
 		if (!id || !selectionLookup.has(id)) return;
@@ -655,6 +731,7 @@ export function createTopologyGraph(
 	const autoFit = async (full = false) => {
 		fitting = true;
 		try {
+			graph.setOptions({ padding: minimapEnabled ? [24, 24, 108, 24] : 24 });
 			await graph.zoomTo(1, false);
 			await graph.fitCenter(false);
 			await graph.fitView({ when: "overflow", direction: "both" }, false);
@@ -673,14 +750,15 @@ export function createTopologyGraph(
 		clients: ReadonlyMap<string, ClientState>,
 		selected: Selection,
 		filter: GraphFilter,
+		expanded: ReadonlySet<string>,
 	) => {
-		const data = layout(snapshot, clients);
+		const data = layout(snapshot, clients, expanded);
 		const byId = new Map(data.positions.map((p) => [p.id, p]));
 		const nodesMap = new Map(snapshot.nodes.map((n) => [n.id, n]));
 		const objectsMap = new Map(
 			[...clients].flatMap(([parent, state]) =>
 				state.clients
-					.slice(0, CLIENT_PREVIEW_LIMIT)
+					.slice(0, clientDisplayLimit(parent, expanded))
 					.map((client) => [clientKey(parent, client), { parent, client }] as const),
 			),
 		);
@@ -720,6 +798,7 @@ export function createTopologyGraph(
 				node ? clients.get(node.id) : undefined,
 				selectedId === p.id,
 				hasFilter && !matches,
+				Boolean(node && expanded.has(node.id)),
 			);
 
 			g6Nodes.push({
@@ -747,7 +826,6 @@ export function createTopologyGraph(
 		for (const target of data.positions) {
 			const source = target.parent ? byId.get(target.parent) : null;
 			if (!source) continue;
-
 			const object = objectsMap.get(target.id);
 			const targetNode = nodesMap.get(target.id);
 			const isVertical = target.x === source.x;
@@ -764,36 +842,39 @@ export function createTopologyGraph(
 					style: {
 						sourcePort: isVertical ? "bottom" : "right",
 						targetPort: isVertical ? "top" : "left",
-						stroke: isSelected ? palette.selected : isAssociated ? palette.success : palette.muted,
-						strokeOpacity: isSelected ? 1 : 0.85,
-						lineWidth: isSelected ? 2.8 : 2,
-						lineDash: isAssociated ? [3, 4] : [6, 4],
-						shadowColor: isSelected ? palette.selected : undefined,
-						shadowBlur: isSelected ? 8 : 0,
+						stroke: isSelected ? palette.selected : isAssociated ? palette.success : palette.edge,
+						strokeOpacity: isSelected ? 1 : isAssociated ? 0.9 : 1,
+						lineWidth: isSelected ? 2 : 1.25,
+						lineDash: isAssociated ? [2, 4] : [4, 4],
 						cursor: "pointer",
 						zIndex: isSelected ? 4 : 0,
 						endArrow: false,
 						labelText: isAssociated ? _("Wi-Fi") : undefined,
 						labelAutoRotate: false,
-						labelFill: palette.text,
+						labelFill: isSelected ? palette.selected : isAssociated ? palette.success : palette.muted,
+						labelFontFamily: palette.mono,
 						labelFontSize: 10,
 						labelBackground: isAssociated,
 						labelBackgroundFill: palette.labelBackground,
-						labelBackgroundStroke: palette.nodeStroke,
-						labelBackgroundLineWidth: 1,
-						labelBackgroundRadius: 4,
-						labelPadding: [1, 5],
+						labelBackgroundStroke: isSelected
+							? withAlpha(palette.selected, 0.5)
+							: withAlpha(isAssociated ? palette.success : palette.nodeStroke, 0.45),
+						labelBackgroundLineWidth: 0.75,
+						labelBackgroundRadius: 3,
+						labelPadding: [1, 4],
 					},
 				});
 			} else if (targetNode) {
 				const link = linkFor(snapshot, targetNode.id);
 				const isOffline = targetNode.detail.kind === "onu" && targetNode.detail.registration === null;
-				const rxText =
-					link?.onu_rx_power_dbm != null
-						? `${link.data_interface ? `${link.data_interface} · ` : ""}${num(link.onu_rx_power_dbm, "dBm", 1)}`
-						: isOffline
-							? _("Binding only")
-							: (link?.data_interface ?? _("Logical PON"));
+				const edgeLabel = link?.data_interface ?? (isOffline ? _("Binding only") : undefined);
+				const edgeColor = isSelected
+					? palette.selected
+					: isOffline
+						? withAlpha(palette.selected, 0.38)
+						: tone === "warning" || tone === "danger"
+							? palette[tone]
+							: palette.edge;
 
 				g6Edges.push({
 					id: `edge:${target.id}`,
@@ -803,26 +884,27 @@ export function createTopologyGraph(
 					style: {
 						sourcePort: "right",
 						targetPort: "left",
-						curvePosition: 0.45,
-						stroke: isSelected ? palette.selected : isOffline ? palette.edge : palette[tone],
-						strokeOpacity: isSelected ? 1 : isOffline ? 0.78 : 0.92,
-						lineWidth: isSelected ? 3.2 : 2.5,
-						lineDash: isOffline ? [6, 4] : 0,
-						shadowColor: isSelected ? palette.selected : undefined,
-						shadowBlur: isSelected ? 8 : 0,
+						curvePosition: 0.48,
+						stroke: edgeColor,
+						strokeOpacity: isSelected ? 1 : isOffline ? 0.85 : 1,
+						lineWidth: isSelected ? 2.5 : 1.75,
+						lineDash: isOffline ? [5, 4] : 0,
 						cursor: "pointer",
 						zIndex: isSelected ? 4 : 1,
 						endArrow: false,
-						labelText: rxText,
+						labelText: edgeLabel,
 						labelAutoRotate: false,
-						labelFill: isSelected ? palette.selected : isOffline ? palette.muted : palette.text,
+						labelFill: isSelected ? palette.selected : palette.muted,
+						labelFontFamily: palette.mono,
 						labelFontSize: 10,
-						labelBackground: true,
+						labelBackground: Boolean(edgeLabel),
 						labelBackgroundFill: palette.labelBackground,
-						labelBackgroundStroke: isSelected ? palette.selected : palette.nodeStroke,
-						labelBackgroundLineWidth: 1,
-						labelBackgroundRadius: 4,
-						labelPadding: [2, 6],
+						labelBackgroundStroke: isSelected
+							? withAlpha(palette.selected, 0.5)
+							: withAlpha(palette.nodeStroke, 0.6),
+						labelBackgroundLineWidth: 0.75,
+						labelBackgroundRadius: 3,
+						labelPadding: [1, 4],
 					},
 				});
 			}
@@ -837,6 +919,7 @@ export function createTopologyGraph(
 			selectedId,
 			palette,
 			filter,
+			expanded: [...expanded].sort(),
 			nodes: g6Nodes.map((n) => [
 				n.id,
 				n.style?.x,
@@ -885,20 +968,25 @@ export function createTopologyGraph(
 	observer.observe(resizeTarget);
 
 	return {
-		update(snapshot, clients, selected, filter = { query: "", status: "all" }) {
+		update(snapshot, clients, selected, filter = { query: "", status: "all" }, expanded = new Set()) {
 			lastSnapshot = snapshot;
 			lastClients = clients;
 			lastSelected = selected;
 			lastFilter = filter;
-			void enqueue(() => redraw(snapshot, clients, selected, filter));
+			lastExpanded = new Set(expanded);
+			void enqueue(() => redraw(snapshot, clients, selected, filter, lastExpanded));
 		},
 		setPalette(next) {
 			if (samePalette(palette, next)) return;
 			palette = next;
 			void enqueue(async () => {
 				graph.setTheme(palette.dark ? "dark" : "light");
+				graph.setOptions({
+					edge: edgeStateOptions(),
+					node: nodeStateOptions(),
+				});
 				if (minimapEnabled) graph.setPlugins([minimapPlugin()]);
-				if (lastSnapshot) await redraw(lastSnapshot, lastClients, lastSelected, lastFilter);
+				if (lastSnapshot) await redraw(lastSnapshot, lastClients, lastSelected, lastFilter, lastExpanded);
 			});
 		},
 		setMinimap(enabled) {
@@ -906,6 +994,7 @@ export function createTopologyGraph(
 			minimapEnabled = enabled;
 			void enqueue(async () => {
 				graph.setPlugins(enabled ? [minimapPlugin()] : []);
+				if (rendered && !userAdjusted) await autoFit(false);
 			});
 		},
 		fit() {
