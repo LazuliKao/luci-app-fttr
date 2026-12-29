@@ -267,6 +267,36 @@ test("the template workspace switches templates and toggles ports without stagin
 	assert.equal(transports, 0);
 });
 
+test("the devices workspace switches groups and moves devices without staging", async () => {
+	const { map, root, draft, data } = editor();
+	data.add("fttr", "group", "g1");
+	data.set("fttr", "g1", "name", "Home");
+	data.set("fttr", "g1", "template", "t1");
+	data.add("fttr", "group", "g2");
+	data.set("fttr", "g2", "name", "Office");
+	data.set("fttr", "g2", "template", "t2");
+	data.add("fttr", "device", "d1");
+	data.set("fttr", "d1", "optical_sn", "H3CT1234ABCD");
+	data.set("fttr", "d1", "group", "g1");
+	addDevices(root, [], { onus: [], operations: { onu_pinning: false } } as Parameters<typeof addDevices>[2]);
+	map.save = () => {
+		throw new Error("workspace interactions must not trigger map.save()");
+	};
+	const widget = root.getOption("_devices_workspace").renderWidget(draft.root, 0, null) as TestNode;
+	assert.match(widget.text, /H3CT1234ABCD/);
+
+	const g2Button = buttons(widget).find((item) => item.attributes["data-group-id"] === "g2")!;
+	assert.ok(g2Button);
+	await g2Button.handlers.click();
+	assert.doesNotMatch(widget.text, /H3CT1234ABCD/);
+
+	const allButton = buttons(widget).find((item) => item.attributes["data-group-id"] === "__all__")!;
+	assert.ok(allButton);
+	await allButton.handlers.click();
+	assert.match(widget.text, /H3CT1234ABCD/);
+	assert.equal(transports, 0);
+});
+
 test("missing settings stay absent until explicitly added to the draft", async () => {
 	const { map, root, draft, data } = editor();
 	headlessSave(map);

@@ -7,6 +7,7 @@ import { adaptersFromCapabilities, type Capabilities } from "../contracts/capabi
 import { platformOnu, platformOnuLabel } from "../contracts/platform";
 import type { FttrStatus } from "../contracts/status";
 import { authFields } from "./auth";
+import { type DevicesWorkspaceHandle, renderDevicesWorkspace } from "./devices-workspace";
 import { configData } from "./draft";
 import {
 	dynamicChoices,
@@ -20,7 +21,7 @@ import {
 	tabfield,
 	tabreference,
 } from "./form";
-import { removeGroup } from "./operations";
+import { nextSectionId, removeGroup } from "./operations";
 
 interface ConnectedDevice {
 	serial_number: string;
@@ -148,6 +149,11 @@ function requestMacChoices(
 	return choices;
 }
 
+type ModalGrid = LuCI.form.GridSection & {
+	handleModalSave(event: Event | null): Promise<void>;
+	handleModalCancel(event: Event | null): Promise<void>;
+};
+
 export function addDevices(
 	section: LuCI.form.AbstractSection,
 	connected: ConnectedDevice[],
@@ -156,7 +162,7 @@ export function addDevices(
 	capabilities?: Capabilities,
 	hostHints?: HostHints,
 	macHintsBySn?: DeviceMacHintsBySn,
-): void {
+): DevicesWorkspaceHandle {
 	const data = configData(section.map);
 	const bySerial = new Map(connected.map((device) => [device.serial_number.toUpperCase(), device]));
 	const supportedAdapters = {
@@ -194,10 +200,10 @@ export function addDevices(
 		);
 		field(s, L.form.Value, "name", _("Name")).modalonly = true;
 		reference(s, "template", _("Template"), "template").modalonly = true;
-	});
+	}) as ModalGrid;
 	guardRemoval(groups, (id) => removeGroup(id, data));
 	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.operations.onu_pinning);
-	grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
+	const devicesGrid = grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
 		preview(s, "_device", _("Device"), (id) => {
 			const serial = String(data.get("fttr", id, "optical_sn") || "");
 			return serial ? label(serial) : _("New device");
@@ -252,7 +258,6 @@ export function addDevices(
 			for (const device of connected)
 				if (
 					device.state === "o5_operation" &&
-					adapterFor(device, supportedAdapters.omci) &&
 					!used.has(device.serial_number.toUpperCase()) &&
 					device.serial_number.toUpperCase() !== current.toUpperCase()
 				)
@@ -572,5 +577,74 @@ export function addDevices(
 		cleanupReserved.description = _(
 			"Some models keep WLAN instances for vendor features such as mesh onboarding or quick pairing. They are excluded from the policy above by default; enable this only when those SSIDs must be removed or disabled as well.",
 		);
+	}) as ModalGrid;
+
+	// Hide legacy GridSection tables while keeping them mounted so recovery.tsx
+	// and native 4-tab device/group modals continue to work unchanged.
+	for (const option of section.children) {
+		if (
+			option instanceof L.form.SectionValue &&
+			option.subsection instanceof L.form.GridSection &&
+			(option.subsection.sectiontype === "group" || option.subsection.sectiontype === "device")
+		) {
+			option.render = () => Promise.resolve(<span hidden />);
+		}
+	}
+
+	let pendingDiscoveredId: string | null = null;
+	const workspace = renderDevicesWorkspace({
+		section,
+		deviceGrid: devicesGrid,
+		connected,
+		platform,
+		pinning,
+		supportsPinning,
+		onConfigureDiscovered(serial, groupId) {
+			if (section.map.readonly) return;
+			const id = nextSectionId("device", data);
+			const selected = selectionFor(bySerial.get(serial.toUpperCase()), supportedAdapters);
+			data.add("fttr", "device", id);
+			data.set("fttr", id, "optical_sn", serial);
+			data.set("fttr", id, "omci_adapter", selected.omci);
+			data.set("fttr", id, "bootstrap_adapter", selected.bootstrap);
+			data.set("fttr", id, "provisioning_adapter", selected.provisioning);
+			if (groupId) data.set("fttr", id, "group", groupId);
+			pendingDiscoveredId = id;
+			void devicesGrid.renderMoreOptionsModal(id);
+		},
 	});
+
+	const origGroupSave = groups.handleModalSave;
+	if (typeof origGroupSave === "function") {
+		groups.handleModalSave = async function (event) {
+			await origGroupSave.call(this, event);
+			workspace.refresh();
+		};
+	}
+
+	const origDeviceSave = devicesGrid.handleModalSave;
+	if (typeof origDeviceSave === "function") {
+		devicesGrid.handleModalSave = async function (event) {
+			await origDeviceSave.call(this, event);
+			pendingDiscoveredId = null;
+			workspace.refresh();
+		};
+	}
+
+	const origDeviceCancel = devicesGrid.handleModalCancel;
+	if (typeof origDeviceCancel === "function") {
+		devicesGrid.handleModalCancel = async function (event) {
+			const pending = pendingDiscoveredId;
+			pendingDiscoveredId = null;
+			await origDeviceCancel.call(this, event);
+			if (pending && data.get("fttr", pending)) data.remove("fttr", pending);
+			workspace.refresh();
+		};
+	}
+
+	const mount = section.taboption("devices", L.form.DummyValue, "_devices_workspace", "");
+	mount.rawhtml = true;
+	mount.renderWidget = () => workspace.element;
+
+	return workspace;
 }

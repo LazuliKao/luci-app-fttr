@@ -9,6 +9,7 @@ import { ViewStyle } from "./components/view-style";
 import { addAuth } from "./config/auth";
 import { addBasic } from "./config/basic";
 import { addDevices, type DeviceMacHintsBySn, type HostHints } from "./config/devices";
+import devicesCss from "./config/devices.scss?inline";
 import { createDraft, isolatedUci } from "./config/draft";
 import { openRecovery } from "./config/recovery";
 import { saveConfiguration } from "./config/save";
@@ -180,7 +181,7 @@ const main = view.extend({
 
 		addBasic(section, _("Basic"), initialCheck.platform, initialCheck.capabilities, initialCheck);
 		addAuth(section);
-		addDevices(
+		const devicesWorkspace = addDevices(
 			section,
 			initialCheck.connectedDevices ?? [],
 			initialCheck.platform,
@@ -307,84 +308,32 @@ const main = view.extend({
 		const renderedMap = await map.render();
 		const root = (
 			<div class="cbi-map fttr-view fttr-config">
-				<ViewStyle styles={[tokensCss, badgeCss, templatesCss]} />
+				<ViewStyle styles={[tokensCss, badgeCss, templatesCss, devicesCss]} />
 				<PageHeader title={_("FTTR configuration")} />
 				{actions}
 				{renderedMap}
 			</div>
 		) as HTMLElement;
 
-		requestAnimationFrame(() => {
-			setTimeout(() => autoOpenDeviceConfig(root), 50);
-		});
+		openDeviceFromUrl(root, devicesWorkspace.openDevice);
 
 		return root;
 	},
 });
 
-function autoOpenDeviceConfig(container: HTMLElement): void {
+function openDeviceFromUrl(container: HTMLElement, openDevice: (serial: string) => void): void {
 	const hash = location.hash || "";
 	const search = location.search || "";
 	const match = hash.match(/(?:#|&)device=([^&]+)/i) || search.match(/(?:\?|&)device=([^&]+)/i);
-	if (!match) return;
-
-	const targetSn = match[1];
+	const targetSn = match?.[1];
 	if (!targetSn) return;
 	const serial = decodeURIComponent(targetSn).trim().toUpperCase();
 	if (!serial) return;
 
-	const tabMenu = container.querySelector(".cbi-tabmenu");
-	if (tabMenu) {
-		const tabs = tabMenu.querySelectorAll<HTMLElement>("li");
-		for (const li of Array.from(tabs)) {
-			const tabAttr = li.getAttribute("data-tab");
-			const textContent = li.textContent || "";
-			if (tabAttr === "devices" || textContent.includes("Devices") || textContent.includes("设备")) {
-				const link = li.querySelector<HTMLElement>("a") || li;
-				link.click();
-				break;
-			}
-		}
-	}
-
-	setTimeout(() => {
-		const rows = container.querySelectorAll<HTMLElement>("tr, .cbi-section-table-row");
-		let targetRow: HTMLElement | null = null;
-		for (const row of Array.from(rows)) {
-			if ((row.textContent || "").toUpperCase().includes(serial)) {
-				targetRow = row;
-				break;
-			}
-		}
-
-		if (targetRow) {
-			const editBtn = targetRow.querySelector<HTMLElement>(".cbi-button-edit, button.cbi-button-edit, button");
-			if (editBtn) {
-				editBtn.click();
-				editBtn.scrollIntoView({ behavior: "smooth", block: "center" });
-				return;
-			}
-		}
-
-		const sections = container.querySelectorAll<HTMLElement>(".cbi-section");
-		for (const sectionEl of Array.from(sections)) {
-			const titleText = sectionEl.querySelector("h3")?.textContent || sectionEl.textContent || "";
-			if (titleText.includes("Devices") || titleText.includes("设备")) {
-				const addBtn = sectionEl.querySelector<HTMLElement>(".cbi-button-add, button.cbi-button-action");
-				if (addBtn) {
-					addBtn.click();
-					setTimeout(() => {
-						const selectEl = document.querySelector<HTMLSelectElement>("select[name$='optical_sn']");
-						if (selectEl) {
-							selectEl.value = serial;
-							selectEl.dispatchEvent(new Event("change", { bubbles: true }));
-						}
-					}, 200);
-					break;
-				}
-			}
-		}
-	}, 150);
+	const tab = container.querySelector<HTMLElement>('.cbi-tabmenu li[data-tab="devices"]');
+	const link = tab?.querySelector<HTMLElement>("a") ?? tab;
+	link?.click();
+	queueMicrotask(() => openDevice(serial));
 }
 
 export { main };

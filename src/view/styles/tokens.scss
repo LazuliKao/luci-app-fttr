@@ -19,11 +19,11 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 	);
 	--fttr-surface: var(
 		--v-surface,
-		var(--surface-color, var(--fluent-card-bg, var(--fluent-modal-bg, var(--cbi-section-background, transparent))))
+		var(--surface-color, var(--fluent-bg-card, var(--fluent-modal-bg, var(--cbi-section-background, transparent))))
 	);
 	--fttr-surface-2: var(
 		--v-surface-2,
-		var(--surface-color, var(--fluent-card-bg, var(--cbi-section-background, transparent)))
+		var(--surface-color, var(--fluent-bg-card, var(--cbi-section-background, transparent)))
 	);
 	--fttr-inset: var(
 		--v-surface-3,
@@ -94,7 +94,7 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 				--surface-color,
 				var(
 						--background-color-high,
-						var(--fluent-card-bg, var(--fluent-modal-bg, var(--cbi-section-background, transparent)))
+						var(--fluent-bg-card, var(--fluent-modal-bg, var(--cbi-section-background, transparent)))
 					)
 			)
 	);
@@ -102,7 +102,7 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 		--v-surface-2,
 		var(
 				--surface-color,
-				var(--background-color-high, var(--fluent-card-bg, var(--cbi-section-background, transparent)))
+				var(--background-color-high, var(--fluent-bg-card, var(--cbi-section-background, transparent)))
 			)
 	);
 	--fttr-inset: var(
