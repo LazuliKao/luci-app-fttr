@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import type { AcsPathMode, AcsRuleScope, LanOrigin } from "../api/generated/types";
 import {
+	ACS_PATH_MODE_SPECS,
+	ACS_RULE_SCOPE_LABELS,
 	CwmpBadge,
 	enumBadge,
 	findCwmpChannel,
+	LAN_ORIGIN_LABELS,
 	MQTT_CHANNEL_STATE_SPECS,
 	NETWORK_PHASE_SPECS,
 	ProvisioningBadge,
@@ -23,15 +27,8 @@ import type { ConfigCheck, DeviceSync, SyncStatus } from "./contracts/provisioni
 import tokensCss from "./styles/tokens.scss?inline";
 import syncCss from "./sync.scss?inline";
 
-function renderOriginLabel(origin?: string): string {
-	switch (origin) {
-		case "local":
-			return _("Master LAN DHCP (NAT)");
-		case "upstream":
-			return _("Upstream DHCP (Bridge)");
-		default:
-			return _("Unknown");
-	}
+function renderOriginLabel(origin: LanOrigin): string {
+	return LAN_ORIGIN_LABELS[origin];
 }
 
 function renderReasonLabel(reason?: string): string {
@@ -205,20 +202,12 @@ export function mqttBridgeGlobalCard(
 	);
 }
 
-function renderAcsPathModeBadge(pathMode: string): HTMLElement {
-	if (pathMode === "wildcard") {
-		return <span class="fttr-badge fttr-badge-info">{_("Wildcard (any valid path)")}</span>;
-	}
-	if (pathMode === "exact") {
-		return <span class="fttr-badge fttr-badge-success">{_("Exact path only")}</span>;
-	}
-	return <span class="fttr-badge fttr-badge-neutral">{_("Default only")}</span>;
+function renderAcsPathModeBadge(pathMode: AcsPathMode): HTMLElement {
+	return enumBadge(ACS_PATH_MODE_SPECS, pathMode);
 }
 
-function renderAcsScopeLabel(scope: string): string {
-	if (scope === "management") return _("TR069 management (br-tr069)");
-	if (scope === "both") return _("Both (fttrN + br-tr069)");
-	return _("Bridge / LAN (fttrN port)");
+function renderAcsScopeLabel(scope: AcsRuleScope): string {
+	return ACS_RULE_SCOPE_LABELS[scope];
 }
 
 export function acsBridgeGlobalCard(

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type {
+	AcsPathMode,
+	AcsRuleScope,
 	ActiveOperation,
 	BootstrapPhase,
 	BootstrapUnavailablePhase,
 	ComplianceState,
 	DeviceProvisioning,
 	DeviceSyncSummary,
+	LanOrigin,
 	MqttChannelState,
 	NetworkPhase,
 	OmciAuthMode,
@@ -14,8 +17,10 @@ import type {
 	OmciAuthState,
 	OmciChannelState,
 	OperationOutcome,
+	PublicationState,
 	RecoveryState,
 	RegistrationState,
+	RemoteExecutionState,
 	SmartLinkChannelState,
 	SyncItemState,
 	TransportChannel,
@@ -471,6 +476,40 @@ export const BOOTSTRAP_STATE_SPECS = {
 	pending: { label: _("Pending"), tone: "warning" },
 	unavailable: { label: _("Unavailable"), tone: "neutral" },
 } satisfies Record<BootstrapPhase | BootstrapUnavailablePhase, BadgeSpec>;
+
+export const LAN_ORIGIN_LABELS = {
+	local: _("Master LAN DHCP (NAT)"),
+	upstream: _("Upstream DHCP (Bridge)"),
+	unknown: _("Unknown"),
+} satisfies Record<LanOrigin, string>;
+
+export const ACS_PATH_MODE_SPECS = {
+	none: { label: _("Default only"), tone: "neutral" },
+	exact: { label: _("Exact path only"), tone: "success" },
+	wildcard: { label: _("Wildcard (any valid path)"), tone: "info" },
+} satisfies Record<AcsPathMode, BadgeSpec>;
+
+export const ACS_RULE_SCOPE_LABELS = {
+	lan: _("Bridge / LAN (fttrN port)"),
+	management: _("TR069 management (br-tr069)"),
+	both: _("Both (fttrN + br-tr069)"),
+} satisfies Record<AcsRuleScope, string>;
+
+export const PUBLICATION_STATE_SPECS = {
+	not_enqueued: { label: _("Not enqueued"), tone: "neutral" },
+	enqueued: { label: _("Enqueued"), tone: "info" },
+	flush_confirmed: { label: _("Flush confirmed"), tone: "success" },
+} satisfies Record<PublicationState, BadgeSpec>;
+
+export const REMOTE_EXECUTION_STATE_SPECS = {
+	running: { label: _("Running"), tone: "info" },
+	finished: { label: _("Finished"), tone: "success" },
+	rebooted: { label: _("Rebooted"), tone: "warning" },
+	aborted: { label: _("Aborted"), tone: "danger" },
+	missing: { label: _("Missing"), tone: "warning" },
+	unknown: { label: _("Unknown"), tone: "neutral" },
+	legacy: { label: _("Legacy"), tone: "warning" },
+} satisfies Record<RemoteExecutionState, BadgeSpec>;
 
 // ---------------------------------------------------------------------------
 // ONU Authentication

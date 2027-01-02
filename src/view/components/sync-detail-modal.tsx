@@ -5,6 +5,7 @@ import type {
 	BackendTelemetry,
 	CwmpContract,
 	DeviceMqttBridgeStatus,
+	LanOrigin,
 	OpenwrtBearerReply,
 	OperationKind,
 	TransportChannel,
@@ -17,11 +18,14 @@ import {
 	enumBadge,
 	findCwmpChannel,
 	getComplianceBadgeSpec,
+	LAN_ORIGIN_LABELS,
 	MQTT_CHANNEL_STATE_SPECS,
 	OMCI_CHANNEL_STATE_SPECS,
 	OPERATION_OUTCOME_SPECS,
 	ProvisioningBadge,
+	PUBLICATION_STATE_SPECS,
 	RECOVERY_STATE_SPECS,
+	REMOTE_EXECUTION_STATE_SPECS,
 	SMART_LINK_CHANNEL_STATE_SPECS,
 	SYNC_ITEM_STATE_SPECS,
 	WifiDomainBadge,
@@ -343,11 +347,13 @@ function renderSyncOverviewCard(op: DeviceProvisioning): HTMLElement {
 						) : null}
 						{retry ? <Metric label={_("Next retry")}>{date(retry.next_retry_at)}</Metric> : null}
 						{backend?.kind === "command" && backend.publication_state ? (
-							<Metric label={_("Publication")}>{renderStateBadge(backend.publication_state)}</Metric>
+							<Metric label={_("Publication")}>
+								{enumBadge(PUBLICATION_STATE_SPECS, backend.publication_state)}
+							</Metric>
 						) : null}
 						{backend?.kind === "command" && backend.remote_execution_state ? (
 							<Metric label={_("Remote execution")}>
-								{renderStateBadge(backend.remote_execution_state)}
+								{enumBadge(REMOTE_EXECUTION_STATE_SPECS, backend.remote_execution_state)}
 							</Metric>
 						) : null}
 					</div>
@@ -463,15 +469,8 @@ function itemTable(items: ItemRow[]): HTMLElement {
 	);
 }
 
-function renderOriginLabel(origin?: string): string {
-	switch (origin) {
-		case "local":
-			return _("Master LAN DHCP (NAT)");
-		case "upstream":
-			return _("Upstream DHCP (Bridge)");
-		default:
-			return _("Unknown");
-	}
+function renderOriginLabel(origin: LanOrigin): string {
+	return LAN_ORIGIN_LABELS[origin];
 }
 
 function mqttBridgeDeviceCard(bridge?: DeviceMqttBridgeStatus | null): HTMLElement | null {
