@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2027-01-02 00:50+0800\n"
+"POT-Creation-Date: 2027-01-02 18:48+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -113,32 +113,14 @@ msgstr "%s 设备 · %s"
 msgid "%s installed to %s"
 msgstr "%s 已安装到 %s"
 
-msgid "%s is bound to %s. Click to move here as untagged."
-msgstr "%s 已绑定到 %s。点击此处作为无标签移动。"
-
 msgid "%s nets · %s SSIDs · %s groups"
 msgstr "%s 网络 · %s SSID · %s 组"
 
 msgid "%s or *"
 msgstr "%s 或 *"
 
-msgid "%s tagged on this network. Click to unbind."
-msgstr "%s 已标记到此网络。点击以解绑。"
-
-msgid "%s untagged on this network. Click for tagged, again to unbind."
-msgstr "%s 无标签到此网络。点击以标记，再次点击以解绑。"
-
-msgid "%s untagged on this network. Click to unbind."
-msgstr "%s 无标签到此网络。点击以解绑。"
-
 msgid "%s: file exceeds 48 KiB limit."
 msgstr "%s：文件超过 48 KiB 限制。"
-
-msgid "+ Bind SSID…"
-msgstr "+ 绑定 SSID…"
-
-msgid "+ New SSID"
-msgstr "+ 新建 SSID"
 
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
@@ -199,6 +181,9 @@ msgstr "关于 FTTR"
 
 msgid "accepted"
 msgstr "已接受"
+
+msgid "Accepted (pending apply)"
+msgstr "已接受（等待应用）"
 
 msgid "Accepted (unverified)"
 msgstr "已接受（未验证）"
@@ -540,6 +525,9 @@ msgid ""
 "synchronization."
 msgstr "请先应用主网关管理网络，再发起 ACS 业务同步。"
 
+msgid "Applying"
+msgstr "应用中"
+
 msgid ""
 "Applying FPGA firmware may interrupt optical transmission and ONU service. "
 "Continue only during an approved maintenance window."
@@ -699,6 +687,9 @@ msgstr "二进制成员，无可用文本。"
 msgid "Bind existing SSID"
 msgstr "绑定现有 SSID"
 
+msgid "Bind SSID…"
+msgstr "绑定 SSID…"
+
 msgid "Bind to network"
 msgstr "绑定到网络"
 
@@ -740,6 +731,9 @@ msgstr "硬件绑定流数"
 
 msgid "Bound network"
 msgstr "绑定网络"
+
+msgid "Bound to %s"
+msgstr "已绑定到 %s"
 
 msgid "Bridge"
 msgstr "桥接"
@@ -990,6 +984,9 @@ msgstr "请检查平台服务日志，待转发路径恢复后重试。"
 msgid "Checking"
 msgstr "检查中"
 
+msgid "Checking execution"
+msgstr "检查执行"
+
 msgid "Chip discriminator"
 msgstr "芯片标识码"
 
@@ -998,6 +995,9 @@ msgstr "CIDR 主机位必须为 0（例如 10.20.30.0/24）。"
 
 msgid "CIDR prefix must be between 1 and 32."
 msgstr "CIDR 前缀长度必须在 1 至 32 之间。"
+
+msgid "Cleaning previous"
+msgstr "清理之前"
 
 msgid "Cleanup failed"
 msgstr "清理失败"
@@ -1019,8 +1019,8 @@ msgstr "清空输出"
 msgid "Click or drag file here"
 msgstr "点击或拖拽文件至此"
 
-msgid "Click to bind %s untagged to this network."
-msgstr "点击将 %s 无标签绑定到此网络。"
+msgid "Click to bind as Untagged (U)"
+msgstr "点击绑定为未标记（U）"
 
 msgid "Click to copy full SHA-256"
 msgstr "点击复制完整 SHA-256"
@@ -1028,8 +1028,17 @@ msgstr "点击复制完整 SHA-256"
 msgid "Click to expand details"
 msgstr "点击展开详情"
 
+msgid "Click to move here as Untagged (U)"
+msgstr "点击移动至此作为未标记（U）"
+
 msgid "Click to select or drag a %s file here"
 msgstr "点击选择或将 %s 文件拖放到此处"
+
+msgid "Click to switch to Tagged (T)"
+msgstr "点击切换为已标记（T）"
+
+msgid "Click to unbind"
+msgstr "点击取消绑定"
 
 msgid "Client"
 msgstr "客户端"
@@ -1169,6 +1178,9 @@ msgstr "配置源"
 
 msgid "Configuring"
 msgstr "配置中"
+
+msgid "Configuring listener"
+msgstr "配置监听器"
 
 msgid "Configuring management WAN"
 msgstr "配置管理 WAN"
@@ -1399,6 +1411,9 @@ msgstr "创建模板以配置其 VLAN 网络、LAN 端口和 Wi-Fi SSID。"
 msgid "Create template"
 msgstr "创建模板"
 
+msgid "Created"
+msgstr "已创建"
+
 msgid "Current"
 msgstr "当前"
 
@@ -1488,6 +1503,14 @@ msgstr "删除条目"
 
 msgid "Delete group"
 msgstr "删除组"
+
+msgid ""
+"Delete network %s and unbind its %s ports and %s SSIDs? Bound SSIDs move "
+"back to the default network."
+msgstr "删除网络 %s 并取消绑定其 %s 端口和 %s SSID？已绑定的 SSID 将移回默认网络。"
+
+msgid "Delete network?"
+msgstr "删除网络？"
 
 msgid ""
 "Delete template %s together with its %s SSIDs and %s networks? This only "
@@ -1712,6 +1735,18 @@ msgstr "拖放证书"
 
 msgid "Drag mode"
 msgstr "拖动模式"
+
+msgid "Drag to another network or default Wi-Fi"
+msgstr "拖拽到另一个网络或默认 Wi-Fi"
+
+msgid "Drag to bind to a VLAN network"
+msgstr "拖拽以绑定到 VLAN 网络"
+
+msgid "Drag to configure in a group"
+msgstr "拖拽以在组中配置"
+
+msgid "Drag to move to a group"
+msgstr "拖拽以移动到组"
 
 msgid ""
 "Drag to pan · Wheel or pinch to zoom · Click to inspect · Double-click node "
@@ -3214,6 +3249,9 @@ msgstr "新建网络"
 msgid "New password"
 msgstr "新密码"
 
+msgid "New SSID"
+msgstr "新 SSID"
+
 msgid "New template"
 msgstr "新建模板"
 
@@ -3985,6 +4023,9 @@ msgstr "固定 ONU ID"
 msgid "Plan"
 msgstr "计划"
 
+msgid "Planning"
+msgstr "规划"
+
 msgid "Platform"
 msgstr "平台"
 
@@ -4485,6 +4526,9 @@ msgstr ""
 
 msgid "Retry"
 msgstr "重试"
+
+msgid "Retry scheduled"
+msgstr "重试已安排"
 
 msgid "Retrying"
 msgstr "重试中"
@@ -5141,6 +5185,12 @@ msgstr "校准表 / 载荷字节数"
 msgid "tagged"
 msgstr "已标记"
 
+msgid "Tagged (T)"
+msgstr "标记 (T)"
+
+msgid "Tagged (trunk port)"
+msgstr "标记 (干道端口)"
+
 msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
 msgstr "仅 OpenWrt OMCI 设备支持 Tagged LAN 口。"
 
@@ -5630,6 +5680,12 @@ msgstr "不可用"
 msgid "Unbind %s"
 msgstr "取消绑定 %s"
 
+msgid "Unbound"
+msgstr "未绑定"
+
+msgid "Unbound (–)"
+msgstr "未绑定 (–)"
+
 msgid "Uncertain"
 msgstr "不确定"
 
@@ -5671,6 +5727,12 @@ msgstr "未注册"
 
 msgid "Unsupported"
 msgstr "不支持"
+
+msgid "Untagged (access port)"
+msgstr "未标记 (接入端口)"
+
+msgid "Untagged (U)"
+msgstr "未标记 (U)"
 
 msgid "Untagged LAN ports"
 msgstr "未标记的 LAN 端口"
@@ -5895,6 +5957,9 @@ msgstr "等待 ACS 监听器"
 
 msgid "Waiting broker"
 msgstr "等待 Broker"
+
+msgid "Waiting devices"
+msgstr "等待设备"
 
 msgid "Waiting evidence"
 msgstr "等待证据"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2027-01-02 00:45+0800\n"
+"POT-Creation-Date: 2027-01-02 18:48+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -113,31 +113,13 @@ msgstr ""
 msgid "%s installed to %s"
 msgstr ""
 
-msgid "%s is bound to %s. Click to move here as untagged."
-msgstr ""
-
 msgid "%s nets · %s SSIDs · %s groups"
 msgstr ""
 
 msgid "%s or *"
 msgstr ""
 
-msgid "%s tagged on this network. Click to unbind."
-msgstr ""
-
-msgid "%s untagged on this network. Click for tagged, again to unbind."
-msgstr ""
-
-msgid "%s untagged on this network. Click to unbind."
-msgstr ""
-
 msgid "%s: file exceeds 48 KiB limit."
-msgstr ""
-
-msgid "+ Bind SSID…"
-msgstr ""
-
-msgid "+ New SSID"
 msgstr ""
 
 msgid "1. Factory partition (first in Auto mode)"
@@ -198,6 +180,9 @@ msgid "About FTTR"
 msgstr ""
 
 msgid "accepted"
+msgstr ""
+
+msgid "Accepted (pending apply)"
 msgstr ""
 
 msgid "Accepted (unverified)"
@@ -534,6 +519,9 @@ msgid ""
 "synchronization."
 msgstr ""
 
+msgid "Applying"
+msgstr ""
+
 msgid ""
 "Applying FPGA firmware may interrupt optical transmission and ONU service. "
 "Continue only during an approved maintenance window."
@@ -693,6 +681,9 @@ msgstr ""
 msgid "Bind existing SSID"
 msgstr ""
 
+msgid "Bind SSID…"
+msgstr ""
+
 msgid "Bind to network"
 msgstr ""
 
@@ -733,6 +724,9 @@ msgid "Bound hardware flows"
 msgstr ""
 
 msgid "Bound network"
+msgstr ""
+
+msgid "Bound to %s"
 msgstr ""
 
 msgid "Bridge"
@@ -984,6 +978,9 @@ msgstr ""
 msgid "Checking"
 msgstr ""
 
+msgid "Checking execution"
+msgstr ""
+
 msgid "Chip discriminator"
 msgstr ""
 
@@ -991,6 +988,9 @@ msgid "CIDR host bits must be zero (e.g. 10.20.30.0/24)."
 msgstr ""
 
 msgid "CIDR prefix must be between 1 and 32."
+msgstr ""
+
+msgid "Cleaning previous"
 msgstr ""
 
 msgid "Cleanup failed"
@@ -1013,7 +1013,7 @@ msgstr ""
 msgid "Click or drag file here"
 msgstr ""
 
-msgid "Click to bind %s untagged to this network."
+msgid "Click to bind as Untagged (U)"
 msgstr ""
 
 msgid "Click to copy full SHA-256"
@@ -1022,7 +1022,16 @@ msgstr ""
 msgid "Click to expand details"
 msgstr ""
 
+msgid "Click to move here as Untagged (U)"
+msgstr ""
+
 msgid "Click to select or drag a %s file here"
+msgstr ""
+
+msgid "Click to switch to Tagged (T)"
+msgstr ""
+
+msgid "Click to unbind"
 msgstr ""
 
 msgid "Client"
@@ -1160,6 +1169,9 @@ msgid "Configured source"
 msgstr ""
 
 msgid "Configuring"
+msgstr ""
+
+msgid "Configuring listener"
 msgstr ""
 
 msgid "Configuring management WAN"
@@ -1389,6 +1401,9 @@ msgstr ""
 msgid "Create template"
 msgstr ""
 
+msgid "Created"
+msgstr ""
+
 msgid "Current"
 msgstr ""
 
@@ -1477,6 +1492,14 @@ msgid "Delete entry"
 msgstr ""
 
 msgid "Delete group"
+msgstr ""
+
+msgid ""
+"Delete network %s and unbind its %s ports and %s SSIDs? Bound SSIDs move "
+"back to the default network."
+msgstr ""
+
+msgid "Delete network?"
 msgstr ""
 
 msgid ""
@@ -1701,6 +1724,18 @@ msgid "Drag & drop certificates"
 msgstr ""
 
 msgid "Drag mode"
+msgstr ""
+
+msgid "Drag to another network or default Wi-Fi"
+msgstr ""
+
+msgid "Drag to bind to a VLAN network"
+msgstr ""
+
+msgid "Drag to configure in a group"
+msgstr ""
+
+msgid "Drag to move to a group"
 msgstr ""
 
 msgid ""
@@ -3191,6 +3226,9 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
+msgid "New SSID"
+msgstr ""
+
 msgid "New template"
 msgstr ""
 
@@ -3947,6 +3985,9 @@ msgstr ""
 msgid "Plan"
 msgstr ""
 
+msgid "Planning"
+msgstr ""
+
 msgid "Platform"
 msgstr ""
 
@@ -4440,6 +4481,9 @@ msgid ""
 msgstr ""
 
 msgid "Retry"
+msgstr ""
+
+msgid "Retry scheduled"
 msgstr ""
 
 msgid "Retrying"
@@ -5093,6 +5137,12 @@ msgstr ""
 msgid "tagged"
 msgstr ""
 
+msgid "Tagged (T)"
+msgstr ""
+
+msgid "Tagged (trunk port)"
+msgstr ""
+
 msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
 msgstr ""
 
@@ -5578,6 +5628,12 @@ msgstr ""
 msgid "Unbind %s"
 msgstr ""
 
+msgid "Unbound"
+msgstr ""
+
+msgid "Unbound (–)"
+msgstr ""
+
 msgid "Uncertain"
 msgstr ""
 
@@ -5618,6 +5674,12 @@ msgid "Unregistered"
 msgstr ""
 
 msgid "Unsupported"
+msgstr ""
+
+msgid "Untagged (access port)"
+msgstr ""
+
+msgid "Untagged (U)"
 msgstr ""
 
 msgid "Untagged LAN ports"
@@ -5842,6 +5904,9 @@ msgid "Waiting ACS listener"
 msgstr ""
 
 msgid "Waiting broker"
+msgstr ""
+
+msgid "Waiting devices"
 msgstr ""
 
 msgid "Waiting evidence"

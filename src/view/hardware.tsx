@@ -6,6 +6,7 @@ import type {
 	TemperatureCompensationStatus,
 } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
+import { RegistrationBadge } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { createFecMonitor } from "./components/fec-monitor";
@@ -31,29 +32,6 @@ import hardwareCss from "./hardware.scss?inline";
 import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
-
-function renderStateBadge(stateVal?: string): HTMLElement {
-	if (!stateVal) return <span class="fttr-badge fttr-badge-neutral">—</span>;
-	if (stateVal === "o5_operation" || stateVal === "online" || stateVal === "ready" || stateVal === "connected") {
-		return (
-			<span class="fttr-badge fttr-badge-success" title={stateVal}>
-				{stateVal === "o5_operation" ? _("Connected") : _("Ready")}
-			</span>
-		);
-	}
-	if (stateVal.includes("O4") || stateVal.includes("ranging") || stateVal.includes("sync")) {
-		return (
-			<span class="fttr-badge fttr-badge-warning" title={stateVal}>
-				{stateVal}
-			</span>
-		);
-	}
-	return (
-		<span class="fttr-badge fttr-badge-neutral" title={stateVal}>
-			{stateVal}
-		</span>
-	);
-}
 
 function formatTempCompReason(reason: string): string {
 	switch (reason) {
@@ -390,7 +368,11 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 								<div class="fttr-card-meta-tags">
 									<span class="fttr-badge fttr-badge-neutral">{onu.vendor}</span>
 									<code>{onu.serial_number}</code>
-									{renderStateBadge(onu.state)}
+									<RegistrationBadge
+										state={onu.state}
+										phase={onu.business_status?.phase}
+										loss={onu.optical_loss_pending}
+									/>
 									{freshnessBadge}
 								</div>
 							</div>

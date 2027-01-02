@@ -11,7 +11,22 @@ import type {
 } from "../../api/generated/types";
 import type { AcsBootstrap, DeviceProvisioning, DeviceSync, Lifecycle, SyncItem } from "../contracts/provisioning";
 import tokensCss from "../styles/tokens.scss?inline";
-import { CwmpBadge, findCwmpChannel, getComplianceBadgeSpec, ProvisioningBadge, WifiDomainBadge } from "./badge";
+import {
+	BOOTSTRAP_STATE_SPECS,
+	CwmpBadge,
+	enumBadge,
+	findCwmpChannel,
+	getComplianceBadgeSpec,
+	MQTT_CHANNEL_STATE_SPECS,
+	OMCI_CHANNEL_STATE_SPECS,
+	OPERATION_OUTCOME_SPECS,
+	ProvisioningBadge,
+	RECOVERY_STATE_SPECS,
+	SMART_LINK_CHANNEL_STATE_SPECS,
+	SYNC_ITEM_STATE_SPECS,
+	WifiDomainBadge,
+	WRITE_ADMISSION_SPECS,
+} from "./badge";
 import badgeCss from "./badge.scss?inline";
 import { formatDate as date, text } from "./formatters";
 import { fttrUrl } from "./navigation";
@@ -305,20 +320,24 @@ function renderSyncOverviewCard(op: DeviceProvisioning): HTMLElement {
 								<Metric label={_("Last operation")}>
 									#{last.operation_id} ({OPERATION_LABELS[last.kind]})
 								</Metric>
-								<Metric label={_("Outcome")}>{renderStateBadge(last.outcome)}</Metric>
+								<Metric label={_("Outcome")}>{enumBadge(OPERATION_OUTCOME_SPECS, last.outcome)}</Metric>
 								<Metric label={_("Completed")}>{date(last.completed_at)}</Metric>
 								{last.error_stage ? (
 									<Metric label={_("Failed stage")}>{last.error_stage}</Metric>
 								) : null}
 							</>
 						) : null}
-						<Metric label={_("Automatic writes")}>{renderStateBadge(op.readiness.write_admission)}</Metric>
+						<Metric label={_("Automatic writes")}>
+							{enumBadge(WRITE_ADMISSION_SPECS, op.readiness.write_admission)}
+						</Metric>
 						{op.readiness.blockers.length ? (
 							<Metric label={_("Readiness blockers")}>
 								{op.readiness.blockers.map((blocker) => text(blocker.code)).join(", ")}
 							</Metric>
 						) : null}
-						{recovery ? <Metric label={_("Recovery")}>{renderStateBadge(recovery.state)}</Metric> : null}
+						{recovery ? (
+							<Metric label={_("Recovery")}>{enumBadge(RECOVERY_STATE_SPECS, recovery.state)}</Metric>
+						) : null}
 						{recovery?.manual_action ? (
 							<Metric label={_("Manual action")}>{recovery.manual_action}</Metric>
 						) : null}
@@ -398,7 +417,7 @@ function itemTable(items: ItemRow[]): HTMLElement {
 										{formatItemType(item.service_type ?? "", item.kind)}
 									</span>
 								</td>
-								<td>{renderStateBadge(item.state)}</td>
+								<td>{enumBadge(SYNC_ITEM_STATE_SPECS, item.state)}</td>
 								<td>{renderFreshness(item.current_revision, item.management_fresh)}</td>
 								<td>
 									<div>{date(item.updated_at)}</div>
@@ -561,7 +580,7 @@ function smartlinkDeviceCard(
 			<div class="fttr-card-header">
 				<h4 class="fttr-card-title">{_("SmartLink transport")}</h4>
 				<div class="fttr-card-badges">
-					{renderStateBadge(sl.state)}
+					{enumBadge(SMART_LINK_CHANNEL_STATE_SPECS, sl.state)}
 					<span class={`fttr-badge ${opticalOnline ? "fttr-badge-success" : "fttr-badge-warning"}`}>
 						{opticalOnline ? _("Optical O5") : _("Optical offline")}
 					</span>
@@ -604,7 +623,7 @@ function bootstrapCard(
 			<div class="fttr-card">
 				<div class="fttr-card-header">
 					<h4 class="fttr-card-title">{_("ACS bootstrap")}</h4>
-					<div class="fttr-card-badges">{renderStateBadge(bootstrap.state)}</div>
+					<div class="fttr-card-badges">{enumBadge(BOOTSTRAP_STATE_SPECS, bootstrap.state)}</div>
 				</div>
 				<div class="fttr-card-body">
 					<p style="margin:0">{bootstrap.reason}</p>
@@ -618,7 +637,7 @@ function bootstrapCard(
 				<div class="fttr-card-header">
 					<h4 class="fttr-card-title">{_("ACS bootstrap")}</h4>
 					<div class="fttr-card-badges">
-						{renderStateBadge(bootstrap.state)}
+						{enumBadge(BOOTSTRAP_STATE_SPECS, bootstrap.state)}
 						{bootstrap.inflight ? (
 							<span class="fttr-badge fttr-badge-info">{_("Command in progress")}</span>
 						) : null}
@@ -880,7 +899,7 @@ export function showSyncDetailModal(
 				<div class="fttr-status-pill-group">
 					<span class="fttr-status-pill">
 						<span class="fttr-pill-label">{_("Optical link")}:</span>
-						{renderStateBadge(link.optical_online ? "online" : "optical_offline")}
+						{enumBadge(OMCI_CHANNEL_STATE_SPECS, link.optical_online ? "online" : "optical_offline")}
 					</span>
 					<span class="fttr-status-pill">
 						<span class="fttr-pill-label">CWMP:</span>
@@ -888,12 +907,12 @@ export function showSyncDetailModal(
 					</span>
 					<span class="fttr-status-pill">
 						<span class="fttr-pill-label">MQTT:</span>
-						{renderStateBadge(mqtt?.state)}
+						{enumBadge(MQTT_CHANNEL_STATE_SPECS, mqtt?.state)}
 					</span>
 					{omci ? (
 						<span class="fttr-status-pill">
 							<span class="fttr-pill-label">OpenWrt OMCI:</span>
-							{renderStateBadge(omci.state)}
+							{enumBadge(OMCI_CHANNEL_STATE_SPECS, omci.state)}
 						</span>
 					) : null}
 				</div>

@@ -2,13 +2,24 @@
 
 import type {
 	ActiveOperation,
+	BootstrapPhase,
+	BootstrapUnavailablePhase,
 	ComplianceState,
 	DeviceProvisioning,
 	DeviceSyncSummary,
+	MqttChannelState,
+	NetworkPhase,
 	OmciAuthMode,
 	OmciAuthSource,
 	OmciAuthState,
+	OmciChannelState,
+	OperationOutcome,
+	RecoveryState,
+	RegistrationState,
+	SmartLinkChannelState,
+	SyncItemState,
 	TransportChannel,
+	WriteAdmission,
 } from "../../api/generated/types";
 import { type BusinessStatus, businessText, type SubGateway } from "../contracts/status";
 import { formatAge, text } from "./formatters";
@@ -64,10 +75,10 @@ export const REGISTRATION_STATE_LABELS = {
 	o5_operation: _("O5 (Operation)"),
 	o6_intermittent_lods: _("O6 Intermittent LODS"),
 	o7_emergency_stop: _("O7 Emergency Stop"),
-};
+} satisfies Record<RegistrationState, string>;
 
 export function getRegistrationBadgeSpec(
-	state?: string,
+	state?: RegistrationState | null,
 	phase?: BusinessStatus["phase"],
 	loss?: SubGateway["optical_loss_pending"],
 ): {
@@ -95,16 +106,15 @@ export function getRegistrationBadgeSpec(
 			title: state,
 		};
 	}
-	const label = Object.entries(REGISTRATION_STATE_LABELS).find(([key]) => key === state)?.[1] ?? text(state);
 	return {
 		tone: "warning",
-		label,
+		label: REGISTRATION_STATE_LABELS[state],
 		title: state,
 	};
 }
 
 export function RegistrationBadge(props: {
-	state?: string;
+	state?: RegistrationState | null;
 	phase?: BusinessStatus["phase"];
 	loss?: SubGateway["optical_loss_pending"];
 }): HTMLElement {
@@ -343,6 +353,124 @@ export function WifiDomainBadge(props: { sync?: DeviceSyncSummary | DeviceProvis
 		</Badge>
 	);
 }
+
+export interface BadgeSpec {
+	tone: BadgeTone;
+	label: string;
+	title?: string;
+}
+
+export function enumBadge<T extends string>(
+	specs: Record<T, BadgeSpec>,
+	value?: T | null,
+	customTitle?: string,
+): HTMLElement {
+	if (!value) return <Badge tone="neutral">—</Badge>;
+	const spec = specs[value];
+	return (
+		<Badge tone={spec.tone} title={customTitle ?? value}>
+			{spec.label}
+		</Badge>
+	);
+}
+
+// ---------------------------------------------------------------------------
+// Exhaustive SDK-typed state badge specs
+// ---------------------------------------------------------------------------
+
+export const OPERATION_OUTCOME_SPECS = {
+	verified: { label: _("Verified"), tone: "success" },
+	drifted: { label: _("Drifted"), tone: "warning" },
+	unverified: { label: _("Unverified"), tone: "warning" },
+	blocked: { label: _("Blocked"), tone: "danger" },
+	interrupted: { label: _("Interrupted"), tone: "danger" },
+	uncertain: { label: _("Uncertain"), tone: "danger" },
+} satisfies Record<OperationOutcome, BadgeSpec>;
+
+export const WRITE_ADMISSION_SPECS = {
+	approved: { label: _("Approved"), tone: "success" },
+	explicit_apply_required: { label: _("Explicit apply required"), tone: "warning" },
+	management_disabled: { label: _("Management disabled"), tone: "neutral" },
+} satisfies Record<WriteAdmission, BadgeSpec>;
+
+export const RECOVERY_STATE_SPECS = {
+	none: { label: _("None"), tone: "neutral" },
+	checking_execution: { label: _("Checking execution"), tone: "info" },
+	waiting_transport: { label: _("Waiting transport"), tone: "warning" },
+	retry_scheduled: { label: _("Retry scheduled"), tone: "warning" },
+	manual_required: { label: _("Manual setup required"), tone: "warning" },
+} satisfies Record<RecoveryState, BadgeSpec>;
+
+export const NETWORK_PHASE_SPECS = {
+	discovering: { label: _("Discovering"), tone: "info" },
+	comparing: { label: _("Comparing"), tone: "info" },
+	planning: { label: _("Planning"), tone: "info" },
+	applying: { label: _("Applying"), tone: "info" },
+	verifying: { label: _("Verifying settings"), tone: "info" },
+	configuring_listener: { label: _("Configuring listener"), tone: "info" },
+	cleaning_previous: { label: _("Cleaning previous"), tone: "info" },
+	waiting_devices: { label: _("Waiting devices"), tone: "warning" },
+	ready: { label: _("Ready"), tone: "success" },
+	awaiting_apply: { label: _("Awaiting Apply"), tone: "warning" },
+	verified: { label: _("Verified"), tone: "success" },
+	blocked: { label: _("Blocked"), tone: "danger" },
+	retry_wait: { label: _("Waiting to retry"), tone: "warning" },
+} satisfies Record<NetworkPhase, BadgeSpec>;
+
+export const MQTT_CHANNEL_STATE_SPECS = {
+	online: { label: _("Online"), tone: "success" },
+	waiting_transport: { label: _("Waiting transport"), tone: "warning" },
+	optical_offline: { label: _("Optical offline"), tone: "warning" },
+} satisfies Record<MqttChannelState, BadgeSpec>;
+
+export const SMART_LINK_CHANNEL_STATE_SPECS = {
+	online: { label: _("Online"), tone: "success" },
+	waiting_transport: { label: _("Waiting transport"), tone: "warning" },
+	optical_offline: { label: _("Optical offline"), tone: "warning" },
+	ambiguous_or_unavailable: { label: _("Ambiguous or unavailable"), tone: "warning" },
+} satisfies Record<SmartLinkChannelState, BadgeSpec>;
+
+export const OMCI_CHANNEL_STATE_SPECS = {
+	online: { label: _("Online"), tone: "success" },
+	optical_offline: { label: _("Optical offline"), tone: "warning" },
+} satisfies Record<OmciChannelState, BadgeSpec>;
+
+export const SYNC_ITEM_STATE_SPECS = {
+	not_started: { label: _("Not Started"), tone: "neutral" },
+	pending: { label: _("Pending"), tone: "warning" },
+	verified: { label: _("Verified"), tone: "success" },
+	drift: { label: _("Drifted"), tone: "warning" },
+	reconcile_required: { label: _("Reconcile Required"), tone: "warning" },
+	accepted_pending_apply: { label: _("Accepted (pending apply)"), tone: "info" },
+	accepted_unverified: { label: _("Accepted (unverified)"), tone: "warning" },
+	created: { label: _("Created"), tone: "info" },
+	deleted: { label: _("Deleted"), tone: "neutral" },
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	blocked: { label: _("Blocked"), tone: "danger" },
+	failed: { label: _("Failed"), tone: "danger" },
+	unknown: { label: _("Unknown"), tone: "neutral" },
+} satisfies Record<SyncItemState, BadgeSpec>;
+
+export const BOOTSTRAP_STATE_SPECS = {
+	waiting_transport: { label: _("Waiting transport"), tone: "warning" },
+	waiting_identity: { label: _("Waiting identity"), tone: "warning" },
+	reading: { label: _("Reading settings"), tone: "info" },
+	configuring: { label: _("Configuring settings"), tone: "info" },
+	verifying: { label: _("Verifying settings"), tone: "info" },
+	waiting_inform: { label: _("Waiting Inform"), tone: "warning" },
+	ready: { label: _("Ready"), tone: "success" },
+	retry_wait: { label: _("Waiting to retry"), tone: "warning" },
+	manual_required: { label: _("Manual setup required"), tone: "warning" },
+	not_configured: { label: _("Not configured"), tone: "warning" },
+	waiting_acs: { label: _("Waiting ACS listener"), tone: "warning" },
+	awaiting_apply: { label: _("Awaiting Apply"), tone: "warning" },
+	discovering_management_wan: { label: _("Discovering management WAN"), tone: "info" },
+	configuring_management_wan: { label: _("Configuring management WAN"), tone: "info" },
+	verifying_management_wan: { label: _("Verifying management WAN"), tone: "info" },
+	not_required: { label: _("Not required"), tone: "neutral" },
+	pending: { label: _("Pending"), tone: "warning" },
+	unavailable: { label: _("Unavailable"), tone: "neutral" },
+} satisfies Record<BootstrapPhase | BootstrapUnavailablePhase, BadgeSpec>;
 
 // ---------------------------------------------------------------------------
 // ONU Authentication

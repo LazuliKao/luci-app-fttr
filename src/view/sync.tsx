@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { CwmpBadge, findCwmpChannel, ProvisioningBadge, WifiDomainBadge } from "./components/badge";
+import {
+	CwmpBadge,
+	enumBadge,
+	findCwmpChannel,
+	MQTT_CHANNEL_STATE_SPECS,
+	NETWORK_PHASE_SPECS,
+	ProvisioningBadge,
+	WifiDomainBadge,
+} from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
@@ -24,15 +32,6 @@ function renderOriginLabel(origin?: string): string {
 			return _("Upstream DHCP (Bridge)");
 		default:
 			return _("Unknown");
-	}
-}
-
-function renderStateLabel(state?: string): string {
-	switch (state) {
-		case "comparing":
-			return _("Comparing");
-		default:
-			return text(state);
 	}
 }
 
@@ -483,7 +482,7 @@ function renderGlobalServicesGrid(status: SyncStatus): HTMLElement {
 				<div class="fttr-service-tile">
 					<div class="fttr-service-header">
 						<h4>{_("TR069 Management")}</h4>
-						{renderStateBadge(host.state)}
+						{enumBadge(NETWORK_PHASE_SPECS, host.state)}
 					</div>
 					<div class="fttr-service-meta">
 						<div>
@@ -587,7 +586,7 @@ function OverviewDevicesTable(
 											{mqtt ? (
 												<span>
 													<span class="fttr-pill-label">MQTT:</span>
-													{renderStateBadge(mqtt.state)}
+													{enumBadge(MQTT_CHANNEL_STATE_SPECS, mqtt.state)}
 												</span>
 											) : null}
 											{!cwmp && !mqtt ? <span>—</span> : null}
@@ -1060,11 +1059,7 @@ export const main = L.view.extend({
 					<div class="fttr-section-header">
 						<h3>{_("Isolated TR069 management network")}</h3>
 						<div class="fttr-section-header-badges">
-							{host?.state && host.state !== "comparing" ? (
-								renderStateBadge(host.state)
-							) : host?.state === "comparing" ? (
-								<span class="fttr-badge fttr-badge-neutral">{renderStateLabel(host.state)}</span>
-							) : null}
+							{host?.state ? enumBadge(NETWORK_PHASE_SPECS, host.state) : null}
 							{host?.desired_version || host?.applied_version ? (
 								isSync ? (
 									<span class="fttr-badge fttr-badge-success">{_("Synchronized")}</span>
