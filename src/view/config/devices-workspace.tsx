@@ -8,6 +8,16 @@ import { type ConfigData, configData } from "./draft";
 import { type ConfigRow, type ConfigSnapshot, label, snapshot } from "./model";
 import { nextSectionId, removeGroup } from "./operations";
 import { type ConfigIssue, validateConfig } from "./validation";
+import {
+	adapterCounts,
+	issuesFor,
+	nextNamedItem,
+	openConfigTab,
+	replaceHostContent,
+	safeNotifyError,
+	syncSidebarItemName,
+	updatePopoverPlacement,
+} from "./workspace";
 
 export interface ConnectedDeviceSummary {
 	serial_number: string;
@@ -24,6 +34,7 @@ export interface DevicesWorkspaceOptions {
 	platform: PlatformInfoReply;
 	pinning?: FttrStatus["onu_pinning"];
 	supportsPinning: boolean;
+	onAddDevice: (groupId: string) => void;
 	onConfigureDiscovered: (serial: string, groupId: string) => void;
 }
 
@@ -36,29 +47,6 @@ export interface DevicesWorkspaceHandle {
 const VIEW_ALL = "__all__";
 const VIEW_UNASSIGNED = "__unassigned__";
 
-type AddableGrid = LuCI.form.GridSection & {
-	handleAdd(event: Event | null, name?: string): Promise<void>;
-};
-
-function openTemplatesTab(anchor: HTMLElement): void {
-	const mapEl = anchor.closest(".cbi-map") ?? document;
-	const tab = mapEl.querySelector<HTMLElement>('.cbi-tabmenu li[data-tab="templates"]');
-	const link = tab?.querySelector<HTMLElement>("a") ?? tab;
-	link?.click();
-}
-
-function nextGroupName(data: ConfigSnapshot): string {
-	const names = new Set(data.group.map((row) => String(row.name || "")));
-	if (!names.has(_("New group"))) return _("New group");
-	let index = 2;
-	while (names.has(`${_("New group")} ${index}`)) index++;
-	return `${_("New group")} ${index}`;
-}
-
-function issuesFor(issues: ConfigIssue[], kind: ConfigIssue["kind"], id: string): ConfigIssue[] {
-	return issues.filter((issue) => issue.kind === kind && issue.sectionId === id);
-}
-
 function groupHasIssues(data: ConfigSnapshot, issues: ConfigIssue[], groupId: string): boolean {
 	const deviceIds = new Set(data.device.filter((row) => row.group === groupId).map((row) => row[".name"]));
 	return issues.some(
@@ -68,39 +56,9 @@ function groupHasIssues(data: ConfigSnapshot, issues: ConfigIssue[], groupId: st
 	);
 }
 
-function adapterCounts(devices: ConfigRow[]): Array<[string, number]> {
-	const counts = new Map<string, number>();
-	for (const device of devices) {
-		const adapter = String(device.provisioning_adapter || "").trim() || "none";
-		counts.set(adapter, (counts.get(adapter) ?? 0) + 1);
-	}
-	return [...counts.entries()].sort(([left], [right]) => left.localeCompare(right));
-}
-
 function isUnassigned(row: ConfigRow, groupIds: Set<string>): boolean {
 	const groupId = String(row.group || "");
 	return !groupId || !groupIds.has(groupId);
-}
-
-function safeNotifyError(error: unknown): void {
-	L.ui.addNotification(null, <p>{String(error instanceof Error ? error.message : error)}</p>, "error");
-}
-
-function updatePopoverPlacement(event: Event): void {
-	const anchor = event.currentTarget as HTMLElement | null;
-	if (!anchor || typeof anchor.getBoundingClientRect !== "function" || typeof anchor.querySelector !== "function")
-		return;
-	const popover = anchor.querySelector<HTMLElement>(".fttr-dev-popover");
-	if (!popover) return;
-	const rect = anchor.getBoundingClientRect();
-	const needed = (popover.offsetHeight || 260) + 16;
-	const stickyBar = typeof document !== "undefined" ? document.querySelector<HTMLElement>(".cbi-page-actions") : null;
-	const bottomLimit = stickyBar
-		? Math.min(window.innerHeight, stickyBar.getBoundingClientRect().top)
-		: window.innerHeight;
-	const spaceBelow = bottomLimit - rect.bottom;
-	const spaceAbove = rect.top;
-	anchor.classList.toggle("is-above", spaceBelow < needed && spaceAbove > spaceBelow);
 }
 
 /**
@@ -110,24 +68,15 @@ function updatePopoverPlacement(event: Event): void {
  * full-form save.
  */
 export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): DevicesWorkspaceHandle {
-	const { section, deviceGrid, connected, platform, pinning, supportsPinning, onConfigureDiscovered } = options;
+	const { section, deviceGrid, connected, platform, pinning, supportsPinning, onAddDevice, onConfigureDiscovered } =
+		options;
 	const data: ConfigData = configData(section.map);
 	const bySerial = new Map(connected.map((device) => [device.serial_number.toUpperCase(), device]));
 	const host = (<div class="fttr-tpl-host" />) as HTMLElement;
 	let selected = "";
 
 	const refresh = (focusNameInput = false): void => {
-		const content = buildWorkspace();
-		if (typeof host.replaceChildren === "function") {
-			host.replaceChildren(content);
-		} else {
-			(host as unknown as { children: unknown[] }).children = [content];
-		}
-		if (focusNameInput && typeof host.querySelector === "function") {
-			const input = host.querySelector<HTMLInputElement>(".fttr-tpl-name-input");
-			input?.focus();
-			input?.select();
-		}
+		replaceHostContent(host, buildWorkspace(), focusNameInput);
 	};
 
 	const createGroup = (): void => {
@@ -135,7 +84,7 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 		const snap = snapshot(data);
 		const id = nextSectionId("group", data);
 		data.add("fttr", "group", id);
-		data.set("fttr", id, "name", nextGroupName(snap));
+		data.set("fttr", id, "name", nextNamedItem(snap.group, _("New group")));
 		const firstTemplate = snap.template[0]?.[".name"];
 		if (firstTemplate) data.set("fttr", id, "template", firstTemplate);
 		selected = id;
@@ -296,8 +245,8 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 				</div>
 			</div>
 		) as HTMLElement;
-		popoverAnchor.addEventListener?.("mouseenter", updatePopoverPlacement);
-		popoverAnchor.addEventListener?.("focusin", updatePopoverPlacement);
+		popoverAnchor.addEventListener?.("mouseenter", (event) => updatePopoverPlacement(event, ".fttr-dev-popover"));
+		popoverAnchor.addEventListener?.("focusin", (event) => updatePopoverPlacement(event, ".fttr-dev-popover"));
 
 		return (
 			<div class={`fttr-dev-card${devIssues.length ? " has-issue" : ""}`} data-device-sn={canonical}>
@@ -510,10 +459,7 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 									if (value) data.set("fttr", groupId, "name", value);
 									else data.unset("fttr", groupId, "name");
 									input.classList.toggle("is-invalid", !value.trim());
-									const item = host.querySelector<HTMLElement>(
-										`.fttr-tpl-item[data-group-id="${CSS.escape(groupId)}"] .fttr-tpl-item-name`,
-									);
-									if (item) item.textContent = value || groupId;
+									syncSidebarItemName(host, "data-group-id", groupId, value, groupId);
 								}}
 							/>
 						</div>
@@ -563,7 +509,7 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 						<button
 							type="button"
 							class="fttr-tpl-link"
-							onclick={(event: Event) => openTemplatesTab(event.currentTarget as HTMLElement)}
+							onclick={(event: Event) => openConfigTab(event.currentTarget as HTMLElement, "templates")}
 						>
 							{_("Manage in Templates")}
 						</button>
@@ -611,7 +557,7 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 						type="button"
 						class="cbi-button cbi-button-add fttr-tpl-btn-sm"
 						disabled={readonly}
-						onclick={() => (deviceGrid as AddableGrid).handleAdd(null)}
+						onclick={() => onAddDevice(currentTargetGroup(snap))}
 					>
 						{_("Add device")}
 					</button>

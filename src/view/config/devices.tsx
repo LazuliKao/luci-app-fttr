@@ -21,7 +21,8 @@ import {
 	tabfield,
 	tabreference,
 } from "./form";
-import { nextSectionId, removeGroup } from "./operations";
+import { addGridItem, observeGridModal } from "./modal";
+import { removeGroup } from "./operations";
 
 interface ConnectedDevice {
 	serial_number: string;
@@ -149,11 +150,6 @@ function requestMacChoices(
 	return choices;
 }
 
-type ModalGrid = LuCI.form.GridSection & {
-	handleModalSave(event: Event | null): Promise<void>;
-	handleModalCancel(event: Event | null): Promise<void>;
-};
-
 export function addDevices(
 	section: LuCI.form.AbstractSection,
 	connected: ConnectedDevice[],
@@ -200,384 +196,415 @@ export function addDevices(
 		);
 		field(s, L.form.Value, "name", _("Name")).modalonly = true;
 		reference(s, "template", _("Template"), "template").modalonly = true;
-	}) as ModalGrid;
+	});
 	guardRemoval(groups, (id) => removeGroup(id, data));
+	let pendingCreate: { serial?: string; groupId?: string } | null = null;
 	const supportsPinning = Boolean(pinning) || (pinning === undefined && platform.operations.onu_pinning);
-	const devicesGrid = grid(section, "devices", "_devices", "device", _("Devices"), (s) => {
-		preview(s, "_device", _("Device"), (id) => {
-			const serial = String(data.get("fttr", id, "optical_sn") || "");
-			return serial ? label(serial) : _("New device");
-		});
-		preview(s, "_assignment", _("Group / template"), (id) =>
-			assignment(String(data.get("fttr", id, "group") || "")),
-		);
-		if (supportsPinning) {
-			preview(s, "_active_pin", _("Active allocation"), (id) => {
-				const sn = String(data.get("fttr", id, "optical_sn") || "");
-				const active = pinning?.active[sn.toUpperCase()];
-				const actual = connected.find(
-					(device) => device.serial_number.toUpperCase() === sn.toUpperCase(),
-				)?.onu_id;
-				const desired = data.get("fttr", id, "onu_id");
-				const pending = (desired == null || desired === "" ? undefined : Number(desired)) !== active;
-				return [
-					actual != null ? platformOnuLabel(platform, actual) : _("Not registered"),
-					active != null
-						? `${_("Reserved")}: ${platformOnuLabel(platform, active)}`
-						: _("Automatic allocation"),
-					pending ? _("Pending restart") : "",
-				]
-					.filter(Boolean)
-					.join(" · ");
+	const devicesGrid = grid(
+		section,
+		"devices",
+		"_devices",
+		"device",
+		_("Devices"),
+		(s) => {
+			preview(s, "_device", _("Device"), (id) => {
+				const serial = String(data.get("fttr", id, "optical_sn") || "");
+				return serial ? label(serial) : _("New device");
 			});
-		}
-
-		s.tab("general", _("General Settings"));
-		s.tab("cwmp", _("CWMP Settings"));
-		s.tab("advanced", _("Advanced Settings"));
-		s.tab("auth", _("ONU authentication"));
-		authFields(s, true);
-
-		const serial = tabfield(s, "general", L.form.ListValue, "optical_sn", _("Connected device"));
-		serial.modalonly = true;
-		serial.rmempty = false;
-		serial.description = _(
-			"Lists supported devices registered on the optical link, including devices that have not sent an ACS Inform. Devices already configured are omitted when adding a new device.",
-		);
-		const render = serial.renderWidget;
-		serial.renderWidget = function (id, index, configured) {
-			this.keylist = [];
-			this.vallist = [];
-			const current = String(data.get("fttr", id, "optical_sn") || "");
-			const used = new Set(
-				data
-					.sections("fttr", "device")
-					.filter((item) => item[".name"] !== id)
-					.map((item) => String(item.optical_sn ?? "").toUpperCase()),
+			preview(s, "_assignment", _("Group / template"), (id) =>
+				assignment(String(data.get("fttr", id, "group") || "")),
 			);
-			for (const device of connected)
-				if (
-					device.state === "o5_operation" &&
-					!used.has(device.serial_number.toUpperCase()) &&
-					device.serial_number.toUpperCase() !== current.toUpperCase()
-				)
-					this.value(device.serial_number, label(device.serial_number));
-			if (current && !this.keylist.includes(current)) this.value(current, label(current));
-			const selected = configured || current || this.keylist[0] || "";
-			return render.call(this, id, index, selected);
-		};
-		serial.onchange = function (_event, id, value): void {
-			const widget = this.section.getOption("connection_request_mac")?.getUIElement(id);
-			if (!(widget instanceof L.ui.Dropdown)) return;
-			const choices = requestMacChoices(String(value ?? this.formvalue(id) ?? ""), "", hostHints, macHintsBySn);
-			widget.clearChoices(true);
-			widget.addChoices(
-				choices.map(([key]) => key),
-				Object.fromEntries(choices),
+			if (supportsPinning) {
+				preview(s, "_active_pin", _("Active allocation"), (id) => {
+					const sn = String(data.get("fttr", id, "optical_sn") || "");
+					const active = pinning?.active[sn.toUpperCase()];
+					const actual = connected.find(
+						(device) => device.serial_number.toUpperCase() === sn.toUpperCase(),
+					)?.onu_id;
+					const desired = data.get("fttr", id, "onu_id");
+					const pending = (desired == null || desired === "" ? undefined : Number(desired)) !== active;
+					return [
+						actual != null ? platformOnuLabel(platform, actual) : _("Not registered"),
+						active != null
+							? `${_("Reserved")}: ${platformOnuLabel(platform, active)}`
+							: _("Automatic allocation"),
+						pending ? _("Pending restart") : "",
+					]
+						.filter(Boolean)
+						.join(" · ");
+				});
+			}
+
+			s.tab("general", _("General Settings"));
+			s.tab("cwmp", _("CWMP Settings"));
+			s.tab("advanced", _("Advanced Settings"));
+			s.tab("auth", _("ONU authentication"));
+			authFields(s, true);
+
+			const serial = tabfield(s, "general", L.form.ListValue, "optical_sn", _("Connected device"));
+			serial.modalonly = true;
+			serial.rmempty = false;
+			serial.description = _(
+				"Lists supported devices registered on the optical link, including devices that have not sent an ACS Inform. Devices already configured are omitted when adding a new device.",
 			);
-		};
-		const omciAdapter = tabchoice(s, "general", "omci_adapter", _("OMCI adapter"), omciChoices);
-		const bootstrapAdapter = tabchoice(s, "general", "bootstrap_adapter", _("ACS bootstrap"), bootstrapChoices);
-		const provisioningAdapter = tabchoice(
-			s,
-			"general",
-			"provisioning_adapter",
-			_("Business provisioning"),
-			provisioningChoices,
-		);
-		for (const option of [omciAdapter, bootstrapAdapter, provisioningAdapter]) {
-			option.modalonly = true;
-			option.rmempty = false;
-			option.retain = true;
-		}
-		const preferredAdapter = uciDefaults.device.omci_adapter;
-		omciAdapter.default = supportedAdapters.omci.has(preferredAdapter) ? preferredAdapter : "generic";
-		bootstrapAdapter.default = uciDefaults.device.bootstrap_adapter;
-		provisioningAdapter.default = uciDefaults.device.provisioning_adapter;
-		omciAdapter.description = _("Select the OMCI profile used to read and configure this device.");
-		bootstrapAdapter.description = _(
-			"Select how ACS settings are established. Bootstrap runs independently, including when business provisioning is disabled or uses MQTT.",
-		);
-		provisioningAdapter.description = _(
-			"Select the transport and contract for business configuration. None disables business delivery only. ACS uses current CWMP reachability; bootstrap status is shown separately. Candidate contracts require discovery and verified write support.",
-		);
-		const openwrtOmciManaged = tabfield(
-			s,
-			"general",
-			L.form.Flag,
-			"openwrt_omci_managed",
-			_("Allow OpenWrt OMCI writes"),
-		);
-		openwrtOmciManaged.modalonly = true;
-		omitRuntimeDefault(openwrtOmciManaged, uciDefaults.device.openwrt_omci_managed);
-		openwrtOmciManaged.rmempty = false;
-		openwrtOmciManaged.retain = true;
-		openwrtOmciManaged.depends("provisioning_adapter", "openwrt-omci");
-		openwrtOmciManaged.description = _(
-			"Enable staged configuration writes over the OpenWrt private OMCI channel. When disabled, openwrt-omci only reads and previews planned changes.",
-		);
-		const recommendation = s.taboption(
-			"general",
-			L.form.Button,
-			"_recommend_adapters",
-			_("Adapter recommendation"),
-		);
-		recommendation.modalonly = true;
-		recommendation.inputtitle = _("Use recommended adapters");
-		recommendation.onclick = function (_event, id) {
-			const value = String(this.section.getOption("optical_sn")?.formvalue(id) ?? "");
-			const selected = selectionFor(bySerial.get(value.toUpperCase()), supportedAdapters);
-			for (const [key, adapter] of [
-				["omci_adapter", selected.omci],
-				["bootstrap_adapter", selected.bootstrap],
-				["provisioning_adapter", selected.provisioning],
-			] as const)
-				this.section.getOption(key)?.getUIElement(id)?.setValue(adapter);
-		};
-		serial.validate = (id, value): boolean | string => {
-			if (typeof value !== "string" || !value) return _("Select device.");
-			return data
-				.sections("fttr", "device")
-				.some(
-					(item) =>
-						item[".name"] !== id && String(item.optical_sn ?? "").toUpperCase() === value.toUpperCase(),
-				)
-				? _("Device already configured.")
-				: true;
-		};
-		for (const option of [omciAdapter, bootstrapAdapter, provisioningAdapter]) {
-			const renderOption = option.renderWidget;
-			option.renderWidget = function (id, index, configured) {
-				const selected = configured || String(data.get("fttr", id, option.option) || "");
-				if (selected && !this.keylist?.includes(String(selected)))
-					this.value(String(selected), `${selected} (${_("unavailable")})`);
-				return renderOption.call(this, id, index, selected || option.default);
+			const render = serial.renderWidget;
+			serial.renderWidget = function (id, index, configured) {
+				this.keylist = [];
+				this.vallist = [];
+				const current = String(data.get("fttr", id, "optical_sn") || "");
+				const used = new Set(
+					data
+						.sections("fttr", "device")
+						.filter((item) => item[".name"] !== id)
+						.map((item) => String(item.optical_sn ?? "").toUpperCase()),
+				);
+				for (const device of connected)
+					if (
+						device.state === "o5_operation" &&
+						!used.has(device.serial_number.toUpperCase()) &&
+						device.serial_number.toUpperCase() !== current.toUpperCase()
+					)
+						this.value(device.serial_number, label(device.serial_number));
+				if (current && !this.keylist.includes(current)) this.value(current, label(current));
+				const selected = configured || current || this.keylist[0] || "";
+				return render.call(this, id, index, selected);
 			};
-		}
-		for (const [option, supported, message] of [
-			[omciAdapter, supportedAdapters.omci, _("Selected OMCI adapter is unavailable in this build.")],
-			[bootstrapAdapter, supportedAdapters.bootstrap, _("Selected ACS bootstrap is unavailable in this build.")],
-			[
-				provisioningAdapter,
-				supportedAdapters.provisioning,
-				_("Selected business provisioning option is unavailable in this build."),
-			],
-		] as const) {
-			const fallback = String(option.default);
-			option.validate = (_id, value): boolean | string =>
-				supported.has(String(value || fallback)) ? true : message;
-		}
-		const group = tabreference(s, "general", "group", _("Group"), "group", true, (id) => {
-			const options: Array<[string, string]> = [["", _("No group")]];
-			for (const row of data.sections("fttr", "group")) options.push([row[".name"], assignment(row[".name"])]);
-			const current = String(data.get("fttr", id, "group") || "");
-			if (current && !options.some(([key]) => key === current)) options.push([current, assignment(current)]);
-			return options;
-		});
-		group.modalonly = true;
-		group.description = _(
-			"The group determines the device's template. Only OpenWrt OMCI devices may have no group; without a group there is no template target.",
-		);
-		const validateGroup = group.validate;
-		group.validate = function (id, value) {
-			if (!value && this.section.getOption("provisioning_adapter")?.formvalue(id) !== "openwrt-omci")
-				return _("Select an existing group.");
-			return validateGroup.call(this, id, value);
-		};
-		if (supportsPinning) {
-			const pin = tabchoice(
+			serial.onchange = function (_event, id, value): void {
+				const widget = this.section.getOption("connection_request_mac")?.getUIElement(id);
+				if (!(widget instanceof L.ui.Dropdown)) return;
+				const choices = requestMacChoices(
+					String(value ?? this.formvalue(id) ?? ""),
+					"",
+					hostHints,
+					macHintsBySn,
+				);
+				widget.clearChoices(true);
+				widget.addChoices(
+					choices.map(([key]) => key),
+					Object.fromEntries(choices),
+				);
+			};
+			const omciAdapter = tabchoice(s, "general", "omci_adapter", _("OMCI adapter"), omciChoices);
+			const bootstrapAdapter = tabchoice(s, "general", "bootstrap_adapter", _("ACS bootstrap"), bootstrapChoices);
+			const provisioningAdapter = tabchoice(
 				s,
 				"general",
-				"onu_id",
-				_("Fixed interface"),
-				[
-					["", _("Automatic allocation")],
-					...(platform.platform_id === "fiberhome-an4475-g2"
-						? Array.from({ length: 128 }, (_, onu_id) => ({ onu_id, interface: `fttr${onu_id + 1}` }))
-						: platform.onus
-					).map(({ onu_id, interface: ifname }): [string, string] => [
-						String(onu_id),
-						ifname ? `${ifname} · ONU-ID ${onu_id}` : `ONU-ID ${onu_id}`,
-					]),
-				],
-				true,
+				"provisioning_adapter",
+				_("Business provisioning"),
+				provisioningChoices,
 			);
-			pin.modalonly = true;
-			pin.description = _(
-				"Reserves this interface by optical serial number, even while offline. Changes take effect after restarting FTTR; Reload does not move registered devices.",
+			for (const option of [omciAdapter, bootstrapAdapter, provisioningAdapter]) {
+				option.modalonly = true;
+				option.rmempty = false;
+				option.retain = true;
+			}
+			const preferredAdapter = uciDefaults.device.omci_adapter;
+			omciAdapter.default = supportedAdapters.omci.has(preferredAdapter) ? preferredAdapter : "generic";
+			bootstrapAdapter.default = uciDefaults.device.bootstrap_adapter;
+			provisioningAdapter.default = uciDefaults.device.provisioning_adapter;
+			omciAdapter.description = _("Select the OMCI profile used to read and configure this device.");
+			bootstrapAdapter.description = _(
+				"Select how ACS settings are established. Bootstrap runs independently, including when business provisioning is disabled or uses MQTT.",
 			);
-			const pinCurrent: InstanceType<typeof L.form.Button> = s.taboption(
+			provisioningAdapter.description = _(
+				"Select the transport and contract for business configuration. None disables business delivery only. ACS uses current CWMP reachability; bootstrap status is shown separately. Candidate contracts require discovery and verified write support.",
+			);
+			const openwrtOmciManaged = tabfield(
+				s,
+				"general",
+				L.form.Flag,
+				"openwrt_omci_managed",
+				_("Allow OpenWrt OMCI writes"),
+			);
+			openwrtOmciManaged.modalonly = true;
+			omitRuntimeDefault(openwrtOmciManaged, uciDefaults.device.openwrt_omci_managed);
+			openwrtOmciManaged.rmempty = false;
+			openwrtOmciManaged.retain = true;
+			openwrtOmciManaged.depends("provisioning_adapter", "openwrt-omci");
+			openwrtOmciManaged.description = _(
+				"Enable staged configuration writes over the OpenWrt private OMCI channel. When disabled, openwrt-omci only reads and previews planned changes.",
+			);
+			const recommendation = s.taboption(
 				"general",
 				L.form.Button,
-				"_pin_current",
-				_("Use current interface"),
+				"_recommend_adapters",
+				_("Adapter recommendation"),
 			);
-			pinCurrent.modalonly = true;
-			pinCurrent.inputtitle = _("Pin current interface");
-			pinCurrent.inputstyle = "apply";
-			pinCurrent.onclick = function (_event, id) {
-				const selected = String(
-					this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
-				);
-				const current = connected.find(
-					(device) => device.serial_number.toUpperCase() === selected.toUpperCase(),
-				);
-				if (current?.state !== "o5_operation" || current.onu_id == null) {
-					L.ui.addNotification(null, <p>{_("Select a registered O5 device first.")}</p>, "warning");
-					return;
-				}
-				if (!platformOnu(platform, current.onu_id)) {
-					L.ui.addNotification(
-						null,
-						<p>{_("The selected platform does not expose this ONU-ID as an available interface.")}</p>,
-						"warning",
-					);
-					return;
-				}
-				this.section.getOption("onu_id")?.getUIElement(id)?.setValue(String(current.onu_id));
+			recommendation.modalonly = true;
+			recommendation.inputtitle = _("Use recommended adapters");
+			recommendation.onclick = function (_event, id) {
+				const value = String(this.section.getOption("optical_sn")?.formvalue(id) ?? "");
+				const selected = selectionFor(bySerial.get(value.toUpperCase()), supportedAdapters);
+				for (const [key, adapter] of [
+					["omci_adapter", selected.omci],
+					["bootstrap_adapter", selected.bootstrap],
+					["provisioning_adapter", selected.provisioning],
+				] as const)
+					this.section.getOption(key)?.getUIElement(id)?.setValue(adapter);
 			};
-			pin.validate = (id, value): boolean | string => {
-				if (!value) return true;
-				const selectedId = Number(value);
-				if (
-					!Number.isInteger(selectedId) ||
-					(platform.platform_id === "fiberhome-an4475-g2"
-						? selectedId < 0 || selectedId >= 128
-						: !platformOnu(platform, selectedId))
-				)
-					return _("Select an ONU interface exposed by the selected platform.");
-				return data.sections("fttr", "device").some((item) => {
-					if (item[".name"] === id) return false;
-					const other = pin.formvalue(item[".name"]) ?? item.onu_id;
-					return other != null && String(other) === value;
-				})
-					? _("Interface already reserved by another device.")
+			serial.validate = (id, value): boolean | string => {
+				if (typeof value !== "string" || !value) return _("Select device.");
+				return data
+					.sections("fttr", "device")
+					.some(
+						(item) =>
+							item[".name"] !== id && String(item.optical_sn ?? "").toUpperCase() === value.toUpperCase(),
+					)
+					? _("Device already configured.")
 					: true;
 			};
-		}
-		const connectionRequest = tabfield(
-			s,
-			"cwmp",
-			L.form.Flag,
-			"connection_request",
-			_("Supports Connection Request"),
-		);
-		connectionRequest.modalonly = true;
-		omitRuntimeDefault(connectionRequest, uciDefaults.device.connection_request);
-		connectionRequest.rmempty = false;
-		connectionRequest.description = _(
-			"Independent per device; enabled by default for all adapters. Enabled: on-demand sessions with periodic Inform enabled and an interval of at most 12 hours (backend default: 43200 seconds). Disabled: manually set PeriodicInformEnable to true and PeriodicInformInterval to at most 180 seconds; no interval is written automatically. Requires reachable CWMP, verified standard parameters, HTTP Digest support, a prior Inform with a ConnectionRequestURL and valid CPE credentials. Firmware support is not guaranteed. Acceptance is not proof of a session or completed RPCs.",
-		);
-		const requestUsername = tabfield(
-			s,
-			"cwmp",
-			L.form.Value,
-			"connection_request_username",
-			_("CPE Connection Request username"),
-		);
-		requestUsername.modalonly = true;
-		requestUsername.optional = true;
-		requestUsername.rmempty = true;
-		requestUsername.retain = true;
-		requestUsername.depends("connection_request", "1");
-		requestUsername.description = _(
-			"Enter this CPE's existing Connection Request credentials, not the ACS inbound HTTP Basic credentials. No custom credential defaults are assumed.",
-		);
-		const requestPassword = tabfield(
-			s,
-			"cwmp",
-			L.form.Value,
-			"connection_request_password",
-			_("CPE Connection Request password"),
-		);
-		requestPassword.modalonly = true;
-		requestPassword.password = true;
-		requestPassword.optional = true;
-		requestPassword.rmempty = true;
-		requestPassword.retain = true;
-		requestPassword.depends("connection_request", "1");
-		requestPassword.description = _(
-			"Saved custom values are retained when Connection Requests are disabled. Leave these fields unchanged to preserve their saved values.",
-		);
-		const requestPort = tabfield(
-			s,
-			"cwmp",
-			L.form.Value,
-			"connection_request_port",
-			_("CPE Connection Request port"),
-			"port",
-		);
-		requestPort.modalonly = true;
-		omitRuntimeDefault(requestPort, uciDefaults.device.connection_request_port);
-		requestPort.rmempty = false;
-		requestPort.retain = true;
-		requestPort.depends("connection_request", "1");
-		const requestPath = tabfield(
-			s,
-			"cwmp",
-			L.form.Value,
-			"connection_request_path",
-			_("CPE Connection Request path"),
-		);
-		requestPath.modalonly = true;
-		requestPath.optional = true;
-		requestPath.rmempty = true;
-		requestPath.retain = true;
-		requestPath.depends("connection_request", "1");
-		requestPath.description = _(
-			"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL (or the resolved MAC below before Inform) and the configured port overrides its port.",
-		);
-		const requestMac = tabfield(
-			s,
-			"cwmp",
-			L.form.Value,
-			"connection_request_mac",
-			_("CPE Connection Request MAC"),
-			"macaddr",
-		);
-		requestMac.modalonly = true;
-		requestMac.optional = true;
-		requestMac.rmempty = true;
-		requestMac.retain = true;
-		requestMac.depends("connection_request", "1");
-		requestMac.placeholder = _("Automatic");
-		requestMac.description = _(
-			"Optional management-interface MAC address (e.g. 00:11:22:33:44:55). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
-		);
-
-		dynamicChoices(requestMac, function (id) {
-			const sn = String(
-				this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
+			for (const option of [omciAdapter, bootstrapAdapter, provisioningAdapter]) {
+				const renderOption = option.renderWidget;
+				option.renderWidget = function (id, index, configured) {
+					const selected = configured || String(data.get("fttr", id, option.option) || "");
+					if (selected && !this.keylist?.includes(String(selected)))
+						this.value(String(selected), `${selected} (${_("unavailable")})`);
+					return renderOption.call(this, id, index, selected || option.default);
+				};
+			}
+			for (const [option, supported, message] of [
+				[omciAdapter, supportedAdapters.omci, _("Selected OMCI adapter is unavailable in this build.")],
+				[
+					bootstrapAdapter,
+					supportedAdapters.bootstrap,
+					_("Selected ACS bootstrap is unavailable in this build."),
+				],
+				[
+					provisioningAdapter,
+					supportedAdapters.provisioning,
+					_("Selected business provisioning option is unavailable in this build."),
+				],
+			] as const) {
+				const fallback = String(option.default);
+				option.validate = (_id, value): boolean | string =>
+					supported.has(String(value || fallback)) ? true : message;
+			}
+			const group = tabreference(s, "general", "group", _("Group"), "group", true, (id) => {
+				const options: Array<[string, string]> = [["", _("No group")]];
+				for (const row of data.sections("fttr", "group"))
+					options.push([row[".name"], assignment(row[".name"])]);
+				const current = String(data.get("fttr", id, "group") || "");
+				if (current && !options.some(([key]) => key === current)) options.push([current, assignment(current)]);
+				return options;
+			});
+			group.modalonly = true;
+			group.description = _(
+				"The group determines the device's template. Only OpenWrt OMCI devices may have no group; without a group there is no template target.",
 			);
-			const current = String(data.get("fttr", id, "connection_request_mac") || "");
-			return requestMacChoices(sn, current, hostHints, macHintsBySn);
-		});
+			const validateGroup = group.validate;
+			group.validate = function (id, value) {
+				if (!value && this.section.getOption("provisioning_adapter")?.formvalue(id) !== "openwrt-omci")
+					return _("Select an existing group.");
+				return validateGroup.call(this, id, value);
+			};
+			if (supportsPinning) {
+				const pin = tabchoice(
+					s,
+					"general",
+					"onu_id",
+					_("Fixed interface"),
+					[
+						["", _("Automatic allocation")],
+						...(platform.platform_id === "fiberhome-an4475-g2"
+							? Array.from({ length: 128 }, (_, onu_id) => ({ onu_id, interface: `fttr${onu_id + 1}` }))
+							: platform.onus
+						).map(({ onu_id, interface: ifname }): [string, string] => [
+							String(onu_id),
+							ifname ? `${ifname} · ONU-ID ${onu_id}` : `ONU-ID ${onu_id}`,
+						]),
+					],
+					true,
+				);
+				pin.modalonly = true;
+				pin.description = _(
+					"Reserves this interface by optical serial number, even while offline. Changes take effect after restarting FTTR; Reload does not move registered devices.",
+				);
+				const pinCurrent: InstanceType<typeof L.form.Button> = s.taboption(
+					"general",
+					L.form.Button,
+					"_pin_current",
+					_("Use current interface"),
+				);
+				pinCurrent.modalonly = true;
+				pinCurrent.inputtitle = _("Pin current interface");
+				pinCurrent.inputstyle = "apply";
+				pinCurrent.onclick = function (_event, id) {
+					const selected = String(
+						this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
+					);
+					const current = connected.find(
+						(device) => device.serial_number.toUpperCase() === selected.toUpperCase(),
+					);
+					if (current?.state !== "o5_operation" || current.onu_id == null) {
+						L.ui.addNotification(null, <p>{_("Select a registered O5 device first.")}</p>, "warning");
+						return;
+					}
+					if (!platformOnu(platform, current.onu_id)) {
+						L.ui.addNotification(
+							null,
+							<p>{_("The selected platform does not expose this ONU-ID as an available interface.")}</p>,
+							"warning",
+						);
+						return;
+					}
+					this.section.getOption("onu_id")?.getUIElement(id)?.setValue(String(current.onu_id));
+				};
+				pin.validate = (id, value): boolean | string => {
+					if (!value) return true;
+					const selectedId = Number(value);
+					if (
+						!Number.isInteger(selectedId) ||
+						(platform.platform_id === "fiberhome-an4475-g2"
+							? selectedId < 0 || selectedId >= 128
+							: !platformOnu(platform, selectedId))
+					)
+						return _("Select an ONU interface exposed by the selected platform.");
+					return data.sections("fttr", "device").some((item) => {
+						if (item[".name"] === id) return false;
+						const other = pin.formvalue(item[".name"]) ?? item.onu_id;
+						return other != null && String(other) === value;
+					})
+						? _("Interface already reserved by another device.")
+						: true;
+				};
+			}
+			const connectionRequest = tabfield(
+				s,
+				"cwmp",
+				L.form.Flag,
+				"connection_request",
+				_("Supports Connection Request"),
+			);
+			connectionRequest.modalonly = true;
+			omitRuntimeDefault(connectionRequest, uciDefaults.device.connection_request);
+			connectionRequest.rmempty = false;
+			connectionRequest.description = _(
+				"Independent per device; enabled by default for all adapters. Enabled: on-demand sessions with periodic Inform enabled and an interval of at most 12 hours (backend default: 43200 seconds). Disabled: manually set PeriodicInformEnable to true and PeriodicInformInterval to at most 180 seconds; no interval is written automatically. Requires reachable CWMP, verified standard parameters, HTTP Digest support, a prior Inform with a ConnectionRequestURL and valid CPE credentials. Firmware support is not guaranteed. Acceptance is not proof of a session or completed RPCs.",
+			);
+			const requestUsername = tabfield(
+				s,
+				"cwmp",
+				L.form.Value,
+				"connection_request_username",
+				_("CPE Connection Request username"),
+			);
+			requestUsername.modalonly = true;
+			requestUsername.optional = true;
+			requestUsername.rmempty = true;
+			requestUsername.retain = true;
+			requestUsername.depends("connection_request", "1");
+			requestUsername.description = _(
+				"Enter this CPE's existing Connection Request credentials, not the ACS inbound HTTP Basic credentials. No custom credential defaults are assumed.",
+			);
+			const requestPassword = tabfield(
+				s,
+				"cwmp",
+				L.form.Value,
+				"connection_request_password",
+				_("CPE Connection Request password"),
+			);
+			requestPassword.modalonly = true;
+			requestPassword.password = true;
+			requestPassword.optional = true;
+			requestPassword.rmempty = true;
+			requestPassword.retain = true;
+			requestPassword.depends("connection_request", "1");
+			requestPassword.description = _(
+				"Saved custom values are retained when Connection Requests are disabled. Leave these fields unchanged to preserve their saved values.",
+			);
+			const requestPort = tabfield(
+				s,
+				"cwmp",
+				L.form.Value,
+				"connection_request_port",
+				_("CPE Connection Request port"),
+				"port",
+			);
+			requestPort.modalonly = true;
+			omitRuntimeDefault(requestPort, uciDefaults.device.connection_request_port);
+			requestPort.rmempty = false;
+			requestPort.retain = true;
+			requestPort.depends("connection_request", "1");
+			const requestPath = tabfield(
+				s,
+				"cwmp",
+				L.form.Value,
+				"connection_request_path",
+				_("CPE Connection Request path"),
+			);
+			requestPath.modalonly = true;
+			requestPath.optional = true;
+			requestPath.rmempty = true;
+			requestPath.retain = true;
+			requestPath.depends("connection_request", "1");
+			requestPath.description = _(
+				"Optional path suffix of the Connection Request URL, e.g. /cwmp/cr. Empty (default) infers the path from the ConnectionRequestURL reported by the device in its Inform; the host always comes from the reported URL (or the resolved MAC below before Inform) and the configured port overrides its port.",
+			);
+			const requestMac = tabfield(
+				s,
+				"cwmp",
+				L.form.Value,
+				"connection_request_mac",
+				_("CPE Connection Request MAC"),
+				"macaddr",
+			);
+			requestMac.modalonly = true;
+			requestMac.optional = true;
+			requestMac.rmempty = true;
+			requestMac.retain = true;
+			requestMac.depends("connection_request", "1");
+			requestMac.placeholder = _("Automatic");
+			requestMac.description = _(
+				"Optional management-interface MAC address (e.g. 00:11:22:33:44:55). Candidates are the MACs actually observed behind the selected ONU in the topology. When set, the backend resolves the CPE's IP from local DHCP leases or ARP and can initiate Connection Requests before the first Inform arrives.",
+			);
 
-		const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
-			["disable", _("Disable (keep the WLAN object)")],
-			["preserve", _("Leave unchanged")],
-			["delete", _("Delete the WLAN object")],
-		]);
-		cleanup.modalonly = true;
-		omitRuntimeDefault(cleanup, uciDefaults.device.wifi_cleanup);
-		cleanup.description = _(
-			"By default, extra WLANs are disabled and retained. Deleting objects is destructive and should only be selected deliberately.",
-		);
-		const cleanupReserved = tabfield(
-			s,
-			"advanced",
-			L.form.Flag,
-			"wifi_cleanup_reserved",
-			_("Also clean up vendor-reserved WLANs"),
-		);
-		cleanupReserved.modalonly = true;
-		omitRuntimeDefault(cleanupReserved, uciDefaults.device.wifi_cleanup_reserved);
-		cleanupReserved.depends("wifi_cleanup", "disable");
-		cleanupReserved.depends("wifi_cleanup", "delete");
-		cleanupReserved.description = _(
-			"Some models keep WLAN instances for vendor features such as mesh onboarding or quick pairing. They are excluded from the policy above by default; enable this only when those SSIDs must be removed or disabled as well.",
-		);
-	}) as ModalGrid;
+			dynamicChoices(requestMac, function (id) {
+				const sn = String(
+					this.section.getOption("optical_sn")?.formvalue(id) ?? data.get("fttr", id, "optical_sn") ?? "",
+				);
+				const current = String(data.get("fttr", id, "connection_request_mac") || "");
+				return requestMacChoices(sn, current, hostHints, macHintsBySn);
+			});
+
+			const cleanup = tabchoice(s, "advanced", "wifi_cleanup", _("Unconfigured WLANs"), [
+				["disable", _("Disable (keep the WLAN object)")],
+				["preserve", _("Leave unchanged")],
+				["delete", _("Delete the WLAN object")],
+			]);
+			cleanup.modalonly = true;
+			omitRuntimeDefault(cleanup, uciDefaults.device.wifi_cleanup);
+			cleanup.description = _(
+				"By default, extra WLANs are disabled and retained. Deleting objects is destructive and should only be selected deliberately.",
+			);
+			const cleanupReserved = tabfield(
+				s,
+				"advanced",
+				L.form.Flag,
+				"wifi_cleanup_reserved",
+				_("Also clean up vendor-reserved WLANs"),
+			);
+			cleanupReserved.modalonly = true;
+			omitRuntimeDefault(cleanupReserved, uciDefaults.device.wifi_cleanup_reserved);
+			cleanupReserved.depends("wifi_cleanup", "disable");
+			cleanupReserved.depends("wifi_cleanup", "delete");
+			cleanupReserved.description = _(
+				"Some models keep WLAN instances for vendor features such as mesh onboarding or quick pairing. They are excluded from the policy above by default; enable this only when those SSIDs must be removed or disabled as well.",
+			);
+		},
+		(id) => {
+			const pending = pendingCreate;
+			pendingCreate = null;
+			if (!pending) return;
+			if (pending.serial) {
+				const selected = selectionFor(bySerial.get(pending.serial.toUpperCase()), supportedAdapters);
+				data.set("fttr", id, "optical_sn", pending.serial);
+				data.set("fttr", id, "omci_adapter", selected.omci);
+				data.set("fttr", id, "bootstrap_adapter", selected.bootstrap);
+				data.set("fttr", id, "provisioning_adapter", selected.provisioning);
+			}
+			if (pending.groupId) data.set("fttr", id, "group", pending.groupId);
+		},
+	);
 
 	// Hide legacy GridSection tables while keeping them mounted so recovery.tsx
 	// and native 4-tab device/group modals continue to work unchanged.
@@ -591,7 +618,14 @@ export function addDevices(
 		}
 	}
 
-	let pendingDiscoveredId: string | null = null;
+	const startCreateDevice = (pending: { serial?: string; groupId?: string }): void => {
+		if (section.map.readonly) return;
+		pendingCreate = pending;
+		void addGridItem(devicesGrid, null).finally(() => {
+			pendingCreate = null;
+		});
+	};
+
 	const workspace = renderDevicesWorkspace({
 		section,
 		deviceGrid: devicesGrid,
@@ -599,48 +633,21 @@ export function addDevices(
 		platform,
 		pinning,
 		supportsPinning,
+		onAddDevice(groupId) {
+			startCreateDevice({ groupId });
+		},
 		onConfigureDiscovered(serial, groupId) {
-			if (section.map.readonly) return;
-			const id = nextSectionId("device", data);
-			const selected = selectionFor(bySerial.get(serial.toUpperCase()), supportedAdapters);
-			data.add("fttr", "device", id);
-			data.set("fttr", id, "optical_sn", serial);
-			data.set("fttr", id, "omci_adapter", selected.omci);
-			data.set("fttr", id, "bootstrap_adapter", selected.bootstrap);
-			data.set("fttr", id, "provisioning_adapter", selected.provisioning);
-			if (groupId) data.set("fttr", id, "group", groupId);
-			pendingDiscoveredId = id;
-			void devicesGrid.renderMoreOptionsModal(id);
+			startCreateDevice({ serial, groupId });
 		},
 	});
 
-	const origGroupSave = groups.handleModalSave;
-	if (typeof origGroupSave === "function") {
-		groups.handleModalSave = async function (event) {
-			await origGroupSave.call(this, event);
-			workspace.refresh();
-		};
-	}
-
-	const origDeviceSave = devicesGrid.handleModalSave;
-	if (typeof origDeviceSave === "function") {
-		devicesGrid.handleModalSave = async function (event) {
-			await origDeviceSave.call(this, event);
-			pendingDiscoveredId = null;
-			workspace.refresh();
-		};
-	}
-
-	const origDeviceCancel = devicesGrid.handleModalCancel;
-	if (typeof origDeviceCancel === "function") {
-		devicesGrid.handleModalCancel = async function (event) {
-			const pending = pendingDiscoveredId;
-			pendingDiscoveredId = null;
-			await origDeviceCancel.call(this, event);
-			if (pending && data.get("fttr", pending)) data.remove("fttr", pending);
-			workspace.refresh();
-		};
-	}
+	observeGridModal(groups, {
+		onSave: () => workspace.refresh(),
+	});
+	observeGridModal(devicesGrid, {
+		onSave: () => workspace.refresh(),
+		onCancel: () => workspace.refresh(),
+	});
 
 	const mount = section.taboption("devices", L.form.DummyValue, "_devices_workspace", "");
 	mount.rawhtml = true;

@@ -1092,3 +1092,70 @@ test("acs_bridge config exposes wildcard vs exact CWMP path validation and FTTR-
 	assert.notEqual(pathOpt.validate("r_wild", "/bad?query=1"), true);
 	assert.notEqual(pathOpt.validate("r_wild", "/bad/../path"), true);
 });
+
+test("device add and configure flows preserve native LuCI modal save/cancel semantics", async () => {
+	const draft = createDraft(false, L.uci, async () => {});
+	const map = draft.map;
+	const root = map.section(L.form.NamedSection, draft.root, "_fttr_workspace");
+	const data = map.data as any;
+	data.add("fttr", "group", "g1");
+	data.set("fttr", "g1", "name", "Home");
+	data.set("fttr", "g1", "template", "t1");
+
+	const workspace = addDevices(
+		root,
+		[
+			{
+				serial_number: "H3CT00000001",
+				model: "HL202-DU-C",
+				vendor: "H3CT",
+				state: "o5_operation",
+				onu_id: 0,
+			},
+		],
+		{ onus: [], operations: { onu_pinning: false } } as any,
+	);
+
+	const deviceGrid = root.children.find((opt: any) => opt.subsection?.sectiontype === "device").subsection;
+	assert.ok(deviceGrid instanceof L.form.GridSection);
+	deviceGrid.getPreviousModalMap = () => null;
+
+	let addedId = "";
+	const origRenderModal = deviceGrid.renderMoreOptionsModal;
+	deviceGrid.renderMoreOptionsModal = async (id: string) => {
+		addedId = id;
+		deviceGrid.addModalOptions({ children: [], map: { parse: async () => {} } } as any, id);
+	};
+
+	// 1. Add device -> Save must keep the new section (isSaving === true must not be dropped).
+	await deviceGrid.handleAdd(null);
+	assert.ok(addedId);
+	assert.ok(data.get("fttr", addedId));
+	data.set("fttr", addedId, "optical_sn", "H3CT00000001");
+	await deviceGrid.handleModalCancel(null, { type: "click" }, true);
+	assert.ok(data.get("fttr", addedId), "saved device must not be deleted by wrapped handleModalCancel");
+	assert.equal(map.addedSection, undefined);
+
+	// 2. Add device -> Cancel must remove the new section natively.
+	const firstSaved = addedId;
+	addedId = "";
+	await deviceGrid.handleAdd(null);
+	assert.ok(addedId && addedId !== firstSaved);
+	assert.ok(data.get("fttr", addedId));
+	await deviceGrid.handleModalCancel(null, { type: "click" }, false);
+	assert.equal(data.get("fttr", addedId), undefined, "cancelled device must be removed by native handleModalCancel");
+	assert.equal(map.addedSection, undefined);
+
+	// 3. Configure discovered device -> pre-fills SN and group, Save keeps it, Cancel deletes it.
+	data.remove("fttr", firstSaved);
+	addedId = "";
+	workspace.openDevice("H3CT00000001");
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.ok(addedId);
+	assert.equal(data.get("fttr", addedId, "optical_sn"), "H3CT00000001");
+	assert.equal(data.get("fttr", addedId, "group"), "g1");
+	await deviceGrid.handleModalCancel(null, { type: "click" }, false);
+	assert.equal(data.get("fttr", addedId), undefined, "cancelled discovered device must be removed");
+
+	deviceGrid.renderMoreOptionsModal = origRenderModal;
+});

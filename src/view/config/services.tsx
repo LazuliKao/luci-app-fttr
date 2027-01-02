@@ -5,17 +5,12 @@ import { uciDefaults, uciPresets } from "../../api/generated/uci-defaults";
 import type { SubGateway } from "../contracts/status";
 import { configData } from "./draft";
 import { dynamicChoices, field, grid, guardRemoval, omitRuntimeDefault, preview, templateReference } from "./form";
+import { addGridItem, observeGridModal } from "./modal";
 import { list, serviceLabels, snapshot, templateRules, wifiChoices } from "./model";
 import { bindEndpoint, removeTemplate } from "./operations";
-import { renderTemplateWorkspace } from "./templates";
+import { renderTemplateWorkspace, type TemplateWorkspaceHandle } from "./templates";
 import { validatePriority, validateServiceList, validateTaggedPorts } from "./validation";
 import { addWifi } from "./wifi";
-
-type ModalGrid = LuCI.form.GridSection & {
-	handleAdd(event: Event | null, name?: string): Promise<void>;
-	handleModalSave?: (...args: unknown[]) => Promise<void>;
-	handleModalCancel?: (...args: unknown[]) => Promise<void>;
-};
 
 export function addServices(
 	section: LuCI.form.AbstractSection,
@@ -39,30 +34,29 @@ export function addServices(
 	guardRemoval(templates, (id) => removeTemplate(id, data));
 
 	let pendingWifiNetwork = "";
-	const wifi = addWifi(section, { owner, connected, devices }) as ModalGrid;
-	const origWifiModalSave = wifi.handleModalSave;
-	if (typeof origWifiModalSave === "function") {
-		wifi.handleModalSave = function (...args: unknown[]): Promise<void> {
-			const added = (section.map as LuCI.form.Map & { addedSection?: string }).addedSection;
+	let templateWorkspace: TemplateWorkspaceHandle | null = null;
+	const wifi = addWifi(section, { owner, connected, devices });
+	observeGridModal(templates, {
+		onSave: () => templateWorkspace?.refresh(),
+		onCancel: () => templateWorkspace?.refresh(),
+	});
+	observeGridModal(wifi, {
+		onSave({ addedSection }) {
 			const targetNetwork = pendingWifiNetwork;
 			pendingWifiNetwork = "";
-			return Promise.resolve(origWifiModalSave.apply(this, args)).then(() => {
-				if (!added || !targetNetwork) return;
-				const template = String(data.get("fttr", added, "template") || "");
+			if (addedSection && targetNetwork) {
+				const template = String(data.get("fttr", addedSection, "template") || "");
 				if (template && data.get("fttr", targetNetwork, "template") === template) {
-					bindEndpoint(template, { kind: "ssid", id: added }, targetNetwork, false, data);
-					return section.map.reset().then(() => undefined);
+					bindEndpoint(template, { kind: "ssid", id: addedSection }, targetNetwork, false, data);
 				}
-			});
-		};
-	}
-	const origWifiModalCancel = wifi.handleModalCancel;
-	if (typeof origWifiModalCancel === "function") {
-		wifi.handleModalCancel = function (...args: unknown[]): Promise<void> {
+			}
+			templateWorkspace?.refresh();
+		},
+		onCancel() {
 			pendingWifiNetwork = "";
-			return origWifiModalCancel.apply(this, args);
-		};
-	}
+			templateWorkspace?.refresh();
+		},
+	});
 
 	const networks = grid(
 		section,
@@ -171,6 +165,11 @@ export function addServices(
 		(id) => data.set("fttr", id, "template", owner()),
 	);
 
+	observeGridModal(networks, {
+		onSave: () => templateWorkspace?.refresh(),
+		onCancel: () => templateWorkspace?.refresh(),
+	});
+
 	for (const hiddenGrid of [templates, wifi, networks]) {
 		const option = section.children.find(
 			(child) => child instanceof L.form.SectionValue && child.subsection === hiddenGrid,
@@ -179,8 +178,8 @@ export function addServices(
 	}
 
 	const workspace = section.taboption("templates", L.form.DummyValue, "_template_workspace", "");
-	workspace.renderWidget = () =>
-		renderTemplateWorkspace({
+	workspace.renderWidget = () => {
+		templateWorkspace = renderTemplateWorkspace({
 			section,
 			selected: owner,
 			select: (id) => {
@@ -190,9 +189,11 @@ export function addServices(
 			networkGrid: networks,
 			onCreateWifiForNetwork: (networkId) => {
 				pendingWifiNetwork = networkId;
-				wifi.handleAdd(null);
+				void addGridItem(wifi, null);
 			},
 			connected,
 			devices,
 		});
+		return templateWorkspace.element;
+	};
 }
