@@ -60,6 +60,19 @@ export function syncSidebarItemName(
 	if (item) item.textContent = value || fallback;
 }
 
+export function renderDragHandle(title: string, compact = false): HTMLElement {
+	return (
+		<span class={`fttr-drag-handle${compact ? " is-compact" : ""}`} role="img" title={title} aria-label={title}>
+			<span class="fttr-drag-dot" aria-hidden="true" />
+			<span class="fttr-drag-dot" aria-hidden="true" />
+			<span class="fttr-drag-dot" aria-hidden="true" />
+			<span class="fttr-drag-dot" aria-hidden="true" />
+			<span class="fttr-drag-dot" aria-hidden="true" />
+			<span class="fttr-drag-dot" aria-hidden="true" />
+		</span>
+	) as HTMLElement;
+}
+
 export function updatePopoverPlacement(event: Event, popoverSelector: string): void {
 	const anchor = event.currentTarget as HTMLElement | null;
 	if (!anchor || typeof anchor.getBoundingClientRect !== "function" || typeof anchor.querySelector !== "function")

@@ -13,9 +13,10 @@ import {
 	securityRejections,
 	type TemplateRules,
 } from "./model";
+import type { TemplateDndController } from "./template-dnd";
 import { bandLabel, isWifiDisabled, securityLabel } from "./template-wifi-list";
 import type { ConfigIssue } from "./validation";
-import { issuesFor, updatePopoverPlacement } from "./workspace";
+import { issuesFor, renderDragHandle, updatePopoverPlacement } from "./workspace";
 
 export interface TemplateNetworkCardProps {
 	snap: ConfigSnapshot;
@@ -28,6 +29,7 @@ export interface TemplateNetworkCardProps {
 	issues: ConfigIssue[];
 	lookup: ReturnType<typeof deviceLookup>;
 	readonly: boolean;
+	dnd?: TemplateDndController;
 	onTogglePort: (networkId: string, port: string) => void;
 	onMoveSsid: (wifiId: string, networkId: string) => void;
 	onEditNetwork: (networkId: string) => void;
@@ -48,6 +50,7 @@ export function renderTemplateNetworkCard(props: TemplateNetworkCardProps): HTML
 		issues,
 		lookup,
 		readonly,
+		dnd,
 		onTogglePort,
 		onMoveSsid,
 		onEditNetwork,
@@ -64,8 +67,8 @@ export function renderTemplateNetworkCard(props: TemplateNetworkCardProps): HTML
 		.map((id) => wifiById.get(id))
 		.filter((row): row is ConfigRow => row != null);
 
-	return (
-		<div class={`fttr-tpl-net-card${netIssues.length ? " has-issue" : ""}`}>
+	const card = (
+		<div class={`fttr-tpl-net-card${netIssues.length ? " has-issue" : ""}`} data-network-id={netId}>
 			<div class="fttr-tpl-net-head">
 				<div class="fttr-tpl-net-info">
 					<span class="fttr-tpl-net-name">{String(net.name || _("New network"))}</span>
@@ -198,15 +201,21 @@ export function renderTemplateNetworkCard(props: TemplateNetworkCardProps): HTML
 						const disabled = isWifiDisabled(wifi);
 						const wifiIssues = issuesFor(issues, "wifi", wifiId);
 						const warn = Boolean(rejected.length || wifiIssues.length);
-						return (
+						const handle =
+							!readonly && dnd
+								? renderDragHandle(_("Drag to another network or default Wi-Fi"), true)
+								: null;
+						const chip = (
 							<span
 								class={`fttr-tpl-ssid-chip${disabled ? " is-disabled" : ""}${warn ? " has-warning" : ""}`}
+								data-wifi-id={wifiId}
 								title={
 									rejected.length
 										? _("Not supported by: %s").format(rejected.join(", "))
 										: wifiIssues.map((issue) => issue.message).join("; ") || undefined
 								}
 							>
+								{handle}
 								<button
 									type="button"
 									class="fttr-tpl-ssid-btn"
@@ -230,7 +239,11 @@ export function renderTemplateNetworkCard(props: TemplateNetworkCardProps): HTML
 									×
 								</button>
 							</span>
-						);
+						) as HTMLElement;
+						if (handle && dnd) {
+							dnd.bindDragHandle(handle, chip, { kind: "wifi", wifiId, currentNetwork: netId });
+						}
+						return chip;
 					})}
 					<span class="fttr-tpl-ssid-actions">
 						{unboundWifis.length && !readonly ? (
@@ -263,5 +276,8 @@ export function renderTemplateNetworkCard(props: TemplateNetworkCardProps): HTML
 				</div>
 			</div>
 		</div>
-	);
+	) as HTMLElement;
+
+	dnd?.bindDropTarget(card, { kind: "network", networkId: netId });
+	return card;
 }

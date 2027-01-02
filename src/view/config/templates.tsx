@@ -16,6 +16,7 @@ import {
 	templateRules,
 } from "./model";
 import { bindEndpoint, duplicateTemplate, nextSectionId, removeTemplate, removeWifi } from "./operations";
+import { createTemplateDndController } from "./template-dnd";
 import { renderTemplateHeader } from "./template-header";
 import { renderTemplateNetworkCard } from "./template-network-card";
 import { renderDefaultWifiList } from "./template-wifi-list";
@@ -59,10 +60,26 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 	const data: ConfigData = configData(section.map);
 	const lookup = deviceLookup(options.connected, options.devices);
 	const host = (<div class="fttr-tpl-host" />) as HTMLElement;
+	let currentTemplateId = "";
 
 	const refresh = (focusNameInput = false): void => {
 		replaceHostContent(host, buildWorkspace(), focusNameInput);
 	};
+
+	const moveSsid = (wifiId: string, networkId: string): void => {
+		if (section.map.readonly || !currentTemplateId) return;
+		try {
+			bindEndpoint(currentTemplateId, { kind: "ssid", id: wifiId }, networkId, false, data);
+			refresh();
+		} catch (error) {
+			safeNotifyError(error);
+		}
+	};
+
+	const dnd = createTemplateDndController({
+		isReadonly: () => Boolean(section.map.readonly),
+		onMoveSsid: moveSsid,
+	});
 
 	const createTemplate = (): void => {
 		if (section.map.readonly) return;
@@ -168,11 +185,13 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 	};
 
 	const buildWorkspace = (): HTMLElement => {
+		dnd.beginRender();
 		const readonly = Boolean(section.map.readonly);
 		const snap = snapshot(data);
 		const issues = validateConfig(snap);
 		const currentId =
 			snap.template.find((row) => row[".name"] === selected())?.[".name"] ?? snap.template[0]?.[".name"] ?? "";
+		currentTemplateId = currentId;
 		if (currentId !== selected()) select(currentId);
 		const current = snap.template.find((row) => row[".name"] === currentId);
 
@@ -284,16 +303,6 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 			}
 		};
 
-		const moveSsid = (wifiId: string, networkId: string): void => {
-			if (readonly) return;
-			try {
-				bindEndpoint(currentId, { kind: "ssid", id: wifiId }, networkId, false, data);
-				refresh();
-			} catch (error) {
-				safeNotifyError(error);
-			}
-		};
-
 		const deleteWifi = (wifiId: string): void => {
 			if (readonly) return;
 			removeWifi(wifiId, data);
@@ -351,6 +360,7 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 								issues,
 								lookup,
 								readonly,
+								dnd,
 								onTogglePort: togglePort,
 								onMoveSsid: moveSsid,
 								onEditNetwork: (netId) => void networkGrid.renderMoreOptionsModal(netId),
@@ -377,13 +387,14 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 			issues,
 			lookup,
 			readonly,
+			dnd,
 			onAddWifi: () => void addGridItem(wifiGrid, null),
 			onMoveSsid: moveSsid,
 			onEditWifi: (wifiId) => void wifiGrid.renderMoreOptionsModal(wifiId),
 			onDeleteWifi: deleteWifi,
 		});
 
-		return (
+		const workspace = (
 			<div class="fttr-tpl-workspace">
 				{sidebar}
 				<div class="fttr-tpl-main">
@@ -392,7 +403,9 @@ export function renderTemplateWorkspace(options: TemplateWorkspaceOptions): Temp
 					{defaultWifiSection}
 				</div>
 			</div>
-		);
+		) as HTMLElement;
+		dnd.setWorkspace(workspace);
+		return workspace;
 	};
 
 	refresh();

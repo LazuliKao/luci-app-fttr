@@ -108,8 +108,64 @@
 .fttr-tpl-main {
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: 16px;
 	min-width: 0;
+}
+
+.fttr-drag-handle {
+	display: inline-grid;
+	grid-template-columns: repeat(2, 3px);
+	grid-template-rows: repeat(3, 3px);
+	gap: 3px;
+	align-content: center;
+	justify-content: center;
+	width: 20px;
+	height: 28px;
+	flex: 0 0 auto;
+	border-radius: var(--fttr-radius-ctl);
+	color: var(--fttr-muted);
+	cursor: grab;
+	opacity: 0.55;
+	user-select: none;
+	touch-action: none;
+	transition:
+		opacity 0.15s ease,
+		background-color 0.15s ease,
+		color 0.15s ease;
+
+	&.is-compact {
+		grid-template-columns: repeat(2, 2.5px);
+		grid-template-rows: repeat(3, 2.5px);
+		gap: 2px;
+		width: 16px;
+		height: 20px;
+		margin-left: -2px;
+	}
+
+	&:hover {
+		opacity: 1;
+		color: var(--fttr-text);
+		background: var(--fttr-surface-2);
+	}
+
+	&:active {
+		cursor: grabbing;
+	}
+
+	.fttr-dev-card:hover &,
+	.fttr-tpl-wifi-card:hover &,
+	.fttr-tpl-ssid-chip:hover & {
+		opacity: 1;
+		color: var(--fttr-text);
+		background: var(--fttr-surface-2);
+	}
+}
+
+.fttr-drag-dot {
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	background: currentColor;
 }
 
 .fttr-tpl-empty {
@@ -214,7 +270,7 @@
 	gap: 10px;
 
 	& + & {
-		padding-top: 16px;
+		padding-top: 14px;
 		border-top: 1px solid var(--fttr-border);
 	}
 }
@@ -263,6 +319,10 @@
 	border: 1px solid var(--fttr-border);
 	border-radius: var(--fttr-radius);
 	background: var(--fttr-surface);
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease,
+		box-shadow 0.15s ease;
 
 	&:hover,
 	&:focus-within {
@@ -271,6 +331,18 @@
 
 	&.has-issue {
 		border-color: color-mix(in srgb, var(--fttr-danger) 50%, var(--fttr-border));
+	}
+
+	&.is-drop-eligible {
+		border-style: dashed;
+		border-color: color-mix(in srgb, var(--fttr-accent) 55%, var(--fttr-border));
+	}
+
+	&.is-drop-target {
+		border-style: solid;
+		border-color: var(--fttr-accent);
+		background: var(--fttr-accent-soft);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--fttr-accent) 25%, transparent);
 	}
 }
 
@@ -314,7 +386,7 @@
 }
 
 .fttr-tpl-row-label {
-	padding-top: 5px;
+	padding-top: 6px;
 	font-size: 12px;
 	font-weight: 500;
 	color: var(--fttr-muted);
@@ -330,7 +402,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	padding: 4px 9px;
+	min-height: 28px;
+	box-sizing: border-box;
+	padding: 3px 9px;
 	border: 1px solid var(--fttr-border-2);
 	border-radius: var(--fttr-radius-ctl);
 	background: var(--fttr-inset);
@@ -541,12 +615,17 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	padding: 4px 8px;
+	min-height: 28px;
+	box-sizing: border-box;
+	padding: 3px 8px;
 	border: 1px solid var(--fttr-border-2);
 	border-radius: var(--fttr-radius-ctl);
 	background: var(--fttr-inset);
 	color: var(--fttr-text);
 	font-size: 12px;
+	transition:
+		opacity 0.15s ease,
+		border-color 0.15s ease;
 
 	&.is-disabled {
 		opacity: 0.72;
@@ -554,6 +633,12 @@
 
 	&.has-warning {
 		border-color: color-mix(in srgb, var(--fttr-warn) 50%, var(--fttr-border));
+	}
+
+	&.is-dragging {
+		opacity: 0.45;
+		border-style: dashed;
+		border-color: var(--fttr-accent);
 	}
 }
 
@@ -608,12 +693,6 @@
 	color: var(--fttr-danger);
 }
 
-.fttr-tpl-wifi-list {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
 .fttr-tpl-default-box {
 	display: flex;
 	flex-direction: column;
@@ -622,6 +701,48 @@
 	border: 1px dashed var(--fttr-border-2);
 	border-radius: var(--fttr-radius);
 	background: var(--fttr-inset);
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease;
+}
+
+.fttr-tpl-wifi-drop-zone {
+	padding: 6px;
+	margin: -6px;
+	border: 1px solid transparent;
+	border-radius: var(--fttr-radius);
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease,
+		box-shadow 0.15s ease;
+
+	&.is-drop-eligible {
+		border-style: dashed;
+		border-color: color-mix(in srgb, var(--fttr-accent) 55%, var(--fttr-border));
+
+		.fttr-tpl-default-box {
+			border-color: color-mix(in srgb, var(--fttr-accent) 55%, var(--fttr-border));
+		}
+	}
+
+	&.is-drop-target {
+		border-style: solid;
+		border-color: var(--fttr-accent);
+		background: var(--fttr-accent-soft);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--fttr-accent) 25%, transparent);
+
+		.fttr-tpl-default-box {
+			border-style: solid;
+			border-color: var(--fttr-accent);
+			background: var(--fttr-accent-soft);
+		}
+	}
+}
+
+.fttr-tpl-wifi-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
 }
 
 .fttr-tpl-wifi-card {
@@ -629,14 +750,31 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 12px;
-	padding: 8px 10px;
+	padding: 9px 12px;
 	border: 1px solid var(--fttr-border);
 	border-radius: var(--fttr-radius-ctl);
 	background: var(--fttr-surface);
+	transition:
+		opacity 0.15s ease,
+		border-color 0.15s ease;
 
 	&.has-warning {
 		border-color: color-mix(in srgb, var(--fttr-warn) 50%, var(--fttr-border));
 	}
+
+	&.is-dragging {
+		opacity: 0.45;
+		border-style: dashed;
+		border-color: var(--fttr-accent);
+	}
+}
+
+.fttr-tpl-wifi-lead {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .fttr-tpl-wifi-info {
@@ -646,6 +784,10 @@
 	gap: 6px 8px;
 	flex: 1 1 auto;
 	min-width: 0;
+}
+
+.fttr-tpl-workspace.is-dragging-any .fttr-tpl-port-popover {
+	display: none;
 }
 
 .fttr-tpl-wifi-actions {

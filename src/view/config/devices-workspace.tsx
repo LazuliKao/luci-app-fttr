@@ -4,6 +4,7 @@ import { Badge } from "../components/badge";
 import type { PlatformInfoReply } from "../contracts/api";
 import { platformOnuLabel } from "../contracts/platform";
 import type { FttrStatus } from "../contracts/status";
+import { createDeviceDndController } from "./devices-dnd";
 import { type ConfigData, configData } from "./draft";
 import { type ConfigRow, type ConfigSnapshot, label, snapshot } from "./model";
 import { nextSectionId, removeGroup } from "./operations";
@@ -13,6 +14,7 @@ import {
 	issuesFor,
 	nextNamedItem,
 	openConfigTab,
+	renderDragHandle,
 	replaceHostContent,
 	safeNotifyError,
 	syncSidebarItemName,
@@ -115,6 +117,18 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 		data.remove("fttr", deviceId);
 		refresh();
 	};
+
+	const dnd = createDeviceDndController({
+		isReadonly: () => Boolean(section.map.readonly),
+		onMoveDevice: (deviceId, groupId) => moveDevice(deviceId, groupId),
+		onDropDiscovered: (serial, groupId) => {
+			if (selected !== groupId) {
+				selected = groupId;
+				refresh();
+			}
+			onConfigureDiscovered(serial, groupId);
+		},
+	});
 
 	const currentTargetGroup = (snap: ConfigSnapshot): string => {
 		return snap.group.some((row) => row[".name"] === selected) ? selected : "";
@@ -248,27 +262,33 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 		popoverAnchor.addEventListener?.("mouseenter", (event) => updatePopoverPlacement(event, ".fttr-dev-popover"));
 		popoverAnchor.addEventListener?.("focusin", (event) => updatePopoverPlacement(event, ".fttr-dev-popover"));
 
-		return (
+		const handle = !readonly ? renderDragHandle(_("Drag to move to a group")) : null;
+		const card = (
 			<div class={`fttr-dev-card${devIssues.length ? " has-issue" : ""}`} data-device-sn={canonical}>
-				<div class="fttr-dev-card-main">
-					<div class="fttr-dev-card-title">
-						{popoverAnchor}
-						<Badge tone={connectedO5 ? "success" : "neutral"}>
-							{connectedO5 ? _("Connected") : _("Offline")}
-						</Badge>
-						{supportsPinning && activePin != null ? (
-							<Badge tone="info">{`${_("Reserved")}: ${platformOnuLabel(platform, activePin)}`}</Badge>
-						) : null}
-						{supportsPinning && pendingPin ? <Badge tone="warning">{_("Pending restart")}</Badge> : null}
-						{hasBrokenGroup ? (
-							<Badge tone="danger">{_("Missing group: %s").format(currentGroup)}</Badge>
-						) : null}
-						{devIssues.map((issue) => (
-							<Badge tone="danger">{issue.message}</Badge>
-						))}
-					</div>
-					<div class="fttr-dev-card-meta">
-						<span class="fttr-dev-meta-text">{metaParts.join(" · ")}</span>
+				<div class="fttr-dev-card-lead">
+					{handle}
+					<div class="fttr-dev-card-main">
+						<div class="fttr-dev-card-title">
+							{popoverAnchor}
+							<Badge tone={connectedO5 ? "success" : "neutral"}>
+								{connectedO5 ? _("Connected") : _("Offline")}
+							</Badge>
+							{supportsPinning && activePin != null ? (
+								<Badge tone="info">{`${_("Reserved")}: ${platformOnuLabel(platform, activePin)}`}</Badge>
+							) : null}
+							{supportsPinning && pendingPin ? (
+								<Badge tone="warning">{_("Pending restart")}</Badge>
+							) : null}
+							{hasBrokenGroup ? (
+								<Badge tone="danger">{_("Missing group: %s").format(currentGroup)}</Badge>
+							) : null}
+							{devIssues.map((issue) => (
+								<Badge tone="danger">{issue.message}</Badge>
+							))}
+						</div>
+						<div class="fttr-dev-card-meta">
+							<span class="fttr-dev-meta-text">{metaParts.join(" · ")}</span>
+						</div>
 					</div>
 				</div>
 				<div class="fttr-dev-card-actions">
@@ -313,10 +333,15 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 					</button>
 				</div>
 			</div>
-		);
+		) as HTMLElement;
+		if (handle) {
+			dnd.bindDragHandle(handle, card, { kind: "device", deviceId: id, currentGroup });
+		}
+		return card;
 	};
 
 	const buildWorkspace = (): HTMLElement => {
+		dnd.beginRender();
 		const readonly = Boolean(section.map.readonly);
 		const snap = snapshot(data);
 		const issues = validateConfig(snap);
@@ -370,7 +395,7 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 						const tplLabel = tpl ? label(tpl) : tplId || _("No template");
 						const hasError = groupHasIssues(snap, issues, id);
 						const active = selected === id;
-						return (
+						const button = (
 							<button
 								type="button"
 								class={`fttr-tpl-item${active ? " is-active" : ""}`}
@@ -391,30 +416,38 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 									{_("%s devices · %s").format(String(memberCount), tplLabel)}
 								</span>
 							</button>
-						);
+						) as HTMLElement;
+						dnd.bindDropTarget(button, { kind: "group", groupId: id });
+						return button;
 					})}
 					{!snap.group.length ? <p class="fttr-tpl-sidebar-empty">{_("No groups yet.")}</p> : null}
 					<div class="fttr-dev-sidebar-divider" />
-					{unassignedDevices.length ? (
-						<button
-							type="button"
-							class={`fttr-tpl-item${selected === VIEW_UNASSIGNED ? " is-active" : ""}`}
-							data-group-id={VIEW_UNASSIGNED}
-							aria-pressed={selected === VIEW_UNASSIGNED ? "true" : "false"}
-							onclick={() => {
-								selected = VIEW_UNASSIGNED;
-								refresh();
-							}}
-						>
-							<span class="fttr-tpl-item-row">
-								<span class="fttr-tpl-item-name">{_("Unassigned")}</span>
-								<span class="fttr-tpl-item-dot" title={_("Check group assignment")} />
-							</span>
-							<span class="fttr-tpl-item-meta">
-								{_("%s devices").format(String(unassignedDevices.length))}
-							</span>
-						</button>
-					) : null}
+					{unassignedDevices.length
+						? (() => {
+								const unassignedBtn = (
+									<button
+										type="button"
+										class={`fttr-tpl-item${selected === VIEW_UNASSIGNED ? " is-active" : ""}`}
+										data-group-id={VIEW_UNASSIGNED}
+										aria-pressed={selected === VIEW_UNASSIGNED ? "true" : "false"}
+										onclick={() => {
+											selected = VIEW_UNASSIGNED;
+											refresh();
+										}}
+									>
+										<span class="fttr-tpl-item-row">
+											<span class="fttr-tpl-item-name">{_("Unassigned")}</span>
+											<span class="fttr-tpl-item-dot" title={_("Check group assignment")} />
+										</span>
+										<span class="fttr-tpl-item-meta">
+											{_("%s devices").format(String(unassignedDevices.length))}
+										</span>
+									</button>
+								) as HTMLElement;
+								dnd.bindDropTarget(unassignedBtn, { kind: "unassigned" });
+								return unassignedBtn;
+							})()
+						: null}
 					<button
 						type="button"
 						class={`fttr-tpl-item${selected === VIEW_ALL ? " is-active" : ""}`}
@@ -549,19 +582,8 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 			);
 		}
 
-		const devicesSection = (
-			<section class="fttr-tpl-section">
-				<div class="fttr-tpl-section-head">
-					<h4 class="fttr-tpl-section-title">{_("Devices (%s)").format(String(visibleDevices.length))}</h4>
-					<button
-						type="button"
-						class="cbi-button cbi-button-add fttr-tpl-btn-sm"
-						disabled={readonly}
-						onclick={() => onAddDevice(currentTargetGroup(snap))}
-					>
-						{_("Add device")}
-					</button>
-				</div>
+		const devicesDropZone = (
+			<div class="fttr-dev-drop-zone">
 				{visibleDevices.length ? (
 					<div class="fttr-dev-list">
 						{visibleDevices.map((device) =>
@@ -577,6 +599,26 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 						</span>
 					</div>
 				)}
+			</div>
+		) as HTMLElement;
+		if (activeGroup) {
+			dnd.bindDropTarget(devicesDropZone, { kind: "group", groupId: activeGroup[".name"] });
+		}
+
+		const devicesSection = (
+			<section class="fttr-tpl-section">
+				<div class="fttr-tpl-section-head">
+					<h4 class="fttr-tpl-section-title">{_("Devices (%s)").format(String(visibleDevices.length))}</h4>
+					<button
+						type="button"
+						class="cbi-button cbi-button-add fttr-tpl-btn-sm"
+						disabled={readonly}
+						onclick={() => onAddDevice(currentTargetGroup(snap))}
+					>
+						{_("Add device")}
+					</button>
+				</div>
+				{devicesDropZone}
 			</section>
 		);
 
@@ -591,40 +633,52 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 					{_("Online O5 devices detected on the optical link that have not been added to FTTR yet.")}
 				</p>
 				<div class="fttr-dev-list">
-					{discoveredUnconfigured.map((device) => (
-						<div
-							class="fttr-dev-card is-discovered"
-							data-discovered-sn={device.serial_number.toUpperCase()}
-						>
-							<div class="fttr-dev-card-main">
-								<div class="fttr-dev-card-title">
-									<span class="fttr-dev-model">{device.model || _("Unknown model")}</span>
-									<span class="fttr-dev-sn">{device.serial_number}</span>
-									<Badge tone="success">{_("O5")}</Badge>
-									{device.onu_id != null ? (
-										<Badge tone="neutral">{platformOnuLabel(platform, device.onu_id)}</Badge>
-									) : null}
+					{discoveredUnconfigured.map((device) => {
+						const handle = !readonly ? renderDragHandle(_("Drag to configure in a group")) : null;
+						const card = (
+							<div
+								class="fttr-dev-card is-discovered"
+								data-discovered-sn={device.serial_number.toUpperCase()}
+							>
+								<div class="fttr-dev-card-lead">
+									{handle}
+									<div class="fttr-dev-card-main">
+										<div class="fttr-dev-card-title">
+											<span class="fttr-dev-model">{device.model || _("Unknown model")}</span>
+											<span class="fttr-dev-sn">{device.serial_number}</span>
+											<Badge tone="success">{_("O5")}</Badge>
+											{device.onu_id != null ? (
+												<Badge tone="neutral">
+													{platformOnuLabel(platform, device.onu_id)}
+												</Badge>
+											) : null}
+										</div>
+									</div>
+								</div>
+								<div class="fttr-dev-card-actions">
+									<button
+										type="button"
+										class="cbi-button cbi-button-add fttr-tpl-btn-sm"
+										disabled={readonly}
+										onclick={() =>
+											onConfigureDiscovered(device.serial_number, currentTargetGroup(snap))
+										}
+									>
+										{_("Configure")}
+									</button>
 								</div>
 							</div>
-							<div class="fttr-dev-card-actions">
-								<button
-									type="button"
-									class="cbi-button cbi-button-add fttr-tpl-btn-sm"
-									disabled={readonly}
-									onclick={() =>
-										onConfigureDiscovered(device.serial_number, currentTargetGroup(snap))
-									}
-								>
-									{_("Configure")}
-								</button>
-							</div>
-						</div>
-					))}
+						) as HTMLElement;
+						if (handle) {
+							dnd.bindDragHandle(handle, card, { kind: "discovered", serial: device.serial_number });
+						}
+						return card;
+					})}
 				</div>
 			</section>
 		) : null;
 
-		return (
+		const workspace = (
 			<div class="fttr-tpl-workspace">
 				{sidebar}
 				<div class="fttr-tpl-main">
@@ -633,7 +687,9 @@ export function renderDevicesWorkspace(options: DevicesWorkspaceOptions): Device
 					{discoveredSection}
 				</div>
 			</div>
-		);
+		) as HTMLElement;
+		dnd.setWorkspace(workspace);
+		return workspace;
 	};
 
 	refresh();

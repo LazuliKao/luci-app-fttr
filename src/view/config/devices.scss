@@ -58,6 +58,42 @@
 		border-style: dashed;
 		background: var(--fttr-inset);
 	}
+
+	&.is-dragging {
+		opacity: 0.45;
+		border-style: dashed;
+		border-color: var(--fttr-accent);
+	}
+}
+
+.fttr-dev-card-lead {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.fttr-dev-drop-zone {
+	border-radius: var(--fttr-radius-ctl);
+	transition:
+		border-color 0.15s ease,
+		background-color 0.15s ease,
+		box-shadow 0.15s ease;
+
+	&.is-drop-eligible .fttr-tpl-default-box {
+		border-color: color-mix(in srgb, var(--fttr-accent) 55%, var(--fttr-border));
+	}
+
+	&.is-drop-target {
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--fttr-accent) 30%, transparent);
+
+		.fttr-tpl-default-box {
+			border-style: solid;
+			border-color: var(--fttr-accent);
+			background: var(--fttr-accent-soft);
+		}
+	}
 }
 
 .fttr-dev-card-main {
@@ -236,6 +272,24 @@
 	align-items: center;
 	gap: 6px;
 	flex-shrink: 0;
+}
+
+.fttr-tpl-workspace.is-dragging-any {
+	.fttr-dev-popover {
+		display: none;
+	}
+
+	.fttr-tpl-item.is-drop-eligible {
+		border-style: dashed;
+		border-color: color-mix(in srgb, var(--fttr-accent) 55%, var(--fttr-border));
+	}
+
+	.fttr-tpl-item.is-drop-target {
+		border-style: solid;
+		border-color: var(--fttr-accent);
+		background: var(--fttr-accent-soft);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--fttr-accent) 25%, transparent);
+	}
 }
 
 @media (max-width: 720px) {

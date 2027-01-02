@@ -2,8 +2,9 @@
 
 import { Badge } from "../components/badge";
 import { type ConfigRow, type ConfigSnapshot, label, securityRejections } from "./model";
+import type { TemplateDndController } from "./template-dnd";
 import type { ConfigIssue } from "./validation";
-import { issuesFor } from "./workspace";
+import { issuesFor, renderDragHandle } from "./workspace";
 
 const SECURITY_LABELS: Record<string, string> = {
 	"wpa2-psk": "WPA2-PSK",
@@ -35,6 +36,7 @@ export interface DefaultWifiListProps {
 	issues: ConfigIssue[];
 	lookup: ReturnType<typeof import("./model").deviceLookup>;
 	readonly: boolean;
+	dnd?: TemplateDndController;
 	onAddWifi: () => void;
 	onMoveSsid: (wifiId: string, networkId: string) => void;
 	onEditWifi: (wifiId: string) => void;
@@ -51,32 +53,15 @@ export function renderDefaultWifiList(props: DefaultWifiListProps): HTMLElement 
 		issues,
 		lookup,
 		readonly,
+		dnd,
 		onAddWifi,
 		onMoveSsid,
 		onEditWifi,
 		onDeleteWifi,
 	} = props;
 
-	return (
-		<section class="fttr-tpl-section">
-			<div class="fttr-tpl-section-head">
-				<div class="fttr-tpl-section-heading">
-					<h4 class="fttr-tpl-section-title">{_("Wi-Fi on default network")}</h4>
-					<p class="fttr-tpl-section-desc">
-						{_(
-							"SSIDs not bound to a VLAN network above use the device's default network. Each SSID can belong to at most one network.",
-						)}
-					</p>
-				</div>
-				<button
-					class="cbi-button cbi-button-add fttr-tpl-btn-sm"
-					type="button"
-					disabled={readonly}
-					onclick={onAddWifi}
-				>
-					{_("Add SSID")}
-				</button>
-			</div>
+	const dropZone = (
+		<div class="fttr-tpl-wifi-drop-zone" data-drop-zone="default-wifi">
 			{unboundWifis.length ? (
 				<div class="fttr-tpl-wifi-list">
 					{unboundWifis.map((wifi) => {
@@ -85,22 +70,30 @@ export function renderDefaultWifiList(props: DefaultWifiListProps): HTMLElement 
 						const rejected = securityRejections(snap, templateId, security, lookup);
 						const disabled = isWifiDisabled(wifi);
 						const wifiIssues = issuesFor(issues, "wifi", wifiId);
-						return (
+						const handle =
+							!readonly && dnd && networks.length
+								? renderDragHandle(_("Drag to bind to a VLAN network"))
+								: null;
+						const card = (
 							<div
 								class={`fttr-tpl-wifi-card${rejected.length || wifiIssues.length ? " has-warning" : ""}`}
+								data-wifi-id={wifiId}
 							>
-								<div class="fttr-tpl-wifi-info">
-									<strong>{String(wifi.ssid || wifiId)}</strong>
-									<Badge tone="neutral">{bandLabel(wifi.radio)}</Badge>
-									<Badge tone={rejected.length ? "warning" : "neutral"}>
-										{rejected.length
-											? `${securityLabel(security)} (${_("not supported")})`
-											: securityLabel(security)}
-									</Badge>
-									{disabled ? <Badge tone="neutral">{_("Disabled")}</Badge> : null}
-									{wifiIssues.map((issue) => (
-										<Badge tone="danger">{issue.message}</Badge>
-									))}
+								<div class="fttr-tpl-wifi-lead">
+									{handle}
+									<div class="fttr-tpl-wifi-info">
+										<strong>{String(wifi.ssid || wifiId)}</strong>
+										<Badge tone="neutral">{bandLabel(wifi.radio)}</Badge>
+										<Badge tone={rejected.length ? "warning" : "neutral"}>
+											{rejected.length
+												? `${securityLabel(security)} (${_("not supported")})`
+												: securityLabel(security)}
+										</Badge>
+										{disabled ? <Badge tone="neutral">{_("Disabled")}</Badge> : null}
+										{wifiIssues.map((issue) => (
+											<Badge tone="danger">{issue.message}</Badge>
+										))}
+									</div>
 								</div>
 								<div class="fttr-tpl-wifi-actions">
 									{networks.length ? (
@@ -140,7 +133,11 @@ export function renderDefaultWifiList(props: DefaultWifiListProps): HTMLElement 
 									</button>
 								</div>
 							</div>
-						);
+						) as HTMLElement;
+						if (handle && dnd) {
+							dnd.bindDragHandle(handle, card, { kind: "wifi", wifiId, currentNetwork: "" });
+						}
+						return card;
 					})}
 				</div>
 			) : (
@@ -152,6 +149,32 @@ export function renderDefaultWifiList(props: DefaultWifiListProps): HTMLElement 
 					</span>
 				</div>
 			)}
+		</div>
+	) as HTMLElement;
+
+	dnd?.bindDropTarget(dropZone, { kind: "default-wifi" });
+
+	return (
+		<section class="fttr-tpl-section">
+			<div class="fttr-tpl-section-head">
+				<div class="fttr-tpl-section-heading">
+					<h4 class="fttr-tpl-section-title">{_("Wi-Fi on default network")}</h4>
+					<p class="fttr-tpl-section-desc">
+						{_(
+							"SSIDs not bound to a VLAN network above use the device's default network. Each SSID can belong to at most one network.",
+						)}
+					</p>
+				</div>
+				<button
+					class="cbi-button cbi-button-add fttr-tpl-btn-sm"
+					type="button"
+					disabled={readonly}
+					onclick={onAddWifi}
+				>
+					{_("Add SSID")}
+				</button>
+			</div>
+			{dropZone}
 		</section>
 	);
 }

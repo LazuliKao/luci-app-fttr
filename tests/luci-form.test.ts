@@ -11,7 +11,12 @@ async function source(name: string): Promise<string> {
 	if (!response.ok) throw new Error(`Cannot load LuCI ${name}: ${response.status}`);
 	return response.text();
 }
-const [coreSource, formSource, uiSource, uciSource] = await Promise.all([source("luci"), source("form"), source("ui"), source("uci")]);
+const [coreSource, formSource, uiSource, uciSource] = await Promise.all([
+	source("luci"),
+	source("form"),
+	source("ui"),
+	source("uci"),
+]);
 Object.defineProperty(String.prototype, "format", {
 	value: function (...values: unknown[]) {
 		let index = 0;
@@ -94,7 +99,10 @@ class Dropdown {
 	}
 }
 class Checkbox {
-	constructor(public value: unknown, public options: Row) {}
+	constructor(
+		public value: unknown,
+		public options: Row,
+	) {}
 	render() {
 		const node = new TestNode("checkbox");
 		node.attributes.value = this.value;
@@ -187,7 +195,8 @@ test("management DNS exposes the auto switch and validates exact domain rules", 
 	assert.equal(rows.get("management_dns")?.enabled, undefined);
 	const rules = root.getOption("_dns_redirect_rule").subsection;
 	const domain = rules.getOption("domain");
-	for (const name of ["rms.example.invalid", "RMS.Example.invalid.", "a-b.example"]) assert.equal(domain.validate("x", name), true);
+	for (const name of ["rms.example.invalid", "RMS.Example.invalid.", "a-b.example"])
+		assert.equal(domain.validate("x", name), true);
 	for (const name of ["", "*.example", "-a.example", "a..example", "example..", `${"a".repeat(64)}.example`])
 		assert.notEqual(domain.validate("x", name), true);
 });
@@ -213,7 +222,7 @@ function editor(check: (candidate: string) => Promise<void> = async () => {}) {
 	const map = draft.map;
 	const root = map.section(L.form.NamedSection, draft.root, "_fttr_workspace");
 	addServices(root);
-	const grids = root.children.flatMap((option: any) => option.subsection ? [option.subsection] : []);
+	const grids = root.children.flatMap((option: any) => (option.subsection ? [option.subsection] : []));
 	return { draft, map, root, grids, data: configData(map) };
 }
 function modal(grid: any, id: string) {
@@ -301,7 +310,9 @@ test("missing settings stay absent until explicitly added to the draft", async (
 	const { map, root, draft, data } = editor();
 	headlessSave(map);
 	const { id, section } = settingsSection(root, "templates", "provisioning", "Provisioning");
-	section.parse = () => { throw new Error("must not parse a missing section"); };
+	section.parse = () => {
+		throw new Error("must not parse a missing section");
+	};
 	const option = root.getOption("_provisioning");
 	await option.parse(draft.root);
 	assert.equal(data.get("fttr", id), undefined);
@@ -314,26 +325,43 @@ test("missing settings stay absent until explicitly added to the draft", async (
 
 function nativeUciFixture() {
 	const packages: Record<string, Record<string, Row>> = {
-		fttr: Object.fromEntries([...rows].map(([id, row], index) => [id, { ".anonymous": false, ".index": index, ...row }])),
+		fttr: Object.fromEntries(
+			[...rows].map(([id, row], index) => [id, { ".anonymous": false, ".index": index, ...row }]),
+		),
 		network: { lan: { ".anonymous": false, ".index": 0, ".name": "lan", ".type": "interface", proto: "static" } },
 	};
 	const writes: string[] = [];
 	let rejectSection = "";
-	const rpc = { declare: ({ method }: { method: string }) => async (pkg: string, id: string, values: Row) => {
-		if (method === "get") return structuredClone(packages[pkg]);
-		writes.push(`${method}:${pkg}:${id}`);
-		if (id === rejectSection) throw new Error("simulated ubus failure");
-		if (method === "set") Object.assign(packages[pkg]![id]!, structuredClone(values));
-		else throw new Error(`Unexpected RPC ${method}`);
-	} };
+	const rpc = {
+		declare:
+			({ method }: { method: string }) =>
+			async (pkg: string, id: string, values: Row) => {
+				if (method === "get") return structuredClone(packages[pkg]);
+				writes.push(`${method}:${pkg}:${id}`);
+				if (id === rejectSection) throw new Error("simulated ubus failure");
+				if (method === "set") Object.assign(packages[pkg]![id]!, structuredClone(values));
+				else throw new Error(`Unexpected RPC ${method}`);
+			},
+	};
 	const Uci = new Function("baseclass", "rpc", "L", uciSource)(baseclass, rpc, L);
 	const globalUci = new Uci();
 	const old = L.uci;
 	L.uci = globalUci;
 	let transport: ReturnType<typeof isolatedUci>;
-	try { transport = isolatedUci(); }
-	finally { L.uci = old; }
-	return { packages, writes, transport, globalUci, reject: (id: string) => { rejectSection = id; } };
+	try {
+		transport = isolatedUci();
+	} finally {
+		L.uci = old;
+	}
+	return {
+		packages,
+		writes,
+		transport,
+		globalUci,
+		reject: (id: string) => {
+			rejectSection = id;
+		},
+	};
 }
 
 test("native UCI saves the checked order, list and scalar data without flushing other local caches", async () => {
@@ -342,12 +370,17 @@ test("native UCI saves the checked order, list and scalar data without flushing 
 	globalUci.set("network", "lan", "proto", "dhcp");
 	await transport.load("fttr");
 	let candidate: any[] = [];
-	const draft = createDraft(false, transport, async (text) => { candidate = JSON.parse(text); });
+	const draft = createDraft(false, transport, async (text) => {
+		candidate = JSON.parse(text);
+	});
 	const data = configData(draft.map);
 	data.set("fttr", "n1", "service_list", ["OTHER", "INTERNET"]);
 	data.set("fttr", "n1", "priority", "0");
 	await draft.check();
-	assert.deepEqual(candidate.map((row) => row.name), ["acs", "t1", "t2", "w1", "w2", "n1"]);
+	assert.deepEqual(
+		candidate.map((row) => row.name),
+		["acs", "t1", "t2", "w1", "w2", "n1"],
+	);
 	assert.deepEqual(candidate.at(-1)?.options.service_list, ["OTHER", "INTERNET"]);
 	assert.equal(candidate.at(-1)?.options.priority, "0");
 	assert.deepEqual(writes, []);
@@ -360,7 +393,9 @@ test("native transport writes nothing on rejection or a stale baseline; partial 
 	const { writes, transport, packages, reject } = nativeUciFixture();
 	await transport.load("fttr");
 	let valid = false;
-	const draft = createDraft(false, transport, async () => { if (!valid) throw new Error("candidate rejected"); });
+	const draft = createDraft(false, transport, async () => {
+		if (!valid) throw new Error("candidate rejected");
+	});
 	const data = configData(draft.map);
 	data.set("fttr", "n1", "vlan", "101");
 	data.set("fttr", "w1", "ssid", "Updated");
@@ -404,7 +439,9 @@ test("native add/cancel isolates new items and initializes their workspace owner
 	for (const grid of grids) {
 		const original = structuredClone(data.sections("fttr"));
 		grid.getPreviousModalMap = () => null;
-		grid.renderMoreOptionsModal = async (id: string) => { modal(grid, id); };
+		grid.renderMoreOptionsModal = async (id: string) => {
+			modal(grid, id);
+		};
 		await grid.handleAdd(null);
 		const id = map.addedSection;
 		assert.ok(data.get("fttr", id));
@@ -800,7 +837,16 @@ test("device editor presents adapter functions and recommends selections from ca
 		version: "0.1.0",
 		features: { acs: true, mqtt: true, "device-hl202": true, "device-hwtc": true },
 		functions: { optical: true, omci_mib: true, mqtt_telemetry: true, hl202_management: true, cwmp: true },
-		pages: { status: true, config: true, sync: true, hl202: true, hardware: true, npu: true, calibration: true, about: true },
+		pages: {
+			status: true,
+			config: true,
+			sync: true,
+			hl202: true,
+			hardware: true,
+			npu: true,
+			calibration: true,
+			about: true,
+		},
 		adapters: {
 			omci: [
 				{ id: "auto", name: "Auto" },
@@ -838,7 +884,13 @@ test("device editor presents adapter functions and recommends selections from ca
 	assert.deepEqual(choices("bootstrap_adapter"), ["none", "manual-acs"]);
 	assert.deepEqual(choices("provisioning_adapter"), ["none", "hl202-mqtt", "hwtc-hw"]);
 
-	const existing = { ".name": "dev1", ".type": "device", omci_adapter: "generic", bootstrap_adapter: "manual-acs", provisioning_adapter: "none" };
+	const existing = {
+		".name": "dev1",
+		".type": "device",
+		omci_adapter: "generic",
+		bootstrap_adapter: "manual-acs",
+		provisioning_adapter: "none",
+	};
 	rows.set("dev1", { ...existing });
 	const local = modal(deviceGrid, "dev1");
 	const serialOpt = local.getOption("optical_sn");
@@ -948,7 +1000,9 @@ test("GSPON symmetric discovery is capability-gated and saves a startup UCI over
 	const basic = (platform_id: string, gspon_symmetric_discovery?: boolean) => {
 		const map = new L.form.Map("fttr");
 		const root = map.section(L.form.NamedSection, "acs", "acs");
-		addBasic(root, "Basic", { platform_id, onus: [], operations: { gspon_symmetric_discovery } } as Parameters<typeof addBasic>[2]);
+		addBasic(root, "Basic", { platform_id, onus: [], operations: { gspon_symmetric_discovery } } as Parameters<
+			typeof addBasic
+		>[2]);
 		return root;
 	};
 	assert.ok(!basic("h3c-hm2004-du").getOption(key));
@@ -1058,11 +1112,16 @@ test("acs_bridge config exposes wildcard vs exact CWMP path validation and FTTR-
 	const map = new L.form.Map("fttr");
 	map.findElement = () => null;
 	const root = map.section(L.form.NamedSection, "acs", "acs");
-	addBasic(root, "Basic", { platform_id: "h3c", onus: [] } as any, {
-		schema_version: 1,
-		version: "test",
-		features: { acs: true, "acs-bridge": true, mqtt: true, "mqtt-bridge": true },
-	} as any);
+	addBasic(
+		root,
+		"Basic",
+		{ platform_id: "h3c", onus: [] } as any,
+		{
+			schema_version: 1,
+			version: "test",
+			features: { acs: true, "acs-bridge": true, mqtt: true, "mqtt-bridge": true },
+		} as any,
+	);
 
 	const acsBridge = root.children.find((opt: any) => opt.option === "_acs_bridge")?.subsection;
 	assert.ok(acsBridge);
@@ -1158,4 +1217,229 @@ test("device add and configure flows preserve native LuCI modal save/cancel sema
 	assert.equal(data.get("fttr", addedId), undefined, "cancelled discovered device must be removed");
 
 	deviceGrid.renderMoreOptionsModal = origRenderModal;
+});
+
+test("devices workspace supports dragging devices and discovered ONUs into groups via drag handles", async () => {
+	const draft = createDraft(false, L.uci, async () => {});
+	const map = draft.map;
+	const root = map.section(L.form.NamedSection, draft.root, "_fttr_workspace");
+	const data = map.data as any;
+	data.add("fttr", "group", "g1");
+	data.set("fttr", "g1", "name", "Home");
+	data.set("fttr", "g1", "template", "t1");
+	data.add("fttr", "group", "g2");
+	data.set("fttr", "g2", "name", "Office");
+	data.set("fttr", "g2", "template", "t1");
+	data.add("fttr", "device", "d1");
+	data.set("fttr", "d1", "optical_sn", "H3CT11111111");
+	data.set("fttr", "d1", "group", "g1");
+
+	addDevices(
+		root,
+		[
+			{
+				serial_number: "H3CT22222222",
+				model: "HL202-DU-C",
+				vendor: "H3CT",
+				state: "o5_operation",
+				onu_id: 1,
+			},
+		],
+		{ onus: [], operations: { onu_pinning: false } } as any,
+	);
+	map.save = () => {
+		throw new Error("drag-and-drop must not trigger map.save()");
+	};
+
+	const deviceGrid = root.children.find((opt: any) => opt.subsection?.sectiontype === "device").subsection;
+	deviceGrid.getPreviousModalMap = () => null;
+	let openedId = "";
+	const origRenderModal = deviceGrid.renderMoreOptionsModal;
+	deviceGrid.renderMoreOptionsModal = async (id: string) => {
+		openedId = id;
+		deviceGrid.addModalOptions({ children: [], map: { parse: async () => {} } } as any, id);
+	};
+
+	const findNodes = (node: TestNode, predicate: (item: TestNode) => boolean): TestNode[] => {
+		const out: TestNode[] = [];
+		const walk = (current: TestNode) => {
+			if (predicate(current)) out.push(current);
+			for (const child of current.children) {
+				if (child instanceof TestNode) walk(child);
+			}
+		};
+		walk(node);
+		return out;
+	};
+
+	const widget = root.getOption("_devices_workspace").renderWidget(draft.root, 0, null) as TestNode;
+
+	// 1. Drag configured device d1 from Home (g1) into Office (g2).
+	const deviceCard = findNodes(widget, (n) => n.attributes["data-device-sn"] === "H3CT11111111")[0]!;
+	const deviceHandle = findNodes(deviceCard, (n) =>
+		String(n.attributes.class ?? "").includes("fttr-drag-handle"),
+	)[0]!;
+	const g1Btn = buttons(widget).find((b) => b.attributes["data-group-id"] === "g1")!;
+	const g2Btn = buttons(widget).find((b) => b.attributes["data-group-id"] === "g2")!;
+
+	const dragEvent = () => {
+		let prevented = false;
+		return {
+			preventDefault: () => {
+				prevented = true;
+			},
+			get defaultPrevented() {
+				return prevented;
+			},
+			dataTransfer: { effectAllowed: "", dropEffect: "", setData: () => {} },
+		};
+	};
+
+	// Dropping onto same group g1 is a no-op (not prevented).
+	deviceHandle.handlers.dragstart(dragEvent());
+	const sameOver = dragEvent();
+	g1Btn.handlers.dragover(sameOver);
+	assert.equal(sameOver.defaultPrevented, false);
+
+	// Dropping onto g2 moves d1 to g2.
+	const g2Over = dragEvent();
+	g2Btn.handlers.dragover(g2Over);
+	assert.equal(g2Over.defaultPrevented, true);
+	g2Btn.handlers.drop(dragEvent());
+	assert.equal(data.get("fttr", "d1", "group"), "g2");
+
+	// 2. Drag discovered unconfigured ONU into Office (g2) -> opens modal pre-filled with SN & g2.
+	const discoveredCard = findNodes(widget, (n) => n.attributes["data-discovered-sn"] === "H3CT22222222")[0]!;
+	const discoveredHandle = findNodes(discoveredCard, (n) =>
+		String(n.attributes.class ?? "").includes("fttr-drag-handle"),
+	)[0]!;
+	const g2BtnAfter = buttons(widget).find((b) => b.attributes["data-group-id"] === "g2")!;
+	discoveredHandle.handlers.dragstart(dragEvent());
+	const dropDiscovered = dragEvent();
+	g2BtnAfter.handlers.drop(dropDiscovered);
+	assert.equal(dropDiscovered.defaultPrevented, true);
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.ok(openedId);
+	assert.equal(data.get("fttr", openedId, "optical_sn"), "H3CT22222222");
+	assert.equal(data.get("fttr", openedId, "group"), "g2");
+	await deviceGrid.handleModalCancel(null, { type: "click" }, false);
+
+	// 3. Drag discovered unconfigured ONU into active group's Devices drop zone.
+	openedId = "";
+	const discoveredCard2 = findNodes(widget, (n) => n.attributes["data-discovered-sn"] === "H3CT22222222")[0]!;
+	const discoveredHandle2 = findNodes(discoveredCard2, (n) =>
+		String(n.attributes.class ?? "").includes("fttr-drag-handle"),
+	)[0]!;
+	const dropZone = findNodes(widget, (n) => String(n.attributes.class ?? "").includes("fttr-dev-drop-zone"))[0]!;
+	discoveredHandle2.handlers.dragstart(dragEvent());
+	const dropZoneEvent = dragEvent();
+	dropZone.handlers.drop(dropZoneEvent);
+	assert.equal(dropZoneEvent.defaultPrevented, true);
+	await new Promise((resolve) => setTimeout(resolve, 0));
+	assert.ok(openedId);
+	assert.equal(data.get("fttr", openedId, "optical_sn"), "H3CT22222222");
+	assert.equal(data.get("fttr", openedId, "group"), "g2");
+	await deviceGrid.handleModalCancel(null, { type: "click" }, false);
+
+	deviceGrid.renderMoreOptionsModal = origRenderModal;
+});
+
+test("template workspace supports dragging Wi-Fi SSIDs between networks and default Wi-Fi", () => {
+	const { root, map, data } = editor();
+	data.add("fttr", "network", "n2");
+	data.set("fttr", "n2", "template", "t1");
+	data.set("fttr", "n2", "name", "Guest");
+	data.set("fttr", "n2", "vlan", "20");
+	data.add("fttr", "wifi", "w3");
+	data.set("fttr", "w3", "template", "t1");
+	data.set("fttr", "w3", "ssid", "FTTR_Guest");
+	data.set("fttr", "w3", "radio", "5g");
+	map.save = () => {
+		throw new Error("template Wi-Fi drag-and-drop must not trigger map.save()");
+	};
+
+	const findNodes = (node: TestNode, predicate: (item: TestNode) => boolean): TestNode[] => {
+		const out: TestNode[] = [];
+		const walk = (current: TestNode) => {
+			if (predicate(current)) out.push(current);
+			for (const child of current.children) {
+				if (child instanceof TestNode) walk(child);
+			}
+		};
+		walk(node);
+		return out;
+	};
+
+	const dragEvent = () => {
+		let prevented = false;
+		return {
+			preventDefault: () => {
+				prevented = true;
+			},
+			get defaultPrevented() {
+				return prevented;
+			},
+			dataTransfer: { effectAllowed: "", dropEffect: "", setData: () => {} },
+		};
+	};
+
+	const widget = root.getOption("_template_workspace").renderWidget("acs", 0, null) as TestNode;
+	// Re-render workspace after adding n2 and w3 to the draft.
+	buttons(widget)
+		.find((b) => b.attributes["data-template-id"] === "t1")!
+		.handlers.click();
+
+	// 1. Drag unbound Wi-Fi w3 from default list onto network n1.
+	const defaultCard = findNodes(
+		widget,
+		(n) => String(n.attributes.class ?? "").includes("fttr-tpl-wifi-card") && n.attributes["data-wifi-id"] === "w3",
+	)[0]!;
+	const defaultHandle = findNodes(defaultCard, (n) =>
+		String(n.attributes.class ?? "").includes("fttr-drag-handle"),
+	)[0]!;
+	const net1Card = findNodes(widget, (n) => n.attributes["data-network-id"] === "n1")[0]!;
+	const defaultDropZone = findNodes(widget, (n) => n.attributes["data-drop-zone"] === "default-wifi")[0]!;
+
+	defaultHandle.handlers.dragstart(dragEvent());
+	const selfDefaultOver = dragEvent();
+	defaultDropZone.handlers.dragover(selfDefaultOver);
+	assert.equal(selfDefaultOver.defaultPrevented, false);
+
+	const net1Over = dragEvent();
+	net1Card.handlers.dragover(net1Over);
+	assert.equal(net1Over.defaultPrevented, true);
+	net1Card.handlers.drop(dragEvent());
+	assert.ok((data.get("fttr", "n1", "ssid") as string[]).includes("w3"));
+
+	// 2. Drag bound SSID chip w3 from n1 onto n2 (cross-network move).
+	const boundChip = findNodes(
+		widget,
+		(n) => String(n.attributes.class ?? "").includes("fttr-tpl-ssid-chip") && n.attributes["data-wifi-id"] === "w3",
+	)[0]!;
+	const chipHandle = findNodes(boundChip, (n) => String(n.attributes.class ?? "").includes("fttr-drag-handle"))[0]!;
+	const net1After = findNodes(widget, (n) => n.attributes["data-network-id"] === "n1")[0]!;
+	const net2After = findNodes(widget, (n) => n.attributes["data-network-id"] === "n2")[0]!;
+
+	chipHandle.handlers.dragstart(dragEvent());
+	const sameNetOver = dragEvent();
+	net1After.handlers.dragover(sameNetOver);
+	assert.equal(sameNetOver.defaultPrevented, false);
+
+	net2After.handlers.drop(dragEvent());
+	assert.ok(!(data.get("fttr", "n1", "ssid") as string[]).includes("w3"));
+	assert.deepEqual(data.get("fttr", "n2", "ssid"), ["w3"]);
+
+	// 3. Drag bound SSID chip w3 from n2 back to default Wi-Fi drop zone.
+	const boundChip2 = findNodes(
+		widget,
+		(n) => String(n.attributes.class ?? "").includes("fttr-tpl-ssid-chip") && n.attributes["data-wifi-id"] === "w3",
+	)[0]!;
+	const chipHandle2 = findNodes(boundChip2, (n) => String(n.attributes.class ?? "").includes("fttr-drag-handle"))[0]!;
+	const defaultDropZone2 = findNodes(widget, (n) => n.attributes["data-drop-zone"] === "default-wifi")[0]!;
+
+	chipHandle2.handlers.dragstart(dragEvent());
+	const dropBack = dragEvent();
+	defaultDropZone2.handlers.drop(dropBack);
+	assert.equal(dropBack.defaultPrevented, true);
+	assert.equal(data.get("fttr", "n2", "ssid"), null);
 });
