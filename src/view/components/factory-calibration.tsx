@@ -18,7 +18,11 @@ function chipLabel(chipId: number | null): string {
 }
 
 /** Device-native factory calibration table (read-only inspection; reapply only when supported). */
-export function renderFactoryCalibration(initial: NativeCalibrationInfo, platform?: PlatformInfoReply): HTMLElement {
+export function renderFactoryCalibration(
+	initial: NativeCalibrationInfo,
+	platform?: PlatformInfoReply,
+	embedded = false,
+): HTMLElement {
 	const isTyfza1 =
 		platform?.platform_id === "tianyi-tyfza1" || initial.factory_table.source === "nvmem:bosa_olt_calibration";
 	const isZte = platform?.platform_id === "zte-g7615av5" || initial.factory_table.source.includes("bob_ux3326.bin");
@@ -26,7 +30,7 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 	let busy = false;
 	let message = "";
 	let failed = false;
-	const mount = <div class="cbi-map fttr-view fttr-calibration" />;
+	const mount = <div class={embedded ? "fttr-calibration" : "cbi-map fttr-view fttr-calibration"} />;
 	async function run(apply: boolean) {
 		if (busy) return;
 		if (apply && (!L.hasViewPermission() || !info.can_apply || !info.factory_table.valid)) return;
@@ -73,8 +77,12 @@ export function renderFactoryCalibration(initial: NativeCalibrationInfo, platfor
 		const table = info.factory_table;
 		const applied = info.application;
 		mount.replaceChildren(
-			<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />,
-			<PageHeader title={_("Optical calibration")} />,
+			...(embedded
+				? []
+				: [
+						<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />,
+						<PageHeader title={_("Optical calibration")} />,
+					]),
 			<div class="cbi-section">
 				<h3>
 					{isZte

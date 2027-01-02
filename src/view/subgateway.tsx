@@ -99,7 +99,7 @@ function renderPage(): HTMLElement {
 				</div>
 				<div>
 					<a href={fttrUrl("hardware")} class="fttr-btn-subtle">
-						{_("Open optical status and ONU/MIB details")} →
+						{_("Open hardware status")} →
 					</a>
 				</div>
 			</div>

@@ -290,7 +290,7 @@ test("calibration profile dispatch and native reapply respect completion, busy s
 			},
 		},
 	});
-	const { loadCalibrationPage } = await import("../src/view/calibration");
+	const { loadCalibrationPage } = await import("../src/view/components/calibration-panel");
 	assert.deepEqual(await loadCalibrationPage(), native);
 	assert.deepEqual(calls, ["get_platform_info", "get_calibration"]);
 	profile = null;

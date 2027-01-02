@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import { uciDefaults } from "../api/generated/uci-defaults";
-import { isPageHidden } from "../visibility";
-import badgeCss from "./components/badge.scss?inline";
-import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
-import { fttrUrl } from "./components/navigation";
-import { PageHeader } from "./components/page-header";
-import { ViewStyle } from "./components/view-style";
-import { getNetworkDevices, getNpuStatus, getPlatformInfo, setNpu } from "./contracts/api";
-import type { NpuStatus } from "./contracts/status";
-import npuCss from "./npu.scss?inline";
+import { uciDefaults } from "../../api/generated/uci-defaults";
+import { isPageHidden } from "../../visibility";
+import { getNetworkDevices, getNpuStatus, setNpu } from "../contracts/api";
+import type { NpuStatus } from "../contracts/status";
 import {
 	directionMaskText,
 	enginePathLabel,
@@ -17,8 +11,7 @@ import {
 	maskText,
 	resolveEnginePath,
 	splitNpuNotices,
-} from "./npu-data";
-import tokensCss from "./styles/tokens.scss?inline";
+} from "../npu-data";
 
 function row(label: string, value: string | number | HTMLElement): HTMLElement {
 	return (
@@ -228,7 +221,13 @@ function renderStatus(npu: NpuStatus): HTMLElement {
 	);
 }
 
-function renderPage(): HTMLElement {
+export interface NpuPanel {
+	element: HTMLElement;
+	setActive(active: boolean): void;
+}
+
+export function createNpuPanel(): NpuPanel {
+	let active = false;
 	let latest: NpuStatus | undefined;
 	let busy = false;
 	let dirty = false;
@@ -518,10 +517,8 @@ function renderPage(): HTMLElement {
 			controls();
 		}
 	};
-	const root = (
-		<div class="cbi-map fttr-view fttr-npu">
-			<ViewStyle styles={[tokensCss, badgeCss, npuCss]} />
-			<PageHeader title={_("NPU hardware acceleration")} />
+	const element = (
+		<div class="fttr-panel-npu fttr-npu" hidden>
 			<div class="cbi-section">
 				<h3>{_("NPU configuration")}</h3>
 
@@ -596,9 +593,8 @@ function renderPage(): HTMLElement {
 			{content}
 		</div>
 	);
-	void fetchStatus();
 	L.Poll.add(async () => {
-		if (!root.isConnected || isPageHidden()) return;
+		if (!active || !element.isConnected || isPageHidden()) return;
 		if (lastReceived && Date.now() - lastReceived > 12000) {
 			lastReceived = 0;
 			content.replaceChildren(
@@ -608,51 +604,12 @@ function renderPage(): HTMLElement {
 		}
 		await fetchStatus();
 	}, 3);
-	return root;
+	return {
+		element,
+		setActive(value: boolean) {
+			active = value;
+			element.hidden = !value;
+			if (value) void fetchStatus();
+		},
+	};
 }
-
-const main = L.view.extend({
-	async load(): Promise<Guarded<{ supported: boolean; platformId: string | null }>> {
-		return loadWithDeviceTree(async () => {
-			const platform = await getPlatformInfo();
-			return { supported: platform.operations.npu_offload, platformId: platform.platform_id };
-		});
-	},
-	render(data: Guarded<boolean | { supported: boolean; platformId: string | null }>): HTMLElement {
-		if (data === MISSING_NODE) return missingNodePage(_("NPU"));
-		const supported = typeof data === "boolean" ? data : data.supported;
-		const platformId = typeof data === "boolean" ? null : data.platformId;
-		if (!supported)
-			return (
-				<div class="cbi-map fttr-view fttr-npu">
-					<ViewStyle styles={[tokensCss, badgeCss, npuCss]} />
-					<PageHeader title={_("NPU")} />
-					<div class="cbi-section">
-						<p class="fttr-muted">
-							{platformId === "tianyi-tyfza1"
-								? _(
-										"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C L3FE flow offload and Taroko PE coprocessor status under Hardware status.",
-									)
-								: _("NPU hardware acceleration is not compiled or unsupported on this target.")}
-						</p>
-						{platformId === "tianyi-tyfza1" ? (
-							<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-								<a class="cbi-button cbi-button-action" href={fttrUrl("hardware")}>
-									{_("Open FTTR hardware status")}
-								</a>
-								<a class="cbi-button" href={L.url("admin", "network", "rtl9617c_pe")}>
-									{_("Open PE Coprocessor Dashboard")}
-								</a>
-							</div>
-						) : null}
-					</div>
-				</div>
-			);
-		return renderPage();
-	},
-	handleSaveApply: null,
-	handleSave: null,
-	handleReset: null,
-});
-
-export { main };

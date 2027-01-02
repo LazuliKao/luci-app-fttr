@@ -9,8 +9,6 @@ export default defineConfig({
 			topology: "./src/view/topology.tsx",
 			config: "./src/view/config.tsx",
 			hardware: "./src/view/hardware.tsx",
-			npu: "./src/view/npu.tsx",
-			calibration: "./src/view/calibration.tsx",
 			sync: "./src/view/sync.tsx",
 			subgateway: "./src/view/subgateway.tsx",
 			about: "./src/view/about.tsx",

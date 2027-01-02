@@ -6,22 +6,7 @@ import type {
 	CalibrationVersion,
 	FpgaFirmwareReply,
 	PlatformInfoReply,
-} from "../api/generated/types";
-import calibrationCss from "./calibration.scss?inline";
-import badgeCss from "./components/badge.scss?inline";
-import {
-	calibratedAdc,
-	calibratedTemperature,
-	calibratedTx,
-	calibrationApplyOutcome,
-	temperatureTarget,
-} from "./components/calibration-model";
-import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
-import { renderFactoryCalibration } from "./components/factory-calibration";
-import { createFpgaFirmwarePanel } from "./components/fpga-firmware";
-import { PageHeader } from "./components/page-header";
-import { createTabMenu, type TabItem } from "./components/tabs";
-import { ViewStyle } from "./components/view-style";
+} from "../../api/generated/types";
 import {
 	applyCalibration,
 	applyFpgaFirmware,
@@ -33,16 +18,17 @@ import {
 	saveCalibration,
 	selectCalibration,
 	selectFpgaFirmware,
-} from "./contracts/api";
-import tokensCss from "./styles/tokens.scss?inline";
-
-const view = L.view;
-
-type LoadedCalibrationPage = {
-	platform: PlatformInfoReply;
-	info: CalibrationInfoReply | null;
-	firmwareInfo: FpgaFirmwareReply | null;
-};
+} from "../contracts/api";
+import {
+	calibratedAdc,
+	calibratedTemperature,
+	calibratedTx,
+	calibrationApplyOutcome,
+	temperatureTarget,
+} from "./calibration-model";
+import { renderFactoryCalibration } from "./factory-calibration";
+import { createFpgaFirmwarePanel } from "./fpga-firmware";
+import { createTabMenu, type TabItem } from "./tabs";
 
 interface ParsedCalibration {
 	size: number;
@@ -434,7 +420,7 @@ function renderActiveSourceBadge(source: "factory" | "firmware"): HTMLElement {
 }
 
 function renderCalibrationPage(currentInfo: CalibrationInfo, firmwareInfo: FpgaFirmwareReply | null): HTMLElement {
-	const root = <div class="cbi-map fttr-view fttr-calibration" />;
+	const root = <div class="fttr-calibration" />;
 	const firmwarePanel = firmwareInfo
 		? createFpgaFirmwarePanel(firmwareInfo, {
 				get: getFpgaFirmware,
@@ -1223,23 +1209,18 @@ function renderCalibrationPage(currentInfo: CalibrationInfo, firmwareInfo: FpgaF
 
 	root.appendChild(
 		<div>
-			<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
-
-			<PageHeader
-				title={_("BOSA downstream optical calibration management (UX3326)")}
-				subtitle={
-					<>
-						{_(
-							"Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid source in this order:",
-						)}{" "}
-						<strong>{_("1MB Factory UBI partition (offset %s)").format("0x2200")}</strong>,{" "}
-						<strong>/lib/firmware/modified_UX3326.bin</strong>.{" "}
-						{_(
-							"Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
-						)}
-					</>
-				}
-			/>
+			<div class="cbi-section" style="margin-bottom:12px">
+				<p class="cbi-section-descr" style="margin:0">
+					{_(
+						"Manage HM2004-DU UX3326 calibration snapshots. Auto selects the first valid source in this order:",
+					)}{" "}
+					<strong>{_("1MB Factory UBI partition (offset %s)").format("0x2200")}</strong>,{" "}
+					<strong>/lib/firmware/modified_UX3326.bin</strong>.{" "}
+					{_(
+						"Explicit sources never silently fall back. Upload, source selection and application are separate operations.",
+					)}
+				</p>
+			</div>
 
 			{firmwarePanel}
 			{tabMenu}
@@ -1279,10 +1260,25 @@ export async function loadCalibrationPage() {
 	return loadCalibrationForPlatform(platform);
 }
 
-const main = view.extend({
-	async load(): Promise<Guarded<LoadedCalibrationPage>> {
-		return loadWithDeviceTree(async () => {
-			const platform = await getPlatformInfo();
+export interface CalibrationPanel {
+	element: HTMLElement;
+	setActive(active: boolean): void;
+}
+
+export function createCalibrationPanel(platform: PlatformInfoReply): CalibrationPanel {
+	const element = <div class="fttr-panel-calibration fttr-calibration" hidden />;
+	let loaded = false;
+	let loading = false;
+
+	const loadAndRender = async (): Promise<void> => {
+		if (loaded || loading) return;
+		loading = true;
+		element.replaceChildren(
+			<div class="cbi-section">
+				<p class="fttr-muted">{_("Loading…")}</p>
+			</div>,
+		);
+		try {
 			const info = await loadCalibrationForPlatform(platform);
 			const firmwareInfo =
 				platform.operations.calibration_profile === "editable"
@@ -1293,40 +1289,47 @@ const main = view.extend({
 							}),
 						)
 					: null;
-			return { platform, info, firmwareInfo };
-		});
-	},
-	render(data: Guarded<LoadedCalibrationPage>): HTMLElement {
-		if (data === MISSING_NODE) return missingNodePage(_("Optical calibration"));
-		const { platform, info, firmwareInfo } = data;
-		if (info && "error" in info)
-			return (
-				<div class="cbi-map fttr-view fttr-calibration">
-					<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
-					<PageHeader title={_("Optical calibration")} />
-					<p class="alert-message danger">{info.error}</p>
-				</div>
-			);
-		if (!info)
-			return (
-				<div class="cbi-map fttr-view fttr-calibration">
-					<ViewStyle styles={[tokensCss, badgeCss, calibrationCss]} />
-					<PageHeader title={_("Optical calibration")} />
+			loaded = true;
+			if (info && "error" in info) {
+				element.replaceChildren(
+					<div class="cbi-section">
+						<p class="alert-message danger">{info.error}</p>
+					</div>,
+				);
+			} else if (!info) {
+				element.replaceChildren(
 					<div class="cbi-section">
 						<p class="fttr-muted">{_("Optical calibration is not supported by the selected platform.")}</p>
-					</div>
-				</div>
+					</div>,
+				);
+			} else if ("factory_table" in info) {
+				element.replaceChildren(renderFactoryCalibration(info, platform, true));
+			} else if (firmwareInfo) {
+				element.replaceChildren(renderCalibrationPage(info, firmwareInfo));
+			} else {
+				element.replaceChildren(
+					renderCalibrationPage(info, {
+						status: "error",
+						error: { error: _("HM2004 FPGA firmware status was not loaded.") },
+					}),
+				);
+			}
+		} catch (error) {
+			element.replaceChildren(
+				<div class="cbi-section">
+					<p class="alert-message danger">{error instanceof Error ? error.message : String(error)}</p>
+				</div>,
 			);
-		if ("factory_table" in info) return renderFactoryCalibration(info, platform);
-		if (firmwareInfo) return renderCalibrationPage(info, firmwareInfo);
-		return renderCalibrationPage(info, {
-			status: "error",
-			error: { error: _("HM2004 FPGA firmware status was not loaded.") },
-		});
-	},
-	handleSaveApply: null,
-	handleSave: null,
-	handleReset: null,
-});
+		} finally {
+			loading = false;
+		}
+	};
 
-export { main };
+	return {
+		element,
+		setActive(value: boolean) {
+			element.hidden = !value;
+			if (value) void loadAndRender();
+		},
+	};
+}

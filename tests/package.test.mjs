@@ -109,11 +109,9 @@ test("promotes the packaged FTTR menu without losing entries", () => {
 		.sort();
 	assert.deepEqual(views, [
 		"fttr/about",
-		"fttr/calibration",
 		"fttr/config",
 		"fttr/hardware",
 		"fttr/index",
-		"fttr/npu",
 		"fttr/subgateway",
 		"fttr/sync",
 		"fttr/topology",

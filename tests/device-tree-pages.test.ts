@@ -53,8 +53,6 @@ test("disabled device pages skip business calls and polling", async () => {
 		import("../src/view/config"),
 		import("../src/view/hardware"),
 		import("../src/view/sync"),
-		import("../src/view/npu"),
-		import("../src/view/calibration"),
 		import("../src/view/subgateway"),
 	]);
 	for (const module of pages) {
@@ -65,6 +63,6 @@ test("disabled device pages skip business calls and polling", async () => {
 	}
 	const about = (await import("../src/view/about")).main as { load(): Promise<unknown> };
 	assert.equal(await about.load(), null);
-	assert.equal(probes, 8);
+	assert.equal(probes, 6);
 	assert.equal(polls, 0);
 });

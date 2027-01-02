@@ -13,12 +13,11 @@ import badgeCss from "./components/badge.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { renderSyncError } from "./components/omci-auth-diagnostic";
-import { showOnuDetails } from "./components/onu-details";
 import { PageHeader } from "./components/page-header";
 import { renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
 import { createTabMenu, type TabItem } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
-import { checkConfig, getStatus, getSync, type SyncAction, sync } from "./contracts/api";
+import { checkConfig, getSync, type SyncAction, sync } from "./contracts/api";
 import { requirePage } from "./contracts/capabilities";
 import type { ConfigCheck, DeviceSync, SyncStatus } from "./contracts/provisioning";
 import tokensCss from "./styles/tokens.scss?inline";
@@ -507,7 +506,6 @@ function OverviewDevicesTable(
 	devices: DeviceSync[],
 	onOpenModal: (device: DeviceSync) => void,
 	applyDevice: (device: DeviceSync) => Promise<void>,
-	showMib: (device: DeviceSync) => Promise<void>,
 	busy: boolean,
 ): HTMLElement {
 	return (
@@ -611,14 +609,6 @@ function OverviewDevicesTable(
 													onclick={() => onOpenModal(device)}
 												>
 													{_("Details")}
-												</button>
-												<button
-													type="button"
-													class="cbi-button cbi-button-action"
-													style="padding:2px 8px;font-size:85%"
-													onclick={() => showMib(device)}
-												>
-													{_("View MIB")}
 												</button>
 												{L.hasViewPermission() ? (
 													<button
@@ -730,17 +720,6 @@ export const main = L.view.extend({
 			} finally {
 				busy = false;
 				update(current);
-			}
-		};
-
-		const showMib = async (device: DeviceSync) => {
-			try {
-				const status = await getStatus();
-				const onu = status.sub_gateways.find((item) => item.serial_number === device.optical_sn);
-				if (!onu) throw new Error(_("Device is offline or no longer registered; refresh status and retry."));
-				showOnuDetails(onu, "mib");
-			} catch (failure) {
-				result.replaceChildren(renderSyncError(failure));
 			}
 		};
 
@@ -1194,9 +1173,7 @@ export const main = L.view.extend({
 				</div>,
 			);
 
-			content.replaceChildren(
-				OverviewDevicesTable(status.devices, openModalForDevice, applyDevice, showMib, busy),
-			);
+			content.replaceChildren(OverviewDevicesTable(status.devices, openModalForDevice, applyDevice, busy));
 		}
 
 		update(initial);

@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-export type FttrPage =
-	| "status"
-	| "topology"
-	| "config"
-	| "sync"
-	| "hardware"
-	| "hl202"
-	| "npu"
-	| "calibration"
-	| "about";
+export type FttrPage = "status" | "topology" | "config" | "sync" | "hardware" | "hl202" | "about";
 
 /**
  * The package may be built with FTTR either under Network or as a top-level

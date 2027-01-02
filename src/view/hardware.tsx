@@ -6,8 +6,10 @@ import type {
 	TemperatureCompensationStatus,
 } from "../api/generated/types";
 import { isPageHidden } from "../visibility";
+import calibrationCss from "./calibration.scss?inline";
 import { RegistrationBadge } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
+import { createCalibrationPanel } from "./components/calibration-panel";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import { createFecMonitor } from "./components/fec-monitor";
 import {
@@ -20,7 +22,7 @@ import {
 	text,
 } from "./components/formatters";
 import { createFpgaDiagnostics } from "./components/fpga-diagnostics";
-import { showOnuDetails } from "./components/onu-details";
+import { createNpuPanel } from "./components/npu-panel";
 import { PageHeader } from "./components/page-header";
 import { capturePanelState } from "./components/panel-state";
 import { createRtl9617cOffloadPanel } from "./components/rtl9617c-offload";
@@ -29,6 +31,7 @@ import { ViewStyle } from "./components/view-style";
 import { getPlatformInfo, getStatus, getTemperatureCompensation } from "./contracts/api";
 import { eqdText, type FttrStatus as FttrHardwareStatus, type SubGateway } from "./contracts/status";
 import hardwareCss from "./hardware.scss?inline";
+import npuCss from "./npu.scss?inline";
 import tokensCss from "./styles/tokens.scss?inline";
 
 const view = L.view;
@@ -376,15 +379,6 @@ function createSubgatewaysPanel(onus: SubGateway[]): HTMLElement {
 									{freshnessBadge}
 								</div>
 							</div>
-							<div>
-								<button
-									type="button"
-									class="fttr-btn-subtle"
-									onclick={() => showOnuDetails(onu, "mib")}
-								>
-									{_("View OMCI / MIB details")} →
-								</button>
-							</div>
 						</div>
 
 						<div class="fttr-grid-2">
@@ -474,18 +468,23 @@ function renderHardwarePage(
 	platform: PlatformInfoReply,
 	initialTempComp: TemperatureCompensationReply,
 ): HTMLElement {
-	type TabId = "controller" | "subgateways" | "offload" | "fec" | "fpga";
+	type TabId = "controller" | "subgateways" | "npu" | "offload" | "calibration" | "fec" | "fpga";
 	let activeTab: TabId = "controller";
 
 	// Module state survives LuCI view remounts; clear a stuck in-flight flag
 	// from a previous mount whose rpcd reply may never settle after unload.
 
 	const isTyfza1 = platform.platform_id === "tianyi-tyfza1";
+	const hasNpu = platform.operations.npu_offload;
+	const hasCalibration =
+		platform.operations.calibration_profile === "editable" || platform.operations.calibration_profile === "factory";
 	const tabs: Array<{ id: TabId; label: string }> = [
 		{ id: "controller", label: _("Controller & optical transceiver") },
 		{ id: "subgateways", label: _("Sub-gateways & optical links") },
 	];
+	if (hasNpu) tabs.push({ id: "npu", label: _("NPU") });
 	if (isTyfza1) tabs.push({ id: "offload", label: _("RTL9617C hardware offload") });
+	if (hasCalibration) tabs.push({ id: "calibration", label: _("Optical calibration") });
 	if (platform.operations.downstream_fec) tabs.push({ id: "fec", label: _("ONU FEC monitoring") });
 	if (platform.operations.fpga_diagnostics) tabs.push({ id: "fpga", label: _("FPGA diagnostics") });
 
@@ -493,7 +492,9 @@ function renderHardwarePage(
 
 	let controllerPanel = createControllerPanel(initialStatus, platform, initialTempComp);
 	let subgatewaysPanel = createSubgatewaysPanel(initialStatus.sub_gateways ?? []);
+	const npuPanel = hasNpu ? createNpuPanel() : undefined;
 	const offloadPanel = isTyfza1 ? createRtl9617cOffloadPanel(initialStatus) : undefined;
+	const calibrationPanel = hasCalibration ? createCalibrationPanel(platform) : undefined;
 	const fecMonitor = platform.operations.downstream_fec ? createFecMonitor(initialStatus) : undefined;
 	const fecPanel = fecMonitor?.element;
 	const fpgaMonitor = platform.operations.fpga_diagnostics ? createFpgaDiagnostics(platform) : undefined;
@@ -511,7 +512,9 @@ function renderHardwarePage(
 		}
 		controllerPanel.hidden = id !== "controller";
 		subgatewaysPanel.hidden = id !== "subgateways";
+		npuPanel?.setActive(id === "npu");
 		offloadPanel?.setActive(id === "offload");
+		calibrationPanel?.setActive(id === "calibration");
 		if (fecPanel) fecPanel.hidden = id !== "fec";
 		fpgaMonitor?.setActive(id === "fpga");
 		window.dispatchEvent(new Event("resize"));
@@ -527,7 +530,9 @@ function renderHardwarePage(
 		<div id="fttr-panels-container">
 			{controllerPanel}
 			{subgatewaysPanel}
+			{npuPanel?.element ?? null}
 			{offloadPanel?.element ?? null}
+			{calibrationPanel?.element ?? null}
 			{fecPanel ?? null}
 			{fpgaMonitor?.element ?? null}
 		</div>
@@ -535,7 +540,7 @@ function renderHardwarePage(
 
 	const root = (
 		<div class="cbi-map fttr-view fttr-hardware">
-			<ViewStyle styles={[tokensCss, badgeCss, hardwareCss]} />
+			<ViewStyle styles={[tokensCss, badgeCss, hardwareCss, npuCss, calibrationCss]} />
 			<PageHeader title={_("FTTR hardware status")} />
 			{staleNotice}
 			{tabMenu}
