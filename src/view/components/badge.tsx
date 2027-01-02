@@ -18,11 +18,19 @@ import type {
 	MqttBridgeGlobalState,
 	MqttChannelState,
 	NetworkPhase,
+	OmciAllocPrep,
 	OmciAuthMode,
 	OmciAuthSource,
 	OmciAuthState,
 	OmciChannelState,
+	OmciComplianceMode,
+	OmciDownstreamQueueKind,
+	OmciGrantFloorState,
 	OmciManagementState,
+	OmciProvisioningEvent,
+	OmciProvisioningEventCode,
+	OmciProvisioningStatus,
+	OmciUpstreamTmKind,
 	OperationOutcome,
 	PublicationState,
 	RecoveryState,
@@ -140,12 +148,109 @@ export function RegistrationBadge(props: {
 }
 
 // ---------------------------------------------------------------------------
-// Business Status
+// Business Status & OMCI Provisioning Mode
 // ---------------------------------------------------------------------------
 
-export function getBusinessBadgeSpec(status?: BusinessStatus | null): {
+export const OMCI_COMPLIANCE_MODE_SPECS = {
+	strict_g988: { label: _("Strict G.988"), tone: "success" },
+	compatible_fallback: { label: _("Compatible fallback"), tone: "info" },
+	permissive_adapted: { label: _("Permissive adapted"), tone: "warning" },
+	unknown: { label: _("Uncollected"), tone: "neutral" },
+} satisfies Record<OmciComplianceMode, BadgeSpec>;
+
+export const OMCI_ALLOC_PREP_LABELS = {
+	hardware_managed: _("Hardware managed"),
+	software_ploam_sent: _("Software PLOAM sent"),
+	software_ploam_acknowledged: _("Software PLOAM acknowledged"),
+} satisfies Record<OmciAllocPrep, string>;
+
+export const OMCI_UPSTREAM_TM_LABELS = {
+	rate_controlled_tcont: _("T-CONT (rate controlled)"),
+	priority_queue_direct: _("Priority queue (direct)"),
+	priority_queue_scheduler: _("Priority queue (scheduler)"),
+} satisfies Record<OmciUpstreamTmKind, string>;
+
+export const OMCI_DOWNSTREAM_QUEUE_LABELS = {
+	null_bridged: _("Null (MAC bridged)"),
+	dedicated_uni_queue: _("Dedicated UNI queue"),
+} satisfies Record<OmciDownstreamQueueKind, string>;
+
+export const OMCI_GRANT_FLOOR_LABELS = {
+	applied: _("Applied"),
+	unsupported: _("Unsupported by platform"),
+	not_requested: _("Not requested"),
+} satisfies Record<OmciGrantFloorState, string>;
+
+export const OMCI_PROVISIONING_EVENT_LABELS = {
+	stale_slot_retired_confirmed: _("Stale slot retired (GET confirmed)"),
+	bridge_instance_fallback_default: _("Bridge instance defaulted to 1"),
+	create_instance_exists_reconciled: _("CREATE collision reconciled via GET"),
+	owned_slot_replaced: _("Non-zero owned slot replaced"),
+	delete_create_retry_on_exists: _("DELETE+CREATE retried after result=7"),
+	partial_readback_verified: _("Partial readback verified"),
+	create_accepted_without_readback: _("CREATE accepted without readback"),
+	gem_upstream_tm_repaired: _("GEM upstream TM repaired"),
+	gem_upstream_tm_unreadable: _("GEM upstream TM unreadable"),
+	vlan_filter_skipped: _("Optional VLAN filter skipped"),
+	evto_downstream_mode_skipped: _("EVTO downstream mode skipped"),
+	evto_table_skipped: _("EVTO table write skipped"),
+	credential_status_ignored: _("ONU-G credential status rejected"),
+	existing_alloc_channel_recovered: _("Existing Alloc channel recovered"),
+	zero_mask_detected: _("Zero-mask placeholder in MIB"),
+	zero_placeholder_replaced: _("Zero placeholder deleted & recreated"),
+	zero_placeholder_replaced_absent_collision: _("Absent collision all-zero replaced"),
+	zero_placeholder_replaced_partial_readback: _("Partial-readback all-zero replaced"),
+	stale_slot_retired_no_confirm_get: _("Stale slot retired (no confirm GET)"),
+} satisfies Record<OmciProvisioningEventCode, string>;
+
+export const OMCI_EVENT_SEVERITIES = {
+	stale_slot_retired_confirmed: "strict_g988",
+	bridge_instance_fallback_default: "strict_g988",
+	create_instance_exists_reconciled: "compatible_fallback",
+	owned_slot_replaced: "compatible_fallback",
+	delete_create_retry_on_exists: "compatible_fallback",
+	partial_readback_verified: "compatible_fallback",
+	create_accepted_without_readback: "compatible_fallback",
+	gem_upstream_tm_repaired: "compatible_fallback",
+	gem_upstream_tm_unreadable: "compatible_fallback",
+	vlan_filter_skipped: "compatible_fallback",
+	evto_downstream_mode_skipped: "compatible_fallback",
+	evto_table_skipped: "compatible_fallback",
+	credential_status_ignored: "compatible_fallback",
+	existing_alloc_channel_recovered: "compatible_fallback",
+	zero_mask_detected: "permissive_adapted",
+	zero_placeholder_replaced: "permissive_adapted",
+	zero_placeholder_replaced_absent_collision: "permissive_adapted",
+	zero_placeholder_replaced_partial_readback: "permissive_adapted",
+	stale_slot_retired_no_confirm_get: "permissive_adapted",
+} satisfies Record<OmciProvisioningEventCode, OmciComplianceMode>;
+
+export function getOmciEventSeverity(code: OmciProvisioningEventCode): OmciComplianceMode {
+	return OMCI_EVENT_SEVERITIES[code];
+}
+
+export function formatOmciEventTarget(event: OmciProvisioningEvent): string {
+	const parts: string[] = [];
+	if (event.class_id != null && event.entity_id != null) {
+		parts.push(`ME ${event.class_id}/0x${event.entity_id.toString(16).padStart(4, "0")}`);
+	} else if (event.class_id != null) {
+		parts.push(`ME ${event.class_id}`);
+	} else if (event.entity_id != null) {
+		parts.push(`0x${event.entity_id.toString(16).padStart(4, "0")}`);
+	}
+	if (event.result_code != null) parts.push(`r=${event.result_code}`);
+	if (event.readable_mask != null) parts.push(`m=0x${event.readable_mask.toString(16).padStart(4, "0")}`);
+	return parts.join(" ");
+}
+
+export function getBusinessBadgeSpec(
+	status?: BusinessStatus | null,
+	provisioning?: OmciProvisioningStatus | null,
+): {
 	tone: BadgeTone;
 	label: string;
+	suffix?: string;
+	nonStrict?: boolean;
 	title?: string;
 } {
 	if (!status) return { tone: "neutral", label: "—" };
@@ -159,18 +264,31 @@ export function getBusinessBadgeSpec(status?: BusinessStatus | null): {
 					: status.error
 						? "warning"
 						: "neutral";
+	const mode = provisioning?.mode;
+	const showSuffix = status.phase === "verified" && (mode === "compatible_fallback" || mode === "permissive_adapted");
+	const suffix =
+		showSuffix && mode === "permissive_adapted"
+			? _("Permissive")
+			: showSuffix && mode === "compatible_fallback"
+				? _("Compat")
+				: undefined;
 	return {
 		tone,
 		label: businessText(status),
+		suffix,
+		nonStrict: Boolean(showSuffix),
 		title: status.phase !== "offline" ? status.error || undefined : undefined,
 	};
 }
 
-export function BusinessBadge(props: { status?: BusinessStatus | null }): HTMLElement {
-	const spec = getBusinessBadgeSpec(props.status);
+export function BusinessBadge(props: {
+	status?: BusinessStatus | null;
+	provisioning?: OmciProvisioningStatus | null;
+}): HTMLElement {
+	const spec = getBusinessBadgeSpec(props.status, props.provisioning);
 	return (
 		<Badge tone={spec.tone} title={spec.title}>
-			{spec.label}
+			{spec.suffix ? `${spec.label} · ${spec.suffix}` : spec.label}
 		</Badge>
 	);
 }

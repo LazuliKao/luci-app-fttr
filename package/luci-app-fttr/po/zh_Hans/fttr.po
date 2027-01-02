@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2027-01-02 22:13+0800\n"
+"POT-Creation-Date: 2027-01-03 02:08+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -46,6 +46,9 @@ msgstr "# 输入要在所选从网关上执行的 Shell 命令（Ctrl + Enter �
 
 msgid "# Waiting for commands..."
 msgstr "# 等待命令..."
+
+msgid "%d additional routine events were omitted to bound memory usage."
+msgstr "另有 %d 条常规事件已省略以控制内存占用。"
 
 msgid "%d day ago"
 msgstr "%d 天前"
@@ -122,6 +125,9 @@ msgstr "%s 或 *"
 msgid "%s: file exceeds 48 KiB limit."
 msgstr "%s：文件超过 48 KiB 限制。"
 
+msgid "+%d more events in Details"
+msgstr "另有 %d 条事件，请在详情中查看"
+
 msgid "+%d more reasons"
 msgstr "另有 %d 条原因"
 
@@ -184,6 +190,9 @@ msgstr "关于"
 
 msgid "About FTTR"
 msgstr "关于 FTTR"
+
+msgid "Absent collision all-zero replaced"
+msgstr "未上报实体撞车且全 0，已删建"
 
 msgid "accepted"
 msgstr "已接受"
@@ -282,6 +291,9 @@ msgstr "当前源"
 
 msgid "Actual OMCI GEM / VLAN inventory"
 msgstr "实际 OMCI GEM / VLAN 清单"
+
+msgid "Adapter"
+msgstr "适配器"
 
 msgid "Adapter recommendation"
 msgstr "适配器推荐"
@@ -403,6 +415,9 @@ msgstr "全部槽位"
 
 msgid "All SSIDs in this template are bound to a VLAN network above."
 msgstr "此模板中的所有 SSID 均已绑定到上方的 VLAN 网络。"
+
+msgid "Alloc preparation"
+msgstr "Alloc 分配准备"
 
 msgid "Allow expired client certificates (diagnostic)"
 msgstr "允许过期的客户端证书（诊断）"
@@ -550,8 +565,14 @@ msgstr "关联"
 msgid "Associated and learned objects"
 msgstr "关联与学习对象"
 
+msgid "Association verified"
+msgstr "关联已校验"
+
 msgid "Attached"
 msgstr "已挂接"
+
+msgid "Attempt duration"
+msgstr "本轮下发耗时"
 
 msgid "Attempts"
 msgstr "尝试次数"
@@ -750,6 +771,9 @@ msgstr "桥接 FDB 老化时间：%d 秒"
 
 msgid "Bridge flows"
 msgstr "桥接流"
+
+msgid "Bridge instance defaulted to 1"
+msgstr "桥接实例回落默认值 1"
 
 msgid "Bridge interface"
 msgstr "桥接接口"
@@ -1024,6 +1048,9 @@ msgstr "点击复制完整 SHA-256"
 msgid "Click to expand details"
 msgstr "点击展开详情"
 
+msgid "Click to inspect full topology & path"
+msgstr "点击查看完整拓扑与路径明细"
+
 msgid "Click to move here as Untagged (U)"
 msgstr "点击移动至此作为未标记（U）"
 
@@ -1089,6 +1116,15 @@ msgstr "请在设备详情中对比配置的 LOID 与光猫上报的值。"
 msgid "Comparing"
 msgstr "比较中"
 
+msgid "Compat"
+msgstr "兼容"
+
+msgid "Compatible fallback"
+msgstr "兼容回退"
+
+msgid "Complete"
+msgstr "完整"
+
 msgid "Completed"
 msgstr "已完成"
 
@@ -1097,6 +1133,9 @@ msgstr "已完成的寄存器写入次数"
 
 msgid "Compliance"
 msgstr "合规性"
+
+msgid "Compliance mode"
+msgstr "合规模式"
 
 msgid "Configuration"
 msgstr "配置"
@@ -1335,6 +1374,9 @@ msgstr "核心"
 msgid "Core components and open-source repositories powering the FTTR system."
 msgstr "为 FTTR 系统提供支持的核心组件与开源代码仓库。"
 
+msgid "Core profiles"
+msgstr "核心模板"
+
 msgid ""
 "Core repositories powering RTL9617C / Tianyi TYFZA1 ImmortalWrt firmware and "
 "FTTR management."
@@ -1413,6 +1455,12 @@ msgid ""
 "SSIDs."
 msgstr "创建模板以配置其 VLAN 网络、LAN 端口和 Wi-Fi SSID。"
 
+msgid "CREATE accepted without readback"
+msgstr "CREATE 已接受但不可回读"
+
+msgid "CREATE collision reconciled via GET"
+msgstr "CREATE 撞车，已回退 GET 对账"
+
 msgid "Create template"
 msgstr "创建模板"
 
@@ -1476,6 +1524,9 @@ msgstr "守护进程实例"
 msgid "Data interface"
 msgstr "数据接口"
 
+msgid "Data path"
+msgstr "数据通路"
+
 msgid "Data present (%s bytes)"
 msgstr "数据存在 (%s 字节)"
 
@@ -1490,6 +1541,9 @@ msgstr "数据 VLAN"
 
 msgid "Decoded"
 msgstr "已解析"
+
+msgid "Dedicated UNI queue"
+msgstr "专用 UNI 队列"
 
 msgid "Default network"
 msgstr "默认网络"
@@ -1537,6 +1591,9 @@ msgstr "删除此配置"
 msgid "Delete this configuration?"
 msgstr "确定删除此配置？"
 
+msgid "DELETE+CREATE retried after result=7"
+msgstr "删建后仍报 result=7，已二次重试"
+
 msgid "Deleted"
 msgstr "已删除"
 
@@ -1552,8 +1609,14 @@ msgstr "目标版本"
 msgid "Detached"
 msgstr "未挂接"
 
+msgid "Detail"
+msgstr "详情"
+
 msgid "Details"
 msgstr "详情"
+
+msgid "Detected non-standard permissive MIB placeholders and self-healed safely."
+msgstr "检测到非标准宽松 MIB 占位符，已安全删建自愈。"
 
 msgid "Device"
 msgstr "设备"
@@ -1636,6 +1699,9 @@ msgstr "直连"
 
 msgid "Direct (verified)"
 msgstr "直连（已验证）"
+
+msgid "Direct create"
+msgstr "直接新建"
 
 msgid "Direction"
 msgstr "方向"
@@ -1895,6 +1961,9 @@ msgstr "已启用"
 msgid "Enabled"
 msgstr "已启用"
 
+msgid "Endpoints"
+msgstr "桥接端点"
+
 msgid "Engine and admission status"
 msgstr "引擎与准入状态"
 
@@ -2003,6 +2072,9 @@ msgstr "以太网流量"
 msgid "EtherType code"
 msgstr "以太网类型码 (EtherType)"
 
+msgid "Event"
+msgstr "事件"
+
 msgid "Events / faults"
 msgstr "事件 / 故障"
 
@@ -2011,6 +2083,12 @@ msgstr "证据 / 遥测"
 
 msgid "Evidence freshness"
 msgstr "凭据新鲜度"
+
+msgid "EVTO downstream mode skipped"
+msgstr "EVTO 下行模式已跳过"
+
+msgid "EVTO table write skipped"
+msgstr "EVTO 规则表写入已跳过"
 
 msgid "Exact"
 msgstr "精确路径"
@@ -2051,6 +2129,9 @@ msgid ""
 "Execution outcome is unknown. Timeout does not cancel the remote command; do "
 "not automatically retry."
 msgstr "执行结果未知。超时不会取消远程命令；请勿自动重试。"
+
+msgid "Existing Alloc channel recovered"
+msgstr "已恢复既有 Alloc 通道"
 
 msgid ""
 "Existing DHCP clients may need to renew their leases. When disabled, "
@@ -2274,6 +2355,12 @@ msgstr "如需托管 CWMP 或 Wi-Fi 配置下发，请在“配置同步”页�
 msgid "Forward operation"
 msgstr "转发操作"
 
+msgid "forwarding pending"
+msgstr "转发待验证"
+
+msgid "forwarding verified"
+msgstr "转发已校验"
+
 msgid "Forwarding verified"
 msgstr "转发已验证"
 
@@ -2386,6 +2473,12 @@ msgstr "G.988 编码字段值"
 msgid "GEM ports"
 msgstr "GEM 端口"
 
+msgid "GEM upstream TM repaired"
+msgstr "GEM 上行 TM 指针已修复"
+
+msgid "GEM upstream TM unreadable"
+msgstr "GEM 上行 TM 指针不可读"
+
 msgid "General Settings"
 msgstr "通用设置"
 
@@ -2442,6 +2535,9 @@ msgstr "GPON 收发控制已启用"
 msgid "GPON TX control register"
 msgstr "GPON TX 控制寄存器"
 
+msgid "Grant floor"
+msgstr "授权底限"
+
 msgid "Group"
 msgstr "分组"
 
@@ -2471,6 +2567,9 @@ msgstr "硬件引擎"
 
 msgid "Hardware epoch"
 msgstr "硬件上下文代次"
+
+msgid "Hardware managed"
+msgstr "硬件自动管理"
 
 msgid "Hardware not applied"
 msgstr "硬件未应用"
@@ -2582,6 +2681,9 @@ msgstr "未使用"
 
 msgid "Inactive or not reported"
 msgstr "未启用或未报告"
+
+msgid "Incomplete"
+msgstr "不完整"
 
 msgid "Incomplete MIB snapshot"
 msgstr "MIB 快照不完整"
@@ -2836,6 +2938,9 @@ msgstr "保持不变"
 
 msgid "Legacy"
 msgstr "旧版"
+
+msgid "Level"
+msgstr "级别"
 
 msgid "Link"
 msgstr "链接"
@@ -3131,6 +3236,9 @@ msgstr "MIB 请求超时；请检查 FTTR 服务并重试。"
 msgid "MIB snapshot cannot be serialized"
 msgstr "MIB 快照无法序列化"
 
+msgid "MIB upload"
+msgstr "MIB 上传"
+
 msgid "MIMO capability (2.4G)"
 msgstr "MIMO 能力 (2.4G)"
 
@@ -3375,11 +3483,19 @@ msgstr "此快照中未报告节点。"
 msgid "No objects observed in this snapshot."
 msgstr "此快照中未观察到对象。"
 
+msgid ""
+"No OMCI provisioning record has been collected for the current registration "
+"yet."
+msgstr "当前注册尚未采集到 OMCI 下发记录。"
+
 msgid "No output returned."
 msgstr "未返回输出。"
 
 msgid "No provisioning"
 msgstr "无配置"
+
+msgid "No readback"
+msgstr "无回读"
 
 msgid "No redirect rule"
 msgstr "无重定向规则"
@@ -3443,6 +3559,9 @@ msgstr "标称 PON 容量"
 msgid "Non-Wi-Fi sync code"
 msgstr "非 Wi-Fi 同步码"
 
+msgid "Non-zero owned slot replaced"
+msgstr "非零本槽实体已覆盖重建"
+
 msgid "None"
 msgstr "无"
 
@@ -3490,6 +3609,9 @@ msgstr "未收到"
 
 msgid "Not registered"
 msgstr "尚未注册"
+
+msgid "Not requested"
+msgstr "未请求"
 
 msgid "Not required"
 msgstr "不需要"
@@ -3550,6 +3672,9 @@ msgstr "NPU 策略使用不同的桥接：%s"
 
 msgid "NPU status request timed out"
 msgstr "NPU 状态请求超时"
+
+msgid "Null (MAC bridged)"
+msgstr "空指针（MAC 桥接）"
 
 msgid "O1 Initial"
 msgstr "O1 初始"
@@ -3662,14 +3787,32 @@ msgstr "OMCI ACS 关联"
 msgid "OMCI adapter"
 msgstr "OMCI 适配器"
 
+msgid "OMCI auth"
+msgstr "OMCI 认证"
+
 msgid "OMCI authentication is not authorized (%s)."
 msgstr "OMCI 认证未通过（%s）。"
+
+msgid "OMCI compliance mode is unavailable for the current registration."
+msgstr "当前注册暂无可用的 OMCI 合规模式信息。"
 
 msgid "OMCI FEC monitoring paused"
 msgstr "OMCI FEC监测已暂停"
 
 msgid "OMCI FEC monitoring ready"
 msgstr "OMCI FEC监测已就绪"
+
+msgid "OMCI liveness"
+msgstr "OMCI 存活状态"
+
+msgid "OMCI provisioning events (%d)"
+msgstr "OMCI 下发路径事件（%d）"
+
+msgid "OMCI provisioning path"
+msgstr "OMCI 下发路径"
+
+msgid "OMCI retries"
+msgstr "OMCI 重试次数"
 
 msgid "OMCI status"
 msgstr "OMCI状态"
@@ -3723,6 +3866,9 @@ msgstr "从网关收光"
 
 msgid "ONU slot"
 msgstr "ONU 槽位"
+
+msgid "ONU-G credential status rejected"
+msgstr "ONU-G 凭证状态写入被拒"
 
 msgid "ONU-reported GPON PLOAM password (hex)"
 msgstr "子猫实际上报的 GPON PLOAM 密码（十六进制）"
@@ -3909,6 +4055,9 @@ msgid ""
 "auto-detected from the interface if omitted."
 msgstr "SmartLink 发现响应中通告的可选单播 IPv4；如果省略，则从接口自动检测。"
 
+msgid "Optional VLAN filter skipped"
+msgstr "可选 VLAN 过滤器已跳过"
+
 msgid "Ordered WAN reconciliation requires full-device synchronization."
 msgstr "有序 WAN 对账仅支持整机同步。"
 
@@ -3965,6 +4114,15 @@ msgstr "部分解析"
 
 msgid "partial / unavailable"
 msgstr "部分 / 不可用"
+
+msgid "Partial readback"
+msgstr "部分回读"
+
+msgid "Partial readback verified"
+msgstr "部分属性回读校验通过"
+
+msgid "Partial-readback all-zero replaced"
+msgstr "部分回读全 0 占位符已删建"
 
 msgid "Password"
 msgstr "密码"
@@ -4027,6 +4185,12 @@ msgstr "周期性触发"
 
 msgid "Periodic synchronization interval (minutes)"
 msgstr "周期性同步间隔（分钟）"
+
+msgid "Permissive"
+msgstr "宽松"
+
+msgid "Permissive adapted"
+msgstr "宽松代理适配"
 
 msgid "Physical link speed"
 msgstr "物理链路速率"
@@ -4136,6 +4300,12 @@ msgstr "优先级"
 msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
 msgstr "用于 OpenWrt OMCI 设备的模板，其优先级必须为 0。"
 
+msgid "Priority queue (direct)"
+msgstr "优先级队列（直连）"
+
+msgid "Priority queue (scheduler)"
+msgstr "优先级队列（经调度器）"
+
 msgid "Private key"
 msgstr "私钥"
 
@@ -4159,6 +4329,9 @@ msgstr "配置下发"
 
 msgid "Provisioning and synchronization"
 msgstr "配置与同步"
+
+msgid "Provisioning attempt is still in progress or did not complete."
+msgstr "本轮业务下发仍在进行中或尚未完成。"
 
 msgid "Provisioning details"
 msgstr "配置详情"
@@ -4213,6 +4386,9 @@ msgstr "原始状态 JSON"
 
 msgid "Raw temperature"
 msgstr "原始温度"
+
+msgid "Reached verified state using one or more compatible fallback paths."
+msgstr "已通过一项或多项兼容回退路径完成校验。"
 
 msgid "Read a snapshot or start a bounded sampling window."
 msgstr "读取单次快照或启动限时采样。"
@@ -4277,6 +4453,12 @@ msgstr "读取 OMCI MIB 记录"
 
 msgid "Reading OMCI MIB records…"
 msgstr "读取 OMCI MIB 记录…"
+
+msgid "Reading parameter names"
+msgstr "正在读取参数名称"
+
+msgid "Reading parameter values"
+msgstr "正在读取参数值"
 
 msgid "Reading settings"
 msgstr "读取设置"
@@ -4391,6 +4573,9 @@ msgstr "已安装重定向"
 
 msgid "Redirect target"
 msgstr "重定向目标"
+
+msgid "Redirected"
+msgstr "已重定向"
 
 msgid "Referenced by %s groups and %s devices."
 msgstr "被 %s 个组和 %s 个设备引用。"
@@ -4542,6 +4727,9 @@ msgid ""
 "Compensation codes are not dBm targets."
 msgstr "RESET_N、GPON MAC TX 和测量的光发射是独立状态。补偿代码不是 dBm 目标值。"
 
+msgid "Resolved"
+msgstr "已解析"
+
 msgid "Restart"
 msgstr "重启"
 
@@ -4552,6 +4740,12 @@ msgid ""
 msgstr ""
 "将 LAN 侧劫持限制在对应 ONU 的 fttrN 端口（绝不匹配主路由 eth/wlan 口；同 fttrN 口后方桥接下挂主机共享该二层口），并对 "
 "br-tr069 管理网规则按 ONU 唯一管理 IPv4 地址进行来源隔离。"
+
+msgid "Retired stale"
+msgstr "旧槽清理"
+
+msgid "Retries"
+msgstr "重试"
 
 msgid "Retry"
 msgstr "重试"
@@ -4564,6 +4758,9 @@ msgstr "重试中"
 
 msgid "Retrying identity"
 msgstr "正在重试采集设备标识"
+
+msgid "Reused"
+msgstr "复用既有"
 
 msgid "Reveal password"
 msgstr "显示密码"
@@ -4921,6 +5118,15 @@ msgstr "大小："
 msgid "Skipped"
 msgstr "已跳过"
 
+msgid "Skipped optional"
+msgstr "跳过可选"
+
+msgid "Slot binding"
+msgstr "槽位绑定"
+
+msgid "Slot replaced"
+msgstr "覆盖槽位"
+
 msgid "Slot status"
 msgstr "槽位状态"
 
@@ -4969,6 +5175,12 @@ msgstr "SoC 温度"
 
 msgid "Software images"
 msgstr "固件镜像列表"
+
+msgid "Software PLOAM acknowledged"
+msgstr "软件 PLOAM 已确认"
+
+msgid "Software PLOAM sent"
+msgstr "软件 PLOAM 已发送"
 
 msgid "Some data sources are unavailable"
 msgstr "部分数据源不可用"
@@ -5044,8 +5256,11 @@ msgid ""
 "Each SSID can belong to at most one network."
 msgstr "未绑定到上述 VLAN 网络的 SSID 使用设备的默认网络。每个 SSID 最多属于一个网络。"
 
-msgid "Stale"
-msgstr "已过期"
+msgid "Stale slot retired (GET confirmed)"
+msgstr "旧槽位已清理（含 GET 确认）"
+
+msgid "Stale slot retired (no confirm GET)"
+msgstr "旧槽位已清理（省略确认 GET）"
 
 msgid "Stale snapshot"
 msgstr "历史快照"
@@ -5098,6 +5313,14 @@ msgstr "已停止"
 msgid "Stored file (selection and application are separate)"
 msgstr "存储的文件（选择和应用是分开的）"
 
+msgid "Strict G.988"
+msgstr "严格 G.988"
+
+msgid ""
+"Strictly followed standard ITU-T G.988 flow with complete readback "
+"verification."
+msgstr "完全遵循标准 ITU-T G.988 流程并完成全量回读校验。"
+
 msgid "Sub-gateway %s — %s"
 msgstr "从网关 %s — %s"
 
@@ -5139,6 +5362,9 @@ msgstr "供电电压"
 
 msgid "Supply voltage (Vcc)"
 msgstr "供电电压（Vcc）"
+
+msgid "Supported"
+msgstr "支持"
 
 msgid "Supported actions"
 msgstr "支持的操作"
@@ -5220,8 +5446,8 @@ msgstr "执行同步并验证"
 msgid "Synchronized"
 msgstr "已同步"
 
-msgid "Syncing"
-msgstr "同步中"
+msgid "T-CONT (rate controlled)"
+msgstr "T-CONT（速率控制）"
 
 msgid "Table / payload bytes"
 msgstr "校准表 / 载荷字节数"
@@ -5470,6 +5696,9 @@ msgstr ""
 "ZX279201 平台严格以只读方式检查来自 OEM JFFS2 闪存分区（参数标签/usercfg）的每个单元的 bob_ux3326.bin "
 "记录。HM2004 系数编辑、固件上传和源选择不适用于此配置文件。"
 
+msgid "This adapter is not yet instrumented for OMCI compliance tracking."
+msgstr "当前适配器尚未接入 OMCI 合规路径采集。"
+
 msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
 "groups cannot be deleted."
@@ -5569,6 +5798,9 @@ msgstr "超时时间（秒）"
 
 msgid "Timeout must be 1–300 seconds."
 msgstr "超时时间必须为 1–300 秒。"
+
+msgid "TM / Queue resolution"
+msgstr "TM / 队列解析"
 
 msgid "to commit all changes."
 msgstr "以提交所有变更。"
@@ -5733,6 +5965,9 @@ msgstr "未绑定 (–)"
 msgid "Uncertain"
 msgstr "不确定"
 
+msgid "Uncollected"
+msgstr "未采集"
+
 msgid "Unconfigured WLANs"
 msgstr "未配置的 WLAN"
 
@@ -5744,6 +5979,9 @@ msgstr "异常的 MIB 响应"
 
 msgid "UNI port status"
 msgstr "UNI 端口状态"
+
+msgid "uninstrumented"
+msgstr "未埋点"
 
 msgid "unknown"
 msgstr "未知"
@@ -5774,6 +6012,9 @@ msgstr "存在未决的历史写入操作 #%d。"
 
 msgid "Unsupported"
 msgstr "不支持"
+
+msgid "Unsupported by platform"
+msgstr "平台不支持"
 
 msgid "Untagged (access port)"
 msgstr "未标记 (接入端口)"
@@ -6029,19 +6270,16 @@ msgstr "等待身份"
 msgid "Waiting Inform"
 msgstr "等待 Inform"
 
-msgid "Waiting management"
-msgstr "等待管理"
+msgid "Waiting interface"
+msgstr "等待接口"
 
-msgid "Waiting Management"
+msgid "Waiting management"
 msgstr "等待管理"
 
 msgid "Waiting optical"
 msgstr "等待光口就绪"
 
 msgid "Waiting task"
-msgstr "等待任务"
-
-msgid "Waiting Task"
 msgstr "等待任务"
 
 msgid "Waiting to retry"
@@ -6090,6 +6328,9 @@ msgstr "WAN 校验中"
 
 msgid "warning(s)"
 msgstr "警告"
+
+msgid "Watch lost"
+msgstr "看门狗失联"
 
 msgid "Web management password"
 msgstr "Web 管理密码"
@@ -6180,6 +6421,15 @@ msgstr "写入中"
 
 msgid "Yes"
 msgstr "是"
+
+msgid "Zero healed"
+msgstr "零占位自愈"
+
+msgid "Zero placeholder deleted & recreated"
+msgstr "全 0 占位符已删建"
+
+msgid "Zero-mask placeholder in MIB"
+msgstr "MIB 中发现零掩码占位符"
 
 msgid "Zoom in"
 msgstr "放大"

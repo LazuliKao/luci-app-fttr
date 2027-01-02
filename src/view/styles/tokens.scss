@@ -44,7 +44,7 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 	--fttr-row-hover: color-mix(in srgb, currentColor 5%, transparent);
 }
 
-:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 	--fttr-accent: var(--v-accent-text, var(--primary, var(--primary-color-high, var(--fluent-primary, #5e72e4))));
 	--fttr-accent-fill: var(--v-accent-fill, var(--primary, var(--primary-color-high, var(--fluent-primary, #5e72e4))));
 	--fttr-accent-ink: var(
@@ -157,13 +157,15 @@ $argon-button-exclusions: ":not(.cbi-button-apply):not(.cbi-button-action):not(.
 }
 
 /* Theme adapters: Vantage */
-html[data-vt-look-theme] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+html[data-vt-look-theme]
+	:where(.fttr-view, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 	--fttr-border-soft: var(--v-line);
 	--fttr-row-hover: var(--v-hover, color-mix(in srgb, var(--v-surface-3) 55%, transparent));
 }
 
 /* Theme adapters: Argon light */
-html[data-argon-mode] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+html[data-argon-mode]
+	:where(.fttr-view, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 	--fttr-border: var(--border-color);
 	--fttr-border-2: var(--control-border);
 	--fttr-border-soft: rgba(50, 50, 93, 0.08);
@@ -178,29 +180,42 @@ html[data-argon-mode] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal
 /* Guarded OS dark mode (never overrides explicit Argon light or Vantage Light) */
 @media (prefers-color-scheme: dark) {
 	:root:not([data-argon-mode="light"]):not([data-darkmode="false"])
-		:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+		:where(
+			.fttr-view,
+			.cbi-map,
+			.onu-details-dialog,
+			.sync-detail-modal,
+			.fttr-bus-popover,
+			#modal_overlay,
+			.modal
+		) {
 		@include fttr-dark-palette;
 	}
 
-	html[data-argon-mode="normal"] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+	html[data-argon-mode="normal"]
+		:where(.fttr-view, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 		@include fttr-argon-dark;
 	}
 }
 
 /* Explicit dark attributes across Argon, Bootstrap, Fluent, and custom themes */
 :root[data-darkmode="true"]
-	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal),
 :root[data-argon-mode="dark"]
-	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
-:root[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal),
+:root[data-theme="dark"]
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal),
 html[data-darkmode="true"]
-	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
-html[data-theme="dark"] :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal),
-body.dark-mode :where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal),
+html[data-theme="dark"]
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal),
+body.dark-mode
+	:where(.fttr-view, .cbi-map, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 	@include fttr-dark-palette;
 }
 
-html[data-argon-mode="dark"] :where(.fttr-view, .onu-details-dialog, .sync-detail-modal, #modal_overlay, .modal) {
+html[data-argon-mode="dark"]
+	:where(.fttr-view, .onu-details-dialog, .sync-detail-modal, .fttr-bus-popover, #modal_overlay, .modal) {
 	@include fttr-argon-dark;
 }
 

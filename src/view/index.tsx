@@ -4,7 +4,6 @@ import { isPageHidden } from "../visibility";
 import {
 	Badge,
 	findCwmpChannel,
-	getBusinessBadgeSpec,
 	getCwmpBadgeSpec,
 	getProvisioningBadgeSpec,
 	getRegistrationBadgeSpec,
@@ -12,6 +11,8 @@ import {
 	updateBadge,
 } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
+import { createBusinessStatusCell } from "./components/business-popover";
+import businessPopoverCss from "./components/business-popover.scss?inline";
 import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from "./components/device-tree";
 import {
 	formatAge,
@@ -275,6 +276,7 @@ interface OnuRow {
 		switchPorts: SwitchPortStatus[],
 		configured: boolean,
 	): void;
+	dispose(): void;
 }
 
 function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (status: FttrStatus) => void): OnuRow {
@@ -304,7 +306,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 	const modelNode = <span />;
 	const serialNode = <code style="font-size:90%" />;
 	const registrationNode = <span class="fttr-badge" />;
-	const businessNode = <span class="fttr-badge" />;
+	const businessCell = createBusinessStatusCell(onu, (target) => showOnuDetails(target));
 	const firmwareNode = <span style="font-size:90%" />;
 	const dataInterfaceNode = <code style="font-size:90%" />;
 	const ponModeNode = <div style="font-size:85%" />;
@@ -322,7 +324,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			<td>{modelNode}</td>
 			<td>{serialNode}</td>
 			<td>{registrationNode}</td>
-			<td>{businessNode}</td>
+			<td>{businessCell.element}</td>
 			<td>{firmwareNode}</td>
 			<td>
 				{dataInterfaceNode}
@@ -386,8 +388,7 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 			);
 			updateBadge(registrationNode, regSpec.tone, regSpec.label, regSpec.title);
 
-			const busSpec = getBusinessBadgeSpec(value.business_status);
-			updateBadge(businessNode, busSpec.tone, busSpec.label, busSpec.title);
+			businessCell.update(value);
 
 			const fw = formatFirmware(value.firmware_version || value.identity?.software_images?.join("; "));
 			firmwareNode.textContent = fw.display;
@@ -413,6 +414,9 @@ function createOnuRow(onu: SubGateway, platform: PlatformInfoReply, onSaved: (st
 
 			const wifiSpec = getWifiDomainBadgeSpec(value.sync);
 			updateBadge(wifiSyncNode, wifiSpec.tone, wifiSpec.label, wifiSpec.title);
+		},
+		dispose() {
+			businessCell.dispose();
 		},
 	};
 	row.update(onu, undefined, [], false);
@@ -495,6 +499,7 @@ function createOnuTable(
 			const nextSerials = new Set(nextOnus.map((onu) => onu.serial_number));
 			for (const [serial, row] of rows) {
 				if (!nextSerials.has(serial)) {
+					row.dispose();
 					row.element.remove();
 					rows.delete(serial);
 				}
@@ -565,7 +570,7 @@ function createStatusView(
 
 	const element = (
 		<div class="cbi-map fttr-view fttr-overview">
-			<ViewStyle styles={[tokensCss, badgeCss, indexCss]} />
+			<ViewStyle styles={[tokensCss, badgeCss, businessPopoverCss, indexCss]} />
 			<PageHeader title={_("FTTR overview")} />
 			{staleNotice}
 			{opticalControl.element}

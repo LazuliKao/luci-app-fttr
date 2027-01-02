@@ -20,14 +20,23 @@ import {
 	BusinessBadge,
 	CwmpBadge,
 	findCwmpChannel,
+	formatOmciEventTarget,
+	getOmciEventSeverity,
+	OMCI_ALLOC_PREP_LABELS,
 	OMCI_AUTH_MODE_LABELS,
 	OMCI_AUTH_SOURCE_LABELS,
+	OMCI_COMPLIANCE_MODE_SPECS,
+	OMCI_DOWNSTREAM_QUEUE_LABELS,
+	OMCI_GRANT_FLOOR_LABELS,
+	OMCI_PROVISIONING_EVENT_LABELS,
+	OMCI_UPSTREAM_TM_LABELS,
 	OmciAuthStateBadge,
 	ProvisioningBadge,
 	RegistrationBadge,
 	WifiDomainBadge,
 } from "./badge";
 import badgeCss from "./badge.scss?inline";
+import { sortProvisioningEvents } from "./business-popover";
 import { formatOffload, formatPower, formatUptime, hasOffloadData, isSubGatewayRxHigh, text } from "./formatters";
 import { describeOmciAuthReason, formatOmciAuthBackend } from "./omci-auth-diagnostic";
 import onuDetailsCss from "./onu-details.scss?inline";
@@ -392,7 +401,17 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 						loss={initial.optical_loss_pending}
 					/>,
 				],
-				[_("Business"), <BusinessBadge status={initial.business_status} />],
+				[
+					_("Business"),
+					<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap">
+						<BusinessBadge status={initial.business_status} />
+						{initial.omci_provisioning ? (
+							<Badge tone={OMCI_COMPLIANCE_MODE_SPECS[initial.omci_provisioning.mode].tone}>
+								{OMCI_COMPLIANCE_MODE_SPECS[initial.omci_provisioning.mode].label}
+							</Badge>
+						) : null}
+					</span>,
+				],
 				[
 					_("PON mode"),
 					initial.pon_mode == null ? null : <code style="font-size:90%">{initial.pon_mode}</code>,
@@ -545,7 +564,141 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 					];
 				})()
 			: []),
+		...(initial.omci_provisioning
+			? (() => {
+					const prov = initial.omci_provisioning;
+					const topo = prov.topology;
+					const hex16 = (v?: number | null) => (v == null ? null : `0x${v.toString(16).padStart(4, "0")}`);
+					const slotParts = [
+						topo?.alloc_id != null ? `Alloc ${hex16(topo.alloc_id)}` : null,
+						topo?.gem_id != null ? `GEM ${hex16(topo.gem_id)}` : null,
+						topo?.tcont_id != null ? `T-CONT ${hex16(topo.tcont_id)}` : null,
+					].filter(Boolean);
+					const profileParts = [
+						topo?.gal_instance != null ? `GAL ${hex16(topo.gal_instance)}` : null,
+						topo?.bridge_instance != null ? `Bridge ${hex16(topo.bridge_instance)}` : null,
+					].filter(Boolean);
+					const tmParts = [
+						topo?.traffic_management_option != null ? `opt ${topo.traffic_management_option}` : null,
+						topo?.upstream_tm_kind
+							? `US ${OMCI_UPSTREAM_TM_LABELS[topo.upstream_tm_kind]} (${hex16(topo.upstream_tm_pointer) ?? "—"})`
+							: null,
+						topo?.downstream_queue_kind
+							? `DS ${OMCI_DOWNSTREAM_QUEUE_LABELS[topo.downstream_queue_kind]} (${hex16(topo.downstream_queue_pointer) ?? "—"})`
+							: null,
+					].filter(Boolean);
+					const mibText =
+						topo?.mib_uploaded_complete == null
+							? null
+							: `${topo.mib_uploaded_complete ? _("Complete") : _("Incomplete")} (${topo.mib_received_records ?? 0}/${topo.mib_expected_records ?? 0})${topo.mib_zero_mask_count ? ` · ZeroMask: ${topo.mib_zero_mask_count}` : ""}`;
+					const endpointText = topo?.endpoints?.length
+						? `${topo.endpoints.map((ep) => `${ep.is_veip ? "VEIP" : "UNI"} ${hex16(ep.entity_id)}`).join(", ")}${topo.truncated_endpoints > 0 ? ` (+${topo.truncated_endpoints})` : ""}`
+						: null;
+					return [
+						{
+							title: _("OMCI provisioning path"),
+							rows: [
+								[
+									_("Compliance mode"),
+									<Badge tone={OMCI_COMPLIANCE_MODE_SPECS[prov.mode].tone}>
+										{OMCI_COMPLIANCE_MODE_SPECS[prov.mode].label}
+									</Badge>,
+								],
+								[
+									_("Adapter"),
+									<code style="font-size:90%">
+										{prov.adapter}
+										{prov.instrumented ? "" : ` (${_("uninstrumented")})`}
+									</code>,
+								],
+								[_("Attempt duration"), prov.duration_ms == null ? null : `${prov.duration_ms} ms`],
+								[_("OMCI retries"), String(prov.summary.retries)],
+								[
+									_("OMCI liveness"),
+									prov.omci_last_response_age_seconds == null
+										? prov.omci_watch_lost
+											? _("Watch lost")
+											: null
+										: `${prov.omci_last_response_age_seconds} s${prov.omci_watch_lost ? ` · ${_("Watch lost")}` : ""}`,
+								],
+								[
+									_("Slot binding"),
+									slotParts.length ? (
+										<code style="font-size:90%">{slotParts.join(" · ")}</code>
+									) : null,
+								],
+								[
+									_("Core profiles"),
+									profileParts.length ? (
+										<code style="font-size:90%">{profileParts.join(" · ")}</code>
+									) : null,
+								],
+								[
+									_("Alloc preparation"),
+									topo?.alloc_prep ? OMCI_ALLOC_PREP_LABELS[topo.alloc_prep] : null,
+								],
+								[
+									_("Grant floor"),
+									topo?.grant_floor ? OMCI_GRANT_FLOOR_LABELS[topo.grant_floor] : null,
+								],
+								[_("TM / Queue resolution"), tmParts.length ? tmParts.join(" · ") : null],
+								[_("MIB upload"), mibText],
+								[
+									_("Endpoints"),
+									endpointText ? <code style="font-size:90%">{endpointText}</code> : null,
+								],
+							] as [string, DetailRowValue][],
+						},
+					];
+				})()
+			: []),
 	];
+
+	const provisioningEvents = initial.omci_provisioning
+		? sortProvisioningEvents(initial.omci_provisioning.events)
+		: [];
+	const provisioningDetails =
+		initial.omci_provisioning &&
+		(provisioningEvents.length > 0 || initial.omci_provisioning.truncated_events > 0) ? (
+			<details class="cbi-section onu-prov-events" open={initial.omci_provisioning.mode !== "strict_g988"}>
+				<summary class="onu-prov-events-summary">
+					{_("OMCI provisioning events (%d)").format(provisioningEvents.length)}
+				</summary>
+				<table class="table onu-basic-table">
+					<thead>
+						<tr>
+							<th style="width:18%">{_("Level")}</th>
+							<th>{_("Event")}</th>
+							<th style="width:28%">{_("Detail")}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{provisioningEvents.map((ev) => {
+							const sev = getOmciEventSeverity(ev.code);
+							const spec = OMCI_COMPLIANCE_MODE_SPECS[sev];
+							return (
+								<tr>
+									<td>
+										<Badge tone={spec.tone}>{spec.label}</Badge>
+									</td>
+									<td>{OMCI_PROVISIONING_EVENT_LABELS[ev.code]}</td>
+									<td>
+										<code style="font-size:88%">{formatOmciEventTarget(ev) || "—"}</code>
+									</td>
+								</tr>
+							);
+						})}
+					</tbody>
+				</table>
+				{initial.omci_provisioning.truncated_events > 0 ? (
+					<div class="onu-prov-events-note">
+						{_("%d additional routine events were omitted to bound memory usage.").format(
+							initial.omci_provisioning.truncated_events,
+						)}
+					</div>
+				) : null}
+			</details>
+		) : null;
 
 	const basic = (
 		<div class="onu-basic-container">
@@ -564,6 +717,7 @@ export function showOnuDetails(initial: OnuDetails, initialTab = "basic"): void 
 					</table>
 				</div>
 			))}
+			{provisioningDetails}
 		</div>
 	);
 

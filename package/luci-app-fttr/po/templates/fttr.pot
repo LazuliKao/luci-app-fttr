@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2027-01-02 22:13+0800\n"
+"POT-Creation-Date: 2027-01-03 02:08+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -45,6 +45,9 @@ msgid ""
 msgstr ""
 
 msgid "# Waiting for commands..."
+msgstr ""
+
+msgid "%d additional routine events were omitted to bound memory usage."
 msgstr ""
 
 msgid "%d day ago"
@@ -122,6 +125,9 @@ msgstr ""
 msgid "%s: file exceeds 48 KiB limit."
 msgstr ""
 
+msgid "+%d more events in Details"
+msgstr ""
+
 msgid "+%d more reasons"
 msgstr ""
 
@@ -183,6 +189,9 @@ msgid "About"
 msgstr ""
 
 msgid "About FTTR"
+msgstr ""
+
+msgid "Absent collision all-zero replaced"
 msgstr ""
 
 msgid "accepted"
@@ -281,6 +290,9 @@ msgid "Active source"
 msgstr ""
 
 msgid "Actual OMCI GEM / VLAN inventory"
+msgstr ""
+
+msgid "Adapter"
 msgstr ""
 
 msgid "Adapter recommendation"
@@ -400,6 +412,9 @@ msgid "All slots"
 msgstr ""
 
 msgid "All SSIDs in this template are bound to a VLAN network above."
+msgstr ""
+
+msgid "Alloc preparation"
 msgstr ""
 
 msgid "Allow expired client certificates (diagnostic)"
@@ -546,7 +561,13 @@ msgstr ""
 msgid "Associated and learned objects"
 msgstr ""
 
+msgid "Association verified"
+msgstr ""
+
 msgid "Attached"
+msgstr ""
+
+msgid "Attempt duration"
 msgstr ""
 
 msgid "Attempts"
@@ -745,6 +766,9 @@ msgid "Bridge FDB ageing: %d s"
 msgstr ""
 
 msgid "Bridge flows"
+msgstr ""
+
+msgid "Bridge instance defaulted to 1"
 msgstr ""
 
 msgid "Bridge interface"
@@ -1020,6 +1044,9 @@ msgstr ""
 msgid "Click to expand details"
 msgstr ""
 
+msgid "Click to inspect full topology & path"
+msgstr ""
+
 msgid "Click to move here as Untagged (U)"
 msgstr ""
 
@@ -1085,6 +1112,15 @@ msgstr ""
 msgid "Comparing"
 msgstr ""
 
+msgid "Compat"
+msgstr ""
+
+msgid "Compatible fallback"
+msgstr ""
+
+msgid "Complete"
+msgstr ""
+
 msgid "Completed"
 msgstr ""
 
@@ -1092,6 +1128,9 @@ msgid "Completed register writes"
 msgstr ""
 
 msgid "Compliance"
+msgstr ""
+
+msgid "Compliance mode"
 msgstr ""
 
 msgid "Configuration"
@@ -1327,6 +1366,9 @@ msgstr ""
 msgid "Core components and open-source repositories powering the FTTR system."
 msgstr ""
 
+msgid "Core profiles"
+msgstr ""
+
 msgid ""
 "Core repositories powering RTL9617C / Tianyi TYFZA1 ImmortalWrt firmware and "
 "FTTR management."
@@ -1405,6 +1447,12 @@ msgid ""
 "SSIDs."
 msgstr ""
 
+msgid "CREATE accepted without readback"
+msgstr ""
+
+msgid "CREATE collision reconciled via GET"
+msgstr ""
+
 msgid "Create template"
 msgstr ""
 
@@ -1468,6 +1516,9 @@ msgstr ""
 msgid "Data interface"
 msgstr ""
 
+msgid "Data path"
+msgstr ""
+
 msgid "Data present (%s bytes)"
 msgstr ""
 
@@ -1481,6 +1532,9 @@ msgid "Data VLAN"
 msgstr ""
 
 msgid "Decoded"
+msgstr ""
+
+msgid "Dedicated UNI queue"
 msgstr ""
 
 msgid "Default network"
@@ -1529,6 +1583,9 @@ msgstr ""
 msgid "Delete this configuration?"
 msgstr ""
 
+msgid "DELETE+CREATE retried after result=7"
+msgstr ""
+
 msgid "Deleted"
 msgstr ""
 
@@ -1544,7 +1601,13 @@ msgstr ""
 msgid "Detached"
 msgstr ""
 
+msgid "Detail"
+msgstr ""
+
 msgid "Details"
+msgstr ""
+
+msgid "Detected non-standard permissive MIB placeholders and self-healed safely."
 msgstr ""
 
 msgid "Device"
@@ -1627,6 +1690,9 @@ msgid "Direct"
 msgstr ""
 
 msgid "Direct (verified)"
+msgstr ""
+
+msgid "Direct create"
 msgstr ""
 
 msgid "Direction"
@@ -1883,6 +1949,9 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
+msgid "Endpoints"
+msgstr ""
+
 msgid "Engine and admission status"
 msgstr ""
 
@@ -1991,6 +2060,9 @@ msgstr ""
 msgid "EtherType code"
 msgstr ""
 
+msgid "Event"
+msgstr ""
+
 msgid "Events / faults"
 msgstr ""
 
@@ -1998,6 +2070,12 @@ msgid "Evidence / Telemetry"
 msgstr ""
 
 msgid "Evidence freshness"
+msgstr ""
+
+msgid "EVTO downstream mode skipped"
+msgstr ""
+
+msgid "EVTO table write skipped"
 msgstr ""
 
 msgid "Exact"
@@ -2036,6 +2114,9 @@ msgstr ""
 msgid ""
 "Execution outcome is unknown. Timeout does not cancel the remote command; do "
 "not automatically retry."
+msgstr ""
+
+msgid "Existing Alloc channel recovered"
 msgstr ""
 
 msgid ""
@@ -2258,6 +2339,12 @@ msgstr ""
 msgid "Forward operation"
 msgstr ""
 
+msgid "forwarding pending"
+msgstr ""
+
+msgid "forwarding verified"
+msgstr ""
+
 msgid "Forwarding verified"
 msgstr ""
 
@@ -2369,6 +2456,12 @@ msgstr ""
 msgid "GEM ports"
 msgstr ""
 
+msgid "GEM upstream TM repaired"
+msgstr ""
+
+msgid "GEM upstream TM unreadable"
+msgstr ""
+
 msgid "General Settings"
 msgstr ""
 
@@ -2425,6 +2518,9 @@ msgstr ""
 msgid "GPON TX control register"
 msgstr ""
 
+msgid "Grant floor"
+msgstr ""
+
 msgid "Group"
 msgstr ""
 
@@ -2453,6 +2549,9 @@ msgid "Hardware engine"
 msgstr ""
 
 msgid "Hardware epoch"
+msgstr ""
+
+msgid "Hardware managed"
 msgstr ""
 
 msgid "Hardware not applied"
@@ -2564,6 +2663,9 @@ msgid "Inactive"
 msgstr ""
 
 msgid "Inactive or not reported"
+msgstr ""
+
+msgid "Incomplete"
 msgstr ""
 
 msgid "Incomplete MIB snapshot"
@@ -2814,6 +2916,9 @@ msgid "Leave unchanged"
 msgstr ""
 
 msgid "Legacy"
+msgstr ""
+
+msgid "Level"
 msgstr ""
 
 msgid "Link"
@@ -3110,6 +3215,9 @@ msgstr ""
 msgid "MIB snapshot cannot be serialized"
 msgstr ""
 
+msgid "MIB upload"
+msgstr ""
+
 msgid "MIMO capability (2.4G)"
 msgstr ""
 
@@ -3354,10 +3462,18 @@ msgstr ""
 msgid "No objects observed in this snapshot."
 msgstr ""
 
+msgid ""
+"No OMCI provisioning record has been collected for the current registration "
+"yet."
+msgstr ""
+
 msgid "No output returned."
 msgstr ""
 
 msgid "No provisioning"
+msgstr ""
+
+msgid "No readback"
 msgstr ""
 
 msgid "No redirect rule"
@@ -3422,6 +3538,9 @@ msgstr ""
 msgid "Non-Wi-Fi sync code"
 msgstr ""
 
+msgid "Non-zero owned slot replaced"
+msgstr ""
+
 msgid "None"
 msgstr ""
 
@@ -3468,6 +3587,9 @@ msgid "Not received"
 msgstr ""
 
 msgid "Not registered"
+msgstr ""
+
+msgid "Not requested"
 msgstr ""
 
 msgid "Not required"
@@ -3528,6 +3650,9 @@ msgid "NPU policy uses a different bridge: %s"
 msgstr ""
 
 msgid "NPU status request timed out"
+msgstr ""
+
+msgid "Null (MAC bridged)"
 msgstr ""
 
 msgid "O1 Initial"
@@ -3636,13 +3761,31 @@ msgstr ""
 msgid "OMCI adapter"
 msgstr ""
 
+msgid "OMCI auth"
+msgstr ""
+
 msgid "OMCI authentication is not authorized (%s)."
+msgstr ""
+
+msgid "OMCI compliance mode is unavailable for the current registration."
 msgstr ""
 
 msgid "OMCI FEC monitoring paused"
 msgstr ""
 
 msgid "OMCI FEC monitoring ready"
+msgstr ""
+
+msgid "OMCI liveness"
+msgstr ""
+
+msgid "OMCI provisioning events (%d)"
+msgstr ""
+
+msgid "OMCI provisioning path"
+msgstr ""
+
+msgid "OMCI retries"
 msgstr ""
 
 msgid "OMCI status"
@@ -3696,6 +3839,9 @@ msgid "ONU Rx"
 msgstr ""
 
 msgid "ONU slot"
+msgstr ""
+
+msgid "ONU-G credential status rejected"
 msgstr ""
 
 msgid "ONU-reported GPON PLOAM password (hex)"
@@ -3873,6 +4019,9 @@ msgid ""
 "auto-detected from the interface if omitted."
 msgstr ""
 
+msgid "Optional VLAN filter skipped"
+msgstr ""
+
 msgid "Ordered WAN reconciliation requires full-device synchronization."
 msgstr ""
 
@@ -3928,6 +4077,15 @@ msgid "Partial"
 msgstr ""
 
 msgid "partial / unavailable"
+msgstr ""
+
+msgid "Partial readback"
+msgstr ""
+
+msgid "Partial readback verified"
+msgstr ""
+
+msgid "Partial-readback all-zero replaced"
 msgstr ""
 
 msgid "Password"
@@ -3990,6 +4148,12 @@ msgid "Periodic"
 msgstr ""
 
 msgid "Periodic synchronization interval (minutes)"
+msgstr ""
+
+msgid "Permissive"
+msgstr ""
+
+msgid "Permissive adapted"
 msgstr ""
 
 msgid "Physical link speed"
@@ -4100,6 +4264,12 @@ msgstr ""
 msgid "Priority must be 0 for templates used by OpenWrt OMCI devices."
 msgstr ""
 
+msgid "Priority queue (direct)"
+msgstr ""
+
+msgid "Priority queue (scheduler)"
+msgstr ""
+
 msgid "Private key"
 msgstr ""
 
@@ -4122,6 +4292,9 @@ msgid "Provisioning"
 msgstr ""
 
 msgid "Provisioning and synchronization"
+msgstr ""
+
+msgid "Provisioning attempt is still in progress or did not complete."
 msgstr ""
 
 msgid "Provisioning details"
@@ -4176,6 +4349,9 @@ msgid "Raw state JSON"
 msgstr ""
 
 msgid "Raw temperature"
+msgstr ""
+
+msgid "Reached verified state using one or more compatible fallback paths."
 msgstr ""
 
 msgid "Read a snapshot or start a bounded sampling window."
@@ -4240,6 +4416,12 @@ msgid "Reading OMCI MIB records"
 msgstr ""
 
 msgid "Reading OMCI MIB records…"
+msgstr ""
+
+msgid "Reading parameter names"
+msgstr ""
+
+msgid "Reading parameter values"
 msgstr ""
 
 msgid "Reading settings"
@@ -4352,6 +4534,9 @@ msgid "Redirect installed"
 msgstr ""
 
 msgid "Redirect target"
+msgstr ""
+
+msgid "Redirected"
 msgstr ""
 
 msgid "Referenced by %s groups and %s devices."
@@ -4502,6 +4687,9 @@ msgid ""
 "Compensation codes are not dBm targets."
 msgstr ""
 
+msgid "Resolved"
+msgstr ""
+
 msgid "Restart"
 msgstr ""
 
@@ -4509,6 +4697,12 @@ msgid ""
 "Restricts LAN interception to the ONU's fttrN port (never router eth/wlan "
 "ports; bridged downstream hosts behind fttrN share the L2 port) and isolates "
 "br-tr069 management rules by unique ONU management IPv4."
+msgstr ""
+
+msgid "Retired stale"
+msgstr ""
+
+msgid "Retries"
 msgstr ""
 
 msgid "Retry"
@@ -4521,6 +4715,9 @@ msgid "Retrying"
 msgstr ""
 
 msgid "Retrying identity"
+msgstr ""
+
+msgid "Reused"
 msgstr ""
 
 msgid "Reveal password"
@@ -4879,6 +5076,15 @@ msgstr ""
 msgid "Skipped"
 msgstr ""
 
+msgid "Skipped optional"
+msgstr ""
+
+msgid "Slot binding"
+msgstr ""
+
+msgid "Slot replaced"
+msgstr ""
+
 msgid "Slot status"
 msgstr ""
 
@@ -4926,6 +5132,12 @@ msgid "SoC temperature"
 msgstr ""
 
 msgid "Software images"
+msgstr ""
+
+msgid "Software PLOAM acknowledged"
+msgstr ""
+
+msgid "Software PLOAM sent"
 msgstr ""
 
 msgid "Some data sources are unavailable"
@@ -5000,7 +5212,10 @@ msgid ""
 "Each SSID can belong to at most one network."
 msgstr ""
 
-msgid "Stale"
+msgid "Stale slot retired (GET confirmed)"
+msgstr ""
+
+msgid "Stale slot retired (no confirm GET)"
 msgstr ""
 
 msgid "Stale snapshot"
@@ -5054,6 +5269,14 @@ msgstr ""
 msgid "Stored file (selection and application are separate)"
 msgstr ""
 
+msgid "Strict G.988"
+msgstr ""
+
+msgid ""
+"Strictly followed standard ITU-T G.988 flow with complete readback "
+"verification."
+msgstr ""
+
 msgid "Sub-gateway %s — %s"
 msgstr ""
 
@@ -5092,6 +5315,9 @@ msgid "Supply voltage"
 msgstr ""
 
 msgid "Supply voltage (Vcc)"
+msgstr ""
+
+msgid "Supported"
 msgstr ""
 
 msgid "Supported actions"
@@ -5174,7 +5400,7 @@ msgstr ""
 msgid "Synchronized"
 msgstr ""
 
-msgid "Syncing"
+msgid "T-CONT (rate controlled)"
 msgstr ""
 
 msgid "Table / payload bytes"
@@ -5422,6 +5648,9 @@ msgid ""
 "apply to this profile."
 msgstr ""
 
+msgid "This adapter is not yet instrumented for OMCI compliance tracking."
+msgstr ""
+
 msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
 "groups cannot be deleted."
@@ -5520,6 +5749,9 @@ msgid "Timeout in seconds"
 msgstr ""
 
 msgid "Timeout must be 1–300 seconds."
+msgstr ""
+
+msgid "TM / Queue resolution"
 msgstr ""
 
 msgid "to commit all changes."
@@ -5683,6 +5915,9 @@ msgstr ""
 msgid "Uncertain"
 msgstr ""
 
+msgid "Uncollected"
+msgstr ""
+
 msgid "Unconfigured WLANs"
 msgstr ""
 
@@ -5693,6 +5928,9 @@ msgid "Unexpected MIB response"
 msgstr ""
 
 msgid "UNI port status"
+msgstr ""
+
+msgid "uninstrumented"
 msgstr ""
 
 msgid "unknown"
@@ -5723,6 +5961,9 @@ msgid "Unresolved prior write operation #%d."
 msgstr ""
 
 msgid "Unsupported"
+msgstr ""
+
+msgid "Unsupported by platform"
 msgstr ""
 
 msgid "Untagged (access port)"
@@ -5979,19 +6220,16 @@ msgstr ""
 msgid "Waiting Inform"
 msgstr ""
 
-msgid "Waiting management"
+msgid "Waiting interface"
 msgstr ""
 
-msgid "Waiting Management"
+msgid "Waiting management"
 msgstr ""
 
 msgid "Waiting optical"
 msgstr ""
 
 msgid "Waiting task"
-msgstr ""
-
-msgid "Waiting Task"
 msgstr ""
 
 msgid "Waiting to retry"
@@ -6039,6 +6277,9 @@ msgid "WAN verifying"
 msgstr ""
 
 msgid "warning(s)"
+msgstr ""
+
+msgid "Watch lost"
 msgstr ""
 
 msgid "Web management password"
@@ -6129,6 +6370,15 @@ msgid "Writing"
 msgstr ""
 
 msgid "Yes"
+msgstr ""
+
+msgid "Zero healed"
+msgstr ""
+
+msgid "Zero placeholder deleted & recreated"
+msgstr ""
+
+msgid "Zero-mask placeholder in MIB"
 msgstr ""
 
 msgid "Zoom in"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { OmciAuthStatusSchema } from "../src/api/generated/schemas";
+import { OmciAuthStatusSchema, OmciProvisioningStatusSchema } from "../src/api/generated/schemas";
 import type { SubGateway } from "../src/view/contracts/status";
 
 class TestNode {
@@ -64,6 +64,14 @@ class TestNode {
 
 function modalFixture() {
 	let modal: TestNode | undefined;
+	if (!("format" in String.prototype)) {
+		Object.defineProperty(String.prototype, "format", {
+			configurable: true,
+			value(this: string, ...args: unknown[]) {
+				return this.replace(/%d|%s/g, () => String(args.shift() ?? ""));
+			},
+		});
+	}
 	Object.assign(globalThis, {
 		_: (value: string) => value,
 		Node: TestNode,
@@ -157,4 +165,97 @@ test("ONU details show localized diagnostic reason and HL202 private backend lab
 	assert.match(modal.textContent, /HL202 private authentication \(ME 65530\)/);
 	assert.match(modal.textContent, /Timed out while reading the LOID attribute over OMCI/);
 	assert.match(modal.textContent, /Next step/);
+});
+
+test("ONU details and badge spec reflect OMCI compliance mode and prioritize non-strict events", async () => {
+	const getModal = modalFixture();
+	const { getBusinessBadgeSpec } = await import("../src/view/components/badge");
+	const { getComplianceVerdict, sortProvisioningEvents } = await import("../src/view/components/business-popover");
+	const { showOnuDetails } = await import("../src/view/components/onu-details");
+
+	const prov = OmciProvisioningStatusSchema.parse({
+		generation: 1,
+		adapter: "generic",
+		instrumented: true,
+		completed: true,
+		mode: "permissive_adapted",
+		duration_ms: 420,
+		omci_last_response_age_seconds: 3,
+		omci_watch_lost: false,
+		summary: {
+			direct_creates: 10,
+			reused_existing: 1,
+			replaced_zero_placeholders: 2,
+			replaced_owned_slots: 0,
+			partial_readbacks: 0,
+			unverified_creates: 0,
+			skipped_optional: 1,
+			retired_stale_chains: 0,
+			retries: 0,
+		},
+		topology: {
+			alloc_id: 0x0100,
+			gem_id: 0x0100,
+			tcont_id: 0x8000,
+			bridge_instance: 1,
+			gal_instance: 1,
+			alloc_prep: "software_ploam_acknowledged",
+			grant_floor: "unsupported",
+			traffic_management_option: 2,
+			upstream_tm_pointer: 0x8000,
+			upstream_tm_kind: "priority_queue_direct",
+			downstream_queue_pointer: 0,
+			downstream_queue_kind: "null_bridged",
+			mib_uploaded_complete: true,
+			mib_received_records: 380,
+			mib_expected_records: 380,
+			mib_zero_mask_count: 2,
+			endpoints: [{ entity_id: 0x0601, is_veip: true }],
+			truncated_endpoints: 0,
+		},
+		events: [
+			{ code: "bridge_instance_fallback_default", class_id: 45, entity_id: 1 },
+			{ code: "evto_table_skipped", class_id: 171, entity_id: 0x0201, result_code: 1 },
+			{ code: "zero_placeholder_replaced", class_id: 45, entity_id: 1 },
+		],
+		truncated_events: 1,
+	});
+
+	assert.equal(getBusinessBadgeSpec({ phase: "verified", generation: 1, error: null }, prov).suffix, "Permissive");
+	assert.equal(
+		getBusinessBadgeSpec(
+			{ phase: "verified", generation: 1, error: null },
+			{ ...prov, mode: "compatible_fallback" },
+		).suffix,
+		"Compat",
+	);
+	assert.equal(
+		getBusinessBadgeSpec({ phase: "verified", generation: 1, error: null }, { ...prov, mode: "strict_g988" })
+			.suffix,
+		undefined,
+	);
+	assert.deepEqual(
+		sortProvisioningEvents(prov.events).map((ev) => ev.code),
+		["zero_placeholder_replaced", "evto_table_skipped", "bridge_instance_fallback_default"],
+	);
+
+	showOnuDetails({
+		onu_id: 0,
+		serial_number: "TEST00000000",
+		state: "o5_operation",
+		model: "Airoha EN7523",
+		business_status: { phase: "verified", generation: 1, error: null },
+		omci_provisioning: prov,
+	} as SubGateway);
+	const modal = getModal();
+	assert.match(modal.textContent, /OMCI provisioning path/);
+	assert.match(modal.textContent, /Permissive adapted/);
+	assert.match(modal.textContent, /Zero placeholder deleted & recreated/);
+	assert.match(modal.textContent, /ME 45\/0x0001/);
+	assert.match(modal.textContent, /ZeroMask: 2/);
+	assert.match(modal.textContent, /420 ms/);
+	assert.match(modal.textContent, /1 additional routine events were omitted/);
+	assert.doesNotMatch(modal.textContent, /Verified · Permissive/);
+	assert.match(getComplianceVerdict(undefined), /No OMCI provisioning record/);
+	assert.match(getComplianceVerdict({ ...prov, instrumented: false }), /not yet instrumented/);
 });
