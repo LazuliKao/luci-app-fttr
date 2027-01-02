@@ -2558,7 +2558,7 @@ msgid ""
 msgstr "面向 Realtek RTL9617C (Taurus) 平台（含天翼 TYFZA1）的 ImmortalWrt 固件仓库。"
 
 msgid "In sync"
-msgstr "同步中"
+msgstr "已同步"
 
 msgid "In sync with applied version"
 msgstr "与应用版本同步"
