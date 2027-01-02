@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2027-01-02 18:48+0800\n"
+"POT-Creation-Date: 2027-01-02 22:13+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -122,6 +122,9 @@ msgstr "%s 或 *"
 msgid "%s: file exceeds 48 KiB limit."
 msgstr "%s：文件超过 48 KiB 限制。"
 
+msgid "+%d more reasons"
+msgstr "另有 %d 条原因"
+
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
 
@@ -172,6 +175,9 @@ msgstr "分组不存在表示设备仍关联着已删除的分组。请编辑该
 
 msgid "A non-FTTR port to an FTTR ONU, including Ethernet on the same bridge"
 msgstr "非 FTTR 端口到 FTTR ONU，包括同一桥接上的以太网"
+
+msgid "Aborted"
+msgstr "已中止"
 
 msgid "About"
 msgstr "关于"
@@ -363,13 +369,6 @@ msgstr ""
 
 msgid "ago"
 msgstr "之前"
-
-msgid ""
-"Airoha NPU acceleration does not apply to Realtek RTL9617C. Inspect RTL9617C "
-"L3FE flow offload and Taroko PE coprocessor status under Hardware status."
-msgstr ""
-"达发 Airoha NPU 加速不适用于 Realtek RTL9617C。请前往“硬件状态”页面查看 RTL9617C L3FE 硬件流卸载与 "
-"Taroko PE 协处理器状态。"
 
 msgid "Alias name"
 msgstr "别名"
@@ -717,9 +716,6 @@ msgstr "比特率"
 msgid "Blocked"
 msgstr "已阻塞"
 
-msgid "BOSA downstream optical calibration management (UX3326)"
-msgstr "BOSA 下行光路校准管理（UX3326）"
-
 msgid "BOSA hardware register initialization table (first %s bytes, %s)"
 msgstr "BOSA 硬件寄存器初始化表（前 %s 字节，%s）"
 
@@ -1040,6 +1036,12 @@ msgstr "点击切换为已标记（T）"
 msgid "Click to unbind"
 msgstr "点击取消绑定"
 
+msgid "Click to view details"
+msgstr "点击查看详情"
+
+msgid "Click to view details."
+msgstr "点击查看详情。"
+
 msgid "Client"
 msgstr "客户端"
 
@@ -1122,6 +1124,9 @@ msgstr "配置项"
 
 msgid "Configuration loaded; device synchronization is tracked below"
 msgstr "配置已加载，设备同步进度见下方"
+
+msgid "Configuration reload is pending."
+msgstr "配置重载待生效。"
 
 msgid ""
 "Configuration saved. Waiting for driver admission readback; enabling may "
@@ -1580,9 +1585,6 @@ msgstr "设备信息 (GetDeviceInfo)"
 msgid "Device info is unavailable."
 msgstr "设备信息不可用。"
 
-msgid "Device is offline or no longer registered; refresh status and retry."
-msgstr "设备离线或已不再注册；刷新状态并重试。"
-
 msgid "Device is offline; reopen details after registration."
 msgstr "设备处于离线状态；请在重新注册后打开详情。"
 
@@ -1902,6 +1904,9 @@ msgstr "引擎已挂接"
 msgid "Engine path"
 msgstr "引擎路径"
 
+msgid "Enqueued"
+msgstr "已入队"
+
 msgid "Enroll device and select adapters"
 msgstr "纳管设备并选择适配器"
 
@@ -2072,6 +2077,9 @@ msgstr "期望 LOID"
 
 msgid "Expected OMCI password"
 msgstr "预期 OMCI 逻辑密码"
+
+msgid "Explicit apply is required before automatic writes."
+msgstr "启用自动写入前需要先执行一次显式应用。"
 
 msgid "Explicit apply required"
 msgstr "需要显式应用"
@@ -2254,6 +2262,9 @@ msgstr "流表不可用。读取失败不应被视为空表。"
 msgid "Flows"
 msgstr "流数量"
 
+msgid "Flush confirmed"
+msgstr "已确认落盘"
+
 msgid ""
 "For managed CWMP or Wi-Fi provisioning, apply the management network and "
 "synchronization plan on the Synchronization page, then verify forwarding and "
@@ -2403,6 +2414,9 @@ msgid ""
 "Global counters cannot be attributed to a selected ONU. FPGA BCH readings "
 "are separate from ONU FEC PM. Grant bandwidth units are unverified."
 msgstr "全局计数不能归因于所选 ONU。FPGA BCH 读数与 ONU FEC 性能监测分别统计。授权带宽的单位尚未核实。"
+
+msgid "Global provisioning is disabled."
+msgstr "全局配置下发已禁用。"
 
 msgid "Go to Overview & Control to apply"
 msgstr "转到概览与控制以应用"
@@ -2820,6 +2834,9 @@ msgstr "学习网桥"
 msgid "Leave unchanged"
 msgstr "保持不变"
 
+msgid "Legacy"
+msgstr "旧版"
+
 msgid "Link"
 msgstr "链接"
 
@@ -3033,6 +3050,9 @@ msgstr "管理网络"
 msgid "Management network"
 msgstr "管理网络"
 
+msgid "Management network is not ready."
+msgstr "管理网络尚未就绪。"
+
 msgid "Management operation started; status is refreshed below."
 msgstr "管理操作已启动，状态将在下方刷新。"
 
@@ -3125,6 +3145,9 @@ msgstr "MIMO 参数 (5G)"
 
 msgid "Mismatch"
 msgstr "不匹配"
+
+msgid "Missing"
+msgstr "缺失"
 
 msgid "Missing group: %s"
 msgstr "缺少组：%s"
@@ -3444,6 +3467,9 @@ msgstr "未采集"
 msgid "Not configured"
 msgstr "未配置"
 
+msgid "Not enqueued"
+msgstr "未入队"
+
 msgid "Not observed in this snapshot"
 msgstr "本次快照未观测到"
 
@@ -3515,9 +3541,6 @@ msgstr "NPU 配置失败"
 
 msgid "NPU engine"
 msgstr "NPU 引擎"
-
-msgid "NPU hardware acceleration"
-msgstr "NPU 硬件加速"
 
 msgid "NPU hardware acceleration is not compiled or unsupported on this target."
 msgstr "当前固件未编译 NPU 硬件加速功能，或此设备不支持。"
@@ -3639,6 +3662,9 @@ msgstr "OMCI ACS 关联"
 msgid "OMCI adapter"
 msgstr "OMCI 适配器"
 
+msgid "OMCI authentication is not authorized (%s)."
+msgstr "OMCI 认证未通过（%s）。"
+
 msgid "OMCI FEC monitoring paused"
 msgstr "OMCI FEC监测已暂停"
 
@@ -3728,14 +3754,8 @@ msgstr ""
 msgid "Open FTTR configuration"
 msgstr "打开 FTTR 配置"
 
-msgid "Open FTTR hardware status"
-msgstr "打开 FTTR 硬件状态"
-
-msgid "Open optical status and ONU/MIB details"
-msgstr "打开光路状态与 ONU/MIB 详情"
-
-msgid "Open PE Coprocessor Dashboard"
-msgstr "打开 PE 协处理器面板"
+msgid "Open hardware status"
+msgstr "打开硬件状态"
 
 msgid ""
 "Open-source Fiber-To-The-Room (FTTR) solution for OpenWrt, providing unified "
@@ -3765,8 +3785,14 @@ msgstr "OpenWrt OMCI 承载"
 msgid "OpenWrt OMCI management is disabled for the selected device."
 msgstr "所选设备已禁用 OpenWrt OMCI 管理。"
 
+msgid "OpenWrt OMCI management is disabled."
+msgstr "OpenWrt OMCI 管理已禁用。"
+
 msgid "OpenWrt OMCI requires full-device synchronization."
 msgstr "OpenWrt OMCI 仅支持整机同步。"
+
+msgid "OpenWrt OMCI template is missing."
+msgstr "缺少 OpenWrt OMCI 模板。"
 
 msgid "OpenWrt OMCI: PCP 0, unique VLANs"
 msgstr "OpenWrt OMCI：PCP 0，唯一 VLAN"
@@ -4299,6 +4325,9 @@ msgstr "仅支持具有当前身份和注册生成的 ONU 的平台可重启。"
 
 msgid "Reboot now"
 msgstr "立即重启"
+
+msgid "Rebooted"
+msgstr "已重启"
 
 msgid "Rebooting"
 msgstr "重启中"
@@ -5084,6 +5113,9 @@ msgstr "子网关扩展能力管理"
 msgid "Sub-gateway management"
 msgstr "子网关管理"
 
+msgid "Sub-gateway optical link is offline."
+msgstr "子网关光链路已离线。"
+
 msgid ""
 "Sub-gateway optical RX power exceeds -3 dBm (%s). Excessively strong optical "
 "input can saturate or damage the receiver; the reasonable operating range "
@@ -5156,8 +5188,20 @@ msgstr "立即同步"
 msgid "Synchronization"
 msgstr "配置同步"
 
+msgid "Synchronization blocked"
+msgstr "配置同步已阻塞"
+
+msgid "Synchronization error"
+msgstr "配置同步错误"
+
+msgid "Synchronization interrupted"
+msgstr "配置同步已中断"
+
 msgid "Synchronization mode"
 msgstr "同步模式"
+
+msgid "Synchronization outcome uncertain"
+msgstr "配置同步结果不确定"
 
 msgid "Synchronization overview"
 msgstr "同步概览"
@@ -5725,6 +5769,9 @@ msgstr "取消固定接口"
 msgid "Unregistered"
 msgstr "未注册"
 
+msgid "Unresolved prior write operation #%d."
+msgstr "存在未决的历史写入操作 #%d。"
+
 msgid "Unsupported"
 msgstr "不支持"
 
@@ -5894,12 +5941,6 @@ msgstr "验证设置"
 
 msgid "View Factory parameters"
 msgstr "查看出厂参数"
-
-msgid "View MIB"
-msgstr "查看 MIB"
-
-msgid "View OMCI / MIB details"
-msgstr "查看 OMCI / MIB 详情"
 
 msgid "VLAN"
 msgstr "VLAN"

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-import type { AcsPathMode, AcsRuleScope, LanOrigin } from "../api/generated/types";
+import type { AcsPathMode, AcsRuleScope, LanOrigin, ProvisioningBlocker } from "../api/generated/types";
+import { AlertBanner } from "./components/alert-banner";
+import alertBannerCss from "./components/alert-banner.scss?inline";
 import {
 	ACS_PATH_MODE_SPECS,
 	ACS_RULE_SCOPE_LABELS,
@@ -70,7 +72,7 @@ function smartlinkGlobalCard(sl: NonNullable<SyncStatus["smartlink"]>): HTMLElem
 					<strong>{sl.active_sessions}</strong>
 				</MetricItem>
 			</div>
-			{sl.error ? <p class="alert-message warning">{sl.error}</p> : null}
+			{sl.error ? <AlertBanner tone="warning" compact message={sl.error} /> : null}
 		</div>
 	);
 }
@@ -100,9 +102,7 @@ export function mqttBridgeGlobalCard(
 				</div>
 			</div>
 			{mb.error ? (
-				<div class="alert-message danger" style="margin-bottom:10px;overflow-wrap:anywhere">
-					{mb.error}
-				</div>
+				<AlertBanner tone="error" compact message={mb.error} />
 			) : mb.reason ? (
 				<p class="fttr-section-reason">{renderReasonLabel(mb.reason)}</p>
 			) : null}
@@ -238,9 +238,7 @@ export function acsBridgeGlobalCard(
 				</div>
 			</div>
 			{ab.error ? (
-				<div class="alert-message danger" style="margin-bottom:10px;overflow-wrap:anywhere">
-					{ab.error}
-				</div>
+				<AlertBanner tone="error" compact message={ab.error} />
 			) : ab.reason ? (
 				<p class="fttr-section-reason">{renderReasonLabel(ab.reason)}</p>
 			) : null}
@@ -275,13 +273,6 @@ export function acsBridgeGlobalCard(
 					<span class="fttr-pill-label">{_("Accepted CWMP POST paths")}:</span>{" "}
 					<code>{ab.accepted_paths.join(", ")}</code>
 				</div>
-			) : null}
-			{ab.error ? (
-				<div class="alert-message danger" style="margin-top:6px;overflow-wrap:anywhere">
-					{ab.error}
-				</div>
-			) : ab.reason ? (
-				<div style="font-size:85%;color:var(--fttr-muted);overflow-wrap:anywhere">{ab.reason}</div>
 			) : null}
 			{rules.length ? (
 				<div style="margin-top:10px">
@@ -491,7 +482,99 @@ function renderGlobalServicesGrid(status: SyncStatus): HTMLElement {
 	);
 }
 
-function OverviewDevicesTable(
+export interface SyncIssueSummary {
+	title: string;
+	reasons: string[];
+	overflowCount: number;
+}
+
+const MAX_POPOVER_REASONS = 4;
+
+function formatBlockerReason(blocker: ProvisioningBlocker): string {
+	switch (blocker.code) {
+		case "global_provisioning_disabled":
+			return _("Global provisioning is disabled.");
+		case "config_reload_pending":
+			return _("Configuration reload is pending.");
+		case "recovery_storage_blocked":
+			return blocker.error;
+		case "optical_offline":
+			return _("Sub-gateway optical link is offline.");
+		case "omci_auth_not_authorized":
+			return _("OMCI authentication is not authorized (%s).").format(blocker.auth_state);
+		case "reset_pending":
+			return blocker.reason;
+		case "transport_not_ready":
+			return blocker.detail;
+		case "management_network_not_ready":
+			return _("Management network is not ready.");
+		case "unresolved_prior_write":
+			return _("Unresolved prior write operation #%d.").format(blocker.operation_id);
+		case "write_admission_required":
+			return _("Explicit apply is required before automatic writes.");
+		case "openwrt_template_missing":
+			return _("OpenWrt OMCI template is missing.");
+		case "openwrt_management_disabled":
+			return _("OpenWrt OMCI management is disabled.");
+	}
+}
+
+export function collectSyncIssueSummary(op: DeviceSync["provisioning"]): SyncIssueSummary | null {
+	if (op.status !== "enabled") return null;
+	const active = op.execution.active;
+	if (active && active.stage !== "interrupted") return null;
+
+	const state = op.compliance.state;
+	const wifiState = op.domains.find((d) => d.domain === "wifi")?.state;
+	const last = op.execution.last;
+	const isSevere =
+		active?.stage === "interrupted" ||
+		state === "blocked" ||
+		state === "uncertain" ||
+		wifiState === "blocked" ||
+		wifiState === "uncertain" ||
+		last?.outcome === "blocked" ||
+		last?.outcome === "interrupted" ||
+		last?.outcome === "uncertain" ||
+		Boolean(last?.error);
+	if (!isSevere) return null;
+
+	const allReasons: string[] = [];
+	const pushUnique = (textValue: string) => {
+		const trimmed = textValue.trim();
+		if (trimmed && !allReasons.includes(trimmed)) {
+			allReasons.push(trimmed);
+		}
+	};
+	if (last?.error) pushUnique(last.error);
+	if (last?.reconcile_reason) pushUnique(last.reconcile_reason);
+	for (const item of op.items) {
+		if (item.state === "blocked" || item.state === "failed" || item.state === "unknown") {
+			if (item.reason) {
+				pushUnique(`${item.name || item.id}: ${item.reason}`);
+			}
+		}
+	}
+	for (const blocker of op.readiness.blockers) {
+		pushUnique(formatBlockerReason(blocker));
+	}
+	if (!allReasons.length) {
+		pushUnique(_("Click to view details."));
+	}
+
+	const title =
+		state === "uncertain" || last?.outcome === "uncertain"
+			? _("Synchronization outcome uncertain")
+			: active?.stage === "interrupted" || last?.outcome === "interrupted"
+				? _("Synchronization interrupted")
+				: _("Synchronization blocked");
+
+	const reasons = allReasons.slice(0, MAX_POPOVER_REASONS);
+	const overflowCount = Math.max(0, allReasons.length - reasons.length);
+	return { title, reasons, overflowCount };
+}
+
+export function OverviewDevicesTable(
 	devices: DeviceSync[],
 	onOpenModal: (device: DeviceSync) => void,
 	applyDevice: (device: DeviceSync) => Promise<void>,
@@ -502,7 +585,7 @@ function OverviewDevicesTable(
 			<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
 				<h3 style="margin:0">{_("FTTR Sub-gateways Overview")}</h3>
 			</div>
-			<div class="table-wrapper">
+			<div class="table-wrapper fttr-overview-table-wrap">
 				<table class="table fttr-overview-table">
 					<thead>
 						<tr>
@@ -521,6 +604,15 @@ function OverviewDevicesTable(
 							const isOnline = link.optical_online;
 							const cwmp = findCwmpChannel(channels);
 							const mqtt = channels.find((channel) => channel.kind === "mqtt");
+							const issue = collectSyncIssueSummary(op);
+							const badges = (
+								<span class="fttr-sync-state-badges">
+									<ProvisioningBadge provisioning={op} title={issue ? "" : undefined} />
+									<span>
+										<span class="fttr-pill-label">Wi-Fi:</span> <WifiDomainBadge sync={op} />
+									</span>
+								</span>
+							);
 							return (
 								<tr class={isOnline ? undefined : "fttr-offline-row"}>
 									<td>
@@ -580,13 +672,34 @@ function OverviewDevicesTable(
 										</div>
 									</td>
 									<td>
-										<div style="display:flex;gap:4px;flex-wrap:wrap">
-											<ProvisioningBadge provisioning={op} />
-											<span>
-												<span class="fttr-pill-label">Wi-Fi:</span>{" "}
-												<WifiDomainBadge sync={op} />
-											</span>
-										</div>
+										{issue ? (
+											<button
+												type="button"
+												class="fttr-sync-state-trigger"
+												aria-label={`${issue.title}: ${issue.reasons.join("; ")}`}
+												onclick={() => onOpenModal(device)}
+											>
+												{badges}
+												<span class="fttr-sync-popover" role="tooltip">
+													<span class="fttr-sync-popover-title">{issue.title}</span>
+													<span class="fttr-sync-popover-list">
+														{issue.reasons.map((reason) => (
+															<span class="fttr-sync-popover-item">{reason}</span>
+														))}
+														{issue.overflowCount > 0 ? (
+															<span class="fttr-sync-popover-more">
+																{_("+%d more reasons").format(issue.overflowCount)}
+															</span>
+														) : null}
+													</span>
+													<span class="fttr-sync-popover-hint">
+														{_("Click to view details")}
+													</span>
+												</span>
+											</button>
+										) : (
+											badges
+										)}
 									</td>
 									<td>
 										{isOnline ? (
@@ -862,7 +975,7 @@ export const main = L.view.extend({
 
 		const root = (
 			<div class="cbi-map fttr-view fttr-sync">
-				<ViewStyle styles={[tokensCss, badgeCss, syncCss]} />
+				<ViewStyle styles={[tokensCss, badgeCss, alertBannerCss, syncCss]} />
 				<PageHeader title={_("FTTR synchronization")} />
 				{tabMenu}
 				{overviewPane}
@@ -1141,11 +1254,7 @@ export const main = L.view.extend({
 						</div>
 					) : null}
 
-					{host?.error ? (
-						<div class="alert-message warning" style="margin-top:8px">
-							{host.error}
-						</div>
-					) : null}
+					{host?.error ? <AlertBanner tone="warning" compact message={host.error} /> : null}
 
 					<details style="margin-top:10px">
 						<summary style="cursor:pointer;user-select:none;font-size:85%;color:var(--fttr-muted)">

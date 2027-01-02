@@ -12,6 +12,8 @@ import type {
 } from "../../api/generated/types";
 import type { AcsBootstrap, DeviceProvisioning, DeviceSync, Lifecycle, SyncItem } from "../contracts/provisioning";
 import tokensCss from "../styles/tokens.scss?inline";
+import { AlertBanner } from "./alert-banner";
+import alertBannerCss from "./alert-banner.scss?inline";
 import {
 	BOOTSTRAP_STATE_SPECS,
 	CwmpBadge,
@@ -734,7 +736,7 @@ function bootstrapCard(
 			]
 				.filter(Boolean)
 				.map((message) => (
-					<div class="alert-message warning fttr-alert-inline">{message}</div>
+					<AlertBanner tone="warning" compact message={message} />
 				))}
 
 			{bootstrap.manual_steps?.length ? (
@@ -851,14 +853,21 @@ export function showSyncDetailModal(
 	const tabBar = createTabMenu(tabs, activeTab, selectTab, tabItems, "margin-top:4px;margin-bottom:8px");
 
 	// Provisioning Panel
+	const lastErrorTitle =
+		last?.outcome === "uncertain"
+			? _("Synchronization outcome uncertain")
+			: last?.outcome === "interrupted"
+				? _("Synchronization interrupted")
+				: last?.outcome === "blocked"
+					? _("Synchronization blocked")
+					: _("Synchronization error");
+
 	panelProvisioning.replaceChildren(
 		<div>
 			{renderSyncOverviewCard(op)}
 
-			{last?.reconcile_reason ? (
-				<div class="alert-message info fttr-alert-inline">{last.reconcile_reason}</div>
-			) : null}
-			{last?.error ? <div class="alert-message danger fttr-alert-inline">{last.error}</div> : null}
+			{last?.error ? <AlertBanner tone="error" title={lastErrorTitle} message={last.error} /> : null}
+			{last?.reconcile_reason ? <AlertBanner tone="info" compact message={last.reconcile_reason} /> : null}
 
 			{op.status === "enabled" ? (
 				<div class="fttr-card">
@@ -917,7 +926,7 @@ export function showSyncDetailModal(
 				</div>
 				{renderAcsWake(cwmp?.acs_wake)}
 				<OmciAuthDiagnostic auth={link.omci_auth} compact />
-				{link.reset ? <div class="alert-message warning fttr-alert-inline">{link.reset.reason}</div> : null}
+				{link.reset ? <AlertBanner tone="warning" compact message={link.reset.reason} /> : null}
 				{omciManagement ? (
 					<p>
 						{_("OMCI ACS association")}: {renderStateBadge(omciManagement.state)} {omciManagement.reason}
@@ -928,9 +937,11 @@ export function showSyncDetailModal(
 			{transportEntries.map((entry) => entry.node)}
 
 			{!transportEntries.some((entry) => entry.node) ? (
-				<div class="alert-message info fttr-alert-inline">
-					{_("No additional ACS or MQTT transport redirect rules configured for this sub-gateway.")}
-				</div>
+				<AlertBanner
+					tone="info"
+					compact
+					message={_("No additional ACS or MQTT transport redirect rules configured for this sub-gateway.")}
+				/>
 			) : null}
 		</div>,
 	);
@@ -941,7 +952,7 @@ export function showSyncDetailModal(
 	const modalBody = (
 		<>
 			<div class="sync-detail-modal">
-				<ViewStyle styles={[tokensCss, badgeCss, onuDetailsCss, modalCss]} />
+				<ViewStyle styles={[tokensCss, badgeCss, alertBannerCss, onuDetailsCss, modalCss]} />
 				<div class="modal-header-strip">
 					<div class="modal-meta-tags">
 						{assignment ? (

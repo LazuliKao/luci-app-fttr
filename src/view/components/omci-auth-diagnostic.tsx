@@ -8,6 +8,7 @@ import type {
 	SyncErrorCode,
 } from "../../api/generated/types";
 import { assertNever, RpcError, SyncRpcError } from "../contracts/common";
+import { AlertBanner } from "./alert-banner";
 import { OMCI_AUTH_MODE_LABELS, OMCI_AUTH_SOURCE_LABELS, OmciAuthStateBadge } from "./badge";
 
 export interface OmciAuthDiagnosis {
@@ -357,28 +358,17 @@ export function renderSyncError(failure: unknown): HTMLElement {
 			failure.detail ??
 			(failure.syncCode === "unknown" && failure.message !== failure.syncCode ? failure.message : undefined);
 		return (
-			<div class="alert-message danger" role="alert">
-				<div>
-					<strong>{heading}</strong>
-				</div>
+			<AlertBanner tone="error" title={heading}>
 				{blocked.length ? blocked.map((entry) => blockedDeviceItem(entry)) : null}
 				{(failure.syncCode === "write_admission_failed" || failure.syncCode === "unknown") && detail ? (
 					<div style="margin-top:4px;font-size:85%;overflow-wrap:anywhere">{detail}</div>
 				) : null}
-			</div>
+			</AlertBanner>
 		);
 	}
 	if (failure instanceof RpcError) {
-		return (
-			<div class="alert-message danger" role="alert" style="overflow-wrap:anywhere">
-				{failure.message}
-			</div>
-		);
+		return <AlertBanner tone="error" message={failure.message} />;
 	}
 	const message = failure instanceof Error ? failure.message : String(failure);
-	return (
-		<div class="alert-message danger" role="alert" style="overflow-wrap:anywhere">
-			{message}
-		</div>
-	);
+	return <AlertBanner tone="error" message={message} />;
 }

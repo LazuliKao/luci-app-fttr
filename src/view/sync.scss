@@ -265,6 +265,110 @@
 		}
 	}
 
+	@media (min-width: 769px) {
+		.fttr-overview-table-wrap {
+			overflow: visible;
+		}
+	}
+
+	.fttr-sync-state-badges {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px 8px;
+		flex-wrap: wrap;
+	}
+
+	.fttr-sync-popover {
+		position: absolute;
+		right: 0;
+		top: calc(100% + 6px);
+		z-index: 40;
+		min-width: 240px;
+		max-width: min(380px, 75vw);
+		padding: 10px 12px;
+		border: 1px solid var(--fttr-danger-border);
+		border-radius: var(--fttr-radius-ctl);
+		background: var(--fttr-surface);
+		color: var(--fttr-text);
+		outline: 1px solid var(--fttr-border);
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		white-space: normal;
+		text-align: left;
+		font-size: 12px;
+		line-height: 1.45;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transform: translateY(-2px);
+		transition:
+			opacity 0.14s ease,
+			transform 0.14s ease,
+			visibility 0.14s ease;
+	}
+
+	.fttr-sync-popover-more {
+		color: var(--fttr-muted);
+		font-size: 11.5px;
+	}
+
+	.fttr-sync-state-trigger {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		background: none;
+		border: 1px solid transparent;
+		border-radius: var(--fttr-radius-ctl);
+		padding: 2px 4px;
+		margin: -2px -4px;
+		cursor: pointer;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--fttr-danger-bg);
+			border-color: var(--fttr-danger-border);
+			outline: none;
+		}
+
+		&:hover .fttr-sync-popover,
+		&:focus-within .fttr-sync-popover {
+			opacity: 1;
+			visibility: visible;
+			pointer-events: auto;
+			transform: translateY(0);
+		}
+	}
+
+	.fttr-sync-popover-title {
+		font-weight: 600;
+		color: var(--fttr-danger);
+	}
+
+	.fttr-sync-popover-list {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		overflow-wrap: anywhere;
+	}
+
+	.fttr-sync-popover-item {
+		color: var(--fttr-text);
+	}
+
+	.fttr-sync-popover-hint {
+		padding-top: 5px;
+		border-top: 1px solid var(--fttr-border);
+		color: var(--fttr-muted);
+		font-size: 11.5px;
+	}
+
 	.table th {
 		white-space: nowrap;
 		user-select: none;

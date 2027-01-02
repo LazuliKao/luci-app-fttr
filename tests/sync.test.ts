@@ -517,3 +517,141 @@ test("renderSyncError explains HL202 width limits, disabled+pending, and omits R
 	assert.equal(legacyNode.textContent, "older daemon message");
 	assert.doesNotMatch(legacyNode.textContent, /RpcError:/);
 });
+
+test("AlertBanner renders standard alert-message tones, roles, title, message, and actions", async () => {
+	const { AlertBanner } = await import("../src/view/components/alert-banner");
+	const err = AlertBanner({
+		tone: "error",
+		title: "Synchronization blocked",
+		message: "one or more items unsupported by HWTC SmartLink",
+		actions: new TestNode("button", { type: "button" }, "Open"),
+	}) as unknown as TestNode;
+	assert.match(err.attrs.class, /\balert-message error fttr-alert-banner\b/);
+	assert.equal(err.attrs.role, "alert");
+	assert.match(err.textContent, /Synchronization blocked/);
+	assert.match(err.textContent, /one or more items unsupported by HWTC SmartLink/);
+	assert.equal(err.all("button").length, 1);
+
+	const info = AlertBanner({ tone: "info", message: "No changes required" }) as unknown as TestNode;
+	assert.match(info.attrs.class, /\balert-message info fttr-alert-banner\b/);
+	assert.equal(info.attrs.role, "status");
+	assert.equal(info.textContent.trim(), "No changes required");
+});
+
+test("sync detail modal renders blocked error with unified standard error banner", async () => {
+	const root = await renderDevice(
+		syncDevice({
+			provisioning: enabledProvisioning({
+				compliance: { state: "blocked", stale_revision: false, affected_items: ["wifi_2g"] },
+				execution: {
+					last: {
+						operation_id: 6,
+						kind: "plan",
+						revision: "a0f3a430e4b26c1d",
+						outcome: "blocked",
+						write_performed: false,
+						readback_verified: false,
+						started_at: 100,
+						completed_at: 104,
+						error: "one or more items unsupported by HWTC SmartLink",
+					},
+				},
+			}),
+		}),
+	);
+	const banner = root
+		.all("div")
+		.find((div) => typeof div.attrs.class === "string" && div.attrs.class.includes("fttr-alert-banner-error"));
+	assert.ok(banner, "error banner must be rendered");
+	assert.equal(banner.attrs.role, "alert");
+	assert.match(banner.attrs.class, /\balert-message error\b/);
+	assert.match(banner.textContent, /Synchronization blocked/);
+	assert.match(banner.textContent, /one or more items unsupported by HWTC SmartLink/);
+});
+
+test("sync overview exposes blocked reason popover and opens detail modal on click", async () => {
+	const { collectSyncIssueSummary, OverviewDevicesTable } = await import("../src/view/sync");
+	const blockedDevice = syncDevice({
+		device: "fttr_device_1",
+		name: "HWTC0000TEST",
+		optical_sn: "HWTC0000TEST",
+		provisioning: enabledProvisioning({
+			compliance: { state: "blocked", stale_revision: false, affected_items: ["wifi_2g"] },
+			domains: [{ domain: "wifi", state: "blocked", total: 1, verified: 0, drifted: 0, failed: 1 }],
+			execution: {
+				last: {
+					operation_id: 6,
+					kind: "plan",
+					revision: "rev1",
+					outcome: "blocked",
+					write_performed: false,
+					readback_verified: false,
+					started_at: 100,
+					completed_at: 104,
+					error: "one or more items unsupported by HWTC SmartLink",
+				},
+			},
+			items: [
+				{
+					id: "wifi_2g",
+					name: "FTTR_2G",
+					kind: "ssid",
+					service_type: "wifi",
+					state: "blocked",
+					reason: "HWTC SmartLink requires an explicit WLAN security mode",
+				},
+			],
+		}),
+	});
+	const activeDevice = syncDevice({
+		provisioning: enabledProvisioning({
+			compliance: { state: "blocked", stale_revision: false, affected_items: [] },
+			execution: {
+				active: { operation_id: 7, kind: "plan", stage: "reading", revision: "rev1", started_at: 105 },
+				last: {
+					operation_id: 6,
+					kind: "plan",
+					revision: "rev1",
+					outcome: "blocked",
+					write_performed: false,
+					readback_verified: false,
+					started_at: 100,
+					completed_at: 104,
+					error: "stale prior error",
+				},
+			},
+		}),
+	});
+	const healthyDevice = syncDevice({
+		provisioning: enabledProvisioning({
+			compliance: { state: "in_sync", stale_revision: false, affected_items: [] },
+			domains: [{ domain: "wifi", state: "in_sync", total: 1, verified: 1, drifted: 0, failed: 0 }],
+		}),
+	});
+
+	const issue = collectSyncIssueSummary(blockedDevice.provisioning);
+	assert.ok(issue);
+	assert.equal(issue.title, "Synchronization blocked");
+	assert.deepEqual(issue.reasons, [
+		"one or more items unsupported by HWTC SmartLink",
+		"FTTR_2G: HWTC SmartLink requires an explicit WLAN security mode",
+	]);
+	assert.equal(collectSyncIssueSummary(activeDevice.provisioning), null);
+	assert.equal(collectSyncIssueSummary(healthyDevice.provisioning), null);
+
+	let opened: DeviceSync | undefined;
+	const table = OverviewDevicesTable(
+		[blockedDevice, healthyDevice],
+		(dev) => {
+			opened = dev;
+		},
+		noop,
+		false,
+	) as unknown as TestNode;
+	const triggers = table.all("button").filter((btn) => btn.attrs.class === "fttr-sync-state-trigger");
+	assert.equal(triggers.length, 1);
+	assert.match(triggers[0].textContent, /one or more items unsupported by HWTC SmartLink/);
+	assert.match(triggers[0].textContent, /FTTR_2G: HWTC SmartLink requires an explicit WLAN security mode/);
+	triggers[0].onclick?.();
+	assert.equal(opened?.device, "fttr_device_1");
+});
