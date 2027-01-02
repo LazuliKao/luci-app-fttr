@@ -1,27 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type {
+	AcsBridgeState,
 	AcsPathMode,
 	AcsRuleScope,
 	ActiveOperation,
 	BootstrapPhase,
 	BootstrapUnavailablePhase,
 	ComplianceState,
+	CwmpCapabilitySupport,
+	CwmpContractState,
 	DeviceProvisioning,
 	DeviceSyncSummary,
 	LanOrigin,
+	MqttBridgeDeviceMode,
+	MqttBridgeDeviceState,
+	MqttBridgeGlobalState,
 	MqttChannelState,
 	NetworkPhase,
 	OmciAuthMode,
 	OmciAuthSource,
 	OmciAuthState,
 	OmciChannelState,
+	OmciManagementState,
 	OperationOutcome,
 	PublicationState,
 	RecoveryState,
 	RegistrationState,
 	RemoteExecutionState,
 	SmartLinkChannelState,
+	SmartLinkGlobalState,
 	SyncItemState,
 	TransportChannel,
 	WriteAdmission,
@@ -217,7 +225,7 @@ export function CwmpBadge(props: { cwmp?: CwmpChannel | null }): HTMLElement {
 // Provisioning Status
 // ---------------------------------------------------------------------------
 
-const OPERATION_PHASE_LABELS: Record<ActiveOperation["stage"], string> = {
+const OPERATION_PHASE_LABELS = {
 	disabled: _("Disabled"),
 	waiting: _("Waiting"),
 	wan_reconciling: _("WAN reconciling"),
@@ -237,9 +245,9 @@ const OPERATION_PHASE_LABELS: Record<ActiveOperation["stage"], string> = {
 	waiting_task: _("Waiting task"),
 	reset_pending: _("Reset pending"),
 	not_started: _("Not started"),
-};
+} satisfies Record<ActiveOperation["stage"], string>;
 
-const COMPLIANCE_STATE_LABELS: Record<ComplianceState, string> = {
+const COMPLIANCE_STATE_LABELS = {
 	empty: _("Not configured"),
 	never_synced: _("Not started"),
 	in_sync: _("In sync"),
@@ -247,7 +255,7 @@ const COMPLIANCE_STATE_LABELS: Record<ComplianceState, string> = {
 	unverified: _("Unverified"),
 	uncertain: _("Uncertain"),
 	blocked: _("Blocked"),
-};
+} satisfies Record<ComplianceState, string>;
 
 export function getComplianceBadgeSpec(
 	state?: ComplianceState | null,
@@ -511,32 +519,106 @@ export const REMOTE_EXECUTION_STATE_SPECS = {
 	legacy: { label: _("Legacy"), tone: "warning" },
 } satisfies Record<RemoteExecutionState, BadgeSpec>;
 
+export const MQTT_BRIDGE_GLOBAL_STATE_SPECS = {
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	cleanup_failed: { label: _("Cleanup failed"), tone: "danger" },
+	waiting: { label: _("Waiting"), tone: "warning" },
+	active: { label: _("Active"), tone: "success" },
+	error: { label: _("Error"), tone: "danger" },
+} satisfies Record<MqttBridgeGlobalState, BadgeSpec>;
+
+export const MQTT_BRIDGE_DEVICE_STATE_SPECS = {
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	cleanup_failed: { label: _("Cleanup failed"), tone: "danger" },
+	waiting: { label: _("Waiting"), tone: "warning" },
+	active: { label: _("Active"), tone: "success" },
+	error: { label: _("Error"), tone: "danger" },
+	not_applicable: { label: _("Not applicable"), tone: "neutral" },
+	waiting_optical: { label: _("Waiting optical"), tone: "warning" },
+	trial_cooldown: { label: _("Trial cooldown"), tone: "warning" },
+	waiting_identity: { label: _("Waiting identity"), tone: "warning" },
+	local_nat: { label: _("Local NAT (direct)"), tone: "neutral" },
+	waiting_evidence: { label: _("Waiting evidence"), tone: "warning" },
+	waiting_broker: { label: _("Waiting broker"), tone: "warning" },
+	direct: { label: _("Direct"), tone: "info" },
+	direct_verified: { label: _("Direct (verified)"), tone: "success" },
+	trial: { label: _("Trial redirect (15s)"), tone: "info" },
+	verified: { label: _("Verified"), tone: "success" },
+	redirected: { label: _("Redirect installed"), tone: "info" },
+} satisfies Record<MqttBridgeDeviceState, BadgeSpec>;
+
+export const MQTT_BRIDGE_DEVICE_MODE_LABELS = {
+	direct: _("Direct"),
+	redirected: _("Redirected"),
+} satisfies Record<MqttBridgeDeviceMode, string>;
+
+export const ACS_BRIDGE_STATE_SPECS = {
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	waiting: { label: _("Waiting"), tone: "warning" },
+	active: { label: _("Active"), tone: "success" },
+	error: { label: _("Error"), tone: "danger" },
+} satisfies Record<AcsBridgeState, BadgeSpec>;
+
+export const SMART_LINK_GLOBAL_STATE_SPECS = {
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	waiting_interface: { label: _("Waiting interface"), tone: "warning" },
+	listening: { label: _("Listening"), tone: "info" },
+	error: { label: _("Error"), tone: "danger" },
+} satisfies Record<SmartLinkGlobalState, BadgeSpec>;
+
+export const OMCI_MANAGEMENT_STATE_SPECS = {
+	not_verified: { label: _("Not verified"), tone: "neutral" },
+	disabled: { label: _("Disabled"), tone: "neutral" },
+	pending: { label: _("Pending"), tone: "warning" },
+	verified: { label: _("Verified"), tone: "success" },
+	association_verified: { label: _("Association verified"), tone: "success" },
+	failed: { label: _("Failed"), tone: "danger" },
+	error: { label: _("Error"), tone: "danger" },
+	blocked: { label: _("Blocked"), tone: "danger" },
+	unknown: { label: _("Unknown"), tone: "neutral" },
+} satisfies Record<OmciManagementState, BadgeSpec>;
+
+export const CWMP_CONTRACT_STATE_SPECS = {
+	pending: { label: _("Pending"), tone: "warning" },
+	names: { label: _("Reading parameter names"), tone: "info" },
+	values: { label: _("Reading parameter values"), tone: "info" },
+	retrying: { label: _("Retrying"), tone: "warning" },
+	resolved: { label: _("Resolved"), tone: "success" },
+	blocked: { label: _("Blocked"), tone: "danger" },
+} satisfies Record<CwmpContractState, BadgeSpec>;
+
+export const CWMP_CAPABILITY_SUPPORT_SPECS = {
+	supported: { label: _("Supported"), tone: "success" },
+	unverified: { label: _("Unverified"), tone: "warning" },
+	unsupported: { label: _("Unsupported"), tone: "neutral" },
+} satisfies Record<CwmpCapabilitySupport, BadgeSpec>;
+
 // ---------------------------------------------------------------------------
 // ONU Authentication
 // ---------------------------------------------------------------------------
 
-export const OMCI_AUTH_STATE_LABELS: Record<OmciAuthState, string> = {
+export const OMCI_AUTH_STATE_LABELS = {
 	pending: _("Pending"),
 	checking: _("Checking"),
 	verified: _("Verified"),
 	skipped: _("Skipped"),
 	denied: _("Denied"),
 	error: _("Error"),
-};
+} satisfies Record<OmciAuthState, string>;
 
-export const OMCI_AUTH_MODE_LABELS: Record<OmciAuthMode, string> = {
+export const OMCI_AUTH_MODE_LABELS = {
 	disabled: _("Disabled"),
 	sn: _("Optical SN allowlist"),
 	loid: _("LOID only"),
 	loid_password: _("LOID and password"),
 	ploam_password: _("GPON PLOAM password"),
 	sn_ploam_password: _("Optical SN and GPON PLOAM password"),
-};
+} satisfies Record<OmciAuthMode, string>;
 
-export const OMCI_AUTH_SOURCE_LABELS: Record<OmciAuthSource, string> = {
+export const OMCI_AUTH_SOURCE_LABELS = {
 	global: _("Global"),
 	device: _("Device"),
-};
+} satisfies Record<OmciAuthSource, string>;
 
 export function getOmciAuthBadgeSpec(state?: OmciAuthState): {
 	tone: BadgeTone;

@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type {
+	AcsWakeState,
 	AcsWakeStatus,
 	BackendTelemetry,
+	BootstrapPhase,
+	BootstrapUnavailablePhase,
 	CwmpContract,
 	DeviceMqttBridgeStatus,
 	LanOrigin,
+	MqttBridgeDeviceState,
 	OpenwrtBearerReply,
 	OperationKind,
+	SmartLinkChannelState,
 	TransportChannel,
 } from "../../api/generated/types";
 import type { AcsBootstrap, DeviceProvisioning, DeviceSync, Lifecycle, SyncItem } from "../contracts/provisioning";
@@ -15,14 +20,20 @@ import tokensCss from "../styles/tokens.scss?inline";
 import { AlertBanner } from "./alert-banner";
 import alertBannerCss from "./alert-banner.scss?inline";
 import {
+	Badge,
 	BOOTSTRAP_STATE_SPECS,
+	CWMP_CAPABILITY_SUPPORT_SPECS,
+	CWMP_CONTRACT_STATE_SPECS,
 	CwmpBadge,
 	enumBadge,
 	findCwmpChannel,
 	getComplianceBadgeSpec,
 	LAN_ORIGIN_LABELS,
+	MQTT_BRIDGE_DEVICE_MODE_LABELS,
+	MQTT_BRIDGE_DEVICE_STATE_SPECS,
 	MQTT_CHANNEL_STATE_SPECS,
 	OMCI_CHANNEL_STATE_SPECS,
+	OMCI_MANAGEMENT_STATE_SPECS,
 	OPERATION_OUTCOME_SPECS,
 	ProvisioningBadge,
 	PUBLICATION_STATE_SPECS,
@@ -42,89 +53,13 @@ import modalCss from "./sync-detail-modal.scss?inline";
 import { createTabMenu, type TabItem } from "./tabs";
 import { ViewStyle } from "./view-style";
 
-const STATE_I18N: Record<string, { label: string; type: "success" | "warning" | "danger" | "info" | "neutral" }> = {
-	ready: { label: _("Ready"), type: "success" },
-	verified: { label: _("Verified"), type: "success" },
-	online: { label: _("Online"), type: "success" },
-	completed: { label: _("Completed"), type: "success" },
-	finished: { label: _("Finished"), type: "success" },
-	applied: { label: _("Applied"), type: "success" },
-	waiting_inform: { label: _("Waiting Inform"), type: "warning" },
-	waiting_transport: { label: _("Waiting transport"), type: "warning" },
-	optical_offline: { label: _("Optical offline"), type: "warning" },
-	ambiguous_or_unavailable: { label: _("Ambiguous or unavailable"), type: "warning" },
-	waiting_identity: { label: _("Waiting identity"), type: "warning" },
-	manual_required: { label: _("Manual setup required"), type: "warning" },
-	not_configured: { label: _("Not configured"), type: "warning" },
-	not_required: { label: _("Not required"), type: "neutral" },
-	waiting_acs: { label: _("Waiting ACS listener"), type: "warning" },
-	reading: { label: _("Reading settings"), type: "info" },
-	configuring: { label: _("Configuring settings"), type: "info" },
-	verifying: { label: _("Verifying settings"), type: "info" },
-	retry_wait: { label: _("Waiting to retry"), type: "warning" },
-	discovering_management_wan: { label: _("Discovering management WAN"), type: "info" },
-	configuring_management_wan: { label: _("Configuring management WAN"), type: "info" },
-	verifying_management_wan: { label: _("Verifying management WAN"), type: "info" },
-	pending: { label: _("Pending"), type: "warning" },
-	awaiting_apply: { label: _("Awaiting Apply"), type: "warning" },
-	syncing: { label: _("Syncing"), type: "info" },
-	discovering: { label: _("Discovering"), type: "info" },
-	recovering: { label: _("Recovering"), type: "info" },
-	waiting_management: { label: _("Waiting Management"), type: "warning" },
-	waiting_task: { label: _("Waiting Task"), type: "info" },
-	reconcile_required: { label: _("Reconcile Required"), type: "warning" },
-	not_started: { label: _("Not Started"), type: "neutral" },
-	disabled: { label: _("Disabled"), type: "neutral" },
-	enabled: { label: _("Enabled"), type: "success" },
-	interrupted: { label: _("Interrupted"), type: "danger" },
-	drifted: { label: _("Drifted"), type: "warning" },
-	unverified: { label: _("Unverified"), type: "warning" },
-	uncertain: { label: _("Uncertain"), type: "danger" },
-	blocked: { label: _("Blocked"), type: "danger" },
-	failed: { label: _("Failed"), type: "danger" },
-	stale: { label: _("Stale"), type: "warning" },
-	error: { label: _("Error"), type: "danger" },
-	deleted: { label: _("Deleted"), type: "neutral" },
-	none: { label: _("None"), type: "neutral" },
-	active: { label: _("Active"), type: "success" },
-	listening: { label: _("Listening"), type: "info" },
-	waiting: { label: _("Waiting"), type: "warning" },
-	waiting_optical: { label: _("Waiting optical"), type: "warning" },
-	waiting_evidence: { label: _("Waiting evidence"), type: "warning" },
-	waiting_broker: { label: _("Waiting broker"), type: "warning" },
-	local_nat: { label: _("Local NAT (direct)"), type: "neutral" },
-	direct: { label: _("Direct"), type: "info" },
-	direct_verified: { label: _("Direct (verified)"), type: "success" },
-	trial: { label: _("Trial redirect (15s)"), type: "info" },
-	trial_cooldown: { label: _("Trial cooldown"), type: "warning" },
-	redirected: { label: _("Redirect installed"), type: "info" },
-	cleanup_failed: { label: _("Cleanup failed"), type: "danger" },
-	not_applicable: { label: _("Not applicable"), type: "neutral" },
-	unavailable: { label: _("Unavailable"), type: "neutral" },
-	explicit_apply_required: { label: _("Explicit apply required"), type: "warning" },
-	approved: { label: _("Approved"), type: "success" },
-	management_disabled: { label: _("Management disabled"), type: "neutral" },
-};
-
-const OPERATION_LABELS: Record<OperationKind, string> = {
+const OPERATION_LABELS = {
 	plan: _("Plan"),
 	apply: _("Apply"),
 	observe: _("Observe"),
 	recover: _("Recover"),
 	recover_reboot: _("Recover after reboot"),
-};
-
-export function renderStateBadge(value?: string, customTitle?: string): HTMLElement {
-	if (!value) return <span class="fttr-badge fttr-badge-neutral">—</span>;
-	const entry = STATE_I18N[value];
-	const label = entry?.label || text(value);
-	const badgeType = entry?.type || "neutral";
-	return (
-		<span class={`fttr-badge fttr-badge-${badgeType}`} title={customTitle || value}>
-			{label}
-		</span>
-	);
-}
+} satisfies Record<OperationKind, string>;
 
 function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
 	if (!status) return null;
@@ -150,7 +85,7 @@ function renderAcsWake(status: AcsWakeStatus | undefined): HTMLElement | null {
 			"HTTP request accepted, but no Event 6 Inform was observed. Periodic Inform may still be working.",
 		),
 		callback_observed: _("HTTP request accepted and Event 6 Inform observed."),
-	};
+	} satisfies Record<AcsWakeState, string>;
 	const warning = !["requesting", "waiting_callback", "callback_observed"].includes(status.state);
 	const showSettings = ["missing_credentials", "address_unresolved", "authentication_rejected"].includes(
 		status.state,
@@ -371,7 +306,7 @@ function renderCwmpContractCard(contract?: CwmpContract | null): HTMLElement | n
 		<div class="fttr-card">
 			<div class="fttr-card-header">
 				<h4 class="fttr-card-title">{_("CWMP contract")}</h4>
-				<div class="fttr-card-badges">{renderStateBadge(contract.state)}</div>
+				<div class="fttr-card-badges">{enumBadge(CWMP_CONTRACT_STATE_SPECS, contract.state)}</div>
 			</div>
 			<div class="fttr-card-body">
 				<div class="fttr-overview-grid">
@@ -383,15 +318,21 @@ function renderCwmpContractCard(contract?: CwmpContract | null): HTMLElement | n
 					</div>
 					<div class="fttr-metric">
 						<span class="fttr-metric-label">WAN</span>
-						<span class="fttr-metric-value">{renderStateBadge(contract.capabilities?.wan)}</span>
+						<span class="fttr-metric-value">
+							{enumBadge(CWMP_CAPABILITY_SUPPORT_SPECS, contract.capabilities?.wan)}
+						</span>
 					</div>
 					<div class="fttr-metric">
 						<span class="fttr-metric-label">WLAN</span>
-						<span class="fttr-metric-value">{renderStateBadge(contract.capabilities?.wlan)}</span>
+						<span class="fttr-metric-value">
+							{enumBadge(CWMP_CAPABILITY_SUPPORT_SPECS, contract.capabilities?.wlan)}
+						</span>
 					</div>
 					<div class="fttr-metric">
 						<span class="fttr-metric-label">{_("Bindings")}</span>
-						<span class="fttr-metric-value">{renderStateBadge(contract.capabilities?.binding)}</span>
+						<span class="fttr-metric-value">
+							{enumBadge(CWMP_CAPABILITY_SUPPORT_SPECS, contract.capabilities?.binding)}
+						</span>
 					</div>
 				</div>
 			</div>
@@ -483,7 +424,7 @@ function mqttBridgeDeviceCard(bridge?: DeviceMqttBridgeStatus | null): HTMLEleme
 
 	const badges = (
 		<div class="fttr-card-badges">
-			{renderStateBadge(bridge.state)}
+			{enumBadge(MQTT_BRIDGE_DEVICE_STATE_SPECS, bridge.state)}
 			<span class={`fttr-badge ${bridge.rule_installed ? "fttr-badge-info" : "fttr-badge-neutral"}`}>
 				{bridge.rule_installed ? _("Rule installed") : _("No redirect rule")}
 			</span>
@@ -503,7 +444,7 @@ function mqttBridgeDeviceCard(bridge?: DeviceMqttBridgeStatus | null): HTMLEleme
 					</div>
 					<div class="fttr-kv-row">
 						<span class="fttr-kv-label">{_("Access mode")}</span>
-						<code>{text(bridge.mode)}</code>
+						<code>{MQTT_BRIDGE_DEVICE_MODE_LABELS[bridge.mode]}</code>
 					</div>
 					<div class="fttr-kv-row">
 						<span class="fttr-kv-label">{_("Optical port")}</span>
@@ -762,8 +703,12 @@ function renderBearers(bearers?: OpenwrtBearerReply | null): HTMLElement | null 
 			<div class="fttr-card-header">
 				<h4 class="fttr-card-title">{_("OpenWrt OMCI bearers")}</h4>
 				<div class="fttr-card-badges">
-					{renderStateBadge(bearers.status)}
-					{renderStateBadge(bearers.verified ? "verified" : "pending")}
+					<Badge tone={bearers.status === "success" ? "success" : "neutral"} title={bearers.status}>
+						{bearers.status === "success" ? _("Success") : text(bearers.status)}
+					</Badge>
+					<Badge tone={bearers.verified ? "success" : "warning"}>
+						{bearers.verified ? _("Verified") : _("Pending")}
+					</Badge>
 				</div>
 			</div>
 			{bearers.bearers.length ? (
@@ -802,7 +747,9 @@ function renderBearers(bearers?: OpenwrtBearerReply | null): HTMLElement | null 
 
 type SyncTab = "provisioning" | "transport" | "objects";
 
-function transportCardPriority(state?: string): number {
+type TransportCardState = SmartLinkChannelState | BootstrapPhase | BootstrapUnavailablePhase | MqttBridgeDeviceState;
+
+function transportCardPriority(state?: TransportCardState): number {
 	if (!state || state === "disabled" || state === "not_applicable") return 2;
 	if (state === "online" || state === "active" || state === "ready" || state === "verified") return 0;
 	return 1;
@@ -929,7 +876,8 @@ export function showSyncDetailModal(
 				{link.reset ? <AlertBanner tone="warning" compact message={link.reset.reason} /> : null}
 				{omciManagement ? (
 					<p>
-						{_("OMCI ACS association")}: {renderStateBadge(omciManagement.state)} {omciManagement.reason}
+						{_("OMCI ACS association")}: {enumBadge(OMCI_MANAGEMENT_STATE_SPECS, omciManagement.state)}{" "}
+						{omciManagement.reason}
 					</p>
 				) : null}
 			</section>

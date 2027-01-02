@@ -4,15 +4,19 @@ import type { AcsPathMode, AcsRuleScope, LanOrigin, ProvisioningBlocker } from "
 import { AlertBanner } from "./components/alert-banner";
 import alertBannerCss from "./components/alert-banner.scss?inline";
 import {
+	ACS_BRIDGE_STATE_SPECS,
 	ACS_PATH_MODE_SPECS,
 	ACS_RULE_SCOPE_LABELS,
 	CwmpBadge,
 	enumBadge,
 	findCwmpChannel,
 	LAN_ORIGIN_LABELS,
+	MQTT_BRIDGE_DEVICE_STATE_SPECS,
+	MQTT_BRIDGE_GLOBAL_STATE_SPECS,
 	MQTT_CHANNEL_STATE_SPECS,
 	NETWORK_PHASE_SPECS,
 	ProvisioningBadge,
+	SMART_LINK_GLOBAL_STATE_SPECS,
 	WifiDomainBadge,
 } from "./components/badge";
 import badgeCss from "./components/badge.scss?inline";
@@ -20,7 +24,7 @@ import { type Guarded, loadWithDeviceTree, MISSING_NODE, missingNodePage } from 
 import { formatDate as date, formatAge, text } from "./components/formatters";
 import { renderSyncError } from "./components/omci-auth-diagnostic";
 import { PageHeader } from "./components/page-header";
-import { renderStateBadge, showSyncDetailModal } from "./components/sync-detail-modal";
+import { showSyncDetailModal } from "./components/sync-detail-modal";
 import { createTabMenu, type TabItem } from "./components/tabs";
 import { ViewStyle } from "./components/view-style";
 import { checkConfig, getSync, type SyncAction, sync } from "./contracts/api";
@@ -55,7 +59,7 @@ function smartlinkGlobalCard(sl: NonNullable<SyncStatus["smartlink"]>): HTMLElem
 				<h3>{_("SmartLink (HWTC)")}</h3>
 				<div class="fttr-section-header-badges">
 					{sl.enabled ? (
-						renderStateBadge(sl.state)
+						enumBadge(SMART_LINK_GLOBAL_STATE_SPECS, sl.state)
 					) : (
 						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
 					)}
@@ -95,7 +99,7 @@ export function mqttBridgeGlobalCard(
 				<h3>{_("Bridge-mode MQTT access")}</h3>
 				<div class="fttr-section-header-badges">
 					{mb.enabled ? (
-						renderStateBadge(mb.state)
+						enumBadge(MQTT_BRIDGE_GLOBAL_STATE_SPECS, mb.state)
 					) : (
 						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
 					)}
@@ -171,7 +175,7 @@ export function mqttBridgeGlobalCard(
 												</div>
 											</td>
 											<td>
-												<div>{renderStateBadge(rule.state ?? undefined)}</div>
+												<div>{enumBadge(MQTT_BRIDGE_DEVICE_STATE_SPECS, rule.state)}</div>
 												{rule.binding_source || rule.evidence_source ? (
 													<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 														<code>
@@ -231,7 +235,7 @@ export function acsBridgeGlobalCard(
 				<h3>{_("Arbitrary-IP ACS hijack & redirect")}</h3>
 				<div class="fttr-section-header-badges">
 					{ab.enabled ? (
-						renderStateBadge(ab.state)
+						enumBadge(ACS_BRIDGE_STATE_SPECS, ab.state)
 					) : (
 						<span class="fttr-badge fttr-badge-neutral">{_("Disabled")}</span>
 					)}
@@ -339,7 +343,7 @@ export function acsBridgeGlobalCard(
 												<code>{text(rule.acs_target)}</code>
 											</td>
 											<td>
-												<div>{renderStateBadge(rule.state)}</div>
+												<div>{enumBadge(ACS_BRIDGE_STATE_SPECS, rule.state)}</div>
 												{rule.reason ? (
 													<div style="font-size:85%;color:var(--fttr-muted);margin-top:2px">
 														{rule.reason}
@@ -390,7 +394,7 @@ function renderGlobalServicesGrid(status: SyncStatus): HTMLElement {
 				<div class="fttr-service-tile">
 					<div class="fttr-service-header">
 						<h4>{_("Bridge MQTT Access")}</h4>
-						{renderStateBadge(mb.state)}
+						{enumBadge(MQTT_BRIDGE_GLOBAL_STATE_SPECS, mb.state)}
 					</div>
 					<div class="fttr-service-meta">
 						<div>
@@ -413,7 +417,7 @@ function renderGlobalServicesGrid(status: SyncStatus): HTMLElement {
 				<div class="fttr-service-tile">
 					<div class="fttr-service-header">
 						<h4>{_("ACS Redirect")}</h4>
-						{renderStateBadge(ab.state)}
+						{enumBadge(ACS_BRIDGE_STATE_SPECS, ab.state)}
 					</div>
 					<div class="fttr-service-meta">
 						<div>
@@ -437,7 +441,7 @@ function renderGlobalServicesGrid(status: SyncStatus): HTMLElement {
 				<div class="fttr-service-tile">
 					<div class="fttr-service-header">
 						<h4>{_("SmartLink Transport")}</h4>
-						{renderStateBadge(sl.state)}
+						{enumBadge(SMART_LINK_GLOBAL_STATE_SPECS, sl.state)}
 					</div>
 					<div class="fttr-service-meta">
 						<div>
