@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-28 19:03+0800\n"
+"POT-Creation-Date: 2027-01-02 00:45+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -98,16 +98,46 @@ msgstr ""
 msgid "%s (%s)"
 msgstr ""
 
+msgid "%s (copy)"
+msgstr ""
+
 msgid "%s bytes"
+msgstr ""
+
+msgid "%s devices"
+msgstr ""
+
+msgid "%s devices · %s"
 msgstr ""
 
 msgid "%s installed to %s"
 msgstr ""
 
+msgid "%s is bound to %s. Click to move here as untagged."
+msgstr ""
+
+msgid "%s nets · %s SSIDs · %s groups"
+msgstr ""
+
 msgid "%s or *"
 msgstr ""
 
+msgid "%s tagged on this network. Click to unbind."
+msgstr ""
+
+msgid "%s untagged on this network. Click for tagged, again to unbind."
+msgstr ""
+
+msgid "%s untagged on this network. Click to unbind."
+msgstr ""
+
 msgid "%s: file exceeds 48 KiB limit."
+msgstr ""
+
+msgid "+ Bind SSID…"
+msgstr ""
+
+msgid "+ New SSID"
 msgstr ""
 
 msgid "1. Factory partition (first in Auto mode)"
@@ -238,6 +268,9 @@ msgstr ""
 msgid "Active mode"
 msgstr ""
 
+msgid "Active operation"
+msgstr ""
+
 msgid "Active rules"
 msgstr ""
 
@@ -266,6 +299,18 @@ msgid "Adapters"
 msgstr ""
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add device"
+msgstr ""
+
+msgid "Add network"
+msgstr ""
+
+msgid "Add SSID"
 msgstr ""
 
 msgid "Add this device on the configuration page before fixing its interface."
@@ -368,6 +413,9 @@ msgstr ""
 msgid "All slots"
 msgstr ""
 
+msgid "All SSIDs in this template are bound to a VLAN network above."
+msgstr ""
+
 msgid "Allow expired client certificates (diagnostic)"
 msgstr ""
 
@@ -384,6 +432,9 @@ msgid "Also clean up vendor-reserved WLANs"
 msgstr ""
 
 msgid "Alternate temperature parameters (Alt Temp)"
+msgstr ""
+
+msgid "Ambiguous or unavailable"
 msgstr ""
 
 msgid ""
@@ -457,6 +508,9 @@ msgstr ""
 msgid "Applied version"
 msgstr ""
 
+msgid "Apply"
+msgstr ""
+
 msgid "Apply differences"
 msgstr ""
 
@@ -488,6 +542,9 @@ msgstr ""
 msgid "Applying…"
 msgstr ""
 
+msgid "Approved"
+msgstr ""
+
 msgid "Arbitrary-IP ACS hijack & redirect"
 msgstr ""
 
@@ -507,9 +564,6 @@ msgid "Attempts"
 msgstr ""
 
 msgid "Attention"
-msgstr ""
-
-msgid "Attention required"
 msgstr ""
 
 msgid "Attribute"
@@ -634,6 +688,15 @@ msgid "Bias current (Bias Current)"
 msgstr ""
 
 msgid "Binary member; text is unavailable."
+msgstr ""
+
+msgid "Bind existing SSID"
+msgstr ""
+
+msgid "Bind to network"
+msgstr ""
+
+msgid "Bind to network…"
 msgstr ""
 
 msgid "Binding"
@@ -861,6 +924,9 @@ msgstr ""
 msgid "Channel"
 msgstr ""
 
+msgid "Check group assignment"
+msgstr ""
+
 msgid "Check management differences (read-only)"
 msgstr ""
 
@@ -947,7 +1013,13 @@ msgstr ""
 msgid "Click or drag file here"
 msgstr ""
 
+msgid "Click to bind %s untagged to this network."
+msgstr ""
+
 msgid "Click to copy full SHA-256"
+msgstr ""
+
+msgid "Click to expand details"
 msgstr ""
 
 msgid "Click to select or drag a %s file here"
@@ -969,6 +1041,9 @@ msgid "Client trust CA certificate (DER)"
 msgstr ""
 
 msgid "Close"
+msgstr ""
+
+msgid "Collapse clients"
 msgstr ""
 
 msgid "Collecting identity"
@@ -994,10 +1069,16 @@ msgstr ""
 msgid "Compare the configured LOID with the ONU-reported value in device details."
 msgstr ""
 
+msgid "Comparing"
+msgstr ""
+
 msgid "Completed"
 msgstr ""
 
 msgid "Completed register writes"
+msgstr ""
+
+msgid "Compliance"
 msgstr ""
 
 msgid "Configuration"
@@ -1013,6 +1094,9 @@ msgid "Configuration delivery started for %s. Operation IDs: %s"
 msgstr ""
 
 msgid "Configuration editor is unavailable."
+msgstr ""
+
+msgid "Configuration issues"
 msgstr ""
 
 msgid "Configuration item"
@@ -1032,6 +1116,9 @@ msgstr ""
 msgid ""
 "Configuration status only; clients may need to renew DHCP leases. Verify DNS "
 "and CWMP separately."
+msgstr ""
+
+msgid "Configuration version"
 msgstr ""
 
 msgid "Configure"
@@ -1115,10 +1202,19 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
+msgid "Connected (O5)"
+msgstr ""
+
 msgid "Connected device"
 msgstr ""
 
+msgid "Connection Request"
+msgstr ""
+
 msgid "Connection type (raw)"
+msgstr ""
+
+msgid "Contract"
 msgstr ""
 
 msgid "Controller"
@@ -1188,10 +1284,16 @@ msgstr ""
 msgid "Conversion formula"
 msgstr ""
 
+msgid "Copied"
+msgstr ""
+
 msgid "Copied to clipboard"
 msgstr ""
 
 msgid "Coprocessor architecture"
+msgstr ""
+
+msgid "Copy JSON"
 msgstr ""
 
 msgid "Copy member text"
@@ -1279,15 +1381,12 @@ msgstr ""
 msgid "CPU usage (raw)"
 msgstr ""
 
-msgid "Create a template to configure its Wi-Fi and networks."
-msgstr ""
-
 msgid ""
-"Create or select a template, then configure its Wi-Fi, networks and bindings "
-"here. Confirm only updates the page draft."
+"Create a template to configure its VLAN networks, LAN ports, and Wi-Fi "
+"SSIDs."
 msgstr ""
 
-msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
+msgid "Create template"
 msgstr ""
 
 msgid "Current"
@@ -1371,7 +1470,24 @@ msgstr ""
 msgid "Definition"
 msgstr ""
 
+msgid "Delete"
+msgstr ""
+
 msgid "Delete entry"
+msgstr ""
+
+msgid "Delete group"
+msgstr ""
+
+msgid ""
+"Delete template %s together with its %s SSIDs and %s networks? This only "
+"updates the page draft until you save."
+msgstr ""
+
+msgid "Delete template and its SSIDs and networks"
+msgstr ""
+
+msgid "Delete template?"
 msgstr ""
 
 msgid "Delete the WLAN object"
@@ -1386,10 +1502,10 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-msgid "Deleting an unused template also deletes its SSIDs and networks."
+msgid "Denied"
 msgstr ""
 
-msgid "Denied"
+msgid "Desired revision"
 msgstr ""
 
 msgid "Desired version"
@@ -1449,7 +1565,15 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
+msgid "Devices (%s)"
+msgstr ""
+
 msgid "Devices & groups"
+msgstr ""
+
+msgid ""
+"Devices without a valid group assignment. Assign them to a group to apply a "
+"template."
 msgstr ""
 
 msgid "DHCP address count"
@@ -1508,6 +1632,9 @@ msgstr ""
 msgid "Disabled by calibration"
 msgstr ""
 
+msgid "Disabled by configuration"
+msgstr ""
+
 msgid "Disabling"
 msgstr ""
 
@@ -1515,6 +1642,9 @@ msgid "Disabling read"
 msgstr ""
 
 msgid "Disconnected"
+msgstr ""
+
+msgid "Discovered unconfigured devices (%s)"
 msgstr ""
 
 msgid "Discovering"
@@ -1578,6 +1708,9 @@ msgid ""
 "to focus / canvas to fit"
 msgstr ""
 
+msgid "Drifted"
+msgstr ""
+
 msgid "Driver"
 msgstr ""
 
@@ -1595,6 +1728,9 @@ msgstr ""
 msgid "Duplex"
 msgstr ""
 
+msgid "Duplicate"
+msgstr ""
+
 msgid "Duplicate VLAN IDs are not allowed."
 msgstr ""
 
@@ -1609,6 +1745,11 @@ msgstr ""
 msgid ""
 "Each item below identifies a configuration problem. Choose Edit to keep the "
 "item and correct its fields, or delete it if it is no longer needed."
+msgstr ""
+
+msgid ""
+"Each LAN port and SSID belongs to at most one VLAN network. Click a port to "
+"cycle untagged (U) or tagged (T)."
 msgstr ""
 
 msgid "Each LAN port can only be bound to one network per template."
@@ -1866,6 +2007,9 @@ msgstr ""
 msgid "Exit code"
 msgstr ""
 
+msgid "Expand clients"
+msgstr ""
+
 msgid "Expected GPON PLOAM password (ASCII)"
 msgstr ""
 
@@ -1876,6 +2020,9 @@ msgid "Expected LOID"
 msgstr ""
 
 msgid "Expected OMCI password"
+msgstr ""
+
+msgid "Explicit apply required"
 msgstr ""
 
 msgid ""
@@ -2005,6 +2152,9 @@ msgid "Filter list"
 msgstr ""
 
 msgid "Filter loaded objects by name, MAC or IP"
+msgstr ""
+
+msgid "Finished"
 msgstr ""
 
 msgid "Firewall hooks"
@@ -2168,9 +2318,6 @@ msgstr ""
 msgid "G.988 encoded field values"
 msgstr ""
 
-msgid "GEM"
-msgstr ""
-
 msgid "GEM ports"
 msgstr ""
 
@@ -2239,6 +2386,9 @@ msgstr ""
 msgid "Group is used by devices. Reassign those devices before deleting it."
 msgstr ""
 
+msgid "Group name"
+msgstr ""
+
 msgid "Groups"
 msgstr ""
 
@@ -2302,6 +2452,9 @@ msgstr ""
 msgid "HM2004-DU Factory Tool"
 msgstr ""
 
+msgid "Host network not ready"
+msgstr ""
+
 msgid "How to Add Sub-Gateways"
 msgstr ""
 
@@ -2323,8 +2476,8 @@ msgid "HTTP request accepted; waiting for Event 6 Inform."
 msgstr ""
 
 msgid ""
-"HWTC SmartLink supports WLAN provisioning only; WAN networks are "
-"unsupported."
+"HWTC SmartLink skips WAN networks and VLAN-bound SSIDs; unbound SSIDs are "
+"still provisioned."
 msgstr ""
 
 msgid "Identity age"
@@ -2480,9 +2633,6 @@ msgstr ""
 msgid "Invalid temperature"
 msgstr ""
 
-msgid "Inventory age"
-msgstr ""
-
 msgid "Inventory unavailable for this node."
 msgstr ""
 
@@ -2493,6 +2643,9 @@ msgid "JSON download started"
 msgstr ""
 
 msgid "Keep current key"
+msgstr ""
+
+msgid "Keep key"
 msgstr ""
 
 msgid "Kernel log"
@@ -2522,6 +2675,9 @@ msgstr ""
 msgid "LAN origin"
 msgstr ""
 
+msgid "LAN ports"
+msgstr ""
+
 msgid "Laser bias current"
 msgstr ""
 
@@ -2547,6 +2703,12 @@ msgid "Last live query"
 msgstr ""
 
 msgid "Last observed"
+msgstr ""
+
+msgid "Last ONU ID"
+msgstr ""
+
+msgid "Last operation"
 msgstr ""
 
 msgid "Last received"
@@ -2604,6 +2766,9 @@ msgid "Link"
 msgstr ""
 
 msgid "Link down"
+msgstr ""
+
+msgid "Link state"
 msgstr ""
 
 msgid "Link up"
@@ -2750,6 +2915,15 @@ msgid ""
 "source in this order:"
 msgstr ""
 
+msgid "Manage in Devices & groups"
+msgstr ""
+
+msgid "Manage in Templates"
+msgstr ""
+
+msgid "Managed"
+msgstr ""
+
 msgid "Managed bridge"
 msgstr ""
 
@@ -2759,9 +2933,6 @@ msgstr ""
 msgid "Managed Objects & Intent"
 msgstr ""
 
-msgid "Managed objects and lifecycle intent"
-msgstr ""
-
 msgid "Management & cache"
 msgstr ""
 
@@ -2769,6 +2940,9 @@ msgid "Management ACS listener"
 msgstr ""
 
 msgid "Management application mode"
+msgstr ""
+
+msgid "Management disabled"
 msgstr ""
 
 msgid "Management DNS desired / applied"
@@ -2903,6 +3077,9 @@ msgstr ""
 msgid "Missing template"
 msgstr ""
 
+msgid "Missing template: %s"
+msgstr ""
+
 msgid "Mod_Lut_EN Disabled"
 msgstr ""
 
@@ -2947,6 +3124,12 @@ msgstr ""
 msgid "More search results"
 msgstr ""
 
+msgid "Move to default network"
+msgstr ""
+
+msgid "Move to group"
+msgstr ""
+
 msgid "MQTT ready"
 msgstr ""
 
@@ -2979,9 +3162,6 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-msgid "Network overview"
-msgstr ""
-
 msgid "Network sync code"
 msgstr ""
 
@@ -3000,6 +3180,9 @@ msgid "New calibration tables are always saved to"
 msgstr ""
 
 msgid "New device"
+msgstr ""
+
+msgid "New group"
 msgstr ""
 
 msgid "New network"
@@ -3063,6 +3246,12 @@ msgstr ""
 msgid "No device detected"
 msgstr ""
 
+msgid "No devices configured yet."
+msgstr ""
+
+msgid "No devices in this group yet. Move an existing device here or add one."
+msgstr ""
+
 msgid "No downstream ports are reported by the selected platform."
 msgstr ""
 
@@ -3078,10 +3267,16 @@ msgstr ""
 msgid "No group"
 msgstr ""
 
+msgid "No groups yet."
+msgstr ""
+
 msgid "No known sub-gateways in this snapshot."
 msgstr ""
 
 msgid "No live SmartLink data has been loaded. Use “Query live SmartLink data”."
+msgstr ""
+
+msgid "No managed objects to display."
 msgstr ""
 
 msgid "No matching ME classes"
@@ -3099,6 +3294,9 @@ msgstr ""
 msgid "No output returned."
 msgstr ""
 
+msgid "No provisioning"
+msgstr ""
+
 msgid "No redirect rule"
 msgstr ""
 
@@ -3108,6 +3306,9 @@ msgstr ""
 msgid ""
 "No repair suggestions were found. Close this dialog and use Validate draft "
 "to check the current changes with the FTTR backend."
+msgstr ""
+
+msgid "No SSIDs in this template yet."
 msgstr ""
 
 msgid "No SSIDs selected"
@@ -3122,6 +3323,12 @@ msgstr ""
 msgid "No successful snapshot yet"
 msgstr ""
 
+msgid "No template"
+msgstr ""
+
+msgid "No templates yet."
+msgstr ""
+
 msgid "No valid calibration table"
 msgstr ""
 
@@ -3129,6 +3336,9 @@ msgid "No valid data"
 msgstr ""
 
 msgid "No VLAN filters reported."
+msgstr ""
+
+msgid "No VLAN networks in this template yet."
 msgstr ""
 
 msgid "No VLAN operations reported."
@@ -3212,7 +3422,13 @@ msgstr ""
 msgid "Not Started"
 msgstr ""
 
+msgid "not supported"
+msgstr ""
+
 msgid "Not supported"
+msgstr ""
+
+msgid "Not supported by: %s"
 msgstr ""
 
 msgid "not supported, disabled"
@@ -3263,6 +3479,9 @@ msgstr ""
 msgid "O4 Ranging"
 msgstr ""
 
+msgid "O5"
+msgstr ""
+
 msgid "O5 (Operation)"
 msgstr ""
 
@@ -3278,6 +3497,9 @@ msgstr ""
 msgid "Object"
 msgstr ""
 
+msgid "Objects summary"
+msgstr ""
+
 msgid "Objects unavailable"
 msgstr ""
 
@@ -3285,6 +3507,9 @@ msgid "Observation interface"
 msgstr ""
 
 msgid "Observation status"
+msgstr ""
+
+msgid "Observe"
 msgstr ""
 
 msgid "Observed identity and relationship"
@@ -3366,6 +3591,11 @@ msgstr ""
 msgid "Online"
 msgstr ""
 
+msgid ""
+"Online O5 devices detected on the optical link that have not been added to "
+"FTTR yet."
+msgstr ""
+
 msgid "ONU"
 msgstr ""
 
@@ -3412,6 +3642,9 @@ msgid "ONU-reported OMCI password"
 msgstr ""
 
 msgid "ONU/external offload"
+msgstr ""
+
+msgid "Open"
 msgstr ""
 
 msgid "Open configuration"
@@ -3463,12 +3696,18 @@ msgstr ""
 msgid "OpenWrt OMCI requires full-device synchronization."
 msgstr ""
 
+msgid "OpenWrt OMCI: PCP 0, unique VLANs"
+msgstr ""
+
 msgid ""
 "OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
 "management packages for RTL9617C."
 msgstr ""
 
 msgid "Operation"
+msgstr ""
+
+msgid "Operation revision"
 msgstr ""
 
 msgid "Optic temperature"
@@ -3487,6 +3726,12 @@ msgid "Optical controller master switch"
 msgstr ""
 
 msgid "Optical identity for this registration is unavailable."
+msgstr ""
+
+msgid "Optical link"
+msgstr ""
+
+msgid "Optical loss pending"
 msgstr ""
 
 msgid "Optical module"
@@ -3514,6 +3759,9 @@ msgid "Optical RX power"
 msgstr ""
 
 msgid "Optical serial"
+msgstr ""
+
+msgid "Optical SN"
 msgstr ""
 
 msgid "Optical SN allowlist"
@@ -3586,6 +3834,15 @@ msgstr ""
 msgid "Overview & Sub-gateways"
 msgstr ""
 
+msgid "Overview of all configured FTTR devices across every group."
+msgstr ""
+
+msgid "Owned WAN objects"
+msgstr ""
+
+msgid "Owned Wi-Fi"
+msgstr ""
+
 msgid "Owner temperature compensation"
 msgstr ""
 
@@ -3645,10 +3902,16 @@ msgstr ""
 msgid "Pending apply"
 msgstr ""
 
+msgid "Pending cleanup"
+msgstr ""
+
 msgid "Pending configuration changes"
 msgstr ""
 
 msgid "Pending restart"
+msgstr ""
+
+msgid "Pending Wi-Fi"
 msgstr ""
 
 msgid ""
@@ -3661,9 +3924,6 @@ msgid "Periodic"
 msgstr ""
 
 msgid "Periodic synchronization interval (minutes)"
-msgstr ""
-
-msgid "Phase"
 msgstr ""
 
 msgid "Physical link speed"
@@ -3682,6 +3942,9 @@ msgid "Pin interface"
 msgstr ""
 
 msgid "Pinned ONU ID"
+msgstr ""
+
+msgid "Plan"
 msgstr ""
 
 msgid "Platform"
@@ -3840,6 +4103,9 @@ msgstr ""
 msgid "Raw source observations (JSON)"
 msgstr ""
 
+msgid "Raw state JSON"
+msgstr ""
+
 msgid "Raw temperature"
 msgstr ""
 
@@ -3892,6 +4158,9 @@ msgid ""
 "and 60 seconds; it stops when this panel becomes inactive."
 msgstr ""
 
+msgid "Readiness blockers"
+msgstr ""
+
 msgid "Reading"
 msgstr ""
 
@@ -3931,6 +4200,12 @@ msgid "Reason"
 msgstr ""
 
 msgid "Reason / desired changes"
+msgstr ""
+
+msgid "Reassign devices in this group before deleting it."
+msgstr ""
+
+msgid "Reassign groups using this template before deleting it."
 msgstr ""
 
 msgid "Reboot"
@@ -3981,6 +4256,12 @@ msgid "Records"
 msgstr ""
 
 msgid "Records / diagnostics"
+msgstr ""
+
+msgid "Recover"
+msgstr ""
+
+msgid "Recover after reboot"
 msgstr ""
 
 msgid "Recovering"
@@ -4338,6 +4619,9 @@ msgstr ""
 msgid "Searching terminal observations…"
 msgstr ""
 
+msgid "Section ID"
+msgstr ""
+
 msgid "Security"
 msgstr ""
 
@@ -4348,6 +4632,9 @@ msgid "Select 0 or 1."
 msgstr ""
 
 msgid "Select a device to inspect reports, capabilities and operations."
+msgstr ""
+
+msgid "Select a network belonging to this template."
 msgstr ""
 
 msgid "Select a registered O5 device first."
@@ -4400,6 +4687,9 @@ msgid "Select service"
 msgstr ""
 
 msgid "Select SSIDs belonging to this network's template."
+msgstr ""
+
+msgid "Select template…"
 msgstr ""
 
 msgid "Select the OMCI profile used to read and configure this device."
@@ -4497,6 +4787,12 @@ msgstr ""
 msgid ""
 "Shorten the configured LOID to fit this device's authentication backend "
 "limit."
+msgstr ""
+
+msgid "Show fewer clients on canvas"
+msgstr ""
+
+msgid "Show more clients on canvas"
 msgstr ""
 
 msgid "Simulated telemetry readings"
@@ -4618,13 +4914,18 @@ msgstr ""
 msgid "SSIDs"
 msgstr ""
 
+msgid "SSIDs are bound to a network from the template workspace."
+msgstr ""
+
+msgid "SSIDs carry untagged traffic only."
+msgstr ""
+
+msgid ""
+"SSIDs not bound to a VLAN network above use the device's default network. "
+"Each SSID can belong to at most one network."
+msgstr ""
+
 msgid "Stale"
-msgstr ""
-
-msgid "Stale management"
-msgstr ""
-
-msgid "Stale revision"
 msgstr ""
 
 msgid "Stale snapshot"
@@ -4766,6 +5067,9 @@ msgstr ""
 msgid "Synchronization mode"
 msgstr ""
 
+msgid "Synchronization overview"
+msgstr ""
+
 msgid "Synchronization State"
 msgstr ""
 
@@ -4790,6 +5094,9 @@ msgid "tagged"
 msgstr ""
 
 msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
+msgstr ""
+
+msgid "Tagged LAN ports: OMCI only"
 msgstr ""
 
 msgid "Tagged ports"
@@ -4855,7 +5162,7 @@ msgstr ""
 msgid "Template is in use."
 msgstr ""
 
-msgid "Template workspace"
+msgid "Template name"
 msgstr ""
 
 msgid "Templates"
@@ -5256,10 +5563,22 @@ msgstr ""
 msgid "Unable to save FPGA firmware source."
 msgstr ""
 
+msgid "Unassigned"
+msgstr ""
+
+msgid "Unassigned devices"
+msgstr ""
+
 msgid "unavailable"
 msgstr ""
 
 msgid "Unavailable"
+msgstr ""
+
+msgid "Unbind %s"
+msgstr ""
+
+msgid "Uncertain"
 msgstr ""
 
 msgid "Unconfigured WLANs"
@@ -5439,6 +5758,9 @@ msgstr ""
 msgid "Verified"
 msgstr ""
 
+msgid "Verified revision"
+msgstr ""
+
 msgid ""
 "Verify the device serial number is configured and wait for "
 "re-authentication."
@@ -5454,9 +5776,6 @@ msgid "Verifying management WAN"
 msgstr ""
 
 msgid "Verifying settings"
-msgstr ""
-
-msgid "View all observed objects"
 msgstr ""
 
 msgid "View Factory parameters"
@@ -5490,9 +5809,6 @@ msgid "VLAN tables not collected"
 msgstr ""
 
 msgid "Voltage"
-msgstr ""
-
-msgid "VPORT"
 msgstr ""
 
 msgid "Wait for authentication to complete, then retry synchronization."
@@ -5587,6 +5903,9 @@ msgid ""
 "settings. Saving here does not change those global settings."
 msgstr ""
 
+msgid "WAN objects"
+msgstr ""
+
 msgid "WAN pending"
 msgstr ""
 
@@ -5603,6 +5922,9 @@ msgid "WAN Service List (multi-select)"
 msgstr ""
 
 msgid "WAN Service List may only contain INTERNET, OTHER, IPTV, and VOIP."
+msgstr ""
+
+msgid "WAN stage"
 msgstr ""
 
 msgid "WAN verifying"
@@ -5642,6 +5964,9 @@ msgid "Wi-Fi debug capability"
 msgstr ""
 
 msgid "Wi-Fi frequency"
+msgstr ""
+
+msgid "Wi-Fi on default network"
 msgstr ""
 
 msgid "Wi-Fi reconciling"

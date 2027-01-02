@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: luci-app-fttr\n"
-"POT-Creation-Date: 2026-12-28 19:03+0800\n"
+"POT-Creation-Date: 2027-01-02 00:50+0800\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: LazuliKao\n"
@@ -98,17 +98,47 @@ msgstr "%s（%s 字节，%s）"
 msgid "%s (%s)"
 msgstr "%s（%s）"
 
+msgid "%s (copy)"
+msgstr "%s (复制)"
+
 msgid "%s bytes"
 msgstr "%s 字节"
+
+msgid "%s devices"
+msgstr "%s 设备"
+
+msgid "%s devices · %s"
+msgstr "%s 设备 · %s"
 
 msgid "%s installed to %s"
 msgstr "%s 已安装到 %s"
 
+msgid "%s is bound to %s. Click to move here as untagged."
+msgstr "%s 已绑定到 %s。点击此处作为无标签移动。"
+
+msgid "%s nets · %s SSIDs · %s groups"
+msgstr "%s 网络 · %s SSID · %s 组"
+
 msgid "%s or *"
 msgstr "%s 或 *"
 
+msgid "%s tagged on this network. Click to unbind."
+msgstr "%s 已标记到此网络。点击以解绑。"
+
+msgid "%s untagged on this network. Click for tagged, again to unbind."
+msgstr "%s 无标签到此网络。点击以标记，再次点击以解绑。"
+
+msgid "%s untagged on this network. Click to unbind."
+msgstr "%s 无标签到此网络。点击以解绑。"
+
 msgid "%s: file exceeds 48 KiB limit."
 msgstr "%s：文件超过 48 KiB 限制。"
+
+msgid "+ Bind SSID…"
+msgstr "+ 绑定 SSID…"
+
+msgid "+ New SSID"
+msgstr "+ 新建 SSID"
 
 msgid "1. Factory partition (first in Auto mode)"
 msgstr "1. 工厂分区（Auto 模式下第一个）"
@@ -238,6 +268,9 @@ msgstr "当前硬件平台"
 msgid "Active mode"
 msgstr "当前模式"
 
+msgid "Active operation"
+msgstr "当前操作"
+
 msgid "Active rules"
 msgstr "生效规则"
 
@@ -267,6 +300,18 @@ msgstr "适配器"
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
 msgstr "ADC 诊断多项式转换系数（偏移 %s）"
+
+msgid "Add"
+msgstr "添加"
+
+msgid "Add device"
+msgstr "添加设备"
+
+msgid "Add network"
+msgstr "添加网络"
+
+msgid "Add SSID"
+msgstr "添加 SSID"
 
 msgid "Add this device on the configuration page before fixing its interface."
 msgstr "请先在配置页添加此设备，再固定接口。"
@@ -372,6 +417,9 @@ msgstr "所有参数均已成功解析，预览如下。请核对后点击下方
 msgid "All slots"
 msgstr "全部槽位"
 
+msgid "All SSIDs in this template are bound to a VLAN network above."
+msgstr "此模板中的所有 SSID 均已绑定到上方的 VLAN 网络。"
+
 msgid "Allow expired client certificates (diagnostic)"
 msgstr "允许过期的客户端证书（诊断）"
 
@@ -389,6 +437,9 @@ msgstr "同时清理厂商保留的 WLAN"
 
 msgid "Alternate temperature parameters (Alt Temp)"
 msgstr "备用温度参数（Alt Temp）"
+
+msgid "Ambiguous or unavailable"
+msgstr "模糊或不可用"
 
 msgid ""
 "An earlier write operation is unresolved. Complete recovery before starting "
@@ -463,6 +514,9 @@ msgstr "应用源（见上方版本）"
 msgid "Applied version"
 msgstr "已应用版本"
 
+msgid "Apply"
+msgstr "应用"
+
 msgid "Apply differences"
 msgstr "应用差异变更"
 
@@ -494,6 +548,9 @@ msgstr "应用 FPGA 固件可能会中断光传输和 ONU 服务。仅在批准�
 msgid "Applying…"
 msgstr "应用中…"
 
+msgid "Approved"
+msgstr "已批准"
+
 msgid "Arbitrary-IP ACS hijack & redirect"
 msgstr "任意 IP ACS 劫持重定向"
 
@@ -514,9 +571,6 @@ msgstr "尝试次数"
 
 msgid "Attention"
 msgstr "注意"
-
-msgid "Attention required"
-msgstr "需注意"
 
 msgid "Attribute"
 msgstr "属性"
@@ -641,6 +695,15 @@ msgstr "偏置电流（Bias Current）"
 
 msgid "Binary member; text is unavailable."
 msgstr "二进制成员，无可用文本。"
+
+msgid "Bind existing SSID"
+msgstr "绑定现有 SSID"
+
+msgid "Bind to network"
+msgstr "绑定到网络"
+
+msgid "Bind to network…"
+msgstr "绑定到网络…"
 
 msgid "Binding"
 msgstr "绑定"
@@ -867,6 +930,9 @@ msgstr "证书更新能力"
 msgid "Channel"
 msgstr "通道"
 
+msgid "Check group assignment"
+msgstr "检查组分配"
+
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
 
@@ -953,8 +1019,14 @@ msgstr "清空输出"
 msgid "Click or drag file here"
 msgstr "点击或拖拽文件至此"
 
+msgid "Click to bind %s untagged to this network."
+msgstr "点击将 %s 无标签绑定到此网络。"
+
 msgid "Click to copy full SHA-256"
 msgstr "点击复制完整 SHA-256"
+
+msgid "Click to expand details"
+msgstr "点击展开详情"
 
 msgid "Click to select or drag a %s file here"
 msgstr "点击选择或将 %s 文件拖放到此处"
@@ -976,6 +1048,9 @@ msgstr "客户端信任 CA 证书 (DER)"
 
 msgid "Close"
 msgstr "关闭"
+
+msgid "Collapse clients"
+msgstr "折叠客户端"
 
 msgid "Collecting identity"
 msgstr "正在采集设备标识"
@@ -1000,11 +1075,17 @@ msgstr "已提交的配置无效：%s"
 msgid "Compare the configured LOID with the ONU-reported value in device details."
 msgstr "请在设备详情中对比配置的 LOID 与光猫上报的值。"
 
+msgid "Comparing"
+msgstr "比较中"
+
 msgid "Completed"
 msgstr "已完成"
 
 msgid "Completed register writes"
 msgstr "已完成的寄存器写入次数"
+
+msgid "Compliance"
+msgstr "合规性"
 
 msgid "Configuration"
 msgstr "配置"
@@ -1020,6 +1101,9 @@ msgstr "配置下发已为 %s 启动。操作 ID：%s"
 
 msgid "Configuration editor is unavailable."
 msgstr "无法打开此配置的编辑器。"
+
+msgid "Configuration issues"
+msgstr "配置问题"
 
 msgid "Configuration item"
 msgstr "配置项"
@@ -1039,6 +1123,9 @@ msgid ""
 "Configuration status only; clients may need to renew DHCP leases. Verify DNS "
 "and CWMP separately."
 msgstr "这里只显示配置状态；客户端可能需要更新 DHCP 租约。请分别验证 DNS 和 CWMP。"
+
+msgid "Configuration version"
+msgstr "配置版本"
 
 msgid "Configure"
 msgstr "配置"
@@ -1125,11 +1212,20 @@ msgstr ""
 msgid "Connected"
 msgstr "已连接"
 
+msgid "Connected (O5)"
+msgstr "已连接 (O5)"
+
 msgid "Connected device"
 msgstr "已连接设备"
 
+msgid "Connection Request"
+msgstr "连接请求"
+
 msgid "Connection type (raw)"
 msgstr "连接类型（原始）"
+
+msgid "Contract"
+msgstr "合同"
 
 msgid "Controller"
 msgstr "控制器"
@@ -1198,11 +1294,17 @@ msgstr "控制 ZX279201 mini-OLT 控制器和 ONU 发现。关闭它将禁用 GP
 msgid "Conversion formula"
 msgstr "转换公式"
 
+msgid "Copied"
+msgstr "已复制"
+
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
 msgid "Coprocessor architecture"
 msgstr "协处理器架构"
+
+msgid "Copy JSON"
+msgstr "复制 JSON"
 
 msgid "Copy member text"
 msgstr "复制成员文本"
@@ -1289,16 +1391,13 @@ msgstr "CPU 使用率"
 msgid "CPU usage (raw)"
 msgstr "CPU 使用率（原始）"
 
-msgid "Create a template to configure its Wi-Fi and networks."
-msgstr "创建一个模板以配置其 Wi-Fi 和网络。"
-
 msgid ""
-"Create or select a template, then configure its Wi-Fi, networks and bindings "
-"here. Confirm only updates the page draft."
-msgstr "创建或选择一个模板，然后在此处配置其 Wi-Fi、网络和绑定。确认仅更新页面草稿。"
+"Create a template to configure its VLAN networks, LAN ports, and Wi-Fi "
+"SSIDs."
+msgstr "创建模板以配置其 VLAN 网络、LAN 端口和 Wi-Fi SSID。"
 
-msgid "Create Wi-Fi for this template, then bind it to one of the networks below."
-msgstr "为此模板创建 Wi-Fi，然后将其绑定到下方的网络之一。"
+msgid "Create template"
+msgstr "创建模板"
 
 msgid "Current"
 msgstr "当前"
@@ -1381,8 +1480,25 @@ msgstr "仅默认路径"
 msgid "Definition"
 msgstr "定义"
 
+msgid "Delete"
+msgstr "删除"
+
 msgid "Delete entry"
 msgstr "删除条目"
+
+msgid "Delete group"
+msgstr "删除组"
+
+msgid ""
+"Delete template %s together with its %s SSIDs and %s networks? This only "
+"updates the page draft until you save."
+msgstr "删除模板 %s 及其 %s SSID 和 %s 网络？这仅在保存前更新页面草稿。"
+
+msgid "Delete template and its SSIDs and networks"
+msgstr "删除模板及其 SSID 和网络"
+
+msgid "Delete template?"
+msgstr "删除模板？"
 
 msgid "Delete the WLAN object"
 msgstr "删除该 WLAN 对象"
@@ -1396,11 +1512,11 @@ msgstr "确定删除此配置？"
 msgid "Deleted"
 msgstr "已删除"
 
-msgid "Deleting an unused template also deletes its SSIDs and networks."
-msgstr "删除未被使用的模板时，也会删除其下的 SSID 和网络配置。"
-
 msgid "Denied"
 msgstr "已拒绝"
+
+msgid "Desired revision"
+msgstr "期望版本"
 
 msgid "Desired version"
 msgstr "目标版本"
@@ -1459,8 +1575,16 @@ msgstr "设备：%s，长度 %s 字节"
 msgid "Devices"
 msgstr "从网关设备"
 
+msgid "Devices (%s)"
+msgstr "设备 (%s)"
+
 msgid "Devices & groups"
 msgstr "设备与分组"
+
+msgid ""
+"Devices without a valid group assignment. Assign them to a group to apply a "
+"template."
+msgstr "没有有效组分配的设备。将它们分配到一个组以应用模板。"
 
 msgid "DHCP address count"
 msgstr "DHCP 地址数量"
@@ -1518,6 +1642,9 @@ msgstr "禁用（跳过认证）"
 msgid "Disabled by calibration"
 msgstr "校准已禁用"
 
+msgid "Disabled by configuration"
+msgstr "由配置禁用"
+
 msgid "Disabling"
 msgstr "禁用中"
 
@@ -1526,6 +1653,9 @@ msgstr "禁用校验中"
 
 msgid "Disconnected"
 msgstr "已断开"
+
+msgid "Discovered unconfigured devices (%s)"
+msgstr "发现未配置的设备 (%s)"
 
 msgid "Discovering"
 msgstr "发现中"
@@ -1588,6 +1718,9 @@ msgid ""
 "to focus / canvas to fit"
 msgstr "拖拽平移 · 滚轮或双指缩放 · 点击检查 · 双击节点聚焦 / 画布适配"
 
+msgid "Drifted"
+msgstr "漂移"
+
 msgid "Driver"
 msgstr "驱动"
 
@@ -1607,6 +1740,9 @@ msgstr ""
 msgid "Duplex"
 msgstr "双工"
 
+msgid "Duplicate"
+msgstr "重复"
+
 msgid "Duplicate VLAN IDs are not allowed."
 msgstr "不允许存在重复的 VLAN ID。"
 
@@ -1622,6 +1758,11 @@ msgid ""
 "Each item below identifies a configuration problem. Choose Edit to keep the "
 "item and correct its fields, or delete it if it is no longer needed."
 msgstr "下面列出了存在问题的配置。需要保留的条目可点击“编辑修复”修正字段；不再需要的条目可删除。"
+
+msgid ""
+"Each LAN port and SSID belongs to at most one VLAN network. Click a port to "
+"cycle untagged (U) or tagged (T)."
+msgstr "每个 LAN 端口和 SSID 最多属于一个 VLAN 网络。点击端口以循环切换未标记 (U) 或标记 (T)。"
 
 msgid "Each LAN port can only be bound to one network per template."
 msgstr "每个模板中，同一个 LAN 口只能绑定到一个网络。"
@@ -1882,6 +2023,9 @@ msgstr "已存在（%s 字节）"
 msgid "Exit code"
 msgstr "退出码"
 
+msgid "Expand clients"
+msgstr "展开客户端"
+
 msgid "Expected GPON PLOAM password (ASCII)"
 msgstr "预期 GPON PLOAM 密码（ASCII）"
 
@@ -1893,6 +2037,9 @@ msgstr "期望 LOID"
 
 msgid "Expected OMCI password"
 msgstr "预期 OMCI 逻辑密码"
+
+msgid "Explicit apply required"
+msgstr "需要显式应用"
 
 msgid ""
 "Explicit sources never silently fall back. Upload, source selection and "
@@ -2024,6 +2171,9 @@ msgstr "过滤表"
 
 msgid "Filter loaded objects by name, MAC or IP"
 msgstr "按名称、MAC 或 IP 筛选已加载的终端"
+
+msgid "Finished"
+msgstr "已完成"
 
 msgid "Firewall hooks"
 msgstr "防火墙钩子"
@@ -2187,9 +2337,6 @@ msgstr "FTTR 拓扑图画布"
 msgid "G.988 encoded field values"
 msgstr "G.988 编码字段值"
 
-msgid "GEM"
-msgstr "GEM"
-
 msgid "GEM ports"
 msgstr "GEM 端口"
 
@@ -2258,6 +2405,9 @@ msgstr "组 / 模板"
 msgid "Group is used by devices. Reassign those devices before deleting it."
 msgstr "该组仍被设备使用。请先将这些设备分配到其他组，再删除此组。"
 
+msgid "Group name"
+msgstr "组名"
+
 msgid "Groups"
 msgstr "分组管理"
 
@@ -2321,6 +2471,9 @@ msgstr "HM2004 FPGA 固件状态未加载。"
 msgid "HM2004-DU Factory Tool"
 msgstr "HM2004-DU 原厂工具"
 
+msgid "Host network not ready"
+msgstr "主机网络未就绪"
+
 msgid "How to Add Sub-Gateways"
 msgstr "如何添加从网关"
 
@@ -2342,9 +2495,9 @@ msgid "HTTP request accepted; waiting for Event 6 Inform."
 msgstr "HTTP 请求已接受，正在等待 Event 6 Inform。"
 
 msgid ""
-"HWTC SmartLink supports WLAN provisioning only; WAN networks are "
-"unsupported."
-msgstr "HWTC SmartLink 仅支持 WLAN 配置；不支持 WAN 网络。"
+"HWTC SmartLink skips WAN networks and VLAN-bound SSIDs; unbound SSIDs are "
+"still provisioned."
+msgstr "HWTC SmartLink 跳过 WAN 网络和 VLAN 绑定的 SSID；未绑定的 SSID 仍然会被配置。"
 
 msgid "Identity age"
 msgstr "标识留存时长"
@@ -2503,9 +2656,6 @@ msgstr "无效的 MIB 快照大小"
 msgid "Invalid temperature"
 msgstr "无效温度"
 
-msgid "Inventory age"
-msgstr "清单采集时间"
-
 msgid "Inventory unavailable for this node."
 msgstr "此节点的库存不可用。"
 
@@ -2517,6 +2667,9 @@ msgstr "JSON 下载已开始"
 
 msgid "Keep current key"
 msgstr "保持当前密钥"
+
+msgid "Keep key"
+msgstr "保留密钥"
 
 msgid "Kernel log"
 msgstr "内核日志"
@@ -2545,6 +2698,9 @@ msgstr "LAN 侧 ACS 监听"
 msgid "LAN origin"
 msgstr "LAN 地址来源"
 
+msgid "LAN ports"
+msgstr "LAN 端口"
+
 msgid "Laser bias current"
 msgstr "激光偏置电流"
 
@@ -2571,6 +2727,12 @@ msgstr "最后一次实时查询"
 
 msgid "Last observed"
 msgstr "上次观测"
+
+msgid "Last ONU ID"
+msgstr "上次 ONU ID"
+
+msgid "Last operation"
+msgstr "上次操作"
 
 msgid "Last received"
 msgstr "最后接收时间"
@@ -2628,6 +2790,9 @@ msgstr "链接"
 
 msgid "Link down"
 msgstr "链路断开"
+
+msgid "Link state"
+msgstr "链路状态"
 
 msgid "Link up"
 msgstr "链路已连接"
@@ -2773,6 +2938,15 @@ msgid ""
 "source in this order:"
 msgstr "管理 HM2004-DU UX3326 校准快照。自动按此顺序选择第一个有效源："
 
+msgid "Manage in Devices & groups"
+msgstr "在设备和组中管理"
+
+msgid "Manage in Templates"
+msgstr "在模板中管理"
+
+msgid "Managed"
+msgstr "已管理"
+
 msgid "Managed bridge"
 msgstr "管理桥接接口"
 
@@ -2782,9 +2956,6 @@ msgstr "FTTR 逻辑接口挂载的目标网桥（默认：%s）"
 msgid "Managed Objects & Intent"
 msgstr "托管对象与意图"
 
-msgid "Managed objects and lifecycle intent"
-msgstr "受管对象与生命周期意图"
-
 msgid "Management & cache"
 msgstr "管理与缓存"
 
@@ -2793,6 +2964,9 @@ msgstr "管理网 ACS 监听"
 
 msgid "Management application mode"
 msgstr "管理应用模式"
+
+msgid "Management disabled"
+msgstr "管理已禁用"
 
 msgid "Management DNS desired / applied"
 msgstr "管理网 DNS 期望 / 已应用"
@@ -2926,6 +3100,9 @@ msgstr "缺少路径（需编辑补全）"
 msgid "Missing template"
 msgstr "未指定模板"
 
+msgid "Missing template: %s"
+msgstr "缺少模板：%s"
+
 msgid "Mod_Lut_EN Disabled"
 msgstr "Mod_Lut_EN 已禁用"
 
@@ -2970,6 +3147,12 @@ msgstr "更多身份信息"
 msgid "More search results"
 msgstr "更多搜索结果"
 
+msgid "Move to default network"
+msgstr "移至默认网络"
+
+msgid "Move to group"
+msgstr "移至组"
+
 msgid "MQTT ready"
 msgstr "MQTT 已就绪"
 
@@ -3002,9 +3185,6 @@ msgstr "现有 Linux 桥接的名称。留空以使用 %s。重启 FTTR 以应�
 msgid "Network"
 msgstr "网络"
 
-msgid "Network overview"
-msgstr "网络总览"
-
 msgid "Network sync code"
 msgstr "网络同步码"
 
@@ -3024,6 +3204,9 @@ msgstr "新校准表始终保存至"
 
 msgid "New device"
 msgstr "新设备"
+
+msgid "New group"
+msgstr "新组"
 
 msgid "New network"
 msgstr "新建网络"
@@ -3086,6 +3269,12 @@ msgstr "未报告任何设备能力字段。"
 msgid "No device detected"
 msgstr "未检测到设备"
 
+msgid "No devices configured yet."
+msgstr "尚未配置设备。"
+
+msgid "No devices in this group yet. Move an existing device here or add one."
+msgstr "此组中尚无设备。将现有设备移至此处或添加一个。"
+
 msgid "No downstream ports are reported by the selected platform."
 msgstr "所选平台未报告任何下行端口。"
 
@@ -3101,11 +3290,17 @@ msgstr "未上报 GEM 端口。"
 msgid "No group"
 msgstr "无组"
 
+msgid "No groups yet."
+msgstr "尚无组。"
+
 msgid "No known sub-gateways in this snapshot."
 msgstr "此快照中无已知子网关。"
 
 msgid "No live SmartLink data has been loaded. Use “Query live SmartLink data”."
 msgstr "未加载实时 SmartLink 数据。请使用“查询实时 SmartLink 数据”。"
+
+msgid "No managed objects to display."
+msgstr "无要显示的管理对象。"
 
 msgid "No matching ME classes"
 msgstr "无匹配的 ME 类"
@@ -3122,6 +3317,9 @@ msgstr "此快照中未观察到对象。"
 msgid "No output returned."
 msgstr "未返回输出。"
 
+msgid "No provisioning"
+msgstr "无配置"
+
 msgid "No redirect rule"
 msgstr "无重定向规则"
 
@@ -3132,6 +3330,9 @@ msgid ""
 "No repair suggestions were found. Close this dialog and use Validate draft "
 "to check the current changes with the FTTR backend."
 msgstr "未找到修复建议。关闭此对话框，使用“验证草稿”来检查当前更改是否与 FTTR 后端匹配。"
+
+msgid "No SSIDs in this template yet."
+msgstr "此模板中尚无 SSID。"
 
 msgid "No SSIDs selected"
 msgstr "未选择 SSID"
@@ -3145,6 +3346,12 @@ msgstr "当前没有已注册的从网关。"
 msgid "No successful snapshot yet"
 msgstr "尚未成功生成快照"
 
+msgid "No template"
+msgstr "无模板"
+
+msgid "No templates yet."
+msgstr "尚无模板。"
+
 msgid "No valid calibration table"
 msgstr "无有效校准表"
 
@@ -3153,6 +3360,9 @@ msgstr "无有效数据"
 
 msgid "No VLAN filters reported."
 msgstr "未上报 VLAN 过滤器。"
+
+msgid "No VLAN networks in this template yet."
+msgstr "此模板中尚无 VLAN 网络。"
 
 msgid "No VLAN operations reported."
 msgstr "未上报 VLAN 操作规则。"
@@ -3235,8 +3445,14 @@ msgstr "未开始"
 msgid "Not Started"
 msgstr "未开始"
 
+msgid "not supported"
+msgstr "不支持"
+
 msgid "Not supported"
 msgstr "不支持"
+
+msgid "Not supported by: %s"
+msgstr "不支持：%s"
 
 msgid "not supported, disabled"
 msgstr "不支持，已关闭"
@@ -3286,6 +3502,9 @@ msgstr "O3 序列号"
 msgid "O4 Ranging"
 msgstr "O4 测距"
 
+msgid "O5"
+msgstr "O5"
+
 msgid "O5 (Operation)"
 msgstr "O5 运行"
 
@@ -3301,6 +3520,9 @@ msgstr "O7 紧急停止"
 msgid "Object"
 msgstr "对象"
 
+msgid "Objects summary"
+msgstr "对象摘要"
+
 msgid "Objects unavailable"
 msgstr "对象不可用"
 
@@ -3309,6 +3531,9 @@ msgstr "观测接口"
 
 msgid "Observation status"
 msgstr "观测状态"
+
+msgid "Observe"
+msgstr "观察"
 
 msgid "Observed identity and relationship"
 msgstr "观测到的身份和关系"
@@ -3355,12 +3580,6 @@ msgstr "默认关闭。重启后每隔 30 秒记录一次接收寄存器快照�
 msgid "Offline"
 msgstr "离线"
 
-msgid "Last ONU ID"
-msgstr "上次 ONU ID"
-
-msgid "Optical loss pending"
-msgstr "光失联待确认"
-
 msgid "Offline or stale"
 msgstr "离线或过期"
 
@@ -3399,6 +3618,11 @@ msgstr "在“状态”页面确认光路控制器总开关与 GPON 下行发光
 
 msgid "Online"
 msgstr "在线"
+
+msgid ""
+"Online O5 devices detected on the optical link that have not been added to "
+"FTTR yet."
+msgstr "光链路上检测到尚未添加到 FTTR 的在线 O5 设备。"
 
 msgid "ONU"
 msgstr "ONU"
@@ -3447,6 +3671,9 @@ msgstr "子猫实际上报的 OMCI 逻辑密码"
 
 msgid "ONU/external offload"
 msgstr "ONU/外部卸载"
+
+msgid "Open"
+msgstr "打开"
 
 msgid "Open configuration"
 msgstr "打开配置"
@@ -3503,6 +3730,9 @@ msgstr "所选设备已禁用 OpenWrt OMCI 管理。"
 msgid "OpenWrt OMCI requires full-device synchronization."
 msgstr "OpenWrt OMCI 仅支持整机同步。"
 
+msgid "OpenWrt OMCI: PCP 0, unique VLANs"
+msgstr "OpenWrt OMCI：PCP 0，唯一 VLAN"
+
 msgid ""
 "OpenWrt package feed bundling FTTR, PON, PE coprocessor, QoS, and system "
 "management packages for RTL9617C."
@@ -3510,6 +3740,9 @@ msgstr "集成 RTL9617C 平台 FTTR、PON、PE 协处理器、QoS 与系统管�
 
 msgid "Operation"
 msgstr "操作"
+
+msgid "Operation revision"
+msgstr "操作修订"
 
 msgid "Optic temperature"
 msgstr "光温"
@@ -3528,6 +3761,12 @@ msgstr "光控制器总开关"
 
 msgid "Optical identity for this registration is unavailable."
 msgstr "当前注册的光口身份信息不可用。"
+
+msgid "Optical link"
+msgstr "光链路"
+
+msgid "Optical loss pending"
+msgstr "光失联待确认"
 
 msgid "Optical module"
 msgstr "光模块"
@@ -3555,6 +3794,9 @@ msgstr "接收光功率"
 
 msgid "Optical serial"
 msgstr "光纤 SN"
+
+msgid "Optical SN"
+msgstr "光 SN"
 
 msgid "Optical SN allowlist"
 msgstr "光侧 SN 白名单"
@@ -3630,6 +3872,15 @@ msgstr "概览与控制"
 msgid "Overview & Sub-gateways"
 msgstr "概览 & 子网关"
 
+msgid "Overview of all configured FTTR devices across every group."
+msgstr "所有组中所有已配置的 FTTR 设备的概览。"
+
+msgid "Owned WAN objects"
+msgstr "拥有的 WAN 对象"
+
+msgid "Owned Wi-Fi"
+msgstr "拥有的 Wi-Fi"
+
 msgid "Owner temperature compensation"
 msgstr "所有者温度补偿"
 
@@ -3689,11 +3940,17 @@ msgstr "待处理 / 未应用"
 msgid "Pending apply"
 msgstr "等待应用"
 
+msgid "Pending cleanup"
+msgstr "待清理"
+
 msgid "Pending configuration changes"
 msgstr "待应用的配置变更"
 
 msgid "Pending restart"
 msgstr "待重启生效"
+
+msgid "Pending Wi-Fi"
+msgstr "待处理的 Wi-Fi"
 
 msgid ""
 "Per-flow packet and byte counters are disabled in CPU direct (PPE) mode; "
@@ -3706,9 +3963,6 @@ msgstr "周期性触发"
 
 msgid "Periodic synchronization interval (minutes)"
 msgstr "周期性同步间隔（分钟）"
-
-msgid "Phase"
-msgstr "阶段"
 
 msgid "Physical link speed"
 msgstr "物理链路速率"
@@ -3727,6 +3981,9 @@ msgstr "固定接口"
 
 msgid "Pinned ONU ID"
 msgstr "固定 ONU ID"
+
+msgid "Plan"
+msgstr "计划"
 
 msgid "Platform"
 msgstr "平台"
@@ -3884,6 +4141,9 @@ msgstr "原始 SHA-256"
 msgid "Raw source observations (JSON)"
 msgstr "原始来源观测记录（JSON）"
 
+msgid "Raw state JSON"
+msgstr "原始状态 JSON"
+
 msgid "Raw temperature"
 msgstr "原始温度"
 
@@ -3936,6 +4196,9 @@ msgid ""
 "and 60 seconds; it stops when this panel becomes inactive."
 msgstr "只读寄存器诊断。最多采集 120 个样本、持续 60 秒；离开此面板时停止采样。"
 
+msgid "Readiness blockers"
+msgstr "就绪阻塞项"
+
 msgid "Reading"
 msgstr "读取中"
 
@@ -3978,6 +4241,12 @@ msgstr "原因"
 
 msgid "Reason / desired changes"
 msgstr "原因 / 目标变更"
+
+msgid "Reassign devices in this group before deleting it."
+msgstr "删除此组之前，请重新分配该组中的设备。"
+
+msgid "Reassign groups using this template before deleting it."
+msgstr "删除此模板之前，请重新分配使用该模板的组。"
 
 msgid "Reboot"
 msgstr "重启"
@@ -4028,6 +4297,12 @@ msgstr "记录"
 
 msgid "Records / diagnostics"
 msgstr "记录 / 诊断信息"
+
+msgid "Recover"
+msgstr "恢复"
+
+msgid "Recover after reboot"
+msgstr "重启后恢复"
 
 msgid "Recovering"
 msgstr "恢复中"
@@ -4388,6 +4663,9 @@ msgstr "搜索 ME 名称或 Class ID…"
 msgid "Searching terminal observations…"
 msgstr "正在搜索终端观测记录…"
 
+msgid "Section ID"
+msgstr "节 ID"
+
 msgid "Security"
 msgstr "安全加密"
 
@@ -4399,6 +4677,9 @@ msgstr "请选择 0 或 1。"
 
 msgid "Select a device to inspect reports, capabilities and operations."
 msgstr "选择设备以检查报告、能力和操作。"
+
+msgid "Select a network belonging to this template."
+msgstr "选择属于此模板的网络。"
 
 msgid "Select a registered O5 device first."
 msgstr "请先选择已进入 O5 状态的设备。"
@@ -4451,6 +4732,9 @@ msgstr "请选择服务"
 
 msgid "Select SSIDs belonging to this network's template."
 msgstr "请选择属于此网络模板的 SSID。"
+
+msgid "Select template…"
+msgstr "选择模板…"
 
 msgid "Select the OMCI profile used to read and configure this device."
 msgstr "选择用于读取和配置此设备的 OMCI 配置文件。"
@@ -4548,6 +4832,12 @@ msgid ""
 "Shorten the configured LOID to fit this device's authentication backend "
 "limit."
 msgstr "请缩短配置的 LOID，以符合该设备认证后端的长度限制。"
+
+msgid "Show fewer clients on canvas"
+msgstr "画布上显示更少的客户端"
+
+msgid "Show more clients on canvas"
+msgstr "画布上显示更多的客户端"
 
 msgid "Simulated telemetry readings"
 msgstr "模拟遥测读数"
@@ -4670,14 +4960,19 @@ msgstr "SSID 长度必须为 1–32 字节。"
 msgid "SSIDs"
 msgstr "SSID 列表"
 
+msgid "SSIDs are bound to a network from the template workspace."
+msgstr "SSID 已绑定到模板工作区中的网络。"
+
+msgid "SSIDs carry untagged traffic only."
+msgstr "SSID 仅承载未标记的流量。"
+
+msgid ""
+"SSIDs not bound to a VLAN network above use the device's default network. "
+"Each SSID can belong to at most one network."
+msgstr "未绑定到上述 VLAN 网络的 SSID 使用设备的默认网络。每个 SSID 最多属于一个网络。"
+
 msgid "Stale"
 msgstr "已过期"
-
-msgid "Stale management"
-msgstr "管理过期"
-
-msgid "Stale revision"
-msgstr "版本过期"
 
 msgid "Stale snapshot"
 msgstr "历史快照"
@@ -4820,6 +5115,9 @@ msgstr "配置同步"
 msgid "Synchronization mode"
 msgstr "同步模式"
 
+msgid "Synchronization overview"
+msgstr "同步概览"
+
 msgid "Synchronization State"
 msgstr "同步状态"
 
@@ -4845,6 +5143,9 @@ msgstr "已标记"
 
 msgid "Tagged LAN ports are only supported for OpenWrt OMCI devices."
 msgstr "仅 OpenWrt OMCI 设备支持 Tagged LAN 口。"
+
+msgid "Tagged LAN ports: OMCI only"
+msgstr "标记的 LAN 端口：仅 OMCI"
 
 msgid "Tagged ports"
 msgstr "Tagged 端口"
@@ -4909,8 +5210,8 @@ msgstr "模板"
 msgid "Template is in use."
 msgstr "模板正在使用中。"
 
-msgid "Template workspace"
-msgstr "模板工作区"
+msgid "Template name"
+msgstr "模板名称"
 
 msgid "Templates"
 msgstr "模板配置"
@@ -5071,7 +5372,9 @@ msgid ""
 "OEM JFFS2 flash partitions (parameter tags / usercfg) strictly read-only. "
 "HM2004 coefficient editing, firmware uploads and source selection do not "
 "apply to this profile."
-msgstr "ZX279201 平台严格以只读方式检查来自 OEM JFFS2 闪存分区（参数标签/usercfg）的每个单元的 bob_ux3326.bin 记录。HM2004 系数编辑、固件上传和源选择不适用于此配置文件。"
+msgstr ""
+"ZX279201 平台严格以只读方式检查来自 OEM JFFS2 闪存分区（参数标签/usercfg）的每个单元的 bob_ux3326.bin "
+"记录。HM2004 系数编辑、固件上传和源选择不适用于此配置文件。"
 
 msgid ""
 "This also deletes the template's SSIDs and networks. Templates used by "
@@ -5312,11 +5615,23 @@ msgstr "无法读取 FPGA 固件状态。"
 msgid "Unable to save FPGA firmware source."
 msgstr "无法保存 FPGA 固件源。"
 
+msgid "Unassigned"
+msgstr "未分配"
+
+msgid "Unassigned devices"
+msgstr "未分配的设备"
+
 msgid "unavailable"
 msgstr "不可用"
 
 msgid "Unavailable"
 msgstr "不可用"
+
+msgid "Unbind %s"
+msgstr "取消绑定 %s"
+
+msgid "Uncertain"
+msgstr "不确定"
 
 msgid "Unconfigured WLANs"
 msgstr "未配置的 WLAN"
@@ -5495,6 +5810,9 @@ msgstr "供应商"
 msgid "Verified"
 msgstr "已校验"
 
+msgid "Verified revision"
+msgstr "已验证的修订版"
+
 msgid ""
 "Verify the device serial number is configured and wait for "
 "re-authentication."
@@ -5511,9 +5829,6 @@ msgstr "验证管理 WAN"
 
 msgid "Verifying settings"
 msgstr "验证设置"
-
-msgid "View all observed objects"
-msgstr "查看全部观测对象"
 
 msgid "View Factory parameters"
 msgstr "查看出厂参数"
@@ -5547,9 +5862,6 @@ msgstr "未收集 VLAN 表"
 
 msgid "Voltage"
 msgstr "电压"
-
-msgid "VPORT"
-msgstr "VPORT"
 
 msgid "Wait for authentication to complete, then retry synchronization."
 msgstr "请等待认证完成后重试同步。"
@@ -5643,6 +5955,9 @@ msgid ""
 "settings. Saving here does not change those global settings."
 msgstr "WAN 方向需要在防火墙设置中启用软件和硬件流卸载。在此处保存不会更改这些全局设置。"
 
+msgid "WAN objects"
+msgstr "WAN 对象"
+
 msgid "WAN pending"
 msgstr "WAN 等待中"
 
@@ -5660,6 +5975,9 @@ msgstr "WAN 业务列表（多选）"
 
 msgid "WAN Service List may only contain INTERNET, OTHER, IPTV, and VOIP."
 msgstr "WAN 业务列表只能包含 INTERNET、OTHER、IPTV 和 VOIP。"
+
+msgid "WAN stage"
+msgstr "WAN 阶段"
 
 msgid "WAN verifying"
 msgstr "WAN 校验中"
@@ -5699,6 +6017,9 @@ msgstr "Wi-Fi 调试能力"
 
 msgid "Wi-Fi frequency"
 msgstr "Wi-Fi 频率"
+
+msgid "Wi-Fi on default network"
+msgstr "默认网络上的 Wi-Fi"
 
 msgid "Wi-Fi reconciling"
 msgstr "Wi-Fi 调谐中"
